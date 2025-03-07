@@ -48,12 +48,11 @@ public class User {
     if (!isMatching) {
       throw new WrongPasswordException("password doesn't match");
     }
-
     this.passwordHash = PasswordHashingUtils.hashPassword(newPassword);
     return this;
   }
 
     public UserType getUserType() {
-        return UserType;
+        return this.UserType;
     }
 }

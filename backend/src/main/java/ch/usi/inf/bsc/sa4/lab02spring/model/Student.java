@@ -7,6 +7,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class Student extends User {
 
     private String stats; // Example: Tracking student progress
+    // TODO: ADD THE LIST OF ATTEMPTS TO USER ( TO BE DONE AFTER ATTEMPT CLASS HAS BEEN IMPLEMENTED )
+
 
     public Student(String name, String password, UserType userType) {
         super(name,password,userType); // ThiS ensures compatibility with Spring Data MongoDB
@@ -19,4 +21,7 @@ public class Student extends User {
     public void setStats(String stats) {
         this.stats = stats;
     }
+
+
+
 }
