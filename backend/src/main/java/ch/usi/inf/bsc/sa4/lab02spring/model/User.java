@@ -1,7 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.PasswordHashingUtils;
-import ch.usi.inf.bsc.sa4.lab02spring.utils.userType;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.UserType;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.UserType;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.annotation.PersistenceCreator;
@@ -13,21 +14,21 @@ public class User {
   private String id;
   private final String name;
   private String passwordHash;
-  private final userType userType;
+  private final UserType UserType;
 
   @PersistenceConstructor
-  public User(String id, String name, String passwordHash, userType userType) {
+  public User(String id, String name, String passwordHash, UserType UserType) {
     this.id = id;
     this.name = name;
     this.passwordHash = passwordHash;
-    this.userType = userType;
+    this.UserType = UserType;
   }
 
-  public User(String name, String password, userType userType) {
+  public User(String name, String password, UserType UserType) {
     this.name = name;
     // sanity checks e.g. empty, regex, ...
     this.passwordHash = PasswordHashingUtils.hashPassword(password);
-    this.userType = userType;
+    this.UserType = UserType;
   }
 
   public String getId() {
@@ -52,7 +53,7 @@ public class User {
     return this;
   }
 
-    public userType getUserType() {
-        return userType;
+    public UserType getUserType() {
+        return UserType;
     }
 }

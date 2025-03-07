@@ -39,7 +39,7 @@ public class UserService {
    * @spec.requires <code>createUserDTO != null</code>
    */
   public User createUser(CreateUserDTO createUserDTO) {
-    User newUser = new User(createUserDTO.name(), createUserDTO.password(),createUserDTO.userType());
+    User newUser = new User(createUserDTO.name(), createUserDTO.password(),createUserDTO.UserType());
     return this.userRepository.save(newUser);
   }
 
