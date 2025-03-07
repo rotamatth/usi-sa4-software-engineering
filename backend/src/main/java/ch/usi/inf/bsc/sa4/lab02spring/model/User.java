@@ -51,4 +51,8 @@ public class User {
     this.passwordHash = PasswordHashingUtils.hashPassword(newPassword);
     return this;
   }
+
+    public userType getUserType() {
+        return userType;
+    }
 }
