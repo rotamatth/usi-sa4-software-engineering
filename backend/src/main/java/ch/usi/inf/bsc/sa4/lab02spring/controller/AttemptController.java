@@ -1,0 +1,41 @@
+package ch.usi.inf.bsc.sa4.lab02spring.controller;
+
+import java.util.List;
+
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AttemptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * The controller for attempts.
+ */
+@RestController
+@RequestMapping("/attempts")
+public class AttemptController {
+    private AttemptService attemptService;
+    @Autowired
+    public AttemptController(AttemptService attemptService) {
+        this.attemptService = attemptService;
+    }
+
+    /**
+     * Returns the attempt dto with the given id.
+     *
+     * @param attemptid a path variable containing the attempt's id.
+     * @return a 200 OK if the attempt exists, a 404 NOT FOUND otherwise.
+     */
+    @GetMapping("/{attempt_id}")
+    public ResponseEntity<AttemptDTO> getAttempt(@PathVariable String attemptid) {
+        return ResponseEntity.of(this.attemptService.getByAttemptId(attemptid).map(AttemptDTO::new));
+    }
+}
