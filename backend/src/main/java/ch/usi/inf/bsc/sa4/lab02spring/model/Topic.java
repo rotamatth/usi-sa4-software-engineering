@@ -24,4 +24,12 @@ public class Topic {
         this.name = name;
         this.items = items;
     }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
 }
