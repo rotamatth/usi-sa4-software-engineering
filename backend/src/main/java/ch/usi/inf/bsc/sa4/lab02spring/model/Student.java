@@ -10,8 +10,8 @@ public class Student extends User {
     // TODO: ADD THE LIST OF ATTEMPTS TO USER ( TO BE DONE AFTER ATTEMPT CLASS HAS BEEN IMPLEMENTED )
 
 
-    public Student(String name, String password, UserType userType) {
-        super(name,password,userType); // ThiS ensures compatibility with Spring Data MongoDB
+    public Student(String name, String email, String password, UserType userType) {
+        super(name,email,password,userType); // ThiS ensures compatibility with Spring Data MongoDB
     }
 
     public String getStats() {
