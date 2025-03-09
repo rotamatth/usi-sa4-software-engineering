@@ -28,7 +28,6 @@ public class User {
   public User(String name, String email,String password, UserType UserType) {
     this.name = name;
     this.email = email;
-    // sanity checks e.g. empty, regex, ...
     this.passwordHash = PasswordHashingUtils.hashPassword(password);
     this.UserType = UserType;
   }
