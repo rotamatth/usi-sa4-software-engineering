@@ -1,7 +1,9 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
+import ch.usi.inf.bsc.sa4.lab02spring.utils.PasswordHashingUtils;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
+import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
 @Document(collection = "attempts")
 
@@ -11,9 +13,10 @@ public class Attempt {
     private String userid;
     private String exerciseid;
     private String content;
-    private String status; // e.g. "in-progress", "passed", "failed"
+    private String status; // e.g. "in-progress", "solved", "failed"
     private String feedback;
 
+    //Search an attempt
     @PersistenceConstructor
     public Attempt(String Attemptid, String userid, String exerciseid, String content, String status, String feedback) {
         this.Attemptid = Attemptid;
@@ -24,6 +27,7 @@ public class Attempt {
         this.feedback = feedback;
     }
 
+    //Create a new attempt
     public Attempt(String userid, String exerciseid, String content) {
         this.userid = userid;
         this.exerciseid = exerciseid;
