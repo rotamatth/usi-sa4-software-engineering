@@ -13,13 +13,15 @@ public class User {
   @Id
   private String id;
   private final String name;
+  private String email;
   private String passwordHash;
   private final UserType UserType;
 
   @PersistenceConstructor
-  public User(String id, String name, String passwordHash, UserType UserType) {
+  public User(String id, String name, String email, String passwordHash, UserType UserType) {
     this.id = id;
     this.name = name;
+    this.email = email;
     this.passwordHash = passwordHash;
     this.UserType = UserType;
   }
@@ -53,6 +55,6 @@ public class User {
   }
 
     public UserType getUserType() {
-        return this.UserType;
+    return this.UserType;
     }
 }
