@@ -36,7 +36,7 @@ public class AttemptController {
      * @param attemptid a path variable containing the attempt's id.
      * @return a 200 OK if the attempt exists, a 404 NOT FOUND otherwise.
      */
-    @GetMapping("/{attempt_id}")
+    @GetMapping("/{attemptid}")
     public ResponseEntity<AttemptDTO> getAttempt(@PathVariable String attemptid) {
         return ResponseEntity.of(this.attemptService.getByAttemptId(attemptid).map(AttemptDTO::new));
 

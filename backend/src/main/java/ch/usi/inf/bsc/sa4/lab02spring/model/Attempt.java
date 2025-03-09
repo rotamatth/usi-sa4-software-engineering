@@ -9,7 +9,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 public class Attempt {
     @Id
-    private String Attemptid;
+    private String attemptid;
     private String userid;
     private String exerciseid;
     private String content;
@@ -18,8 +18,8 @@ public class Attempt {
 
     //Search an attempt
     @PersistenceConstructor
-    public Attempt(String Attemptid, String userid, String exerciseid, String content, String status, String feedback) {
-        this.Attemptid = Attemptid;
+    public Attempt(String attemptid, String userid, String exerciseid, String content, String status, String feedback) {
+        this.attemptid = attemptid;
         this.userid = userid;
         this.exerciseid = exerciseid;
         this.content = content;
@@ -36,7 +36,7 @@ public class Attempt {
         this.feedback = "";
     }
     public String getAttemptid() {
-        return Attemptid;
+        return attemptid;
     }
     public String getUserid() {
         return userid;

@@ -39,7 +39,7 @@ public class AttemptService {
      *
      * @param attemptid
      * @return an optional which contains the user with the given id if it exists, otherwise an empty optional.
-     * @spec.requires <code>userId != null</code>
+     * @spec.requires <code>attemptId != null</code>
      */
     public Optional<Attempt> getByAttemptId(String attemptid) {
         return attemptRepository.findById(attemptid);
