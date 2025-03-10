@@ -6,15 +6,16 @@ public abstract class Item {
     @Id
     private String id;
     // moodle inspired
-    private String title;
-    private String description;
-    private String icon;
+    private final String title;
+    private final String description;
+    private final String icon;
   //private Boolean active; //idea
 
-    public Item(String id, String title, String description) {
+    public Item(String id, String title, String description, String icon) {
         this.id = id;
         this.title = title;
         this.description = description;
+        this.icon = icon;
     }
 
     public String getId() {
