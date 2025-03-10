@@ -45,4 +45,8 @@ public class AttemptService {
         return attemptRepository.findById(attemptid);
     }
 
+    public List<Attempt> getByUserId(String userid) {
+        return attemptRepository.findByUseridContaining(userid);
+    }
+
 }

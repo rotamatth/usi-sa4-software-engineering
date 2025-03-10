@@ -42,6 +42,12 @@ public class AttemptController {
 
     }
 
+    @GetMapping("/myattempts/{userid}")
+    public List<AttemptDTO> getAttempts(@PathVariable String userid) {
+        var attempts = this.attemptService.getByUserId(userid);
+        return attempts.stream().map(AttemptDTO::new).toList();
+    }
+
     /**
      * Adds a new attempt.
      *
