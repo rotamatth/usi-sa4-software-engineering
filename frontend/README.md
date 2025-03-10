@@ -1,6 +1,7 @@
 # frontend
 
-
+Link to Figma
+(https://www.figma.com/design/gBrScSFYGWxvyJWAum4ino/BananaPeel?node-id=0-1&t=HkldrCQaW7v5Kbp4-1)
 
 ## Getting started
 
