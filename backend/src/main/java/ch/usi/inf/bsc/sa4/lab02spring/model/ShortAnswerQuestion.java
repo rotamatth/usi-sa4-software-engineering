@@ -14,13 +14,8 @@ public class ShortAnswerQuestion extends Question {
         this.correctAnswer = correctAnswer;
     }
 
-    public String getCorrectAnswer() {
-        return correctAnswer;
-    }
-
-    public void setCorrectAnswer(String correctAnswer) {
-        this.correctAnswer = correctAnswer;
-    }
+    public String getCorrectAnswer() {return correctAnswer;}
+    public void setCorrectAnswer(String correctAnswer) {this.correctAnswer = correctAnswer;}
 
     @Override
     public boolean checkAnswer(Object studentAnswer) {return false;

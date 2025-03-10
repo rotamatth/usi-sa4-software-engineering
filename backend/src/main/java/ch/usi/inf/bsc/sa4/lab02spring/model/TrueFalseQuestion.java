@@ -14,13 +14,8 @@ public class TrueFalseQuestion extends Question {
         this.correctAnswer = correctAnswer;
     }
 
-    public boolean isCorrectAnswer() {
-        return correctAnswer;
-    }
-
-    public void setCorrectAnswer(boolean correctAnswer) {
-        this.correctAnswer = correctAnswer;
-    }
+    public boolean isCorrectAnswer() {return correctAnswer;}
+    public void setCorrectAnswer(boolean correctAnswer) {this.correctAnswer = correctAnswer;}
 
     @Override
     public boolean checkAnswer(Object studentAnswer) {return false;}

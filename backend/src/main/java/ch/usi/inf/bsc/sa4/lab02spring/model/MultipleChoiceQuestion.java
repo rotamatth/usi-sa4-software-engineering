@@ -17,21 +17,10 @@ public class MultipleChoiceQuestion extends Question {
         this.correctIndices = correctIndices;
     }
 
-    public List<String> getOptions() {
-        return options;
-    }
-
-    public void setOptions(List<String> options) {
-        this.options = options;
-    }
-
-    public List<Integer> getCorrectIndices() {
-        return correctIndices;
-    }
-
-    public void setCorrectIndices(List<Integer> correctIndices) {
-        this.correctIndices = correctIndices;
-    }
+    public List<String> getOptions() {return options;}
+    public void setOptions(List<String> options) {this.options = options;}
+    public List<Integer> getCorrectIndices() {return correctIndices;}
+    public void setCorrectIndices(List<Integer> correctIndices) {this.correctIndices = correctIndices;}
 
     @Override
     public boolean checkAnswer(Object studentAnswer) {return false;}
