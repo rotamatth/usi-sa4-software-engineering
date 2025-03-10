@@ -26,9 +26,5 @@ public abstract class Question {
     public String getText() {return text;}
     public void setText(String text) {this.text = text;}
 
-    /**
-     * Abstract method to check if a student's answer is correct.
-     * Subclasses implement this according to their rules.
-     */
     public abstract boolean checkAnswer(Object studentAnswer);
 }
