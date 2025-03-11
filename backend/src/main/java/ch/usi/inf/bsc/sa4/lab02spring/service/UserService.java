@@ -41,28 +41,11 @@ public class UserService {
    * @spec.requires <code>createUserDTO != null</code>
    */
   public User createUser(CreateUserDTO createUserDTO) {
-
-    User newUser;
-
-    switch (createUserDTO.UserType()){
-      case TEACHER:
-        newUser = new Teacher(createUserDTO.name(),
-                              createUserDTO.email(),
-                              createUserDTO.password(),
-                              createUserDTO.UserType());
-        break;
-
-      case STUDENT:
-        newUser = new Student(createUserDTO.name(),
-                              createUserDTO.email(),
-                              createUserDTO.password(),
-                              createUserDTO.UserType());
-        break;
-
-        default:
-          throw new IllegalArgumentException("Invalid user type");
-    }
-
+    User newUser = switch (createUserDTO.UserType()) {
+      case TEACHER -> new Teacher(createUserDTO.name(), createUserDTO.email(), createUserDTO.password(), createUserDTO.UserType());
+      case STUDENT -> new Student(createUserDTO.name(), createUserDTO.email(), createUserDTO.password(), createUserDTO.UserType());
+      default -> throw new IllegalArgumentException("Invalid user type");
+    };
     return this.userRepository.save(newUser);
   }
 
