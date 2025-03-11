@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 
 public interface AttemptRepository extends MongoRepository<Attempt, String> {
-    List<Attempt> findByAttemptidContaining(String Attempt_id);
+    List<Attempt> findByUseridContaining(String userid);
 }
 
 
