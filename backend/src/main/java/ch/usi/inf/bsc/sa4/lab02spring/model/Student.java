@@ -6,7 +6,6 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Document(collection = "Users")
 public class Student extends User {
 
-
     // TODO: CHANGE STATS TO APPROPRIATE DATA TYPE WHEN WE START IMPLEMENTING IT
     private String stats; // Example: Tracking student progress
     // TODO: ADD THE LIST OF ATTEMPTS TO USER ( TO BE DONE AFTER ATTEMPT CLASS HAS BEEN IMPLEMENTED )
