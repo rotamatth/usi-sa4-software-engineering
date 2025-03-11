@@ -1,6 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Student;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Teacher;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
 import java.util.List;
@@ -39,7 +41,28 @@ public class UserService {
    * @spec.requires <code>createUserDTO != null</code>
    */
   public User createUser(CreateUserDTO createUserDTO) {
-    User newUser = new User(createUserDTO.name(), createUserDTO.email(), createUserDTO.password(),createUserDTO.UserType());
+
+    User newUser;
+
+    switch (createUserDTO.UserType()){
+      case TEACHER:
+        newUser = new Teacher(createUserDTO.name(),
+                              createUserDTO.email(),
+                              createUserDTO.password(),
+                              createUserDTO.UserType());
+        break;
+
+      case STUDENT:
+        newUser = new Student(createUserDTO.name(),
+                              createUserDTO.email(),
+                              createUserDTO.password(),
+                              createUserDTO.UserType());
+        break;
+
+        default:
+          throw new IllegalArgumentException("Invalid user type");
+    }
+
     return this.userRepository.save(newUser);
   }
 
