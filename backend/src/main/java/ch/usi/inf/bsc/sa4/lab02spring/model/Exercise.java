@@ -5,11 +5,14 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import java.util.ArrayList;
+
 @Document(collection = "exercise")
 
 public class Exercise {
 
-    public List<Question> Questions;
+    public ArrayList<Question> Questions;
     public Exercise getExercise() {
         return this;
         // idnk why, but here it is.
