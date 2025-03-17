@@ -1,0 +1,41 @@
+image: gradle:jdk21
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+stages:
+  - build
+  - test
+  - deploy
+
+compile_job:
+  stage: build
+  script: gradle compileJava
+  artifacts:
+    when: always
+    paths:
+      - build/classes
+    expire_in: 1 hour
+
+javadoc_job:
+  stage: build
+  script: gradle javadoc
+  artifacts:
+    when: always
+    paths:
+      - build/docs
+    expire_in: 1 hour
+
+test_job:
+  stage: test
+  script: gradle test
+
+pages:
+  stage: deploy
+  script:
+    - mv build/docs/javadoc public
+  artifacts:
+    paths:
+    - public
+  only:
+  - dev
