@@ -7,6 +7,6 @@ public class Exercise extends Item {
      *
      */
     public Exercise(String id, String title, String description) {
-        super(id, title, description);
+        super(id, title, description, "");
     }
 }
