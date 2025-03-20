@@ -14,10 +14,6 @@ install_dependencies:
   stage: install
   script:
     - yarn install
-  artifacts:
-    expire_in: 2 hours
-    paths:
-      - ./node_modules/
 
 build:
   stage: build
