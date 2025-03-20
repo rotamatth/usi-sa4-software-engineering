@@ -1,6 +1,8 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/HelloWorld.vue'
+import ProgressTracker from './components/ProgressTracker.vue'  // Add this import
+
 </script>
 
 <template>
@@ -10,6 +12,8 @@ import HelloWorld from './components/HelloWorld.vue'
     <div class="wrapper">
       <HelloWorld msg="Our new application  " />
 
+
+
       <nav>
         <RouterLink to="/">Home</RouterLink>
         <RouterLink to="/about">About</RouterLink>
@@ -18,6 +22,9 @@ import HelloWorld from './components/HelloWorld.vue'
       </nav>
     </div>
   </header>
+  <div id="app">
+    <ProgressTracker />
+  </div>
 
   <RouterView />
 </template>
