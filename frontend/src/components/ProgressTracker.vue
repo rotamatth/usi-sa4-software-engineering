@@ -19,7 +19,7 @@
           cx="60"
           cy="60"
           r="54"
-          stroke="#a4c2f4"
+          stroke="#0b59d6"
           stroke-width="8"
           fill="none"
           :stroke-dasharray="circumference"
@@ -241,6 +241,17 @@ const dashOffset = computed(() => {
 }
 
 .star-achieved {
-  color: #FFD700;
+  color: #ffc400;
+  animation: star-jump 1s ease-in-out alternate;
 }
+
+@keyframes star-jump {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-5px);
+  }
+}
+
 </style>
