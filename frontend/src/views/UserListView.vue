@@ -1,11 +1,11 @@
 <template>
-    <div>
+    <main>
         <h1>
-            Welcome to the User List
+            Welcome to the users page
         </h1>
         <UserList :users="users" />
 
-    </div>
+    </main>
 </template>
 
 <script>
@@ -33,5 +33,7 @@ export default {
 </script>
 
 <style scoped>
-
+main {
+  min-height: 90vh;
+}
 </style>
