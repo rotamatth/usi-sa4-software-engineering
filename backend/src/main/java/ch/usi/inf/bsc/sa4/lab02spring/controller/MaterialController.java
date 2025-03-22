@@ -6,11 +6,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
 
 @RestController
 @RequestMapping("/materials")
@@ -40,4 +44,15 @@ public class MaterialController {
     public List<Material> getAllMaterials() {
         return materialService.getAllMaterials();
     }
+
+    /**
+     * Creates a new material.
+     * @param createMaterialDTO
+     * @return the newly created material (not a DTO for now)
+     */
+    @PostMapping()
+    public Material createMaterial(@RequestBody CreateMaterialDTO createMaterialDTO) {
+        return materialService.createMaterial(createMaterialDTO);
+    }
+    
 }

@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 
@@ -35,4 +36,18 @@ public class MaterialService {
     public Optional<Material> getMaterial(String id) {
         return materialRepository.findById(id);
     }
+
+    /**
+     * Creates a new material and persists it in the DB.
+     * @param createMaterialDTO the data to create a new material
+     * @return the newly created material
+     */
+    public Material createMaterial(CreateMaterialDTO createMaterialDTO) {
+        String title = createMaterialDTO.title();
+        String description = createMaterialDTO.description();
+        String content = createMaterialDTO.content();
+        Material newMaterial = new Material(title, description, content);
+        return this.materialRepository.save(newMaterial);
+    }
+
 }
