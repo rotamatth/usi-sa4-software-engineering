@@ -1,14 +1,19 @@
 <script>
-import {RouterLink} from "vue-router";
+import {RouterLink, useRoute} from "vue-router";
 
 export default {
   name: "Header",
-  components: {RouterLink}
+  components: {RouterLink},
+  computed: {
+    isLandingPage() {
+      return this.$route.path === '/landing';
+    }
+  }
 }
 </script>
 
 <template>
-  <nav>
+  <nav :class="{ 'landing-nav': isLandingPage }">
     <RouterLink to="/"><i class="pi pi-home"></i>Home</RouterLink>
     <RouterLink to="/courses"><i class="pi pi-graduation-cap"></i>Courses</RouterLink>
     <RouterLink to="/users"><i class="pi pi-users"></i>Users</RouterLink>
@@ -18,10 +23,11 @@ export default {
 
 <style scoped>
 nav {
-  background-color: lightgrey;
+  background-color: transparent;
   height: 7vh;
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
 a {
@@ -30,7 +36,8 @@ a {
   color: black;
   padding: 5px 10px;
   border-radius: 5px;
-  transition: background-color 0.3s;
+  transition: all 0.3s;
+  background-color: transparent;
 }
 
 a:hover {
@@ -39,5 +46,17 @@ a:hover {
 
 i {
   margin-right: 5px;
+}
+
+.landing-nav {
+  background-color: #121212;
+}
+
+.landing-nav a {
+  color: white;
+}
+
+.landing-nav a:hover {
+  background-color: #333;
 }
 </style>
