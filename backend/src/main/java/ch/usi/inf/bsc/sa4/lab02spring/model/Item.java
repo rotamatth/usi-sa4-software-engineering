@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.PersistenceCreator;
 
 public abstract class Item {
     @Id
@@ -11,8 +12,15 @@ public abstract class Item {
     private final String icon;
   //private Boolean active; //idea
 
+    @PersistenceCreator
     public Item(String id, String title, String description, String icon) {
         this.id = id;
+        this.title = title;
+        this.description = description;
+        this.icon = icon;
+    }
+
+    public Item(String title, String description, String icon) {
         this.title = title;
         this.description = description;
         this.icon = icon;

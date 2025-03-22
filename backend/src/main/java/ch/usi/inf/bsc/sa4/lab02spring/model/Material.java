@@ -1,10 +1,18 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
+import org.springframework.data.annotation.PersistenceCreator;
+
 public class Material extends Item {
     private String content; // to be determined how to implement different types of material contents
 
+    @PersistenceCreator
     public Material(String id, String title, String description, String content) {
         super(id, title, description, "");
+        this.content = content;
+    }
+
+    public Material(String title, String description, String content) {
+        super(title, description, "");
         this.content = content;
     }
 
