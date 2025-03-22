@@ -34,6 +34,16 @@ const router = createRouter({
       component: () => import('../views/UserProfileView.vue'),
     },
 
+    {
+      path: '/course-outline',
+      name: 'course-outline',
+      component: () => import('../views/CourseOutlinePage.vue'),
+    },
+    {
+      path: '/landing',
+      name: 'landing',
+      component: () => import('../views/LandingPage.vue'),
+    },
   ],
 })
 
