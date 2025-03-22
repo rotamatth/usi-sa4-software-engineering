@@ -1,14 +1,6 @@
 <template>
   <div class="landing-page">
 
-    <nav class="top-nav">
-      <div class="nav-links">
-        <a href="#" class="nav-link">Home</a>
-        <a href="#" class="nav-link">Signup</a>
-        <a href="#" class="nav-link">Login</a>
-        <a href="#" class="nav-link">Contact us</a>
-      </div>
-    </nav>
     
     <div class="hero-section">
       <div class="hero-content">
@@ -75,8 +67,13 @@
 </template>
 
 <script>
+import NavigationBar from "@/components/NavigationBar.vue";
+
 export default {
-  name: 'LandingPage'
+  name: 'LandingPage',
+  components: {
+    NavigationBar
+  }
 }
 </script>
 
@@ -285,6 +282,10 @@ export default {
   background-color: #1e1e1e;
   border-radius: 50% 50% 0 0;
   z-index: 1;
+}
+
+.top-nav {
+  display: none;
 }
 
 </style>

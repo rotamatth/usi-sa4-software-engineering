@@ -1,25 +1,31 @@
 <template>
     <div class="container">
-      <NavBar />
-      <CourseTitle title="Programming Fundamentals" />
-      <LearningPath />
-      <ProgressSection />
+      <div class="main-content">
+        <CourseTitle title="Programming Fundamentals" />
+        <LearningPath />
+      </div>
+      <div class="sidebar">
+        <ProgressTracker />
+      </div>
     </div>
   </template>
   
   <script>
-  import NavBar from '@/components/NavBar.vue'
   import CourseTitle from '@/components/CourseTitle.vue'
   import LearningPath from '@/components/LearningPath.vue'
-  import ProgressSection from '@/components/ProgressSection.vue'
+  import ProgressTracker from '@/components/ProgressTracker.vue'
   
   export default {
     name: 'CourseOutlinePage',
     components: {
-      NavBar,
       CourseTitle,
       LearningPath,
-      ProgressSection
+      ProgressTracker
+    },
+    methods: {
+      handleTopicSelection(topic) {
+        console.log(`select: ${topic}`);
+      }
     }
   }
   </script>
@@ -38,5 +44,40 @@
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
+    padding-bottom: 60px;
+    display: flex;
+    position: relative;
+  }
+  
+  .main-content {
+    flex: 1;
+    margin-right: 200px; 
+  }
+  
+  .sidebar {
+    position: fixed;
+    right: 100px; 
+    top: 200px; 
+    width: 280px;
+  }
+  
+  @media (max-width: 1200px) {
+    .sidebar {
+      right: 20px;
+    }
+  }
+  
+  @media (max-width: 900px) {
+    .container {
+      flex-direction: column;
+    }
+    .main-content {
+      margin-right: 0;
+    }
+    .sidebar {
+      position: static;
+      width: 100%;
+      margin-top: 20px;
+    }
   }
   </style>

@@ -1,6 +1,6 @@
 <template>
   <div class="learning-path">
-    <div class="path-item">
+    <div class="path-item clickable" @click="navigateTo('introduction')">
       <div class="path-circle">
         <div class="stars">
           <div class="star" v-for="i in 3" :key="`intro-star-${i}`">★</div>
@@ -12,7 +12,7 @@
 
     <div class="path-connector connector-1"></div>
 
-    <div class="path-item">
+    <div class="path-item clickable" @click="navigateTo('java')">
       <div class="path-circle">
         <div class="stars">
           <div class="star" v-for="i in 2" :key="`java-star-${i}`">★</div>
@@ -31,7 +31,7 @@
 
     <div class="path-connector connector-2"></div>
 
-    <div class="path-item">
+    <div class="path-item clickable" @click="navigateTo('react')">
       <div class="path-circle-incomplete">
         <div class="path-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#00d8ff">
@@ -46,14 +46,33 @@
 
 <script>
 export default {
-  name: 'LearningPath'
+  name: 'LearningPath',
+  methods: {
+    navigateTo(topic) {
+      console.log(`Navi ${topic} Topic`);
+      this.$emit('topic-selected', topic);
+    }
+  }
 }
 </script>
 
 <style scoped>
 .learning-path {
   position: relative;
-  height: 400px; /* Increase height to accommodate all elements */
+  height: 400px;
+}
+
+.clickable {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.clickable:hover {
+  transform: translateX(-50%) scale(1.05);
+}
+
+.clickable:active {
+  transform: translateX(-50%) scale(0.95);
 }
 
 .path-item {
