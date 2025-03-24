@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/topics")
@@ -51,6 +53,28 @@ public class TopicController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<TopicDTO> getTopic(@PathVariable String id) {
-        return ResponseEntity.of(this.topicService.getById(id).map(TopicDTO::new));
+        return ResponseEntity.of(
+                this.topicService
+                        .getById(id)
+                        .map(TopicDTO::new)
+        );
+    }
+
+    /**
+     * Returns the item dto with the given id within a topic of the given id.
+     *
+     * @param topicId a path variable containing the topic's id.
+     * @param itemId a path variable containing the item's id.
+     * @return a 200 OK if the item exists, a 404 NOT FOUND otherwise.
+     */
+    @GetMapping("/{topicId}/{itemId}")
+    public ResponseEntity<ItemDTO> getItemFromTopic(@PathVariable String topicId, @PathVariable String itemId) {
+        //TODO: implement this method
+        return ResponseEntity.of(
+                this.topicService
+                        .getById(topicId)
+                        .flatMap(topic -> topic.getItemById(itemId))
+                        .map(ItemDTO::new)
+        );
     }
 }
