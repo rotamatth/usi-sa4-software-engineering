@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class TopicService {
@@ -37,5 +38,16 @@ public class TopicService {
     public Topic createTopic(CreateTopicDTO createTopicDTO) {
         var topic = new Topic(createTopicDTO.name(), new ArrayList<>());
         return this.topicRepository.save(topic);
+    }
+
+    /**
+     * Looks for a topic by its id.
+     *
+     * @param topicId
+     * @return an optional which contains the topic with the given id if it exists, otherwise an empty optional.
+     * @spec.requires <code>topicId != null</code>
+     */
+    public Optional<Topic> getById(String topicId) {
+        return this.topicRepository.findById(topicId);
     }
 }
