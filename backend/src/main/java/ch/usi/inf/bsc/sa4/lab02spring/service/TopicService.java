@@ -1,7 +1,9 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
+import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -49,5 +51,21 @@ public class TopicService {
      */
     public Optional<Topic> getById(String topicId) {
         return this.topicRepository.findById(topicId);
+    }
+
+    /**
+     * If a topic of provided id exists, creates a new empty exercise within that topic and persist in the DB.
+     *
+     * @spec.requires <code>topicId != null</code>
+     */
+    public Optional<Exercise> createEmptyExercise(String topicId) {
+        Optional<Topic> optTopic = this.getById(topicId);
+        if (optTopic.isPresent()) {
+            Topic topic = optTopic.get();
+            Exercise newExercise = topic.createEmptyExercise();
+            this.topicRepository.save(topic);
+            return Optional.of(newExercise);
+        }
+        return Optional.empty();
     }
 }

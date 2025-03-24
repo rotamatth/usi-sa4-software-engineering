@@ -38,12 +38,25 @@ public class Topic {
     public List<Item> getItems() {return items;}
 
     /**
-     * Search within items of this topic for an item with provided id and return it if it exists.
+     * Return the item at given index if it exists.
      *
-     * @param itemId the id of the item to return.
-     * @return the item with the given id, if it exists.
+     * @param itemIndex the index of the item to return.
+     * @return the item at index, if it exists.
      */
-    public Optional<Item> getItemById(String itemId) {
-        return items.stream().filter(item -> item.getId().equals(itemId)).findFirst();
+    public Optional<Item> itemAtIndex(int itemIndex) {
+        try {
+            return Optional.of(items.get(itemIndex));
+        } catch (IndexOutOfBoundsException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Creates a new exercise and adds it to the items of this topic.
+     */
+    public Exercise createEmptyExercise() {
+        Exercise exercise = new Exercise();
+        items.add(exercise);
+        return exercise;
     }
 }

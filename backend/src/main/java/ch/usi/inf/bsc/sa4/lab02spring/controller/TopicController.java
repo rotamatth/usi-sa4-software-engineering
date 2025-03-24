@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
@@ -64,17 +65,32 @@ public class TopicController {
      * Returns the item dto with the given id within a topic of the given id.
      *
      * @param topicId a path variable containing the topic's id.
-     * @param itemId a path variable containing the item's id.
+     * @param itemIndex a path variable containing the item's index.
      * @return a 200 OK if the item exists, a 404 NOT FOUND otherwise.
      */
-    @GetMapping("/{topicId}/{itemId}")
-    public ResponseEntity<ItemDTO> getItemFromTopic(@PathVariable String topicId, @PathVariable String itemId) {
-        //TODO: implement this method
+    @GetMapping("/{topicId}/{itemIndex}")
+    public ResponseEntity<ItemDTO> getItemFromTopic(@PathVariable String topicId, @PathVariable int itemIndex) {
         return ResponseEntity.of(
                 this.topicService
                         .getById(topicId)
-                        .flatMap(topic -> topic.getItemById(itemId))
+                        .flatMap(topic -> topic.itemAtIndex(itemIndex))
                         .map(ItemDTO::new)
+        );
+    }
+
+    /**
+     * Adds a new empty exercise to a topic.
+     *
+     * @param topicId a path variable containing the topic's id.
+     * @spec.modifies the list of items of the topic with the given id.
+     * @return a 200 OK with the newly created exercise DTO, if the topic exists. A 404 NOT FOUND otherwise.
+     */
+    @PostMapping("/{topicId}/createEmptyExercise")
+    public ResponseEntity<ExerciseDTO> createEmptyExercise(@PathVariable String topicId) {
+        return ResponseEntity.of(
+                this.topicService
+                        .createEmptyExercise(topicId)
+                        .map(ExerciseDTO::new)
         );
     }
 }

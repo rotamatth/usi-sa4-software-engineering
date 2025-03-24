@@ -1,12 +1,20 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
+import org.springframework.data.annotation.PersistenceConstructor;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class Exercise extends Item {
 
-    /**
-     * To be connected with exercise code from other teams
-     *
-     */
-    public Exercise(String id, String title, String description) {
-        super(id, title, description, "");
+    private List<Question> questions;
+
+    public Exercise() {
+        super("New exercise", "", "");
+        this.questions = new ArrayList<>();
+    }
+
+    public List<Question> getQuestions() {
+        return questions;
     }
 }
