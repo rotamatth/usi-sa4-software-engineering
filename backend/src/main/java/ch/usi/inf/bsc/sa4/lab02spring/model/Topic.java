@@ -32,4 +32,6 @@ public class Topic {
     public String getName() {
         return name;
     }
+
+    public List<Item> getItems() {return items;}
 }
