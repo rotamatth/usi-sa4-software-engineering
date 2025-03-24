@@ -13,22 +13,22 @@ public class User {
   private String id;
   private final String name;
   private final String email;
-  private String passwordHash;
+  private String password;
   private final UserType UserType;
 
   @PersistenceConstructor
-  public User(String id, String name, String email, String passwordHash, UserType UserType) {
+  public User(String id, String name, String email, String password, UserType UserType) {
     this.id = id;
     this.name = name;
     this.email = email;
-    this.passwordHash = passwordHash;
+    this.password = password;
     this.UserType = UserType;
   }
 
   public User(String name, String email,String password, UserType UserType) {
     this.name = name;
     this.email = email;
-    this.passwordHash = PasswordHashingUtils.hashPassword(password);
+    this.password = PasswordHashingUtils.hashPassword(password);
     this.UserType = UserType;
   }
 
@@ -45,7 +45,7 @@ public class User {
   }
 
   public String getPasswordHash() {
-    return passwordHash;
+    return password;
   }
 
   public User changePassword(String oldPassword, String newPassword) {
@@ -53,7 +53,7 @@ public class User {
     if (!isMatching) {
       throw new WrongPasswordException("password doesn't match");
     }
-    this.passwordHash = PasswordHashingUtils.hashPassword(newPassword);
+    this.password = PasswordHashingUtils.hashPassword(newPassword);
     return this;
   }
 
