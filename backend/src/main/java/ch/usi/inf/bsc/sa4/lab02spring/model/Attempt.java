@@ -5,6 +5,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
+import java.util.List;
+
 @Document(collection = "attempts")
 
 public class Attempt {
@@ -12,13 +14,13 @@ public class Attempt {
     private String attemptid;
     private String userid;
     private String exerciseid;
-    private String content;
+    private List<String> content;
     private String status; // e.g. "in-progress", "solved", "failed"
     private String feedback;
 
     //Search an attempt
     @PersistenceConstructor
-    public Attempt(String attemptid, String userid, String exerciseid, String content, String status, String feedback) {
+    public Attempt(String attemptid, String userid, String exerciseid, List<String> content, String status, String feedback) {
         this.attemptid = attemptid;
         this.userid = userid;
         this.exerciseid = exerciseid;
@@ -28,7 +30,7 @@ public class Attempt {
     }
 
     //Create a new attempt
-    public Attempt(String userid, String exerciseid, String content) {
+    public Attempt(String userid, String exerciseid, List<String> content) {
         this.userid = userid;
         this.exerciseid = exerciseid;
         this.content = content;
@@ -44,7 +46,7 @@ public class Attempt {
     public String getExerciseid() {
         return exerciseid;
     }
-    public String getContent() {
+    public List<String> getContent() {
         return content;
     }
     public String getStatus() {
