@@ -29,4 +29,8 @@ public class Exercise extends Item {
     public List<Question> getQuestions() {
         return questions;
     }
+
+    public String getId() {
+        return id;
+    }
 }
