@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import LandingPage from '../views/LandingPage.vue'
+import LandingPage from '../views/LandingPageView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -17,7 +17,7 @@ const router = createRouter({
     {
       path: '/courses',
       name: 'courses',
-      component: () => import('../views/CourseListView.vue'),
+      component: () => import('../views/TopicListView.vue'),
     },
     {
       path: '/users',
@@ -37,12 +37,12 @@ const router = createRouter({
     {
       path: '/materials',
       name: 'materials',
-      component: () => import('../views/MaterialsPage.vue'),
+      component: () => import('../views/MaterialsPageView.vue'),
     },
     {
       path: '/exercises',
       name: 'exercises',
-      component: () => import('../views/ExercisesPage.vue'),
+      component: () => import('../views/ExercisesPageView.vue'),
     },
   ],
 })
