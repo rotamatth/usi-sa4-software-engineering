@@ -1,47 +1,48 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
+import LandingPage from '../views/LandingPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
+      name: 'landing',
+      component: LandingPage,
+    },
+    {
+      path: '/home',
       name: 'home',
-      component: HomeView,
+      component: () => import('../views/HomeView.vue'),
     },
     {
       path: '/courses',
       name: 'courses',
-      // loaded when the route is visited.
       component: () => import('../views/CourseListView.vue'),
     },
     {
       path: '/users',
       name: 'users',
-      // loaded when the route is visited.
       component: () => import('../views/UserListView.vue'),
     },
     {
       path: '/register',
       name: 'register',
-      // loaded when the route is visited.
       component: () => import('../views/AddUserView.vue'),
     },
     {
       path: '/profile',
       name: 'profile',
-      // loaded when the route is visited.
       component: () => import('../views/UserProfileView.vue'),
     },
     {
-      path: '/course-outline',
-      name: 'course-outline',
-      component: () => import('../views/CourseOutlinePage.vue'),
+      path: '/materials',
+      name: 'materials',
+      component: () => import('../views/MaterialsPage.vue'),
     },
     {
-      path: '/landing',
-      name: 'landing',
-      component: () => import('../views/LandingPage.vue'),
+      path: '/exercises',
+      name: 'exercises',
+      component: () => import('../views/ExercisesPage.vue'),
     },
   ],
 })

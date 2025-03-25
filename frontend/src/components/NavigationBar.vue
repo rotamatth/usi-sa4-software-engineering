@@ -1,9 +1,9 @@
 <script>
-import {RouterLink, useRoute} from "vue-router";
+import { RouterLink } from "vue-router";
 
 export default {
   name: "Header",
-  components: {RouterLink},
+  components: { RouterLink },
   computed: {
     isLandingPage() {
       return this.$route.path === '/landing';
@@ -13,50 +13,74 @@ export default {
 </script>
 
 <template>
-  <nav :class="{ 'landing-nav': isLandingPage }">
-    <RouterLink to="/"><i class="pi pi-home"></i>Home</RouterLink>
-    <RouterLink to="/courses"><i class="pi pi-graduation-cap"></i>Courses</RouterLink>
-    <RouterLink to="/users"><i class="pi pi-users"></i>Users</RouterLink>
-    <RouterLink to="/profile"><i class="pi pi-user"></i>Profile</RouterLink>
-  </nav>
+  <header class="header" :class="{ 'landing-header': isLandingPage }">
+    <div class="nav-container">
+      <RouterLink to="/home" class="nav-link">Home</RouterLink>
+      <RouterLink to="/topics" class="nav-link">Topics</RouterLink>
+      <RouterLink to="/materials" class="nav-link">Materials</RouterLink>
+      <RouterLink to="/exercises" class="nav-link">Exercises</RouterLink>
+    </div>
+    <RouterLink to="/profile" class="profile-icon" :class="{ 'landing-profile': isLandingPage }">
+      <i class="pi pi-user"></i>
+    </RouterLink>
+  </header>
 </template>
 
 <style scoped>
-nav {
-  background-color: transparent;
-  height: 7vh;
+.header {
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
+  padding: 15px 20px;
+  position: relative;
+  background-color: transparent;
 }
 
-a {
-  margin: 10px;
+.nav-container {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+}
+
+
+
+.nav-link {
   text-decoration: none;
   color: black;
-  padding: 5px 10px;
-  border-radius: 5px;
-  transition: all 0.3s;
-  background-color: transparent;
+  font-size: 18px;
+  padding: 5px 0;
+  position: relative;
+  transition: color 0.3s ease;
 }
 
-a:hover {
-  background-color: white;
+.nav-link:hover {
+  color: #555;
 }
 
-i {
-  margin-right: 5px;
+.nav-link::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: 0;
+  left: 0;
+  background-color: #000;
+  transition: width 0.3s ease;
 }
 
-.landing-nav {
-  background-color: #121212;
+.nav-link:hover::after {
+  width: 100%;
 }
 
-.landing-nav a {
-  color: white;
-}
-
-.landing-nav a:hover {
-  background-color: #333;
+.profile-icon {
+  position: absolute;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  background-color: #e9ecef;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 </style>
