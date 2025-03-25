@@ -17,7 +17,24 @@ public class ExerciseService {
         this.exerciseRepository = exerciseRepository;
     }
 
+    /**
+     * Returns the exercise with the given id.
+     *
+     * @param id the id of the exercise to return.
+     * @return an optional containing the exercise with the given id if it exists, an empty optional otherwise.
+     */
     public Optional<Exercise> getExercise(String id) {
         return exerciseRepository.findById(id);
+    }
+
+    /**
+     * Creates a new exercise and persists it in the DB.
+     *
+     * @return the newly created exercise.
+     */
+    public Exercise createEmptyExercise() {
+        Exercise newExercise = new Exercise();
+        newExercise = exerciseRepository.save(newExercise);
+        return newExercise;
     }
 }

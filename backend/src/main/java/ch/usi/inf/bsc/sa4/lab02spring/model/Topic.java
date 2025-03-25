@@ -54,11 +54,14 @@ public class Topic {
     }
 
     /**
-     * Creates a new exercise and adds it to the items of this topic.
+     * Adds a new exercise to the topic.
+     *
+     * @param newExercise the exercise to add.
+     * @spec.requires <code>newExercise != null</code>
+     * @spec.requires <code>newExercise.id != null</code> (the exercise has been initialized using exerciseService and persisted in the database)
+     * @spec.modifies this
      */
-    public Exercise createEmptyExercise() {
-        Exercise exercise = new Exercise();
-        items.add(exercise);
-        return exercise;
+    public void addExercise(Exercise newExercise) {
+        items.add(newExercise);
     }
 }

@@ -16,12 +16,12 @@ import java.util.Optional;
 @Service
 public class TopicService {
     private final TopicRepository topicRepository;
-    private final ExerciseRepository exerciseRepository;
+    private final ExerciseService exerciseService;
 
     @Autowired
     public TopicService(TopicRepository topicRepository, ExerciseRepository exerciseRepository) {
         this.topicRepository = topicRepository;
-        this.exerciseRepository = exerciseRepository;
+        this.exerciseService = new ExerciseService(exerciseRepository);
     }
 
     /**
@@ -57,7 +57,7 @@ public class TopicService {
     }
 
     /**
-     * If a topic of provided id exists, creates a new empty exercise within that topic and persist in the DB.
+     * If a topic of provided id exists, creates a new empty exercise within that topic.
      *
      * @spec.requires <code>topicId != null</code>
      */
@@ -65,8 +65,8 @@ public class TopicService {
         Optional<Topic> optTopic = this.getById(topicId);
         if (optTopic.isPresent()) {
             Topic topic = optTopic.get();
-            Exercise newExercise = topic.createEmptyExercise();
-            exerciseRepository.save(newExercise);
+            Exercise newExercise = exerciseService.createEmptyExercise();
+            topic.addExercise(newExercise);
             topicRepository.save(topic);
             return Optional.of(newExercise);
         }
