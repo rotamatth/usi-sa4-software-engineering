@@ -5,6 +5,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -91,4 +92,7 @@ public class UserController {
   public List<UserDTO> searchUsers(@RequestParam("query") String partialName) {
     return userService.searchUsers(partialName).stream().map(UserDTO::new).toList();
   }
+
+
+
 }

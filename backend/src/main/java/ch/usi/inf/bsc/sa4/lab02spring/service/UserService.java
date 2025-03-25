@@ -88,4 +88,20 @@ public class UserService {
     return userRepository.findByNameContaining(partialName);
   }
 
+    /**
+     * Deletes a user by its id.
+     *
+     * @param userId the id of the user to delete.
+     * @return true if the user has been deleted, false otherwise.
+     */
+
+    public boolean deleteUserById(String userId) {
+      if (userRepository.existsById(userId)) {
+        userRepository.deleteById(userId);
+        return true;
+      } else {
+        return false;
+      }
+    }
+
 }
