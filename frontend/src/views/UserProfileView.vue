@@ -7,7 +7,7 @@ export default {
 <template>
   <main class="profile-container">
     <!-- Header -->
-     <!-- TODO: All the value should be changed according to backend -->
+     <!-- TODO: All the value should be changed according to backend. -->
     <div class="profile-header">
       <img class="profile-avatar" src="https://www.freshpoint.com/wp-content/uploads/2019/04/freshpoint-produce-101-banana-peel.jpg" alt="Avatar" />
       <div class="profile-info">
