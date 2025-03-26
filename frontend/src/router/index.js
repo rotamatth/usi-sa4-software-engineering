@@ -15,6 +15,16 @@ const router = createRouter({
       component: () => import('../views/HomeView.vue'),
     },
     {
+      path: '/dashboard',
+      name: 'dashboard',
+      component: () => import('../views/StudentDashboardView.vue'),
+    },
+    {
+      path: '/teacher-dashboard',
+      name: 'teacher-dashboard',
+      component: () => import('../views/TeacherDashboardView.vue'),
+    },
+    {
       path: '/courses',
       name: 'courses',
       component: () => import('../views/TopicListView.vue'),
