@@ -48,6 +48,12 @@ public class AttemptController {
         return attempts.stream().map(AttemptDTO::new).toList();
     }
 
+    @GetMapping("/stuattempts")
+    public List<AttemptDTO> getStuAttempts() {
+        var attempts = this.attemptService.getAllAttempts();
+        return attempts.stream().map(AttemptDTO::new).toList();
+    }
+
     /**
      * Adds a new attempt.
      *
