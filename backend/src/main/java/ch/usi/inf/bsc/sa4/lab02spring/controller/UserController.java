@@ -3,11 +3,13 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ChangePasswordDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import static ch.usi.inf.bsc.sa4.lab02spring.utils.UserType.STUDENT;
 
 /**
  * The controller for users.
@@ -30,12 +34,26 @@ public class UserController {
     this.userService = userService;
   }
 
+  @GetMapping()
+  public List<UserDTO> getMe(OAuth2AuthenticationToken token) {
+    String userName = token.getPrincipal().getAttribute("given_name");
+    String userEmail = token.getPrincipal().getAttribute("preferred_username"); // This is how switch saves your email
+
+    if(this.userService.existsByEmail(userEmail) && this.userService.existsByName(userName)){
+      return this.userService.getByEmail(userEmail).stream().map(UserDTO::new).toList();
+    } else {
+      CreateUserDTO createUserDTO = new CreateUserDTO(userName, userEmail, "password", STUDENT);
+      return List.of(new UserDTO(this.userService.createUser(createUserDTO)));
+    }
+
+  }
+
   /**
    * Returns the list of existing users.
    *
    * @return a list of existing users.
    */
-  @GetMapping
+  @GetMapping("/all")
   public List<UserDTO> getUsers() {
     var users = this.userService.getAllUsers();
     return users.stream().map(UserDTO::new).toList();

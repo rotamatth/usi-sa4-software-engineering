@@ -84,6 +84,20 @@ public class UserService {
    * @return the list of users whose name contains <code>partialName</code>.
    * @spec.requires <code>partialName != null</code>
    */
+
+  public boolean existsByEmail(String email) {
+    return  this.userRepository.existsByEmail(email);
+  }
+
+
+  public boolean existsByName(String name) {
+    return this.userRepository.existsByName(name);
+  }
+
+  public Optional<User> getByEmail(String email) {
+    return this.userRepository.findByEmail(email);
+  }
+
   public List<User> searchUsers(String partialName) {
     return userRepository.findByNameContaining(partialName);
   }
