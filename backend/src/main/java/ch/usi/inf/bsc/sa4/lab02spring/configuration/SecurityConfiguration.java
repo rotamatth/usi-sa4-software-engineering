@@ -15,7 +15,7 @@ public class SecurityConfiguration {
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     return http.csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth ->
-                    auth.anyRequest().permitAll() //TODO: ONCE POSTMAN IS FIXED (PROBLEM WITH AUTHENTICATING WHEN DOING HTTP REQUESTS) .permitAll() IS TO BE REPLACED WITH .authenticated()
+                    auth.anyRequest().permitAll()
             ).oauth2Login(Customizer.withDefaults())
             .build();
   }
