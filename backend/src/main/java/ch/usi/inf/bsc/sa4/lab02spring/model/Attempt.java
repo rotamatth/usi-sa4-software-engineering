@@ -8,7 +8,6 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.List;
 
 @Document(collection = "attempts")
-
 public class Attempt {
     @Id
     private String attemptid;
@@ -52,6 +51,13 @@ public class Attempt {
     }
     public String getFeedback() {
         return feedback;
+    }
+
+    /**
+     * @return the number of answers in the attempt
+     */
+    public int numOfAnswers() {
+        return answers.size();
     }
 
 }

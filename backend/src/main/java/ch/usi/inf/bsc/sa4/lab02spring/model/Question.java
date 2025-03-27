@@ -21,5 +21,11 @@ public abstract class Question<T> {
     public String getText() {return text;}
     public T getCorrectAnswerValue() {return correctAnswerValue;}
 
+    /**
+     * Returns whether the provided answer is correct for this question
+     *
+     * @param studentAnswer the answer provided by the student
+     * @return true if the answer is correct, false otherwise
+     */
     public abstract boolean checkAnswer(Answer<T> studentAnswer);
 }

@@ -41,4 +41,31 @@ public class Exercise extends Item {
     public List<Question> getQuestions() {
         return questions;
     }
+
+    /**
+     * Returns whether the student attempt is fully correct, i.e. all answers are correct
+     *
+     * @param studentAttempt
+     * @return
+     */
+    public boolean checkAttempt(Attempt studentAttempt) {
+        if ( numOfQuestions() != studentAttempt.numOfAnswers() ) {
+            return false;
+        }
+        for (int i = 0; i < numOfQuestions(); i++) {
+            Question question = questions.get(i);
+            Answer answer = studentAttempt.getAnswers().get(i);
+            if (!question.checkAnswer(answer)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * @return the number of questions in the exercise
+     */
+    public int numOfQuestions() {
+        return questions.size();
+    }
 }
