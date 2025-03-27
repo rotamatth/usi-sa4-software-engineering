@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import java.util.List;
 import java.util.Optional;
@@ -49,6 +50,12 @@ public class AttemptService {
         return attemptRepository.findByUseridContaining(userid);
     }
 
-
-
+    /**
+     * Returns all existing attempts.
+     *
+     * @return a list of all existing attempts.
+     */
+    public List<Attempt> getAllAttempts() {
+        return this.attemptRepository.findAll();
+    }
 }

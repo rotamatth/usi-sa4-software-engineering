@@ -1,11 +1,14 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
+import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.annotation.PersistenceCreator;
+import org.springframework.data.mongodb.core.mapping.Document;
 
+@Document("materials")
 public class Material extends Item {
     private String content; // to be determined how to implement different types of material contents
 
-    @PersistenceCreator
+    @PersistenceConstructor
     public Material(String id, String title, String description, String content) {
         super(id, title, description, "");
         this.content = content;

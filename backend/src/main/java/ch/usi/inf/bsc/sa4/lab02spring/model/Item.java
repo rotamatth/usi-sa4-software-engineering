@@ -1,9 +1,11 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.annotation.PersistenceCreator;
 
 public abstract class Item {
+
     @Id
     private String id;
     // moodle inspired
@@ -12,7 +14,7 @@ public abstract class Item {
     private final String icon;
   //private Boolean active; //idea
 
-    @PersistenceCreator
+    @PersistenceConstructor
     public Item(String id, String title, String description, String icon) {
         this.id = id;
         this.title = title;
