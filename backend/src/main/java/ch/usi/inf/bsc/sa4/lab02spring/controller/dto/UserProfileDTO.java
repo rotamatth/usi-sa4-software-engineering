@@ -15,43 +15,5 @@ public class UserProfileDTO {
         this.totalAttempts = totalAttempts;
     }
 
-    public String getName() {
-        return Name;
-    }
-
-    public void setName(String Name) {
-        this.Name = Name;
-    }
-
-    public String getSurname() {
-        return Surname;
-    }
-
-    public void setSurname(String Surname) {
-        this.Surname = Surname;
-    }
-
-    public String getEmail() {
-        return Email;
-    }
-
-    public void setEmail(String Email) {
-        this.Email = Email;
-    }
-
-    public int getCompletedTopics() {
-        return completedTopics;
-    }
-
-    public void setCompletedTopics(int completedTopics) {
-        this.completedTopics = completedTopics;
-    }
-
-    public int getTotalAttempts() {
-        return totalAttempts;
-    }
-
-    public void setTotalAttempts(int totalAttempts) {
-        this.totalAttempts = totalAttempts;
-    }
+   //TODO: Implement getters and setters for use
 }
