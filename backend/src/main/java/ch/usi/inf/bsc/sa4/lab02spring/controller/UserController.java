@@ -76,6 +76,9 @@ public class UserController {
 
 
 
+  //TODO: Implement the (@GetMapping(@"/me/profile/stats)" endpoint and the methods to return the statistics of the current user
+  // @return type must be UserProfileDTO
+
 
   /**
    * Returns the list of existing users.
