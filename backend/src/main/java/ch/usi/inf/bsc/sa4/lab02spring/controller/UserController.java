@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ChangePasswordDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserProfileDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
@@ -34,6 +35,14 @@ public class UserController {
     this.userService = userService;
   }
 
+
+  /**
+   * Retrieves the current user's information based on the OAuth2 authentication token.
+   *
+   * @param token the OAuth2 authentication token containing user information.
+   * @return a list of UserDTOs representing the current user. If the user does not exist, a new user is created and returned.
+   *
+   */
   @GetMapping()
   public List<UserDTO> getMe(OAuth2AuthenticationToken token) {
     String userName = token.getPrincipal().getAttribute("given_name");
@@ -47,6 +56,26 @@ public class UserController {
     }
 
   }
+
+  /**
+   * Retrieves the profile of the current user with statistics based on the OAuth2 authentication token.
+   *
+   * @param token the OAuth2 authentication token containing user information.
+   * @return a ResponseEntity containing the UserProfileDTO if the user exists, otherwise a 404 NOT FOUND response.
+   *
+   */
+  @GetMapping("/me/profile")
+  public ResponseEntity<UserProfileDTO> getProfile(OAuth2AuthenticationToken token) {
+    String userEmail = token.getPrincipal().getAttribute("preferred_username");
+
+    return userService.getByEmail(userEmail)
+            .map(userService::getUserProfileWithStats) // get the user profile with stats
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
+  }
+
+
+
 
   /**
    * Returns the list of existing users.
