@@ -84,6 +84,10 @@ public class UserService {
    * @return the list of users whose name contains <code>partialName</code>.
    * @spec.requires <code>partialName != null</code>
    */
+  public List<User> searchUsers(String partialName) {
+    return userRepository.findByNameContaining(partialName);
+  }
+
 
   public boolean existsByEmail(String email) {
     return  this.userRepository.existsByEmail(email);
@@ -98,9 +102,7 @@ public class UserService {
     return this.userRepository.findByEmail(email);
   }
 
-  public List<User> searchUsers(String partialName) {
-    return userRepository.findByNameContaining(partialName);
-  }
+
 
     /**
      * Deletes a user by its id.
