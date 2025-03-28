@@ -6,8 +6,18 @@
       <h1>Requirements Engineering/Categories-Exercise</h1>
       <div class="progress-indicator">
         <div class="question-dots">
-          <div v-for="(question, index) in exercise.questions" :key="index" class="question-dot"
-            :class="{ 'current': currentQuestionIndex === index }" @click="navigateToQuestion(index)">
+          <div
+            v-for="(question, index) in exercise.questions"
+            :key="index"
+            class="question-dot"
+            :class="{
+              'completed': questionStatus[index] === 'completed',
+              'bookmarked': questionStatus[index] === 'bookmarked',
+              'not-attempted': questionStatus[index] === 'not-attempted',
+              'current': currentQuestionIndex === index
+            }"
+            @click="navigateToQuestion(index)"
+          >
             {{ index + 1 }}
           </div>
         </div>
@@ -16,22 +26,22 @@
 
     <!-- Main question area - 80% -->
     <div class="question-container">
+      <button @click="toggleBookmark" class="bookmark-btn">
+        <span v-if="isCurrentQuestionBookmarked">🔖</span>
+        <span v-else>☐</span>
+      </button>
       <div v-if="currentQuestion" class="question-content">
         <!-- Question text -->
         <h2>Question {{ currentQuestionIndex + 1 }}</h2>
         <p class="question-text">{{ currentQuestion.text }}</p>
 
-        <!-- Dynamic component based on question type -->
+        <!-- Dynamic component based on question type uncomment when other questiontype components ready-->
         <component
-          v-if="currentQuestion.type === 'multichoice'"
-          :is="'MultipleChoiceQuestion'"
+          :is="getQuestionComponent(currentQuestion.type)"
           :question="currentQuestion"
           :answer="userAnswers[currentQuestionIndex]"
           @update-answer="updateAnswer"
         />
-        <div v-else class="question-placeholder">
-          Component for {{ currentQuestion.type }} will be rendered here
-        </div>
       </div>
       <div v-else class="no-question">
         No questions available
@@ -39,18 +49,11 @@
 
       <!-- Navigation buttons -->
       <div class="question-navigation">
-        <button 
-          @click="previousQuestion" 
-          :disabled="currentQuestionIndex === 0"
-          class="nav-button"
-        >
+        <button @click="previousQuestion" :disabled="currentQuestionIndex === 0" class="nav-button">
           Previous
         </button>
-        <button 
-          @click="nextQuestion" 
-          :disabled="currentQuestionIndex === exercise.questions.length - 1"
-          class="nav-button"
-        >
+        <button @click="nextQuestion" :disabled="currentQuestionIndex === exercise.questions.length - 1"
+          class="nav-button">
           Next
         </button>
       </div>
@@ -77,21 +80,21 @@
           <div class="status-item">
             <div class="status-dot completed"></div>
             <span>Completed</span>
-            <span class="status-count">0/{{ exercise.questions.length }}</span>
+            <span class="status-count">{{ completedCount }}/{{ exercise.questions.length }}</span>
           </div>
           <div class="status-item">
             <div class="status-dot bookmarked"></div>
             <span>Bookmarked</span>
-            <span class="status-count">0/{{ exercise.questions.length }}</span>
+            <span class="status-count">{{ bookmarkedCount }}/{{ exercise.questions.length }}</span>
           </div>
           <div class="status-item">
             <div class="status-dot not-attempted"></div>
             <span>Not attempted</span>
-            <span class="status-count">{{ exercise.questions.length }}/{{ exercise.questions.length }}</span>
+            <span class="status-count">{{ notAttemptedCount }}/{{ exercise.questions.length }}</span>
           </div>
         </div>
 
-        <button class="submit-btn">
+        <button @click="submitExercise" class="submit-btn">
           Submit entire exercise
         </button>
       </div>
@@ -100,21 +103,32 @@
 </template>
 
 <script>
-// Import question component
-import MultipleChoiceQuestion from '../components/MultipleChoiceQuestion.vue';
+// Import question components 
+// TODO: Create these components in separate files
+import MultipleChoiceQuestion from '../components/MultipleChoiceQuestion.vue'; // To be created
+import TrueFalseQuestion from '../components/TrueFalseQuestion.vue'; // To be created
+import ShortAnswerQuestion from '../components/ShortAnswerQuestion.vue'; // To be created
 
 export default {
   name: 'AttemptExercisePage',
   components: {
-    MultipleChoiceQuestion
+    MultipleChoiceQuestion,
+    TrueFalseQuestion,
+    ShortAnswerQuestion
   },
   data() {
     return {
+      // This will come from API/store later
+      exerciseId: null,
       currentQuestionIndex: 0,
       userAnswers: [], // Will store user's answers for each question
+      attemptId: null, // Will be set when exercise is started
+
+      // Placeholder exercise data - will be replaced with data from API
       exercise: {
         id: 'exercise-123',
         title: 'Requirements Engineering/Categories-Exercise',
+        description: 'Practice categorizing requirements',
         questions: [
           {
             id: 'q1',
@@ -125,20 +139,85 @@ export default {
               'The system shall respond within 2 seconds',
               'The system shall store customer data',
               'The system shall have 99.9% uptime'
-            ]
+            ],
+            correctAnswer: [0, 2] // indices of correct options
           },
           {
             id: 'q2',
             type: 'truefalse',
             text: 'Non-functional requirements specify what the system should do, not how it should do it.',
+            correctAnswer: false
           },
           {
             id: 'q3',
             type: 'shortanswer',
             text: 'Name one technique used for requirements elicitation.',
+            correctAnswer: ['interview', 'survey', 'observation', 'workshop', 'brainstorming', 'prototyping']
+          },
+          {
+            id: 'q4',
+            type: 'multichoice',
+            text: 'Which of these are quality attributes in software architecture?',
+            options: [
+              'Reliability',
+              'Documentation',
+              'Usability',
+              'Performance'
+            ],
+            correctAnswer: [0, 2, 3]
+          },
+          {
+            id: 'q5',
+            type: 'truefalse',
+            text: 'Requirements should always be specific, measurable, achievable, relevant, and time-bound (SMART).',
+            correctAnswer: true
+          },
+          {
+            id: 'q6',
+            type: 'shortanswer',
+            text: 'What does NFR stand for in requirements engineering?',
+            correctAnswer: ['non-functional requirement', 'non functional requirement', 'non functional requirements']
+          },
+          {
+            id: 'q7',
+            type: 'multichoice',
+            text: 'Which of these are common requirement specification formats?',
+            options: [
+              'User stories',
+              'SQL queries',
+              'Use cases',
+              'Class diagrams'
+            ],
+            correctAnswer: [0, 2]
+          },
+          {
+            id: 'q8',
+            type: 'shortanswer',
+            text: 'What is the main purpose of a requirements traceability matrix?',
+            correctAnswer: ['track', 'tracing', 'trace', 'mapping', 'map']
+          },
+          {
+            id: 'q9',
+            type: 'multichoice',
+            text: 'Which are techniques for requirements validation?',
+            options: [
+              'Reviews',
+              'Unit testing',
+              'Prototyping',
+              'Inspections'
+            ],
+            correctAnswer: [0, 2, 3]
+          },
+          {
+            id: 'q10',
+            type: 'truefalse',
+            text: 'Requirements should be frozen after the initial requirements phase.',
+            correctAnswer: false
           }
         ]
       },
+
+      // Track status of each question: completed, bookmarked, not-attempted
       questionStatus: []
     };
   },
@@ -148,12 +227,40 @@ export default {
         return null;
       }
       return this.exercise.questions[this.currentQuestionIndex];
+    },
+    isCurrentQuestionBookmarked() {
+      return this.questionStatus[this.currentQuestionIndex] === 'bookmarked';
+    },
+    completedCount() {
+      return this.questionStatus.filter(status => status === 'completed').length;
+    },
+    bookmarkedCount() {
+      return this.questionStatus.filter(status => status === 'bookmarked').length;
+    },
+    notAttemptedCount() {
+      return this.questionStatus.filter(status => status === 'not-attempted').length;
+    },
+    completionPercentage() {
+      return Math.round((this.completedCount / this.exercise.questions.length) * 100);
+    },
+    progressCircumference() {
+      return 2 * Math.PI * 25; // 2πr where r=25
+    },
+    progressOffset() {
+      const progress = this.completedCount / this.exercise.questions.length;
+      return this.progressCircumference * (1 - progress);
     }
   },
   created() {
     // Initialize status for all questions as not-attempted
     this.initializeQuestionStatus();
-    
+
+    // Get the exercise ID from route params
+    this.exerciseId = this.$route?.params?.id || 'default-exercise';
+
+    // TODO: Fetch exercise data from API
+    this.fetchExerciseData();
+
     // Initialize empty answers for all questions
     this.initializeUserAnswers();
   },
@@ -175,18 +282,41 @@ export default {
         return null;
       });
     },
+    getQuestionComponent(type) {
+      switch (type) {
+        case 'multichoice':
+          return 'MultipleChoiceQuestion';
+        case 'truefalse':
+          return 'TrueFalseQuestion';
+        case 'shortanswer':
+          return 'ShortAnswerQuestion';
+        default:
+          console.error(`Unknown question type: ${type}`);
+          return null;
+      }
+    },
     updateAnswer(answer) {
       // Update the answer for current question
       this.userAnswers[this.currentQuestionIndex] = answer;
-      
+
       // Mark question as completed if it has an answer
-      if (
-        (answer instanceof Set && answer.size > 0) || 
-        (typeof answer === 'boolean') || 
-        (typeof answer === 'string' && answer.trim().length > 0)
-      ) {
+      if (this.hasValidAnswer(answer)) {
         this.questionStatus[this.currentQuestionIndex] = 'completed';
       }
+    },
+    hasValidAnswer(answer) {
+      if (answer === null || answer === undefined) return false;
+
+      // For multichoice (Set)
+      if (answer instanceof Set) return answer.size > 0;
+
+      // For truefalse (boolean)
+      if (typeof answer === 'boolean') return true;
+
+      // For shortanswer (string)
+      if (typeof answer === 'string') return answer.trim().length > 0;
+
+      return false;
     },
     nextQuestion() {
       if (this.currentQuestionIndex < this.exercise.questions.length - 1) {
@@ -202,6 +332,72 @@ export default {
       if (index >= 0 && index < this.exercise.questions.length) {
         this.currentQuestionIndex = index;
       }
+    },
+    toggleBookmark() {
+      const currentStatus = this.questionStatus[this.currentQuestionIndex];
+      if (currentStatus === 'bookmarked') {
+        // If already bookmarked, revert to previous status or not-attempted
+        this.questionStatus[this.currentQuestionIndex] =
+          this.hasValidAnswer(this.userAnswers[this.currentQuestionIndex])
+            ? 'completed'
+            : 'not-attempted';
+      } else {
+        // If not bookmarked, set to bookmarked
+        this.questionStatus[this.currentQuestionIndex] = 'bookmarked';
+      }
+    },
+    fetchExerciseData() {
+      // TODO: Replace with actual API call
+      // Example API call:
+      // this.$api.getExercise(this.exerciseId)
+      //   .then(response => {
+      //     this.exercise = response.data;
+      //     this.initializeQuestionStatus();
+      //     this.initializeUserAnswers();
+      //   })
+      //   .catch(error => {
+      //     console.error('Error fetching exercise:', error);
+      //   });
+
+      // For now we're using placeholder data already defined
+      console.log('Fetching exercise data for ID:', this.exerciseId);
+    },
+    submitExercise() {
+      // Prepare data for submission
+      const attempt = {
+        exerciseId: this.exercise.id,
+        answers: this.userAnswers.map((answer, index) => {
+          const question = this.exercise.questions[index];
+
+          // Format answer according to what backend expects
+          let formattedAnswer;
+          if (question.type === 'multichoice') {
+            formattedAnswer = Array.from(answer); // Convert Set to Array
+          } else {
+            formattedAnswer = answer;
+          }
+
+          return {
+            questionId: question.id,
+            type: question.type,
+            answer: formattedAnswer
+          };
+        })
+      };
+
+      // TODO: Submit to backend API
+      console.log('Submitting exercise attempt:', attempt);
+      // this.$api.submitAttempt(attempt)
+      //   .then(response => {
+      //     // Handle success, maybe navigate to results page
+      //     this.$router.push({ name: 'AttemptResult', params: { attemptId: response.data.id } });
+      //   })
+      //   .catch(error => {
+      //     console.error('Error submitting attempt:', error);
+      //   });
+
+      // For demonstration
+      alert('Exercise submitted!');
     }
   }
 };
@@ -442,4 +638,21 @@ export default {
   margin-bottom: 20px;
 }
 
+.question-dot.completed {
+  background-color: #a0e4a0;
+  border-color: #a0e4a0;
+  color: #006600;
+}
+
+.question-dot.bookmarked {
+  background-color: #ffe066;
+  border-color: #ffe066;
+  color: #806600;
+}
+
+.question-dot.not-attempted {
+  background-color: #ff9999;
+  border-color: #ff9999;
+  color: #990000;
+}
 </style>
