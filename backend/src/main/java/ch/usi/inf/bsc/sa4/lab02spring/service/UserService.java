@@ -1,10 +1,11 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Student;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Teacher;
-import ch.usi.inf.bsc.sa4.lab02spring.model.User;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserProfileDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import java.util.List;
 import java.util.Optional;
 
@@ -88,4 +89,70 @@ public class UserService {
     return userRepository.findByNameContaining(partialName);
   }
 
+
+  public boolean existsByEmail(String email) {
+    return  this.userRepository.existsByEmail(email);
+  }
+
+
+  public boolean existsByName(String name) {
+    return this.userRepository.existsByName(name);
+  }
+
+  public Optional<User> getByEmail(String email) {
+    return this.userRepository.findByEmail(email);
+  }
+
+
+
+    /**
+     * Deletes a user by its id.
+     *
+     * @param userId the id of the user to delete.
+     * @return true if the user has been deleted, false otherwise.
+     */
+
+    public boolean deleteUserById(String userId) {
+      if (userRepository.existsById(userId)) {
+        userRepository.deleteById(userId);
+        return true;
+      } else {
+        return false;
+      }
+    }
+
+
+
+
+
+    @Autowired
+   private TopicRepository topicRepository;
+    @Autowired
+    private AttemptRepository attemptRepository;
+  /**
+   * Returns the user profile of a user with its statistics.
+   *
+   * @param user the user to get the profile of.
+   * @return a DTO with the user profile and statistics.
+   */
+  public UserProfileDTO getUserProfileWithStats(User user) {
+      String userId = user.getId();
+
+      //get all the attempts of the user
+    List<Attempt> attempts = attemptRepository.findByUseridContaining(userId);
+    //get the total number of attempts
+    int TotalAttempts = attempts.size();
+    //compute completed topics
+    List<Topic> allTopics = topicRepository.findAll();
+    int completedTopics = 0;
+
+      //TODO: fetch check if all exercises are completed
+
+    //return  Object of UserProfileDTO
+    return new UserProfileDTO(
+            user.getName(),
+            user.getEmail(),
+            TotalAttempts,
+            completedTopics);
+  };
 }
