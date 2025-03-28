@@ -424,4 +424,22 @@ export default {
 .progress-indicator {
   margin-top: 15px;
 }
+
+
+.nav-button:hover:not(:disabled) {
+  background-color: #3a7bc8;
+}
+
+.no-question {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+.checklist-icon {
+  font-size: 30px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
 </style>
