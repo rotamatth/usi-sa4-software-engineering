@@ -1,9 +1,10 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.annotation.PersistenceCreator;
-
+@Schema(description = "Item ID")
 public abstract class Item {
 
     @Id

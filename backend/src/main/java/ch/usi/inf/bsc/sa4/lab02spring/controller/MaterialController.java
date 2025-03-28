@@ -2,6 +2,8 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 @RequestMapping("/materials")
+@Tag(name="Material Controller", description = "Everything that has to do with getting, creating and changing materials")
 public class MaterialController {
     private MaterialService materialService;
 
@@ -32,6 +35,10 @@ public class MaterialController {
      * @return if the material exists, a 200 OK with the material, a 404 NOT FOUND otherwise
      */
     @GetMapping("/{id}")
+    @Operation(
+            summary = "Returns the material with the given id",
+            description = "Returns the material with the given id. No DTO used."
+    )
     public ResponseEntity<Material> getMaterial(@PathVariable String id) {
         return ResponseEntity.of(materialService.getMaterial(id));
     }
@@ -41,6 +48,10 @@ public class MaterialController {
      * @return a list of all materials
      */
     @GetMapping
+    @Operation(
+            summary = "Returns all materials",
+            description = "Returns all materials. No DTO used."
+    )
     public List<Material> getAllMaterials() {
         return materialService.getAllMaterials();
     }
@@ -51,6 +62,10 @@ public class MaterialController {
      * @return the newly created material (not a DTO for now)
      */
     @PostMapping()
+    @Operation(
+            summary = "Creates a new material",
+            description = "Creates a new material."
+    )
     public Material createMaterial(@RequestBody CreateMaterialDTO createMaterialDTO) {
         return materialService.createMaterial(createMaterialDTO);
     }

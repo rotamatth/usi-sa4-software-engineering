@@ -5,6 +5,8 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +16,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/topics")
+@Tag(name="Topic Controller", description = "Everything that has to do with getting, creating and changing topics")
 public class TopicController {
     private TopicService topicService;
 
@@ -28,6 +31,10 @@ public class TopicController {
      * @return a list of existing topics.
      */
     @GetMapping
+    @Operation(
+            summary = "Returns the list of existing topics.",
+            description = "Returns the list of existing topics."
+    )
     public List<TopicDTO> getTopics() {
         var topics = this.topicService.getAllTopics();
         return topics.stream().map(TopicDTO::new).toList();
@@ -42,6 +49,10 @@ public class TopicController {
      * @spec.requires nothing
      */
     @PostMapping
+    @Operation(
+            summary = "Adds a new topic",
+            description = "Adds a new topic."
+    )
     public TopicDTO createTopic(@RequestBody CreateTopicDTO createTopicDTO) {
         return new TopicDTO(this.topicService.createTopic(createTopicDTO));
     }
@@ -53,6 +64,10 @@ public class TopicController {
      * @return a 200 OK if the topic exists, a 404 NOT FOUND otherwise.
      */
     @GetMapping("/{id}")
+    @Operation(
+            summary = "Returns the topic dto with the given id",
+            description = "Returns the topic dto with the given id."
+    )
     public ResponseEntity<TopicDTO> getTopic(@PathVariable String id) {
         return ResponseEntity.of(
                 this.topicService
@@ -69,6 +84,10 @@ public class TopicController {
      * @return a 200 OK if the item exists, a 404 NOT FOUND otherwise.
      */
     @GetMapping("/{topicId}/{itemIndex}")
+    @Operation(
+            summary = "Returns the item dto with the given id within a topic of the given id",
+            description = "Returns the item dto with the given id within a topic of the given id."
+    )
     public ResponseEntity<ItemDTO> getItemFromTopic(@PathVariable String topicId, @PathVariable int itemIndex) {
         return ResponseEntity.of(
                 this.topicService
@@ -86,6 +105,10 @@ public class TopicController {
      * @return a 200 OK with the newly created exercise DTO, if the topic exists. A 404 NOT FOUND otherwise.
      */
     @PostMapping("/{topicId}/createEmptyExercise")
+    @Operation(
+            summary = " TEST - Adds a new empty exercise to a topic",
+            description = "Adds a new empty exercise to a topic."
+    )
     public ResponseEntity<ExerciseDTO> createEmptyExercise(@PathVariable String topicId) {
         return ResponseEntity.of(
                 this.topicService
