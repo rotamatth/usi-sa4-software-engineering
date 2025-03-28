@@ -1,23 +1,17 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import org.springframework.data.annotation.PersistenceConstructor;
-import org.springframework.data.mongodb.core.mapping.Document;
 
-@Document(collection = "questions")
-public class TrueFalseQuestion extends Question {
-
-    private boolean correctAnswer;
+public class TrueFalseQuestion extends Question<Boolean> {
 
     @PersistenceConstructor
-    public TrueFalseQuestion(String id, String text, boolean correctAnswer) {
-        super(id, text);
-        this.correctAnswer = correctAnswer;
+    public TrueFalseQuestion(String id, String text, boolean correctAnswerValue) {
+        super(id, text, correctAnswerValue);
     }
 
-    public boolean isCorrectAnswer() {return correctAnswer;}
-    public void setCorrectAnswer(boolean correctAnswer) {this.correctAnswer = correctAnswer;}
-
     @Override
-    public boolean checkAnswer(Object studentAnswer) {return false;}
+    public boolean checkAnswer(Answer<Boolean> studentAnswer) {
+        return studentAnswer.value().equals(getCorrectAnswerValue());
+    }
 }
 

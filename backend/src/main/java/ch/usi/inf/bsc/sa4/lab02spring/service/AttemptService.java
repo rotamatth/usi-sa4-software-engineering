@@ -31,7 +31,7 @@ public class AttemptService {
      * @spec.requires <code>createUserDTO != null</code>
      */
     public Attempt createAttempt(CreateAttemptDTO createAttemptDTO) {
-        Attempt newAttempt = new Attempt(createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.content());
+        Attempt newAttempt = new Attempt(createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
         return this.attemptRepository.save(newAttempt);
     }
 
