@@ -44,6 +44,11 @@ const router = createRouter({
       name: 'exercises',
       component: () => import('../views/ExercisesPageView.vue'),
     },
+    {
+      path: '/currentExercise',
+      name: 'currentExercise',
+      component: () => import('../views/ExerciseView.vue'),
+    },
   ],
 })
 
