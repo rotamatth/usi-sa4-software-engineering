@@ -21,9 +21,16 @@
         <h2>Question {{ currentQuestionIndex + 1 }}</h2>
         <p class="question-text">{{ currentQuestion.text }}</p>
 
-        <!-- Placeholder for dynamic question component -->
-        <div class="question-placeholder">
-          Question content will be rendered here
+        <!-- Dynamic component based on question type -->
+        <component
+          v-if="currentQuestion.type === 'multichoice'"
+          :is="'MultipleChoiceQuestion'"
+          :question="currentQuestion"
+          :answer="userAnswers[currentQuestionIndex]"
+          @update-answer="updateAnswer"
+        />
+        <div v-else class="question-placeholder">
+          Component for {{ currentQuestion.type }} will be rendered here
         </div>
       </div>
       <div v-else class="no-question">
@@ -32,11 +39,18 @@
 
       <!-- Navigation buttons -->
       <div class="question-navigation">
-        <button @click="previousQuestion" :disabled="currentQuestionIndex === 0" class="nav-button">
+        <button 
+          @click="previousQuestion" 
+          :disabled="currentQuestionIndex === 0"
+          class="nav-button"
+        >
           Previous
         </button>
-        <button @click="nextQuestion" :disabled="currentQuestionIndex === exercise.questions.length - 1"
-          class="nav-button">
+        <button 
+          @click="nextQuestion" 
+          :disabled="currentQuestionIndex === exercise.questions.length - 1"
+          class="nav-button"
+        >
           Next
         </button>
       </div>
@@ -86,11 +100,18 @@
 </template>
 
 <script>
-  export default {
+// Import question component
+import MultipleChoiceQuestion from '../components/MultipleChoiceQuestion.vue';
+
+export default {
   name: 'AttemptExercisePage',
+  components: {
+    MultipleChoiceQuestion
+  },
   data() {
     return {
       currentQuestionIndex: 0,
+      userAnswers: [], // Will store user's answers for each question
       exercise: {
         id: 'exercise-123',
         title: 'Requirements Engineering/Categories-Exercise',
@@ -132,11 +153,40 @@
   created() {
     // Initialize status for all questions as not-attempted
     this.initializeQuestionStatus();
+    
+    // Initialize empty answers for all questions
+    this.initializeUserAnswers();
   },
   methods: {
     initializeQuestionStatus() {
       // Set initial status for all questions as 'not-attempted'
       this.questionStatus = this.exercise.questions.map(() => 'not-attempted');
+    },
+    initializeUserAnswers() {
+      // Initialize empty answers for each question based on type
+      this.userAnswers = this.exercise.questions.map(question => {
+        if (question.type === 'multichoice') {
+          return new Set(); // for storing selected indices
+        } else if (question.type === 'truefalse') {
+          return null; // true, false, or null (not answered)
+        } else if (question.type === 'shortanswer') {
+          return ''; // empty string for short answer
+        }
+        return null;
+      });
+    },
+    updateAnswer(answer) {
+      // Update the answer for current question
+      this.userAnswers[this.currentQuestionIndex] = answer;
+      
+      // Mark question as completed if it has an answer
+      if (
+        (answer instanceof Set && answer.size > 0) || 
+        (typeof answer === 'boolean') || 
+        (typeof answer === 'string' && answer.trim().length > 0)
+      ) {
+        this.questionStatus[this.currentQuestionIndex] = 'completed';
+      }
     },
     nextQuestion() {
       if (this.currentQuestionIndex < this.exercise.questions.length - 1) {
