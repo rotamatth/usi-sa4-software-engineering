@@ -310,7 +310,7 @@ export default {
 
 <style scoped>
 .dashboard-container {
-  max-width: 1200px;
+  max-width: 1000px;
   margin: 0 auto;
   padding: 24px;
   font-family: 'Helvetica Neue', sans-serif;
