@@ -132,8 +132,7 @@ public class TopicController {
     @GetMapping("/{topicId}/exercises")
     @Operation(
             summary = "List of all exercises of a specified topic",
-            description = "Returns a list of all exercises as DTOs of a specified topic.",
-            tags = "tests"
+            description = "Returns a list of all exercises as DTOs of a specified topic."
     )
     public List<ExerciseDTO> getExercisesFromTopic(@PathVariable String topicId) {
         return this.topicService.getAllExercises(topicId);
