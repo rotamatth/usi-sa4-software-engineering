@@ -46,12 +46,18 @@ public class ExerciseService {
         return newExercise;
     }
 
-    public TrueFalseQuestion createTrueFalseQuestion(CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
+    public Exercise createTrueFalseQuestion(String eid, CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
         String id = createTrueFalseQuestionDTO.id();
         String text = createTrueFalseQuestionDTO.text();
         boolean correctAnswerValue = createTrueFalseQuestionDTO.correctAnswerValue();
         QuestionType questionType = createTrueFalseQuestionDTO.questionType();
         TrueFalseQuestion newQuestion = new TrueFalseQuestion(id, text, correctAnswerValue, questionType);
-        return this.questionRepository.save(newQuestion);
+        Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
+
+        Exercise exercise = exerciseOpt.get();
+
+        exercise.getQuestions().add(newQuestion);
+
+        return this.exerciseRepository.save(exercise);
     }
 }
