@@ -1,7 +1,14 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Question;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.QuestionRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -11,6 +18,7 @@ import java.util.Optional;
 public class ExerciseService {
 
     private ExerciseRepository exerciseRepository;
+    private QuestionRepository questionRepository;
 
     @Autowired
     public ExerciseService(ExerciseRepository exerciseRepository) {
@@ -36,5 +44,14 @@ public class ExerciseService {
         Exercise newExercise = new Exercise();
         newExercise = exerciseRepository.save(newExercise);
         return newExercise;
+    }
+
+    public TrueFalseQuestion createTrueFalseQuestion(CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
+        String id = createTrueFalseQuestionDTO.id();
+        String text = createTrueFalseQuestionDTO.text();
+        boolean correctAnswerValue = createTrueFalseQuestionDTO.correctAnswerValue();
+        QuestionType questionType = createTrueFalseQuestionDTO.questionType();
+        TrueFalseQuestion newQuestion = new TrueFalseQuestion(id, text, correctAnswerValue, questionType);
+        return this.questionRepository.save(newQuestion);
     }
 }
