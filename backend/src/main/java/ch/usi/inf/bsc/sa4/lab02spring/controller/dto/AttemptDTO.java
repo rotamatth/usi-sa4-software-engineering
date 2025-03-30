@@ -7,21 +7,11 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Question;
 
 import java.util.List;
 
-public class AttemptDTO {
-    private String attemptid;
-    private String userid;
-    private String exerciseid;
-    private List<Answer> answers;
-    private String status; // e.g. "in-progress", "solved", "failed"
-    private String feedback;
+public record AttemptDTO(String Attemptid, String userid, String exerciseid, List<Answer> answers, String status, String feedback) {
 
     public AttemptDTO(Attempt attempt) {
-        this.attemptid = attempt.getAttemptid();
-        this.userid = attempt.getUserid();
-        this.exerciseid = attempt.getExerciseid();
-        this.answers = attempt.getAnswers();
-        this.status = attempt.getStatus();
-        this.feedback = attempt.getFeedback();
+        this(attempt.getAttemptid(), attempt.getUserid(), attempt.getExerciseid(), attempt.getAnswers(), attempt.getStatus(), attempt.getFeedback());
     }
 
 }
+
