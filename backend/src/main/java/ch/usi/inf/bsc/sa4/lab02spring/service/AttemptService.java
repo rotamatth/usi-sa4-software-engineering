@@ -20,31 +20,38 @@ import org.springframework.stereotype.Service;
 public class AttemptService {
     private final AttemptRepository attemptRepository;
     private final ExerciseRepository exerciseRepository;
+    private final UserService userService;
 
     @Autowired
-    public AttemptService(AttemptRepository attemptRepository, ExerciseRepository exerciseRepository) {
+    public AttemptService(AttemptRepository attemptRepository, ExerciseRepository exerciseRepository, UserService userService) {
         this.attemptRepository = attemptRepository;
         this.exerciseRepository = exerciseRepository;
+        this.userService = userService;
     }
 
     /**
-     * Creates a new attempt and persists it in the DB.
+     * If createAttemptDTO data is valid, creates a new attempt and persists it in the DB.
      *
      * @param createAttemptDTO the data to create a new user.
-     * @return the newly created user.
+     * @return optional with the newly created attempt if data was valid, empty optional otherwise.
      * @spec.requires <code>createUserDTO != null</code>
      */
-    public Attempt createAttempt(CreateAttemptDTO createAttemptDTO) {
+    public Optional<Attempt> createAttempt(CreateAttemptDTO createAttemptDTO) {
         Optional<Exercise> exerciseOpt = exerciseRepository.findById(createAttemptDTO.exerciseid());
-        if (exerciseOpt.isEmpty()) {
-            throw new IllegalArgumentException("Exercise not found");
-        }
-        Exercise exercise = exerciseOpt.get();
-        Attempt newAttempt = new Attempt(createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
+        Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
 
-        Boolean isCorrect = exercise.checkAttempt(newAttempt);
-        newAttempt.setStatus(isCorrect ? "solved" : "failed");
-        return this.attemptRepository.save(newAttempt);
+        if (exerciseOpt.isPresent() && userOpt.isPresent()) {
+            Attempt newAttempt = new Attempt(
+                    createAttemptDTO.userid(),
+                    createAttemptDTO.exerciseid(),
+                    createAttemptDTO.answers()
+            );
+            return Optional.of(
+                    this.attemptRepository.save(newAttempt)
+            );
+        } else {
+            return Optional.empty();
+        }
     }
 
     /**
