@@ -43,7 +43,6 @@ public class AttemptService {
         Attempt newAttempt = new Attempt(createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
 
         Boolean isCorrect = exercise.checkAttempt(newAttempt);
-        newAttempt.setStatus(isCorrect ? "solved" : "failed");
         return this.attemptRepository.save(newAttempt);
     }
 
