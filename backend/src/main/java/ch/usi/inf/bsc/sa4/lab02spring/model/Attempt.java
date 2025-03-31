@@ -14,17 +14,15 @@ public class Attempt {
     private String userid;
     private String exerciseid;
     private List<Answer> answers;
-    private String status; // e.g. "in-progress", "solved", "failed"
     private String feedback;
 
     //Search an attempt
     @PersistenceConstructor
-    public Attempt(String attemptid, String userid, String exerciseid, List<Answer> answers, String status, String feedback) {
+    public Attempt(String attemptid, String userid, String exerciseid, List<Answer> answers, String feedback) {
         this.attemptid = attemptid;
         this.userid = userid;
         this.exerciseid = exerciseid;
         this.answers = answers;
-        this.status = status;
         this.feedback = feedback;
     }
 
@@ -33,7 +31,6 @@ public class Attempt {
         this.userid = userid;
         this.exerciseid = exerciseid;
         this.answers = answers;
-        this.status = "in-progress";
         this.feedback = "";
     }
     public String getAttemptid() {
@@ -46,15 +43,8 @@ public class Attempt {
         return exerciseid;
     }
     public List<Answer> getAnswers() { return answers; }
-    public String getStatus() {
-        return status;
-    }
     public String getFeedback() {
         return feedback;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
     }
 
     /**
