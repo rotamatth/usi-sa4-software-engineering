@@ -12,6 +12,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.swing.text.html.Option;
 import java.util.Optional;
 
 @Service
@@ -46,18 +47,25 @@ public class ExerciseService {
         return newExercise;
     }
 
-    public Exercise createTrueFalseQuestion(String eid, CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
-        String id = createTrueFalseQuestionDTO.id();
-        String text = createTrueFalseQuestionDTO.text();
-        boolean correctAnswerValue = createTrueFalseQuestionDTO.correctAnswerValue();
-        QuestionType questionType = createTrueFalseQuestionDTO.questionType();
-        TrueFalseQuestion newQuestion = new TrueFalseQuestion(id, text, correctAnswerValue, questionType);
+    public Optional<Exercise> addTrueFalseQuestion(String eid, CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
         Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
-        Exercise exercise = exerciseOpt.get();
+        if (exerciseOpt.isPresent()) {
+            Exercise exercise = exerciseOpt.get();
 
-        exercise.getQuestions().add(newQuestion);
+            String id = createTrueFalseQuestionDTO.id();
+            String text = createTrueFalseQuestionDTO.text();
+            boolean correctAnswerValue = createTrueFalseQuestionDTO.correctAnswerValue();
+            QuestionType questionType = createTrueFalseQuestionDTO.questionType();
+            TrueFalseQuestion newQuestion = new TrueFalseQuestion(id, text, correctAnswerValue, questionType);
 
-        return this.exerciseRepository.save(exercise);
+
+            exercise.getQuestions().add(newQuestion);
+            return Optional.of( this.exerciseRepository.save(exercise));
+        }
+        else {
+            return Optional.empty();
+        }
+
     }
 }

@@ -34,8 +34,8 @@ public class ExerciseController {
      * Adds a new TF Question.
      */
 
-    @PostMapping("/{id}/createTrueFalseQuestion")
-    public ExerciseDTO createTrueFalseQuestion(@PathVariable String eid, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
-        return new ExerciseDTO(exerciseService.createTrueFalseQuestion(eid, createTrueFalseQuestionDTO));
+    @PostMapping("/{id}/addTrueFalseQuestion")
+    public ResponseEntity<Exercise> createTrueFalseQuestion(@PathVariable String eid, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
+        return ResponseEntity.of(exerciseService.addTrueFalseQuestion(eid, createTrueFalseQuestionDTO));
     }
 }
