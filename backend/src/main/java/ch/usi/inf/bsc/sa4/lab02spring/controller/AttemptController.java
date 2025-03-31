@@ -8,6 +8,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import java.util.List;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/attempts")
+@Tag(name="Attempt Controller", description = "Everything that has to do with getting, creating and changing attempts")
 public class AttemptController {
     private AttemptService attemptService;
     @Autowired
@@ -37,18 +41,30 @@ public class AttemptController {
      * @return a 200 OK if the attempt exists, a 404 NOT FOUND otherwise.
      */
     @GetMapping("/{attemptid}")
+    @Operation(
+            summary = "Returns the attempt dto with the given id",
+            description = "Returns the attempt dto with the given id."
+    )
     public ResponseEntity<AttemptDTO> getAttempt(@PathVariable String attemptid) {
         return ResponseEntity.of(this.attemptService.getByAttemptId(attemptid).map(AttemptDTO::new));
 
     }
 
     @GetMapping("/myattempts/{userid}")
+    @Operation(
+            summary = "Returns the attempts of user of userid",
+            description = "Returns the attempts of user of userid."
+    )
     public List<AttemptDTO> getAttempts(@PathVariable String userid) {
         var attempts = this.attemptService.getByUserId(userid);
         return attempts.stream().map(AttemptDTO::new).toList();
     }
 
     @GetMapping("/stuattempts")
+    @Operation(
+            summary = "gets all attempts i guess",
+            description = "gets all attempts i guess"
+    )
     public List<AttemptDTO> getStuAttempts() {
         var attempts = this.attemptService.getAllAttempts();
         return attempts.stream().map(AttemptDTO::new).toList();
@@ -63,6 +79,10 @@ public class AttemptController {
      * @spec.requires nothing
      */
     @PostMapping
+    @Operation(
+            summary = "Adds a new attempt",
+            description = "Adds a new attempt."
+    )
     public AttemptDTO createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
         return new AttemptDTO(attemptService.createAttempt(createAttemptDTO));
     }
