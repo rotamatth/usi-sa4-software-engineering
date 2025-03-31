@@ -6,4 +6,3 @@ import java.util.List;
 
 public record CreateAttemptDTO(String userid, String exerciseid, List<Answer> answers) {
 }
-

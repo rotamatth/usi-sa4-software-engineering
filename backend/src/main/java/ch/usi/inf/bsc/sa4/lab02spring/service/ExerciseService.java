@@ -1,16 +1,25 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Question;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.QuestionRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.swing.text.html.Option;
 import java.util.Optional;
 
 @Service
 public class ExerciseService {
 
     private ExerciseRepository exerciseRepository;
+    private QuestionRepository questionRepository;
 
     @Autowired
     public ExerciseService(ExerciseRepository exerciseRepository) {
@@ -36,5 +45,27 @@ public class ExerciseService {
         Exercise newExercise = new Exercise();
         newExercise = exerciseRepository.save(newExercise);
         return newExercise;
+    }
+
+    public Optional<Exercise> addTrueFalseQuestion(String eid, CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
+        Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
+
+        if (exerciseOpt.isPresent()) {
+            Exercise exercise = exerciseOpt.get();
+
+            String id = createTrueFalseQuestionDTO.id();
+            String text = createTrueFalseQuestionDTO.text();
+            boolean correctAnswerValue = createTrueFalseQuestionDTO.correctAnswerValue();
+            QuestionType questionType = createTrueFalseQuestionDTO.questionType();
+            TrueFalseQuestion newQuestion = new TrueFalseQuestion(id, text, correctAnswerValue, questionType);
+
+
+            exercise.getQuestions().add(newQuestion);
+            return Optional.of( this.exerciseRepository.save(exercise));
+        }
+        else {
+            return Optional.empty();
+        }
+
     }
 }

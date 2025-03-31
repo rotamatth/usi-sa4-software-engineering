@@ -53,6 +53,10 @@ public class Attempt {
         return feedback;
     }
 
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     /**
      * @return the number of answers in the attempt
      */

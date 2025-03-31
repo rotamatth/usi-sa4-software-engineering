@@ -74,7 +74,7 @@ public class AttemptController {
      * Adds a new attempt.
      *
      * @param createAttemptDTO the information needed to create a attempt.
-     * @return a 200 OK with the newly created user DTO.
+     * @return a 200 OK with the newly created attempt DTO.
      * @spec.modifies the list of attempts in the system.
      * @spec.requires nothing
      */
