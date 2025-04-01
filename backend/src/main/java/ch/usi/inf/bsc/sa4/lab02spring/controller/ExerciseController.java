@@ -43,7 +43,7 @@ public class ExerciseController {
      */
 
     @PostMapping("/{id}/addTrueFalseQuestion")
-    public ResponseEntity<Exercise> createTrueFalseQuestion(@PathVariable String eid, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
-        return ResponseEntity.of(exerciseService.addTrueFalseQuestion(eid, createTrueFalseQuestionDTO));
+    public ResponseEntity<Exercise> createTrueFalseQuestion(@PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
+        return ResponseEntity.of(exerciseService.addTrueFalseQuestion(id, createTrueFalseQuestionDTO));
     }
 }
