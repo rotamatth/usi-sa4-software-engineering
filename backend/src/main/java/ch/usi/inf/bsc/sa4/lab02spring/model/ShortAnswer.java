@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -18,6 +19,6 @@ public record ShortAnswer(Set<String> value, String originalText) implements Ans
     }
 
     public AnswerDTO getAnswerDTO() {
-        return new AnswerDTO(originalText, 2);
+        return new AnswerDTO(originalText, QuestionType.SHORT_ANSWER);
     }
 }

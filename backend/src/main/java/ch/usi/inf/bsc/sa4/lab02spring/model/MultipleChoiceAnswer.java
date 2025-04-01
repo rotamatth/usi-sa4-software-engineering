@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -14,6 +15,6 @@ public record MultipleChoiceAnswer(Set<Integer> value) implements Answer<Set<Int
     }
 
     public AnswerDTO getAnswerDTO() {
-        return new AnswerDTO(new ArrayList<>(this.value), 3);
+        return new AnswerDTO(new ArrayList<>(this.value), QuestionType.MULTIPLE_CHOICE);
     }
 }
