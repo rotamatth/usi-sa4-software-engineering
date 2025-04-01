@@ -55,6 +55,11 @@ const router = createRouter({
       name: 'currentExercise',
       component: () => import('../views/ExerciseView.vue'),
     },
+    {
+      path: '/MultiChoiceExercise',
+      name: 'MultiChoiceExercise',
+      component: () => import('../views/MultiChoiceComponent.vue'),
+    }
   ],
 })
 
