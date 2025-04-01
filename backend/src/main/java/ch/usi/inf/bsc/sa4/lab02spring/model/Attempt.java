@@ -1,10 +1,11 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
-import ch.usi.inf.bsc.sa4.lab02spring.utils.PasswordHashingUtils;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
-import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Document(collection = "attempts")
@@ -27,10 +28,13 @@ public class Attempt {
     }
 
     //Create a new attempt
-    public Attempt(String userid, String exerciseid, List<Answer> answers) {
+    public Attempt(String userid, String exerciseid, List<AnswerDTO> answers) {
         this.userid = userid;
         this.exerciseid = exerciseid;
-        this.answers = answers;
+        this.answers = new ArrayList<>();
+        for (AnswerDTO answerDTO : answers) {
+            this.answers.add(AnswerFactory.createAnswer(answerDTO));
+        }
         this.feedback = "";
     }
     public String getAttemptid() {
@@ -54,4 +58,10 @@ public class Attempt {
         return answers.size();
     }
 
+    /**
+     * @return the answers in the attempt as a list of AnswerDTOs
+     */
+    public List<AnswerDTO> getAnswersDTOs() {
+        return answers.stream().map(Answer::getAnswerDTO).toList();
+    }
 }
