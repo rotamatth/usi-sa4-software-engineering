@@ -1,10 +1,12 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
-public record AnswerDTO<T>(T frontendValue, Integer answerType) {
+import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 
-    public AnswerDTO(T frontendValue, Integer answerType) {
+public record AnswerDTO<T>(T frontendValue, QuestionType questionType) {
+
+    public AnswerDTO(T frontendValue, QuestionType questionType) {
         this.frontendValue = frontendValue;
-        this.answerType = answerType; // 1 for TrueFalse, 2 for ShortAnswer, 3 for MultipleChoice
+        this.questionType = questionType;
     }
 
 }

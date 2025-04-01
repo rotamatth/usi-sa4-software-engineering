@@ -1,5 +1,5 @@
 package ch.usi.inf.bsc.sa4.lab02spring.utils;
 
 public enum QuestionType {
-    MultipleChoice, ShortAnswer, TrueFalse
+    MULTIPLE_CHOICE, SHORT_ANSWER, TRUE_FALSE
 }
