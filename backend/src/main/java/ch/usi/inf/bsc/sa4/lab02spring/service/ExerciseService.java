@@ -92,7 +92,7 @@ public class ExerciseService {
     }
 
     /**
-     * Swaps two questions in the exercise with the given id and persists the change in the DB. If the exercise does not exist or indexes are not valid, nothing happens.
+     * Swaps two questions in the exercise with the given id and persists the change in the DB. If the exercise does not exist, indexes are not valid or exercise is not a draft, nothing happens.
      *
      * @param id the id of the exercise to swap questions for.
      * @param first the index of the first question to swap.
@@ -105,7 +105,7 @@ public class ExerciseService {
 
         if (exerciseOpt.isPresent()) {
             Exercise exercise = exerciseOpt.get();
-            if (exercise.isValidQuestionIndex(first) && exercise.isValidQuestionIndex(second)) {
+            if (exercise.isValidQuestionIndex(first) && exercise.isValidQuestionIndex(second) && exercise.isDraft()) {
                 exercise.swapQuestions(first, second);
                 return Optional.of(this.exerciseRepository.save(exercise));
             } else {
