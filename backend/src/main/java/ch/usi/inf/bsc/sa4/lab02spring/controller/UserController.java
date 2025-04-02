@@ -3,12 +3,9 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ChangePasswordDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserProfileDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Stats;
-import ch.usi.inf.bsc.sa4.lab02spring.model.User;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
-import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -59,7 +56,7 @@ public class UserController {
     if(this.userService.existsByEmail(userEmail) && this.userService.existsByName(userName)){
       return this.userService.getByEmail(userEmail).stream().map(UserDTO::new).toList();
     } else {
-      CreateUserDTO createUserDTO = new CreateUserDTO(userName, userEmail, "password", STUDENT, new Stats());
+      CreateUserDTO createUserDTO = new CreateUserDTO(userName, userEmail, "password", STUDENT, new Statistics(0,0,0));
       return List.of(new UserDTO(this.userService.createUser(createUserDTO)));
     }
 
@@ -93,7 +90,7 @@ public class UserController {
             description = "Retrieves the profile of the user with statistics based on the provided user ID."
     )
 
-    public ResponseEntity<Stats> getUserStats(OAuth2AuthenticationToken token) {
+    public ResponseEntity<Statistics> getUserStats(OAuth2AuthenticationToken token) {
       String userEmail = token.getPrincipal().getAttribute("preferred_username");
       return ResponseEntity.of(userService.getUserStats(userEmail));
 

@@ -41,6 +41,9 @@ public class ExerciseController {
     /**
      * Adds a new true/false uestion.
      */
+
+    // Random comment to trigger a change
+
     @PostMapping("/{id}/addTrueFalseQuestion")
     public ResponseEntity<Exercise> createTrueFalseQuestion(@PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
         return ResponseEntity.of(exerciseService.addTrueFalseQuestion(id, createTrueFalseQuestionDTO));
