@@ -16,7 +16,7 @@ public class Attempt {
     private String exerciseid;
     private List<Answer> answers;
     private String feedback;
-    private boolean status;
+    private boolean successful;
 
 
     //Search an attempt
@@ -52,8 +52,8 @@ public class Attempt {
     public String getFeedback() {
         return feedback;
     }
-    public boolean getStatus() {return status;}
-    public void setStatus(boolean status) {this.status = status;}
+    public boolean getSuccessful() {return successful;}
+    public void setSuccessful(boolean successful) {this.successful = successful;}
     /**
      * @return the number of answers in the attempt
      */

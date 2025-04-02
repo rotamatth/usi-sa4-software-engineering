@@ -38,7 +38,7 @@ public class ExerciseService {
         List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userid);
         if (exerciseOpt.isPresent() && !attemptlst.isEmpty()) {
             for (Attempt attempt : attemptlst) {
-                if (attempt.getStatus()) {
+                if (attempt.getSuccessful()) {
                     return exerciseOpt;
                 }
             }

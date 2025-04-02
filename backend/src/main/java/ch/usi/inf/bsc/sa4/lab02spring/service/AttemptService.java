@@ -50,7 +50,7 @@ public class AttemptService {
                         createAttemptDTO.answers()
                 );
                 boolean status = exercise.checkAttempt(newAttempt);
-                newAttempt.setStatus(status);
+                newAttempt.setSuccessful(status);
                 if (exercise.isValidAttempt(newAttempt)) {
                     return Optional.of(
                             this.attemptRepository.save(newAttempt)
