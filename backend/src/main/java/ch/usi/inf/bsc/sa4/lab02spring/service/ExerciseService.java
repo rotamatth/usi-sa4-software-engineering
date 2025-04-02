@@ -4,7 +4,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -45,7 +44,7 @@ public class ExerciseService {
     public Optional<Exercise> addTrueFalseQuestion(String eid, CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
         Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
-        if (exerciseOpt.isPresent()) {
+        if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
             Exercise exercise = exerciseOpt.get();
 
             String text = createTrueFalseQuestionDTO.text();
@@ -64,7 +63,7 @@ public class ExerciseService {
     public Optional<Exercise> addShortAnswerQuestion(String eid, CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
         Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
-        if (exerciseOpt.isPresent()) {
+        if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
             Exercise exercise = exerciseOpt.get();
 
             String text = createShortAnswerQuestionDTO.text();
@@ -92,9 +91,9 @@ public class ExerciseService {
     public Optional<Exercise> swapQuestions(String id, Integer first, Integer second) {
         Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
 
-        if (exerciseOpt.isPresent()) {
+        if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
             Exercise exercise = exerciseOpt.get();
-            if (exercise.isValidQuestionIndex(first) && exercise.isValidQuestionIndex(second) && exercise.isDraft()) {
+            if (exercise.isValidQuestionIndex(first) && exercise.isValidQuestionIndex(second)) {
                 exercise.swapQuestions(first, second);
                 return Optional.of(this.exerciseRepository.save(exercise));
             } else {
@@ -115,7 +114,7 @@ public class ExerciseService {
     public Optional<Exercise> closeDraftMode(String eid) {
         Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
-        if (exerciseOpt.isPresent()) {
+        if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
             Exercise exercise = exerciseOpt.get();
             exercise.closeDraftMode();
             return Optional.of(this.exerciseRepository.save(exercise));
