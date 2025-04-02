@@ -11,7 +11,7 @@
         Sign in with SWITCH Edu-ID
       </button>
 
-      <p class="powered">Powered by SWITCH</p>
+      <p class="powered">Powered by Switch edu-ID </p>
 
       <hr class="divider" />
 
