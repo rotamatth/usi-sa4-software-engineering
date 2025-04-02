@@ -68,4 +68,23 @@ public class ExerciseService {
         }
 
     }
+
+    /**
+     * Closes the draft mode of the exercise with the given id and persists the change in the DB. If the exercise does not exist, nothing happens.
+     *
+     * @param eid the id of the exercise to close the draft mode for.
+     * @return an optional containing the modified exercise if it exists, an empty optional otherwise.
+     * @spec.modifies the exercise with the given id in the system
+     */
+    public Optional<Exercise> closeDraftMode(String eid) {
+        Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
+
+        if (exerciseOpt.isPresent()) {
+            Exercise exercise = exerciseOpt.get();
+            exercise.closeDraftMode();
+            return Optional.of(this.exerciseRepository.save(exercise));
+        } else {
+            return Optional.empty();
+        }
+    }
 }

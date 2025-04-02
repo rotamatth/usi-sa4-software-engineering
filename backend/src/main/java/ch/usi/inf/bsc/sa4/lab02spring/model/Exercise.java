@@ -11,11 +11,13 @@ import java.util.List;
 public class Exercise extends Item {
 
     private List<Question> questions;
+    private boolean draft;
 
     @PersistenceConstructor
-    public Exercise(String id, String title, String description, String icon, List<Question> questions) {
+    public Exercise(String id, String title, String description, String icon, List<Question> questions, boolean draft) {
         super(id, title, description, icon);
         this.questions = questions;
+        this.draft = draft;
     }
 
     /**
@@ -28,6 +30,7 @@ public class Exercise extends Item {
     public Exercise(String title, String description, String icon, List<Question> questions) {
         super(title, description, icon);
         this.questions = questions;
+        this.draft = true;
     }
 
     /**
@@ -36,6 +39,7 @@ public class Exercise extends Item {
     public Exercise() {
         super("New exercise", "", "");
         this.questions = new ArrayList<>();
+        this.draft = true;
     }
 
     public List<Question> getQuestions() {
@@ -67,5 +71,21 @@ public class Exercise extends Item {
      */
     public int numOfQuestions() {
         return questions.size();
+    }
+
+    /**
+     * @return whether the exercise is a draft
+     */
+    public boolean isDraft() {
+        return draft;
+    }
+
+    /**
+     * Finalizes the exercise, i.e. makes it not a draft so it cannot be modified anymore
+     *
+     * @spec.modifies this
+     */
+    public void closeDraftMode() {
+        this.draft = false;
     }
 }
