@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SwapQuestionsDTO;
@@ -46,12 +47,21 @@ public class ExerciseController {
     }
 
     /**
-     * Adds a new TF Question.
+     * Adds a new ShortAnswer Question.
      */
     @PostMapping("/{id}/addShortAnswerQuestion")
     public ResponseEntity<Exercise> createShortAnswerQuestion(@PathVariable String id, @RequestBody CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
         return ResponseEntity.of(exerciseService.addShortAnswerQuestion(id, createShortAnswerQuestionDTO));
     }
+
+    /**
+     * Adds a new ShortAnswer Question.
+     */
+    @PostMapping("/{id}/addMultipleChoiceQuestion")
+    public ResponseEntity<Exercise> createMultipleChoiceQuestion(@PathVariable String id, @RequestBody CreateMultipleChoiceQuestionDTO createMultipleChoiceQuestionDTO) {
+        return ResponseEntity.of(exerciseService.addMultipleChoiceQuestion(id, createMultipleChoiceQuestionDTO));
+    }
+
 
     /**
      * Disables the draft mode of an exercise so it cannot be changed anymore.
