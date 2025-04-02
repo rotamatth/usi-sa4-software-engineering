@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SwapQuestionsDTO;
@@ -38,7 +39,7 @@ public class ExerciseController {
     }
 
     /**
-     * Adds a new TF Question.
+     * Adds a new true/false question.
      */
     @PostMapping("/{id}/addTrueFalseQuestion")
     public ResponseEntity<Exercise> createTrueFalseQuestion(@PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
@@ -46,11 +47,19 @@ public class ExerciseController {
     }
 
     /**
-     * Adds a new TF Question.
+     * Adds a new short answer question.
      */
     @PostMapping("/{id}/addShortAnswerQuestion")
     public ResponseEntity<Exercise> createShortAnswerQuestion(@PathVariable String id, @RequestBody CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
         return ResponseEntity.of(exerciseService.addShortAnswerQuestion(id, createShortAnswerQuestionDTO));
+    }
+
+    /**
+     * Adds a new multiple choice question.
+     */
+    @PostMapping("/{id}/addMultipleChoiceQuestion")
+    public ResponseEntity<Exercise> createMultipleChoiceQuestion(@PathVariable String id, @RequestBody CreateMultipleChoiceQuestionDTO createMultipleChoiceQuestionDTO) {
+        return ResponseEntity.of(exerciseService.addMultipleChoiceQuestion(id, createMultipleChoiceQuestionDTO));
     }
 
     /**

@@ -8,7 +8,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -63,6 +62,14 @@ public class ExerciseService {
 
     }
 
+    /**
+     * Adds a short answer question to the exercise with the given id and persists the change in the DB. If the exercise does not exist, exercise is not a draft, nothing happens.
+     *
+     * @param eid the id of the exercise to add the question to.
+     * @param createShortAnswerQuestionDTO the DTO containing the data for the new question.
+     * @return an optional containing the modified exercise if the question has been added, an empty optional otherwise.
+     * @spec.modifies the exercise with the given id in the system
+     */
     public Optional<Exercise> addShortAnswerQuestion(String eid, CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
         Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
@@ -70,7 +77,7 @@ public class ExerciseService {
             Exercise exercise = exerciseOpt.get();
 
             String text = createShortAnswerQuestionDTO.text();
-            Set<String> correctAnswerValue = createShortAnswerQuestionDTO.correctAnswerValue();
+            Set<String> correctAnswerValue = createShortAnswerQuestionDTO.requiredKeywords();
             ShortQuestion newQuestion = new ShortQuestion(text, correctAnswerValue);
 
             exercise.getQuestions().add(newQuestion);
@@ -98,9 +105,14 @@ public class ExerciseService {
 
             String text = createMultipleChoiceQuestionDTO.text();
             List<String> options = createMultipleChoiceQuestionDTO.options();
-            Set<Integer> correctOptions = new HashSet<>(
-                    createMultipleChoiceQuestionDTO.correctOptions()
-            );
+            Set<Integer> correctOptions = createMultipleChoiceQuestionDTO.correctOptions();
+
+            for (Integer i : correctOptions) {
+                if (i < 0 || i >= options.size()) {
+                    return Optional.empty();
+                }
+            }
+
             MultipleChoiceQuestion newQuestion = new MultipleChoiceQuestion(text, options, correctOptions);
 
             exercise.getQuestions().add(newQuestion);
