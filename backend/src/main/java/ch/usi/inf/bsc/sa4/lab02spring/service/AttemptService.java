@@ -41,14 +41,19 @@ public class AttemptService {
         Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
 
         if (exerciseOpt.isPresent() && userOpt.isPresent()) {
-            Attempt newAttempt = new Attempt(
-                    createAttemptDTO.userid(),
-                    createAttemptDTO.exerciseid(),
-                    createAttemptDTO.answers()
-            );
-            return Optional.of(
-                    this.attemptRepository.save(newAttempt)
-            );
+            try {
+                // creating the attempt might fail if the data is invalid for any answer within the attempt
+                Attempt newAttempt = new Attempt(
+                        createAttemptDTO.userid(),
+                        createAttemptDTO.exerciseid(),
+                        createAttemptDTO.answers()
+                );
+                return Optional.of(
+                        this.attemptRepository.save(newAttempt)
+                );
+            } catch (Exception e) {
+                return Optional.empty();
+            }
         } else {
             return Optional.empty();
         }
