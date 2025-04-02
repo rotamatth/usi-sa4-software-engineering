@@ -4,14 +4,10 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.QuestionRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Service;
 
-import javax.swing.text.html.Option;
 import java.util.Optional;
 import java.util.Set;
 
@@ -19,7 +15,6 @@ import java.util.Set;
 public class ExerciseService {
 
     private ExerciseRepository exerciseRepository;
-    private QuestionRepository questionRepository;
 
     @Autowired
     public ExerciseService(ExerciseRepository exerciseRepository) {
@@ -53,12 +48,9 @@ public class ExerciseService {
         if (exerciseOpt.isPresent()) {
             Exercise exercise = exerciseOpt.get();
 
-            String id = createTrueFalseQuestionDTO.id();
             String text = createTrueFalseQuestionDTO.text();
             boolean correctAnswerValue = createTrueFalseQuestionDTO.correctAnswerValue();
-            QuestionType questionType = createTrueFalseQuestionDTO.questionType();
-            TrueFalseQuestion newQuestion = new TrueFalseQuestion(id, text, correctAnswerValue, questionType);
-
+            TrueFalseQuestion newQuestion = new TrueFalseQuestion(text, correctAnswerValue);
 
             exercise.getQuestions().add(newQuestion);
             return Optional.of( this.exerciseRepository.save(exercise));
@@ -75,12 +67,9 @@ public class ExerciseService {
         if (exerciseOpt.isPresent()) {
             Exercise exercise = exerciseOpt.get();
 
-            String id = createShortAnswerQuestionDTO.id();
             String text = createShortAnswerQuestionDTO.text();
             Set<String> correctAnswerValue = createShortAnswerQuestionDTO.correctAnswerValue();
-            QuestionType questionType = createShortAnswerQuestionDTO.questionType();
-            ShortQuestion newQuestion = new ShortQuestion(id, text, correctAnswerValue, questionType);
-
+            ShortQuestion newQuestion = new ShortQuestion(text, correctAnswerValue);
 
             exercise.getQuestions().add(newQuestion);
             return Optional.of( this.exerciseRepository.save(exercise));

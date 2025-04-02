@@ -9,9 +9,8 @@ public class MultipleChoiceQuestion extends Question<Set<Integer>> {
 
     private List<String> options;         // E.g., ["A) Java", "B) Python", "C) C#", "D) JavaScript"]
 
-    @PersistenceConstructor
-    public MultipleChoiceQuestion(String id, String text, List<String> options, Set<Integer> correctAnswerValue, QuestionType QuestionType) {
-        super(id, text, correctAnswerValue, QuestionType);
+    public MultipleChoiceQuestion(String text, List<String> options, Set<Integer> correctAnswerValue) {
+        super(text, correctAnswerValue, QuestionType.MULTIPLE_CHOICE);
         this.options = options;
     }
 
