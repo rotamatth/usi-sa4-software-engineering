@@ -4,10 +4,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.utils.PasswordHashingUtils;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.UserType;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
-import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
-
-import java.util.Optional;
 
 @Document(collection = "users")
 public class User {
@@ -17,24 +14,24 @@ public class User {
   private final String email;
   private String password;
   private final UserType UserType;
-  private Stats stats;
+  private Statistics stats;
 
   @PersistenceConstructor
-  public User(String id, String name, String email, String password, UserType UserType, Stats stats) {
+  public User(String id, String name, String email, String password, UserType UserType, Statistics stats) {
     this.id = id;
     this.name = name;
     this.email = email;
     this.password = password;
     this.UserType = UserType;
-    this.stats = stats;
+    this.stats = new Statistics(0,0,0);
   }
 
-  public User(String name, String email,String password, UserType UserType, Stats stats) {
+  public User(String name, String email,String password, UserType UserType, Statistics stats) {
     this.name = name;
     this.email = email;
     this.password = PasswordHashingUtils.hashPassword(password);
     this.UserType = UserType;
-    this.stats = stats;
+    this.stats = new Statistics(0,0,0);
   }
 
   public String getId() {
@@ -53,7 +50,7 @@ public class User {
     return password;
   }
 
-  public Stats getStats() {
+  public Statistics getStats() {
     return stats;
   }
 
