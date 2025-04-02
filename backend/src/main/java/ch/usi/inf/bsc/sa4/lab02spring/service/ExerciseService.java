@@ -4,6 +4,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestio
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,7 +17,7 @@ import java.util.Set;
 public class ExerciseService {
 
     private ExerciseRepository exerciseRepository;
-
+    private AttemptRepository attemptRepository;
     @Autowired
     public ExerciseService(ExerciseRepository exerciseRepository) {
         this.exerciseRepository = exerciseRepository;
@@ -32,6 +33,18 @@ public class ExerciseService {
         return exerciseRepository.findById(id);
     }
 
+    public Optional<Exercise> getSpecificExercise(String id, String userid) {
+        Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
+        List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userid);
+        if (exerciseOpt.isPresent() && !attemptlst.isEmpty()) {
+            for (Attempt attempt : attemptlst) {
+                if (attempt.getStatus()) {
+                    return exerciseOpt;
+                }
+            }
+        }
+        return Optional.empty();
+    }
     /**
      * Creates a new exercise and persists it in the DB.
      *

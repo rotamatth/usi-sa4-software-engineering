@@ -38,6 +38,12 @@ public class ExerciseController {
         return ResponseEntity.of(exerciseService.getExercise(id));
     }
 
+    @GetMapping("/{id}/{userid}")
+
+    public ResponseEntity<Exercise> getSpecificExercise(@PathVariable String id,
+                                                        @PathVariable String userid) {
+        return ResponseEntity.of(exerciseService.getSpecificExercise(id, userid));
+    }
     /**
      * Adds a new true/false question.
      */

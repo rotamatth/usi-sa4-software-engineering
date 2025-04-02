@@ -52,6 +52,7 @@ public class Attempt {
     public String getFeedback() {
         return feedback;
     }
+    public boolean getStatus() {return status;}
     public void setStatus(boolean status) {this.status = status;}
     /**
      * @return the number of answers in the attempt
