@@ -1,6 +1,5 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
-import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -60,6 +59,23 @@ public class Exercise extends Item {
             Question question = questions.get(i);
             Answer answer = studentAttempt.getAnswers().get(i);
             if (!question.checkAnswer(answer)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Returns whether the provided attempt is valid, i.e. contains the right number of answers and the answers are valid for respective questions
+     */
+    public boolean isValidAttempt(Attempt studentAttempt) {
+        if (numOfQuestions() != studentAttempt.numOfAnswers()) {
+            return false;
+        }
+        for (int i = 0; i < numOfQuestions(); i++) {
+            Question question = questions.get(i);
+            Answer answer = studentAttempt.getAnswers().get(i);
+            if (!question.isValidAnswer(answer)) {
                 return false;
             }
         }

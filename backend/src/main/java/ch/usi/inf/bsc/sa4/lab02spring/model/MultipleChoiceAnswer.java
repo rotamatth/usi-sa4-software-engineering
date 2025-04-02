@@ -14,6 +14,10 @@ public record MultipleChoiceAnswer(Set<Integer> value) implements Answer<Set<Int
         this(new HashSet<>(value));
     }
 
+    public QuestionType getQuestionType() {
+        return QuestionType.MULTIPLE_CHOICE;
+    }
+
     public AnswerDTO getAnswerDTO() {
         return new AnswerDTO(new ArrayList<>(this.value), QuestionType.MULTIPLE_CHOICE);
     }
