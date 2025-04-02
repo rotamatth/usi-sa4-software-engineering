@@ -48,4 +48,16 @@ public class ExerciseController {
     public ResponseEntity<Exercise> createTrueFalseQuestion(@PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
         return ResponseEntity.of(exerciseService.addTrueFalseQuestion(id, createTrueFalseQuestionDTO));
     }
+
+    /**
+     * Disables the draft mode of an exercise so it cannot be changed anymore.
+     *
+     * @param id the id of the exercise
+     * @return the exercise with the draft mode disabled
+     */
+    @PostMapping("/{id}/closeDraftMode")
+    public ResponseEntity<Exercise> closeDraftMode(@PathVariable String id) {
+        return ResponseEntity.of(exerciseService.closeDraftMode(id));
+    }
+
 }
