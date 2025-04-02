@@ -2,9 +2,8 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SwapQuestionsDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -69,13 +68,12 @@ public class ExerciseController {
      * Swaps two questions in the exercise.
      *
      * @param id the id of the exercise
-     * @param first the index of the first question
-     * @param second the index of the second question
+     * @param swapQuestionsDTO the DTO containing the indices of the questions to swap
      * @return the exercise with the questions swapped, if it exists and the indices are valid
      */
     @PostMapping("/{id}/swapQuestions")
-    public ResponseEntity<Exercise> swapQuestions(@PathVariable String id, @RequestBody Integer first, @RequestBody Integer second) {
-        return ResponseEntity.of(exerciseService.swapQuestions(id, first, second));
+    public ResponseEntity<Exercise> swapQuestions(@PathVariable String id, @RequestBody SwapQuestionsDTO swapQuestionsDTO) {
+        return ResponseEntity.of(exerciseService.swapQuestions(id, swapQuestionsDTO.first(), swapQuestionsDTO.second()));
     }
 
 }
