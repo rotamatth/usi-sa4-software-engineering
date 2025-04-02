@@ -47,7 +47,7 @@ public class UserService {
             createUserDTO.email(),
             createUserDTO.password(),
             createUserDTO.UserType(),
-            new Stats()
+            new Statistics(0,0,0)
     );
     return this.userRepository.save(newUser);
   }
@@ -159,7 +159,7 @@ public class UserService {
   };
 
 
-  public Optional<Stats> getUserStats(String userEmail) {
+  public Optional<Statistics> getUserStats(String userEmail) {
     return userRepository.findByEmail(userEmail).map(User::getStats);
   }
 
