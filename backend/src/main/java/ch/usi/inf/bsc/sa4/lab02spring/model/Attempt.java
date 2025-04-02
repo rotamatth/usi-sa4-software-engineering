@@ -16,6 +16,8 @@ public class Attempt {
     private String exerciseid;
     private List<Answer> answers;
     private String feedback;
+    private boolean status;
+
 
     //Search an attempt
     @PersistenceConstructor
@@ -50,7 +52,7 @@ public class Attempt {
     public String getFeedback() {
         return feedback;
     }
-
+    public void setStatus(boolean status) {this.status = status;}
     /**
      * @return the number of answers in the attempt
      */
