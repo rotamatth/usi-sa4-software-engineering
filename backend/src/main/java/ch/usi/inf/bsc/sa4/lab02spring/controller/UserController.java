@@ -3,11 +3,9 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ChangePasswordDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserProfileDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.User;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
-import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -58,37 +56,45 @@ public class UserController {
     if(this.userService.existsByEmail(userEmail) && this.userService.existsByName(userName)){
       return this.userService.getByEmail(userEmail).stream().map(UserDTO::new).toList();
     } else {
-      CreateUserDTO createUserDTO = new CreateUserDTO(userName, userEmail, "password", STUDENT);
+      CreateUserDTO createUserDTO = new CreateUserDTO(userName, userEmail, "password", STUDENT, new Statistics(0,0,0));
       return List.of(new UserDTO(this.userService.createUser(createUserDTO)));
     }
 
   }
 
-  /**
-   * Retrieves the profile of the current user with statistics based on the OAuth2 authentication token.
-   *
-   * @param token the OAuth2 authentication token containing user information.
-   * @return a ResponseEntity containing the UserProfileDTO if the user exists, otherwise a 404 NOT FOUND response.
-   *
-   */
-  @GetMapping("/me/profile")
-  @Operation(
-          summary = "Gets the current user's profile",
-          description = "Retrieves the profile of the current user with statistics based on the OAuth2 authentication token."
-  )
-  public ResponseEntity<UserProfileDTO> getProfile(OAuth2AuthenticationToken token) {
-    String userEmail = token.getPrincipal().getAttribute("preferred_username");
+//  /**
+//   * Retrieves the profile of the current user with statistics based on the OAuth2 authentication token.
+//   *
+//   * @param token the OAuth2 authentication token containing user information.
+//   * @return a ResponseEntity containing the UserProfileDTO if the user exists, otherwise a 404 NOT FOUND response.
+//   *
+//   */
+//  @GetMapping("/me/profile")
+//  @Operation(
+//          summary = "Gets the current user's profile",
+//          description = "Retrieves the profile of the current user with statistics based on the OAuth2 authentication token."
+//  )
+//  public ResponseEntity<UserProfileDTO> getProfile(OAuth2AuthenticationToken token) {
+//    String userEmail = token.getPrincipal().getAttribute("preferred_username");
+//
+//    return userService.getByEmail(userEmail)
+//            .map(userService::getUserProfileWithStats) // get the user profile with stats
+//            .map(ResponseEntity::ok)
+//            .orElse(ResponseEntity.notFound().build());
+//  }
 
-    return userService.getByEmail(userEmail)
-            .map(userService::getUserProfileWithStats) // get the user profile with stats
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.notFound().build());
+
+  @GetMapping("/stats")
+    @Operation(
+            summary = "Gets the user statistics",
+            description = "Retrieves the profile of the user with statistics based on the provided user ID."
+    )
+
+    public ResponseEntity<Statistics> getUserStats(OAuth2AuthenticationToken token) {
+      String userEmail = token.getPrincipal().getAttribute("preferred_username");
+      return ResponseEntity.of(userService.getUserStats(userEmail));
+
   }
-
-
-
-  //TODO: Implement the (@GetMapping(@"/me/profile/stats)" endpoint and the methods to return the statistics of the current user
-  // @return type must be UserProfileDTO
 
 
   /**

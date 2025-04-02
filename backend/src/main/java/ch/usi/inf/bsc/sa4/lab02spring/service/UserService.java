@@ -42,11 +42,13 @@ public class UserService {
    * @spec.requires <code>createUserDTO != null</code>
    */
   public User createUser(CreateUserDTO createUserDTO) {
-    User newUser = switch (createUserDTO.UserType()) {
-      case TEACHER -> new Teacher(createUserDTO.name(), createUserDTO.email(), createUserDTO.password(), createUserDTO.UserType());
-      case STUDENT -> new Student(createUserDTO.name(), createUserDTO.email(), createUserDTO.password(), createUserDTO.UserType());
-      default -> throw new IllegalArgumentException("Invalid user type");
-    };
+    User newUser = new User(
+            createUserDTO.name(),
+            createUserDTO.email(),
+            createUserDTO.password(),
+            createUserDTO.UserType(),
+            new Statistics(0,0,0)
+    );
     return this.userRepository.save(newUser);
   }
 
@@ -155,4 +157,10 @@ public class UserService {
             TotalAttempts,
             completedTopics);
   };
+
+
+  public Optional<Statistics> getUserStats(String userEmail) {
+    return userRepository.findByEmail(userEmail).map(User::getStats);
+  }
+
 }

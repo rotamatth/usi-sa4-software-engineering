@@ -74,7 +74,7 @@ public class AttemptController {
      * Adds a new attempt.
      *
      * @param createAttemptDTO the information needed to create a attempt.
-     * @return a 200 OK with the newly created user DTO.
+     * @return a 200 OK with the newly created attempt DTO if attempt data is valid, 404 otherwise.
      * @spec.modifies the list of attempts in the system.
      * @spec.requires nothing
      */
@@ -83,8 +83,12 @@ public class AttemptController {
             summary = "Adds a new attempt",
             description = "Adds a new attempt."
     )
-    public AttemptDTO createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
-        return new AttemptDTO(attemptService.createAttempt(createAttemptDTO));
+    public ResponseEntity<AttemptDTO> createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
+        return ResponseEntity.of(
+                attemptService
+                        .createAttempt(createAttemptDTO)
+                        .map(AttemptDTO::new)
+        );
     }
 
 }

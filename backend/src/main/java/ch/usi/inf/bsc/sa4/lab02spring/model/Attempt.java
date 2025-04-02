@@ -1,10 +1,11 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
-import ch.usi.inf.bsc.sa4.lab02spring.utils.PasswordHashingUtils;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
-import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Document(collection = "attempts")
@@ -14,26 +15,26 @@ public class Attempt {
     private String userid;
     private String exerciseid;
     private List<Answer> answers;
-    private String status; // e.g. "in-progress", "solved", "failed"
     private String feedback;
 
     //Search an attempt
     @PersistenceConstructor
-    public Attempt(String attemptid, String userid, String exerciseid, List<Answer> answers, String status, String feedback) {
+    public Attempt(String attemptid, String userid, String exerciseid, List<Answer> answers, String feedback) {
         this.attemptid = attemptid;
         this.userid = userid;
         this.exerciseid = exerciseid;
         this.answers = answers;
-        this.status = status;
         this.feedback = feedback;
     }
 
     //Create a new attempt
-    public Attempt(String userid, String exerciseid, List<Answer> answers) {
+    public Attempt(String userid, String exerciseid, List<AnswerDTO> answers) {
         this.userid = userid;
         this.exerciseid = exerciseid;
-        this.answers = answers;
-        this.status = "in-progress";
+        this.answers = new ArrayList<>();
+        for (AnswerDTO answerDTO : answers) {
+            this.answers.add(AnswerFactory.createAnswer(answerDTO));
+        }
         this.feedback = "";
     }
     public String getAttemptid() {
@@ -46,9 +47,6 @@ public class Attempt {
         return exerciseid;
     }
     public List<Answer> getAnswers() { return answers; }
-    public String getStatus() {
-        return status;
-    }
     public String getFeedback() {
         return feedback;
     }
@@ -60,4 +58,10 @@ public class Attempt {
         return answers.size();
     }
 
+    /**
+     * @return the answers in the attempt as a list of AnswerDTOs
+     */
+    public List<AnswerDTO> getAnswersDTOs() {
+        return answers.stream().map(Answer::getAnswerDTO).toList();
+    }
 }
