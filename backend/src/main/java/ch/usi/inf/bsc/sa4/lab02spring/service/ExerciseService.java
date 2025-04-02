@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.*;
@@ -7,6 +8,8 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -69,6 +72,36 @@ public class ExerciseService {
             String text = createShortAnswerQuestionDTO.text();
             Set<String> correctAnswerValue = createShortAnswerQuestionDTO.correctAnswerValue();
             ShortQuestion newQuestion = new ShortQuestion(text, correctAnswerValue);
+
+            exercise.getQuestions().add(newQuestion);
+            return Optional.of( this.exerciseRepository.save(exercise));
+        }
+        else {
+            return Optional.empty();
+        }
+
+    }
+
+    /**
+     * Adds a multiple choice question to the exercise with the given id and persists the change in the DB. If the exercise does not exist, exercise is not a draft or submitted data is inconsistent (correctOptions are not valid indices for options), nothing happens.
+     *
+     * @param eid the id of the exercise to add the question to.
+     * @param createMultipleChoiceQuestionDTO the DTO containing the data for the new question.
+     * @return an optional containing the modified exercise if the question has been added, an empty optional otherwise.
+     * @spec.modifies the exercise with the given id in the system
+     */
+    public Optional<Exercise> addMultipleChoiceQuestion(String eid, CreateMultipleChoiceQuestionDTO createMultipleChoiceQuestionDTO) {
+        Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
+
+        if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
+            Exercise exercise = exerciseOpt.get();
+
+            String text = createMultipleChoiceQuestionDTO.text();
+            List<String> options = createMultipleChoiceQuestionDTO.options();
+            Set<Integer> correctOptions = new HashSet<>(
+                    createMultipleChoiceQuestionDTO.correctOptions()
+            );
+            MultipleChoiceQuestion newQuestion = new MultipleChoiceQuestion(text, options, correctOptions);
 
             exercise.getQuestions().add(newQuestion);
             return Optional.of( this.exerciseRepository.save(exercise));
