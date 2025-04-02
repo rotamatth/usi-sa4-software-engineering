@@ -18,6 +18,10 @@ public record ShortAnswer(Set<String> value, String originalText) implements Ans
         );
     }
 
+    public QuestionType getQuestionType() {
+        return QuestionType.SHORT_ANSWER;
+    }
+
     public AnswerDTO getAnswerDTO() {
         return new AnswerDTO(originalText, QuestionType.SHORT_ANSWER);
     }

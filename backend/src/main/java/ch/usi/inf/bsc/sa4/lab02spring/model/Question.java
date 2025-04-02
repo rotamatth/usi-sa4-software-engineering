@@ -1,35 +1,39 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 
-@Document(collection = "questions") // All question types in one collection
 public abstract class Question<T> {
 
-    @Id
-    private String id;
     private String text; // The question prompt
     private T correctAnswerValue; // The correct answer
-    private final QuestionType QuestionType;
+    private final QuestionType questionType;
 
-    public Question(String id, String text, T correctAnswerValue, QuestionType QuestionType) {
-        this.id = id;
+    public Question(String text, T correctAnswerValue, QuestionType questionType) {
         this.text = text;
         this.correctAnswerValue = correctAnswerValue;
-        this.QuestionType = QuestionType;
+        this.questionType = questionType;
     }
 
-    public String getId() {return id;}
     public String getText() {return text;}
     public T getCorrectAnswerValue() {return correctAnswerValue;}
-    public QuestionType getQuestionType() {return QuestionType;}
+    public QuestionType getQuestionType() {return questionType;}
 
     /**
      * Returns whether the provided answer is correct for this question
      *
      * @param studentAnswer the answer provided by the student
      * @return true if the answer is correct, false otherwise
+     * @spec.requires the provided answer is valid for this question
      */
     public abstract boolean checkAnswer(Answer<T> studentAnswer);
+
+    /**
+     * Returns whether the provided answer is valid for this question
+     *
+     * @param answer the answer to check
+     * @return true if the answer is valid, false otherwise
+     */
+    public boolean isValidAnswer(Answer answer) {
+        return questionType == answer.getQuestionType();
+    }
 }
