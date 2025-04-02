@@ -10,6 +10,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.QuestionRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Service;
 
 import javax.swing.text.html.Option;
@@ -83,6 +84,31 @@ public class ExerciseService {
             Exercise exercise = exerciseOpt.get();
             exercise.closeDraftMode();
             return Optional.of(this.exerciseRepository.save(exercise));
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Swaps two questions in the exercise with the given id and persists the change in the DB. If the exercise does not exist or indexes are not valid, nothing happens.
+     *
+     * @param id the id of the exercise to swap questions for.
+     * @param first the index of the first question to swap.
+     * @param second the index of the second question to swap.
+     * @return an optional containing the modified exercise if it exists and the indices are valid, an empty optional otherwise.
+     * @spec.modifies the exercise with the given id in the system
+     */
+    public Optional<Exercise> swapQuestions(String id, Integer first, Integer second) {
+        Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
+
+        if (exerciseOpt.isPresent()) {
+            Exercise exercise = exerciseOpt.get();
+            if (exercise.isValidQuestionIndex(first) && exercise.isValidQuestionIndex(second)) {
+                exercise.swapQuestions(first, second);
+                return Optional.of(this.exerciseRepository.save(exercise));
+            } else {
+                return Optional.empty();
+            }
         } else {
             return Optional.empty();
         }

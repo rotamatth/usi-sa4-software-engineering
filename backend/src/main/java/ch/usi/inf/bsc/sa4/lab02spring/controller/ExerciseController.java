@@ -57,4 +57,17 @@ public class ExerciseController {
         return ResponseEntity.of(exerciseService.closeDraftMode(id));
     }
 
+    /**
+     * Swaps two questions in the exercise.
+     *
+     * @param id the id of the exercise
+     * @param first the index of the first question
+     * @param second the index of the second question
+     * @return the exercise with the questions swapped, if it exists and the indices are valid
+     */
+    @PostMapping("/{id}/swapQuestions")
+    public ResponseEntity<Exercise> swapQuestions(@PathVariable String id, @RequestBody Integer first, @RequestBody Integer second) {
+        return ResponseEntity.of(exerciseService.swapQuestions(id, first, second));
+    }
+
 }
