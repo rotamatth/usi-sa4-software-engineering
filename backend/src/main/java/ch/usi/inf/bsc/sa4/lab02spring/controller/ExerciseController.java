@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
@@ -44,6 +45,14 @@ public class ExerciseController {
     @PostMapping("/{id}/addTrueFalseQuestion")
     public ResponseEntity<Exercise> createTrueFalseQuestion(@PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
         return ResponseEntity.of(exerciseService.addTrueFalseQuestion(id, createTrueFalseQuestionDTO));
+    }
+
+    /**
+     * Adds a new TF Question.
+     */
+    @PostMapping("/{id}/addShortAnswerQuestion")
+    public ResponseEntity<Exercise> createShortAnswerQuestion(@PathVariable String id, @RequestBody CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
+        return ResponseEntity.of(exerciseService.addShortAnswerQuestion(id, createShortAnswerQuestionDTO));
     }
 
     /**

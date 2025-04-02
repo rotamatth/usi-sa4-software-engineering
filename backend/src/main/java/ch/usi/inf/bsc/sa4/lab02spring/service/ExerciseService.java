@@ -1,10 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Question;
-import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.QuestionRepository;
@@ -15,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import javax.swing.text.html.Option;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class ExerciseService {
@@ -70,23 +69,26 @@ public class ExerciseService {
 
     }
 
-    /**
-     * Closes the draft mode of the exercise with the given id and persists the change in the DB. If the exercise does not exist, nothing happens.
-     *
-     * @param eid the id of the exercise to close the draft mode for.
-     * @return an optional containing the modified exercise if it exists, an empty optional otherwise.
-     * @spec.modifies the exercise with the given id in the system
-     */
-    public Optional<Exercise> closeDraftMode(String eid) {
+    public Optional<Exercise> addShortAnswerQuestion(String eid, CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
         Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
         if (exerciseOpt.isPresent()) {
             Exercise exercise = exerciseOpt.get();
-            exercise.closeDraftMode();
-            return Optional.of(this.exerciseRepository.save(exercise));
-        } else {
+
+            String id = createShortAnswerQuestionDTO.id();
+            String text = createShortAnswerQuestionDTO.text();
+            Set<String> correctAnswerValue = createShortAnswerQuestionDTO.correctAnswerValue();
+            QuestionType questionType = createShortAnswerQuestionDTO.questionType();
+            ShortQuestion newQuestion = new ShortQuestion(id, text, correctAnswerValue, questionType);
+
+
+            exercise.getQuestions().add(newQuestion);
+            return Optional.of( this.exerciseRepository.save(exercise));
+        }
+        else {
             return Optional.empty();
         }
+
     }
 
     /**
