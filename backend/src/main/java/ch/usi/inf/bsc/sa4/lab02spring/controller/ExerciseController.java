@@ -1,9 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SwapQuestionsDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -15,6 +12,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 
 @RestController
@@ -43,6 +43,15 @@ public class ExerciseController {
     public ResponseEntity<Exercise> getSpecificExercise(@PathVariable String id,
                                                         @PathVariable String userid) {
         return ResponseEntity.of(exerciseService.getSpecificExercise(id, userid));
+    }
+
+    @GetMapping("/completed/{userid}")
+
+    public List<ExerciseDTO> getCompletedExercise(@PathVariable String userid) {
+
+        var exercise = this.exerciseService.getCompletedExercise(userid);
+        return exercise.stream().map(ExerciseDTO::new).collect(Collectors.toList());
+
     }
     /**
      * Adds a new true/false question.

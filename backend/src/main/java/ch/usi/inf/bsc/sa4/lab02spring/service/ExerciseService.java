@@ -9,9 +9,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class ExerciseService {
@@ -38,12 +36,41 @@ public class ExerciseService {
         List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userid);
         if (exerciseOpt.isPresent() && !attemptlst.isEmpty()) {
             for (Attempt attempt : attemptlst) {
-                if (attempt.getSuccessful()) {
-                    return exerciseOpt;
+                if (attempt.getExerciseid().equals(id)) {
+                    if (attempt.getSuccessful()) {
+                        return exerciseOpt;
+                    }
                 }
             }
         }
         return Optional.empty();
+    }
+
+    public List<Exercise> getCompletedExercise(String userid) {
+        List<Exercise> exerciseOpt = this.exerciseRepository.findAll();
+        List<Exercise> exerciseList = new ArrayList<>();
+        List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userid);
+
+        if (!exerciseOpt.isEmpty() && !attemptlst.isEmpty()) {
+            // Create a map to track which exercise IDs the user has successfully completed
+            Map<String, Boolean> completedExerciseIds = new HashMap<>();
+
+            // Mark exercises as completed based on successful attempts
+            for (Attempt attempt : attemptlst) {
+                if (attempt.getSuccessful()) {
+                    completedExerciseIds.put(attempt.getExerciseid(), true);
+                }
+            }
+
+            // Add all exercises that have been successfully completed
+            for (Exercise exercise : exerciseOpt) {
+                if (completedExerciseIds.containsKey(exercise.getId())) {
+                    exerciseList.add(exercise);
+                }
+            }
+        }
+
+        return exerciseList;
     }
     /**
      * Creates a new exercise and persists it in the DB.
