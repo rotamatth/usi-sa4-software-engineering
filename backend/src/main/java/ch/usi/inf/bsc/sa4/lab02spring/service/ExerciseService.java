@@ -17,8 +17,9 @@ public class ExerciseService {
     private ExerciseRepository exerciseRepository;
     private AttemptRepository attemptRepository;
     @Autowired
-    public ExerciseService(ExerciseRepository exerciseRepository) {
+    public ExerciseService(ExerciseRepository exerciseRepository, AttemptRepository attemptRepository) {
         this.exerciseRepository = exerciseRepository;
+        this.attemptRepository = attemptRepository;
     }
 
     /**
