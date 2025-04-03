@@ -94,17 +94,10 @@
             <div class="view-options">
               <button 
                 class="view-option" 
-                :class="{ active: activeView === 'exercises' }"
-                @click="activeView = 'exercises'"
+                :class="{ active: activeView === 'material' }"
+                @click="activeView = 'material'"
               >
-                <i class="pi pi-list"></i> All Exercises
-              </button>
-              <button 
-                class="view-option" 
-                :class="{ active: activeView === 'materials' }"
-                @click="activeView = 'materials'"
-              >
-                <i class="pi pi-file"></i> All Materials
+                <i class="pi pi-book"></i> All Material
               </button>
             </div>
           </div>
@@ -135,7 +128,7 @@ export default {
       topicTitle: "Requirements Engineering",
       sortBy: "name",
       searchQuery: "",
-      activeView: "materials",
+      activeView: "material", // Changed default value to 'material' instead of 'materials'
       selectedSubtopic: null,
       // User progress data
       userProgress: {
@@ -502,7 +495,7 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 30px;
-  height: 100%;
+  height: 90%;
 }
 
 .progress-circle {
@@ -693,5 +686,78 @@ export default {
   .topic-title {
     font-size: 22px;
   }
+}
+
+/* 添加 All Material 视图样式 */
+.material-view {
+  background-color: #f8f9fa;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.material-view h3 {
+  font-size: 18px;
+  margin-bottom: 15px;
+  color: #2c3e50;
+}
+
+.material-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.material-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 15px;
+  background-color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.material-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.material-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: #e6f0fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 15px;
+  color: #0066cc;
+  font-size: 18px;
+}
+
+.material-info {
+  flex: 1;
+}
+
+.material-title {
+  font-weight: 500;
+  margin-bottom: 5px;
+  color: #2c3e50;
+}
+
+.material-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.material-progress {
+  color: #0066cc;
+  font-weight: 500;
 }
 </style>
