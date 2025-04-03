@@ -34,6 +34,11 @@ public class UserService {
     return this.userRepository.findAll();
   }
 
+
+  public Optional<User> getByName(String name) {
+    return this.userRepository.findByName(name);
+  }
+
   /**
    * Creates a new user and persists it in the DB.
    *
@@ -122,41 +127,6 @@ public class UserService {
         return false;
       }
     }
-
-
-
-
-
-    @Autowired
-   private TopicRepository topicRepository;
-    @Autowired
-    private AttemptRepository attemptRepository;
-  /**
-   * Returns the user profile of a user with its statistics.
-   *
-   * @param user the user to get the profile of.
-   * @return a DTO with the user profile and statistics.
-   */
-  public UserProfileDTO getUserProfileWithStats(User user) {
-      String userId = user.getId();
-
-      //get all the attempts of the user
-    List<Attempt> attempts = attemptRepository.findByUseridContaining(userId);
-    //get the total number of attempts
-    int TotalAttempts = attempts.size();
-    //compute completed topics
-    List<Topic> allTopics = topicRepository.findAll();
-    int completedTopics = 0;
-
-      //TODO: fetch check if all exercises are completed
-
-    //return  Object of UserProfileDTO
-    return new UserProfileDTO(
-            user.getName(),
-            user.getEmail(),
-            TotalAttempts,
-            completedTopics);
-  };
 
 
   public Optional<Statistics> getUserStats(String userEmail) {
