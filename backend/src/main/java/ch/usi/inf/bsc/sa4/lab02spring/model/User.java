@@ -63,6 +63,10 @@ public class User {
     return this;
   }
 
+  public void updateStats(Statistics stats) {
+    this.stats = stats;
+  }
+
     public UserType getUserType() {
     return this.UserType;
     }
