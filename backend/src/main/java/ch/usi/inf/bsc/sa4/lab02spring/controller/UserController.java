@@ -4,8 +4,11 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ChangePasswordDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
+import ch.usi.inf.bsc.sa4.lab02spring.model.User;
+import ch.usi.inf.bsc.sa4.lab02spring.service.StatisticService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
+import java.util.Optional;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,10 +34,23 @@ import static ch.usi.inf.bsc.sa4.lab02spring.utils.UserType.STUDENT;
 public class UserController {
 
   private UserService userService;
+  private StatisticService statisticService;
 
   @Autowired
-  public UserController(UserService userService) {
+  public UserController(UserService userService, StatisticService statisticService) {
     this.userService = userService;
+    this.statisticService = statisticService;
+  }
+
+  @GetMapping("/{userId}/stats")
+  public UserDTO getUpdatedStatistics(@PathVariable String userId){
+    var user = this.statisticService.updateStatistics(userId);
+    if (user != null) {
+      return new UserDTO(user);
+    } else {
+      return null;
+    }
+
   }
 
   /**
