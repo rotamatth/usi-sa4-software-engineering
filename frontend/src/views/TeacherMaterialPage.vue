@@ -778,7 +778,7 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 30px;
-  height: 100%;
+  height: 90%;
 }
 
 .progress-circle {
