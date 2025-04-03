@@ -47,6 +47,13 @@ public class ExerciseService {
         return Optional.empty();
     }
 
+    /**
+     * Returns the exercise with the given id.
+     *
+     * @param userid the id of the user.
+     * @return an optional containing all exercises with the given userid if it exists, an empty optional otherwise.
+     */
+
     public List<Exercise> getCompletedExercise(String userid) {
         List<Exercise> exerciseOpt = this.exerciseRepository.findAll();
         List<Exercise> exerciseList = new ArrayList<>();

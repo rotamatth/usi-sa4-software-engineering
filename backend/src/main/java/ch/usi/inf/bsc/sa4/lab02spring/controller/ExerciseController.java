@@ -38,12 +38,27 @@ public class ExerciseController {
         return ResponseEntity.of(exerciseService.getExercise(id));
     }
 
+    /**
+     * Specific exercise by specific user
+     *
+     * @param id the id of the exercise
+     * @param userid the id of the specific user
+     * @return the specific completed exercise with the specific user.
+     */
+
     @GetMapping("/{id}/{userid}")
 
     public ResponseEntity<Exercise> getSpecificExercise(@PathVariable String id,
                                                         @PathVariable String userid) {
         return ResponseEntity.of(exerciseService.getSpecificExercise(id, userid));
     }
+
+    /**
+     * all completed exercises by specific user
+     *
+     * @param userid the id of the specific user
+     * @return all completed exercise with the specific user.
+     */
 
     @GetMapping("/completed/{userid}")
 
