@@ -60,6 +60,16 @@ const router = createRouter({
       name: 'currentExercise',
       component: () => import('../views/ExerciseView.vue'),
     },
+    {
+      path: '/exercise/:id',
+      name: 'Exercise',
+      component: () => import('../views/ExerciseView.vue')
+    },
+    {
+      path: '/exercise-feedback/:attemptId',
+      name: 'ExerciseFeedback',
+      component: () => import('../views/ExerciseFeedbackView.vue')
+    },
   ],
 })
 
