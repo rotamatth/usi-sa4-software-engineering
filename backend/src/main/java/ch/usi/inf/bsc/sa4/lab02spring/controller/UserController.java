@@ -22,7 +22,7 @@ import static ch.usi.inf.bsc.sa4.lab02spring.utils.UserType.STUDENT;
 /**
  * The controller for users.
  */
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/users")
 @Tag(name="User Controller", description = "Everything that has to do with getting, creating and changing users")
