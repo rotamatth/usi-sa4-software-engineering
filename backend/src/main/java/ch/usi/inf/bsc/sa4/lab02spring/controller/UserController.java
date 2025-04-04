@@ -68,7 +68,7 @@ public class UserController {
   public List<UserDTO> getMe(OAuth2AuthenticationToken token) {
     String userName = token.getPrincipal().getAttribute("given_name");
     String userEmail = token.getPrincipal().getAttribute("preferred_username"); // This is how switch saves your email
-
+    assert(userEmail != null && userName != null);
     if(this.userService.existsByEmail(userEmail) && this.userService.existsByName(userName)){
       return this.userService.getByEmail(userEmail).stream().map(UserDTO::new).toList();
     } else {
