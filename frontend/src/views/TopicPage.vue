@@ -1,16 +1,49 @@
 <template>
   <div class="topic-list-container">
-    <h1>Topics</h1>
-    <div v-if="loading">Loading topics...</div>
-    <div v-else-if="error">Error loading topics: {{ error }}</div>
-    <div v-else class="topics-container" ref="scrollContainer">
-      <button v-if="scrollPosition > 0" class="arrow-button left-arrow" @click="scrollLeft"><</button>
-      <div class="black-line" :class="{ visible: scrollPosition > 0 }"></div>
-      <TopicCard v-for="topic in displayedTopics" :key="topic.id" :topic="topic" />
+    <div class="header-section">
+      <h1>Study Topic</h1>
+      <p class="subtitle">Choose a topic to start your learning journey</p>
+    </div>
+    
+    <div v-if="loading" class="loading-message">
+      <div class="loading-spinner"></div>
+      <p>Loading Topic...</p>
+    </div>
+    
+    <div v-else-if="error" class="error-message">
+      <p>Error loading topics: {{ error }}</p>
+      <button @click="loadLocalTopics" class="retry-button">Retry</button>
+    </div>
+    
+    <div v-else class="topics-section">
+      <!-- Modified left arrow button, only shown when not on the first page -->
       <button 
-        v-if="scrollPosition + cardsToShow < topics.length" 
+        v-if="scrollPosition > 0"
+        class="arrow-button left-arrow" 
+        @click="scrollLeft">
+        <span class="arrow-icon">&#10094;</span>
+      </button>
+      
+      <div class="topics-container" ref="scrollContainer">
+        <TopicCard v-for="topic in displayedTopics" :key="topic.id" :topic="topic" />
+      </div>
+      
+      <!-- Modified right arrow button, only shown when not on the last page -->
+      <button 
+        v-if="scrollPosition + cardsToShow < topics.length"
         class="arrow-button right-arrow" 
-        @click="scrollRight">></button>
+        @click="scrollRight">
+        <span class="arrow-icon">&#10095;</span>
+      </button>
+      
+      <div class="pagination-dots">
+        <span 
+          v-for="(_, index) in Math.ceil(topics.length / cardsToShow)" 
+          :key="index" 
+          :class="['dot', {'active': Math.floor(scrollPosition / cardsToShow) === index}]"
+          @click="goToPage(index)">
+        </span>
+      </div>
     </div>
   </div>
 </template>
@@ -18,12 +51,33 @@
 <script>
 import { defineComponent, ref, computed, onMounted, onUnmounted } from 'vue';
 import TopicCard from '../components/TopicCard.vue';
-// import axios from 'axios'; // 导入 axios
 
 export default defineComponent({
   name: 'TopicList',
   components: {
     TopicCard,
+  },
+  setup() {
+    const scrollContainer = ref(null);
+    const windowWidth = ref(window.innerWidth);
+
+    const handleResize = () => {
+      windowWidth.value = window.innerWidth;
+    };
+
+    onMounted(() => {
+      window.addEventListener('resize', handleResize);
+    });
+
+    onUnmounted(() => {
+      window.removeEventListener('resize', handleResize);
+    });
+
+    return {
+      scrollContainer,
+      windowWidth,
+      handleResize
+    };
   },
   data() {
     return {
@@ -31,17 +85,10 @@ export default defineComponent({
       scrollPosition: 0,
       loading: true,
       error: null,
-      windowWidth: window.innerWidth, // 新增：跟踪窗口宽度
-    };
-  },
-  setup() {
-    const scrollContainer = ref(null);
-    return {
-      scrollContainer,
+      windowWidth: window.innerWidth,
     };
   },
   computed: {
-    // 修改：根据窗口宽度决定显示的卡片数量
     cardsToShow() {
       return this.windowWidth < 768 ? 1 : 3;
     },
@@ -51,60 +98,92 @@ export default defineComponent({
   },
   methods: {
     scrollRight() {
-      if (this.scrollPosition + this.cardsToShow < this.topics.length) { // 修改：使用cardsToShow
+      if (this.scrollPosition + this.cardsToShow < this.topics.length) {
         this.scrollPosition += this.cardsToShow;
         this.scrollContainer.value.scrollLeft += this.scrollContainer.value.offsetWidth;
       }
     },
     scrollLeft() {
       if (this.scrollPosition > 0) {
-        this.scrollPosition -= this.cardsToShow; // 修改：使用cardsToShow
+        this.scrollPosition -= this.cardsToShow;
         this.scrollContainer.value.scrollLeft -= this.scrollContainer.value.offsetWidth;
       }
     },
-    // 新增：处理窗口大小变化
     handleResize() {
       this.windowWidth = window.innerWidth;
     },
-    async fetchTopics() {
-      this.loading = true;
-      this.error = null;
-      try {
-        const response = await axios.get('/api/topics'); // 替换为你的后端 API 端点
-        this.topics = response.data.map(topic => ({
-          id: topic.id,
-          name: topic.name,
-          description: 'Description not provided', // 假设后端不提供描述
-          image: 'default.jpg', // 假设后端不提供图片
-          completion: 0, // 假设后端不提供完成度
-          locked: false, // 假设后端不提供锁定状态
-        }));
-      } catch (err) {
-        this.error = err.message;
-      } finally {
-        this.loading = false;
-      }
-    },
-    // local testing data
     loadLocalTopics() {
       this.loading = false;
       this.topics = [
-        { id: '1', name: 'Task 1', description: 'Description for task 1', image: 'task1.jpg', completion: 100, locked: false },
-        { id: '2', name: 'Task 2', description: 'Description for task 2', image: 'task2.jpg', completion: 50, locked: false },
-        { id: '3', name: 'Task 3', description: 'Description for task 3', image: 'task3.jpg', completion: 0, locked: true },
-        { id: '4', name: 'Task 4', description: 'Description for task 4', image: 'task4.jpg', completion: 100, locked: false },
-        { id: '5', name: 'Task 5', description: 'Description for task 5', image: 'task5.jpg', completion: 50, locked: false },
-        { id: '6', name: 'Task 6', description: 'Description for task 6', image: 'task6.jpg', completion: 0, locked: true },
-        { id: '7', name: 'Task 7', description: 'Description for task 7', image: 'task7.jpg', completion: 100, locked: false },
+        { 
+          id: '1', 
+          name: 'Frontend Basics', 
+          description: 'Learn the basics of HTML, CSS and JavaScript to build the fundamental structure of websites', 
+          image: 'frontend.jpg', 
+          completion: 100, 
+          locked: false 
+        },
+        { 
+          id: '2', 
+          name: 'Vue Framework', 
+          description: 'Master the Vue.js framework to create interactive single-page applications', 
+          image: 'vue.jpg', 
+          completion: 50, 
+          locked: false 
+        },
+        { 
+          id: '3', 
+          name: 'Backend Development', 
+          description: 'Learn Node.js and Express to build powerful web servers', 
+          image: 'backend.jpg', 
+          completion: 0, 
+          locked: true 
+        },
+        { 
+          id: '4', 
+          name: 'Database', 
+          description: 'Master SQL and NoSQL databases to effectively manage application data', 
+          image: 'database.jpg', 
+          completion: 100, 
+          locked: false 
+        },
+        { 
+          id: '5', 
+          name: 'Mobile Development', 
+          description: 'Create mobile-friendly applications using responsive design and mobile frameworks', 
+          image: 'mobile.jpg', 
+          completion: 50, 
+          locked: false 
+        },
+        { 
+          id: '6', 
+          name: 'Cloud Deployment', 
+          description: 'Learn how to deploy applications to cloud services to ensure high availability', 
+          image: 'cloud.jpg', 
+          completion: 0, 
+          locked: true 
+        },
+        { 
+          id: '7', 
+          name: 'Project Practice', 
+          description: 'Apply all your knowledge to complete a full web application project', 
+          image: 'project.jpg', 
+          completion: 100, 
+          locked: false 
+        },
       ];
+    },
+    goToPage(pageIndex) {
+      this.scrollPosition = pageIndex * this.cardsToShow;
+      if (this.scrollContainer.value) {
+        this.scrollContainer.value.scrollLeft = this.scrollPosition * (this.scrollContainer.value.offsetWidth / this.cardsToShow);
+      }
     }
   },
   mounted() {
-    // this.fetchTopics(); // enable this when backend is ready
-    this.loadLocalTopics(); // use local data for testing
-    window.addEventListener('resize', this.handleResize); // 新增：添加窗口大小变化监听
+    this.loadLocalTopics();
+    window.addEventListener('resize', this.handleResize);
   },
-  // 新增：组件卸载时移除事件监听
   beforeUnmount() {
     window.removeEventListener('resize', this.handleResize);
   },
@@ -113,105 +192,228 @@ export default defineComponent({
 
 <style scoped>
 .topic-list-container {
-  padding: 20px;
-  background-color: #f9f9f9;
-  text-align: center; /* 将标题居中 */
+  padding: 50px 30px;
+  background-color: #f8f9fa;
+  background-image: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  text-align: center;
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  margin: 0 auto;
+  padding-left: 70px;
+  padding-right: 70px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.header-section {
+  margin-bottom: 60px;
+  flex-shrink: 0;
   position: relative;
 }
 
-.topic-list-container h1 {
-  margin-bottom: 20px; /* 为标题添加一些底部间距 */
+.header-section h1 {
+  font-size: 2.8rem;
+  color: #2b2d42;
+  font-weight: 700;
+  margin-bottom: 15px;
+  position: relative;
+  display: inline-block;
+  letter-spacing: 1px;
 }
 
-nav ul {
+.header-section h1::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(90deg, #4361ee, #3a0ca3);
+  border-radius: 4px;
+}
+
+.subtitle {
+  font-size: 1.2rem;
+  color: #6c757d;
+  max-width: 600px;
+  margin: 0 auto;
+  margin-top: 20px;
+  line-height: 1.6;
+}
+
+.topics-section {
+  flex-grow: 1;
+  padding: 20px 0;
   display: flex;
-  list-style: none;
-  gap: 20px;
-  padding: 0;
-  margin: 0;
-}
-
-nav a {
-  text-decoration: none;
-  color: black;
-  font-weight: bold;
-}
-
-nav .active {
-  text-decoration: underline;
-}
-
-.user-icon {
-  /* Replace text characters with images */
-}
-
-.user-icon img {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  margin-top: -40px;
 }
 
 .topics-container {
   display: flex;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  gap: 20px;
-  margin-top: 20px;
-  position: relative; /* 添加 position: relative; 以便黑线定位 */
   justify-content: center;
-  z-index: 0;
-  align-items: center; /* 新增：垂直居中 */
-  padding: 0 40px; /* 新增：为箭头留出空间 */
+  gap: 40px;
+  margin: 0 auto 50px;
+  padding: 20px 0;
+  width: 100%;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  flex-wrap: nowrap;
+  align-items: flex-start;
 }
 
+/* 美化卡片样式 */
+:deep(.topic-card) {
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border-radius: 16px;
+  overflow: hidden;
+  min-width: 300px;
+  max-width: 340px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+  margin-top: -20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+:deep(.topic-card:hover) {
+  transform: translateY(-15px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* 美化箭头按钮 */
 .arrow-button {
-  background-color: transparent;
+  background-color: rgba(255, 255, 255, 0.95);
   border: none;
-  font-size: 24px;
   cursor: pointer;
-  z-index: 1; /* 确保箭头按钮在黑线之上 */
-  top: 50%; /* 将顶部定位到50% */
-  transform: translateY(-50%); /* 向上移动自身高度的50%以实现垂直居中 */
+  z-index: 10;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  transition: all 0.3s ease;
+  color: #2b2d42;
+}
+
+/* 添加禁用状态样式 */
+.arrow-button.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.arrow-button.disabled:hover {
+  background-color: rgba(255, 255, 255, 0.95);
+  transform: translateY(-50%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.arrow-icon {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.arrow-button:hover {
+  background-color: white;
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
 .left-arrow {
-  position: absolute;
-  left: 0;
+  left: 25px;
 }
 
 .right-arrow {
-  position: absolute;
-  right: 0;
+  right: 25px;
 }
 
-/* .black-line {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background-color: black;
-  transform: translateY(-50%);
-  z-index: 1; 
-  visibility: hidden; 
-} */
-
-.black-line.visible {
-  visibility: visible;
+/* 美化分页点 */
+.pagination-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+  gap: 12px;
 }
 
-/* 新增：响应式样式 */
-@media (max-width: 767px) {
-  .topics-container {
-    padding: 0 30px; /* 在小屏幕上减少内边距 */
-  }
-  
-  .arrow-button {
-    font-size: 20px; /* 在小屏幕上减小箭头大小 */
-  }
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #dee2e6;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
-.black-line.visible {
-  visibility: visible;
+.dot.active {
+  background-color: #4361ee;
+  transform: scale(1.3);
+}
+
+.dot:hover {
+  background-color: #adb5bd;
+}
+
+/* 美化加载和错误信息 */
+.loading-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  margin: 30px auto;
+  max-width: 600px;
+}
+
+.loading-spinner {
+  width: 60px;
+  height: 60px;
+  border: 5px solid rgba(67, 97, 238, 0.1);
+  border-radius: 50%;
+  border-top-color: #4361ee;
+  animation: spin 1s linear infinite;
+  margin-bottom: 30px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-message {
+  background-color: rgba(255, 99, 71, 0.1);
+  color: #e63946;
+  padding: 30px;
+  border-radius: 12px;
+  margin: 30px auto;
+  max-width: 600px;
+  border: 1px solid rgba(230, 57, 70, 0.2);
+}
+
+.retry-button {
+  background-color: #e63946;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  margin-top: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.retry-button:hover {
+  background-color: #d00000;
+  transform: translateY(-2px);
 }
 </style>
