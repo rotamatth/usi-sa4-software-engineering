@@ -15,19 +15,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import static ch.usi.inf.bsc.sa4.lab02spring.utils.UserType.STUDENT;
 
 /**
  * The controller for users.
  */
+@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/users")
 @Tag(name="User Controller", description = "Everything that has to do with getting, creating and changing users")
