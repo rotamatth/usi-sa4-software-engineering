@@ -4,6 +4,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,9 +20,9 @@ public class TopicService {
     private final ExerciseService exerciseService;
 
     @Autowired
-    public TopicService(TopicRepository topicRepository, ExerciseRepository exerciseRepository) {
+    public TopicService(TopicRepository topicRepository, ExerciseRepository exerciseRepository, AttemptRepository attemptRepository) {
         this.topicRepository = topicRepository;
-        this.exerciseService = new ExerciseService(exerciseRepository);
+        this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository);
     }
 
     /**

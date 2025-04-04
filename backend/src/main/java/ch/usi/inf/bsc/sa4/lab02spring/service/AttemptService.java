@@ -49,6 +49,8 @@ public class AttemptService {
                         createAttemptDTO.exerciseid(),
                         createAttemptDTO.answers()
                 );
+                boolean status = exercise.checkAttempt(newAttempt);
+                newAttempt.setSuccessful(status);
                 if (exercise.isValidAttempt(newAttempt)) {
                     return Optional.of(
                             this.attemptRepository.save(newAttempt)
