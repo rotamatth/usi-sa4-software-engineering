@@ -60,7 +60,7 @@ public class UserController {
    * @return a list of UserDTOs representing the current user. If the user does not exist, a new user is created and returned.
    *
    */
-  @GetMapping()
+  @GetMapping("/login")
   @Operation(
           summary = "Get current user's information",
           description = "Retrieves the current user's information based on the OAuth2 authentication token."
