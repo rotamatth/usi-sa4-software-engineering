@@ -60,6 +60,16 @@ const router = createRouter({
       name: 'currentExercise',
       component: () => import('../views/ExerciseView.vue'),
     },
+    {
+      path: '/topicPage',
+      name: 'test-topicPage',
+      component: () => import('../views/TopicPage.vue'), 
+    },
+    {
+      path: '/materialPage',
+      name: 'test-materialPage',
+      component: () => import('../views/MaterialPage.vue'), 
+    },
   ],
 })
 

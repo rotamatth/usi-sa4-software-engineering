@@ -23,33 +23,10 @@
               :title="subtopic.title"
             />
           </div>
-
-          <!-- <div class="recent-topics">
-            <p>Recent Topics:</p>
-            <p v-for="topic in recentTopics" :key="topic.id">{{ topic.title }}</p>
-          </div> -->
         </div>
 
-        <div class="progress-container">
-          <div class="progress-indicator">
-            <!-- <div class="progress-circle">
-              <svg width="60" height="60" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="45" stroke="#e0e0e0" stroke-width="5" fill="none" />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="45"
-                  stroke="#0066cc"
-                  stroke-width="5"
-                  fill="none"
-                  :stroke-dasharray="circumference"
-                  :stroke-dashoffset="dashOffset"
-                  transform="rotate(-90 50 50)"
-                />
-              </svg>
-              <span class="progress-text">{{ progress }}%</span>
-            </div> -->
-
+        <div class="sidebar">
+          <div class="sidebar-content">
             <div class="view-options">
               <button class="view-option active">All exercises</button>
               <button class="view-option">All materials</button>
@@ -83,23 +60,7 @@ export default {
         { id: 7, title: 'Subtopic 7', type: 'Type 7', category: 'Category 7' },
         { id: 8, title: 'Subtopic 8', type: 'Type 8', category: 'Category 8' },
       ],
-      // recentTopics: [
-      //   { id: 1, title: 'Topic A' },
-      //   { id: 2, title: 'Topic B' },
-      //   { id: 3, title: 'Topic C' },
-      // ],
     };
-  },
-  computed: {
-    progress() {
-      return 74;
-    },
-    circumference() {
-      return 2 * Math.PI * 45;
-    },
-    dashOffset() {
-      return this.circumference * (1 - this.progress / 100);
-    },
   },
 };
 </script>
@@ -107,129 +68,193 @@ export default {
 <style scoped>
 .topic-page {
   display: flex;
-  height: 100vh;
-}
-
-.navigation-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 100;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  overflow: hidden; /* 防止整个页面滚动 */
 }
 
 .main-content {
   flex: 1;
-  padding-top: 60px;
-  height: calc(100vh - 60px);
+  height: calc(100vh - 80px); /* 减去导航栏高度 */
+  overflow: hidden; /* 隐藏主内容区域的滚动 */
+  position: relative; /* 为侧边栏定位提供参考 */
 }
-
 .content-wrapper {
   display: flex;
-  height: 100%;
+  min-height: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
 }
 
 .subtopics-container {
   flex: 1;
-  overflow-y: auto;
-  padding: 20px;
-}
-
-.progress-container {
-  width: 300px;
-  background-color: #f5f5f5;
-  padding: 20px;
-  border-left: 1px solid #e0e0e0;
-  height: 100%;
-  position: sticky;
-  top: 60px;
-  right: 0;
-  display: flex;
-  align-items: center; /* 新增 - 垂直居中 */
-  justify-content: center; /* 新增 - 水平居中 */
-}
-
-.subtopics-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
-  margin-bottom: 30px;
-}
-
-.progress-indicator {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: sticky;
-  top: 80px;
-}
-
-.progress-circle {
-  position: relative;
-  width: 60px;
-  height: 60px;
-  margin-bottom: 20px;
-}
-
-.progress-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-weight: bold;
-}
-
-.recent-topics {
-  text-align: center;
-}
-
-.recent-topics p {
-  margin: 5px 0;
+  padding: 30px 40px;
+  margin-right: 300px; /* Space for sidebar */
 }
 
 .topic-title {
-  font-size: 24px;
-  margin-bottom: 20px;
+  font-size: 28px;
+  margin-bottom: 25px;
+  color: #2c3e50;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
 .controls {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 25px;
+  background-color: white;
+  padding: 15px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 
 .sort-control {
   display: flex;
   align-items: center;
   gap: 10px;
+  font-size: 14px;
+  color: #555;
 }
 
 .sort-select {
-  padding: 5px 10px;
-  border-radius: 4px;
-  border: 1px solid #ccc;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  background-color: #f8f9fa;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sort-select:hover {
+  border-color: #0066cc;
+}
+
+.subtopics-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+  overflow-y: auto; /* 只有这个区域可以滚动 */
+  flex-grow: 1; /* 占据剩余空间 */
+}
+
+/* Sidebar styles */
+.sidebar {
+  position: fixed;
+  right: 0;
+  width: 300px;
+  height: 100%;
+  background-color: white;
+  border-left: 1px solid #e0e0e0;
+  box-shadow: -2px 0 8px rgba(0,0,0,0.03);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.sidebar-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .view-options {
   display: flex;
-  gap: 15px;
-  margin-top: 20px;
-  position: fixed; /* 新增 - 固定位置 */
-  transform: translateY(-50%); /* 精确居中 */
-  flex-direction: column; /* 改为垂直排列 */
+  flex-direction: column;
+  gap: 10px;
 }
 
 .view-option {
-  padding: 8px 16px;
-  background-color: #f0f0f0;
+  padding: 12px 20px;
+  background-color: #f0f2f5;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.view-option:hover {
+  background-color: #e1e4e8;
 }
 
 .view-option.active {
   background-color: #0066cc;
   color: white;
+  box-shadow: 0 2px 6px rgba(0,102,204,0.2);
+}
+
+/* Responsive styles */
+@media (max-width: 1024px) {
+  .subtopics-container {
+    margin-right: 250px;
+  }
+  
+  .sidebar {
+    width: 250px;
+    right: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .content-wrapper {
+    flex-direction: column;
+  }
+  
+  .subtopics-container {
+    margin-right: 0;
+    padding: 20px;
+  }
+  
+  .sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    border-left: none;
+    border-top: 1px solid #e0e0e0;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.03);
+    padding: 20px;
+  }
+  
+  .sidebar-content {
+    padding: 20px;
+  }
+  
+  .view-options {
+    flex-direction: row;
+  }
+  
+  .subtopics-list {
+    max-height: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .subtopics-container {
+    padding: 15px;
+  }
+  
+  .controls {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  
+  .subtopics-list {
+    grid-template-columns: 1fr;
+  }
+  
+  .view-options {
+    flex-direction: column;
+  }
 }
 </style>
