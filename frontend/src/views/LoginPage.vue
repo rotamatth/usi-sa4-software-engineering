@@ -1,117 +1,89 @@
 <template>
-  <div class="login-wrapper">
+  <div class="login-container">
     <div class="login-card">
-      <h2 class="login-title">Login with SWITCH AAI</h2>
+      <div class="logo">logo</div>
 
-      <form @submit.prevent="handleLogin">
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input v-model="email" id="email" type="text" placeholder="Enter your email" />
-        </div>
+      <h2 class="welcome">Welcome Back</h2>
+      <p class="subtext">Sign in to continue to SEWorld</p>
 
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input v-model="password" id="password" type="password" placeholder="Enter your password" />
-          <p class="error" v-if="EmptyError">{{ EmptyError }}</p>
-        </div>
+      <button class="login-button" @click="handleSignIn">
+        <span class="icon">🔐</span>
+        Sign in with SWITCH Edu-ID
+      </button>
 
-        <button type="submit" class="login-button">Login</button>
-      </form>
+      <p class="powered">Powered by Switch edu-ID </p>
 
-      <a href="#" class="forgot-link">Forgot Password?</a>
+      <hr class="divider" />
+
+      <p class="help">Need Help?</p>
+
+      <div class="footer-links">
+        <a href="https://eduid.ch/tou">Term of Service</a>
+        <span>·</span>
+        <a href="https://help.switch.ch/aai/about/privacy/">Privacy Policy</a>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-
-const email = ref('')
-const password = ref('')
-const EmptyError = ref('')
-
-function handleLogin() {
-  EmptyError.value = ''
-
-
-  if (!email.value) {
-    EmptyError.value = 'Please enter your email.'
-    return
-  }
-
-  if (!password.value) {
-    EmptyError.value = 'Please enter your password.'
-    return
-  }
-
-//   TODO: After the backend is connected, the actual request will be initiated here
-
+function handleSignIn() {
+  // TODO: For the backend
+  alert('Redirecting to SWITCH Edu-ID login...')
 }
 </script>
 
 <style scoped>
-.login-wrapper {
+.login-container {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
 }
 
 .login-card {
-  width: 100%;
-  max-width: 360px;
   background: white;
-  padding: 32px;
-  border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  padding: 40px;
+  width: 100%;
+  max-width: 400px;
   text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
 }
 
-.login-title {
-  font-size: 22px;
-  font-weight: 600;
-  margin-bottom: 24px;
-}
-
-.form-group {
-  text-align: left;
+.logo {
+  font-family: cursive;
+  font-size: 24px;
+  color: #3b82f6;
   margin-bottom: 16px;
 }
 
-label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #333;
+.welcome {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
 }
 
-input {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+.subtext {
   font-size: 14px;
-  outline: none;
-  transition: border 0.3s ease;
-}
-
-input:focus {
-  border-color: #3b82f6;
+  color: #555;
+  margin-bottom: 24px;
 }
 
 .login-button {
-  width: 100%;
-  padding: 10px;
   background-color: #3b82f6;
   color: white;
+  padding: 12px 16px;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  margin-top: 8px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   transition: background 0.3s ease;
 }
 
@@ -119,21 +91,42 @@ input:focus {
   background-color: #2563eb;
 }
 
-.forgot-link {
-  display: inline-block;
+.icon {
+  font-size: 16px;
+}
+
+.powered {
   margin-top: 16px;
+  font-size: 12px;
+  color: #888;
+}
+
+.divider {
+  margin: 24px 0 16px;
+  border: none;
+  border-top: 1px solid #ccc;
+}
+
+.help {
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: #444;
+}
+
+.footer-links {
   font-size: 13px;
+  color: #3b82f6;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.footer-links a {
   color: #3b82f6;
   text-decoration: none;
 }
 
-.forgot-link:hover {
+.footer-links a:hover {
   text-decoration: underline;
-}
-
-.error {
-  font-size: 13px;
-  color: #dc2626;
-  margin-top: 6px;
 }
 </style>
