@@ -74,7 +74,8 @@ const router = createRouter({
       path: '/teacher',
       name: 'teacher',
       component: () => import('../views/TeacherMaterialPage.vue'), 
-    },
+    }
+
   ],
 })
 
