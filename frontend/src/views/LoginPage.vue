@@ -30,6 +30,7 @@
 function handleSignIn() {
   // TODO: For the backend
   alert('Redirecting to SWITCH Edu-ID login...')
+  window.location.href = 'http://localhost:8080/'
 }
 </script>
 
