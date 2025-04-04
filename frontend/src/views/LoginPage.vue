@@ -29,7 +29,7 @@
 <script setup>
 function handleSignIn() {
   // TODO: For the backend
-  window.location.href = 'http://localhost:8080/'
+  window.location.href = 'http://localhost:8080/users/login'
 }
 </script>
 
