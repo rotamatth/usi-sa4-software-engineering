@@ -14,7 +14,6 @@ const router = createRouter({
       name: 'home',
       component: () => import('../views/HomeView.vue'),
     },
-  
     {
       path: '/teacher-dashboard',
       name: 'teacher-dashboard',
@@ -61,6 +60,16 @@ const router = createRouter({
       component: () => import('../views/ExerciseView.vue'),
     },
     {
+      path: '/exercise/:id',
+      name: 'Exercise',
+      component: () => import('../views/ExerciseView.vue')
+    },
+    {
+      path: '/exercise-feedback/:attemptId',
+      name: 'ExerciseFeedback',
+      component: () => import('../views/ExerciseFeedbackView.vue')
+    },
+    {
       path: '/topicPage',
       name: 'test-topicPage',
       component: () => import('../views/TopicPage.vue'), 
@@ -75,7 +84,6 @@ const router = createRouter({
       name: 'teacher',
       component: () => import('../views/TeacherMaterialPage.vue'), 
     }
-
   ],
 })
 

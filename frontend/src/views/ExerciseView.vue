@@ -71,8 +71,8 @@
           <svg width="60" height="60" viewBox="0 0 60 60">
             <circle cx="30" cy="30" r="25" fill="transparent" stroke="#e6e6e6" stroke-width="5" />
             <circle cx="30" cy="30" r="25" fill="transparent" stroke="#b3d9ff" stroke-width="5" stroke-dasharray="157"
-              stroke-dashoffset="157" transform="rotate(-90 30 30)" />
-            <text x="30" y="35" text-anchor="middle" fill="#333">0%</text>
+              :stroke-dashoffset="progressOffset" transform="rotate(-90 30 30)" />
+            <text x="30" y="35" text-anchor="middle" fill="#333">{{ completionPercentage }}%</text>
           </svg>
         </div>
 
@@ -389,15 +389,89 @@ export default {
       console.log('Submitting exercise attempt:', attempt);
       // this.$api.submitAttempt(attempt)
       //   .then(response => {
-      //     // Handle success, maybe navigate to results page
-      //     this.$router.push({ name: 'AttemptResult', params: { attemptId: response.data.id } });
+      //     // Navigate to feedback page
+      //     this.$router.push({ 
+      //       name: 'ExerciseFeedback', 
+      //       params: { 
+      //         attemptId: response.data.id,
+      //         exerciseId: this.exercise.id 
+      //       } 
+      //     });
       //   })
       //   .catch(error => {
       //     console.error('Error submitting attempt:', error);
       //   });
 
-      // For demonstration
-      alert('Exercise submitted!');
+      // For demonstration without API
+      // Create a mock result object
+      const mockResult = {
+        id: 'attempt-' + Date.now(),
+        score: Math.floor(Math.random() * 100),
+        feedback: this.generateMockFeedback()
+      };
+      
+      // Store in localStorage so the feedback page can access it
+      localStorage.setItem('latestAttempt', JSON.stringify(mockResult));
+      
+      // Navigate to feedback page
+      this.$router.push({ 
+        name: 'ExerciseFeedback', 
+        params: { 
+          attemptId: mockResult.id,
+          exerciseId: this.exercise.id 
+        } 
+      });
+    },
+    
+    // Helper method to generate mock feedback data
+    generateMockFeedback() {
+      return this.exercise.questions.map((question, index) => {
+        const userAnswer = this.userAnswers[index];
+        const isCorrect = this.evaluateAnswer(question, userAnswer);
+        
+        return {
+          questionId: question.id,
+          questionText: question.text,
+          userAnswer: userAnswer instanceof Set ? Array.from(userAnswer) : userAnswer,
+          correctAnswer: question.correctAnswer,
+          isCorrect,
+          explanation: isCorrect 
+            ? 'Correct answer!' 
+            : 'Incorrect. The correct answer is: ' + this.formatCorrectAnswer(question)
+        };
+      });
+    },
+    
+    // evaluateAnswer 
+    evaluateAnswer(question, userAnswer) {
+      if (!userAnswer) return false;
+      
+      if (question.type === 'multichoice') {
+        const userAnswerArray = Array.from(userAnswer);
+        if (userAnswerArray.length !== question.correctAnswer.length) return false;
+        return question.correctAnswer.every(ans => userAnswerArray.includes(ans));
+      } else if (question.type === 'truefalse') {
+        return userAnswer === question.correctAnswer;
+      } else if (question.type === 'shortanswer') {
+        const userAnswerLower = userAnswer.toLowerCase().trim();
+        return question.correctAnswer.some(ans => 
+          userAnswerLower.includes(ans.toLowerCase())
+        );
+      }
+      
+      return false;
+    },
+    
+    // Helper method to format the correct answer
+    formatCorrectAnswer(question) {
+      if (question.type === 'multichoice') {
+        return question.correctAnswer.map(index => question.options[index]).join(', ');
+      } else if (question.type === 'truefalse') {
+        return question.correctAnswer ? 'True' : 'False';
+      } else if (question.type === 'shortanswer') {
+        return question.correctAnswer[0];
+      }
+      return '';
     }
   }
 };
