@@ -216,4 +216,10 @@ public class ExerciseService {
         }
     }
 
+
+
+    //TODO: REVISION this method to retrieve all the exercises from an USER id
+    public Collection<Exercise> getAllExercises() {
+        return this.exerciseRepository.findAll();
+    }
 }
