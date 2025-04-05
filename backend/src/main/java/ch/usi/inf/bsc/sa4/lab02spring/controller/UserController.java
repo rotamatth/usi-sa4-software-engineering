@@ -67,7 +67,7 @@ public class UserController {
     if(this.userService.existsByEmail(userEmail) && this.userService.existsByName(userName)){
       return this.userService.getByEmail(userEmail).stream().map(UserDTO::new).toList();
     } else {
-      CreateUserDTO createUserDTO = new CreateUserDTO(userName, userEmail, "password", STUDENT, new Statistics(0,0,0, 0.0));
+      CreateUserDTO createUserDTO = new CreateUserDTO(userName, userEmail, "password", STUDENT, new Statistics(0,0,0, 0, 0.0));
       return List.of(new UserDTO(this.userService.createUser(createUserDTO)));
     }
 
