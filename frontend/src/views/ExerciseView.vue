@@ -3,7 +3,7 @@
 
     <!-- Exercise Header - full width -->
     <div class="exercise-header">
-      <h1>{{exercise.title}}</h1>
+      <h1>{{ exercise.title }}</h1>
       <div class="progress-indicator">
         <div class="question-dots">
           <div
@@ -94,7 +94,7 @@
           </div>
         </div>
 
-        <button @click="submitExercise" class="submit-btn">
+        <button @click="submitAttempt" class="submit-btn">
           Submit entire exercise
         </button>
       </div>
@@ -279,10 +279,11 @@ export default {
             console.error('Error fetching exercise:', error);
           });
     },
-    submitExercise() {
-      // Prepare data for submission
+    submitAttempt() {
       const attempt = {
-        exerciseId: this.exercise.id,
+        // TODO: Replace with current user ID dynamically
+        userid: "67efc67f74bf726e042df9e3",
+        exerciseid: this.exercise.id,
         answers: this.userAnswers.map((answer, index) => {
           const question = this.exercise.questions[index];
 
@@ -295,49 +296,48 @@ export default {
           }
 
           return {
-            questionId: question.id,
-            type: question.questionType,
-            answer: formattedAnswer
+            questionType: question.questionType,
+            frontendValue: formattedAnswer
           };
         })
       };
 
-      // TODO: Submit to backend API
-      console.log('Submitting exercise attempt:', attempt);
-      // this.$api.submitAttempt(attempt)
-      //   .then(response => {
-      //     // Navigate to feedback page
-      //     this.$router.push({ 
-      //       name: 'ExerciseFeedback', 
-      //       params: { 
-      //         attemptId: response.data.id,
-      //         exerciseId: this.exercise.id 
-      //       } 
-      //     });
-      //   })
-      //   .catch(error => {
-      //     console.error('Error submitting attempt:', error);
-      //   });
+      fetch('http://localhost:8080/attempts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(attempt)
+      })
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Network response was not ok');
+            }
+          })
+          .catch(error => {
+            console.error('Error submitting attempt:', error);
+          });
 
-      // For demonstration without API
-      // Create a mock result object
-      const mockResult = {
-        id: 'attempt-' + Date.now(),
-        score: Math.floor(Math.random() * 100),
-        feedback: this.generateMockFeedback()
-      };
-
-      // Store in localStorage so the feedback page can access it
-      localStorage.setItem('latestAttempt', JSON.stringify(mockResult));
-
-      // Navigate to feedback page
-      this.$router.push({
-        name: 'ExerciseFeedback',
-        params: {
-          attemptId: mockResult.id,
-          exerciseId: this.exercise.id
-        }
-      });
+      // TODO: Handle the response from the server
+      // // For demonstration without API
+      // // Create a mock result object
+      // const mockResult = {
+      //   id: 'attempt-' + Date.now(),
+      //   score: Math.floor(Math.random() * 100),
+      //   feedback: this.generateMockFeedback()
+      // };
+      //
+      // // Store in localStorage so the feedback page can access it
+      // localStorage.setItem('latestAttempt', JSON.stringify(mockResult));
+      //
+      // // Navigate to feedback page
+      // this.$router.push({
+      //   name: 'ExerciseFeedback',
+      //   params: {
+      //     attemptId: mockResult.id,
+      //     exerciseId: this.exercise.id
+      //   }
+      // });
     },
 
     // Helper method to generate mock feedback data
