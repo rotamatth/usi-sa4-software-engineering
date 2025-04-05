@@ -7,16 +7,16 @@
       <div class="progress-indicator">
         <div class="question-dots">
           <div
-            v-for="(question, index) in exercise.questions"
-            :key="index"
-            class="question-dot"
-            :class="{
+              v-for="(question, index) in exercise.questions"
+              :key="index"
+              class="question-dot"
+              :class="{
               'completed': questionStatus[index] === 'completed',
               'bookmarked': questionStatus[index] === 'bookmarked',
               'not-attempted': questionStatus[index] === 'not-attempted',
               'current': currentQuestionIndex === index
             }"
-            @click="navigateToQuestion(index)"
+              @click="navigateToQuestion(index)"
           >
             {{ index + 1 }}
           </div>
@@ -35,12 +35,12 @@
         <h2>Question {{ currentQuestionIndex + 1 }}</h2>
         <p class="question-text">{{ currentQuestion.text }}</p>
 
-        <!-- Dynamic component based on question type uncomment when other questiontype components ready-->
+        <!-- Dynamic component based on question questionType uncomment when other questionType components ready-->
         <component
-          :is="getQuestionComponent(currentQuestion.type)"
-          :question="currentQuestion"
-          :answer="userAnswers[currentQuestionIndex]"
-          @update-answer="updateAnswer"
+            :is="getQuestionComponent(currentQuestion.questionType)"
+            :question="currentQuestion"
+            :answer="userAnswers[currentQuestionIndex]"
+            @update-answer="updateAnswer"
         />
       </div>
       <div v-else class="no-question">
@@ -53,7 +53,7 @@
           Previous
         </button>
         <button @click="nextQuestion" :disabled="currentQuestionIndex === exercise.questions.length - 1"
-          class="nav-button">
+                class="nav-button">
           Next
         </button>
       </div>
@@ -69,9 +69,9 @@
       <div class="progress-summary">
         <div class="progress-circle">
           <svg width="60" height="60" viewBox="0 0 60 60">
-            <circle cx="30" cy="30" r="25" fill="transparent" stroke="#e6e6e6" stroke-width="5" />
+            <circle cx="30" cy="30" r="25" fill="transparent" stroke="#e6e6e6" stroke-width="5"/>
             <circle cx="30" cy="30" r="25" fill="transparent" stroke="#b3d9ff" stroke-width="5" stroke-dasharray="157"
-              :stroke-dashoffset="progressOffset" transform="rotate(-90 30 30)" />
+                    :stroke-dashoffset="progressOffset" transform="rotate(-90 30 30)"/>
             <text x="30" y="35" text-anchor="middle" fill="#333">{{ completionPercentage }}%</text>
           </svg>
         </div>
@@ -124,97 +124,12 @@ export default {
       userAnswers: [], // Will store user's answers for each question
       attemptId: null, // Will be set when exercise is started
 
-      // Placeholder exercise data - will be replaced with data from API
+      // Actual exercise will be set when exercise data is fetched
       exercise: {
-        id: 'exercise-123',
-        title: 'Requirements Engineering/Categories-Exercise',
-        description: 'Practice categorizing requirements',
-        questions: [
-          {
-            id: 'q1',
-            type: 'multichoice',
-            text: 'Which of the following are functional requirements?',
-            options: [
-              'The system shall authenticate users',
-              'The system shall respond within 2 seconds',
-              'The system shall store customer data',
-              'The system shall have 99.9% uptime'
-            ],
-            correctAnswer: [0, 2] // indices of correct options
-          },
-          {
-            id: 'q2',
-            type: 'truefalse',
-            text: 'Non-functional requirements specify what the system should do, not how it should do it.',
-            correctAnswer: false
-          },
-          {
-            id: 'q3',
-            type: 'shortanswer',
-            text: 'Name one technique used for requirements elicitation.',
-            correctAnswer: ['interview', 'survey', 'observation', 'workshop', 'brainstorming', 'prototyping']
-          },
-          {
-            id: 'q4',
-            type: 'multichoice',
-            text: 'Which of these are quality attributes in software architecture?',
-            options: [
-              'Reliability',
-              'Documentation',
-              'Usability',
-              'Performance'
-            ],
-            correctAnswer: [0, 2, 3]
-          },
-          {
-            id: 'q5',
-            type: 'truefalse',
-            text: 'Requirements should always be specific, measurable, achievable, relevant, and time-bound (SMART).',
-            correctAnswer: true
-          },
-          {
-            id: 'q6',
-            type: 'shortanswer',
-            text: 'What does NFR stand for in requirements engineering?',
-            correctAnswer: ['non-functional requirement', 'non functional requirement', 'non functional requirements']
-          },
-          {
-            id: 'q7',
-            type: 'multichoice',
-            text: 'Which of these are common requirement specification formats?',
-            options: [
-              'User stories',
-              'SQL queries',
-              'Use cases',
-              'Class diagrams'
-            ],
-            correctAnswer: [0, 2]
-          },
-          {
-            id: 'q8',
-            type: 'shortanswer',
-            text: 'What is the main purpose of a requirements traceability matrix?',
-            correctAnswer: ['track', 'tracing', 'trace', 'mapping', 'map']
-          },
-          {
-            id: 'q9',
-            type: 'multichoice',
-            text: 'Which are techniques for requirements validation?',
-            options: [
-              'Reviews',
-              'Unit testing',
-              'Prototyping',
-              'Inspections'
-            ],
-            correctAnswer: [0, 2, 3]
-          },
-          {
-            id: 'q10',
-            type: 'truefalse',
-            text: 'Requirements should be frozen after the initial requirements phase.',
-            correctAnswer: false
-          }
-        ]
+        id: null,
+        title: '',
+        description: '',
+        questions: []
       },
 
       // Track status of each question: completed, bookmarked, not-attempted
@@ -255,7 +170,7 @@ export default {
     // Initialize status for all questions as not-attempted
     this.initializeQuestionStatus();
 
-    // Get the exercise ID from route params
+    // Get the exercise ID from route
     this.exerciseId = this.$route?.params?.id || 'default-exercise';
 
     // TODO: Fetch exercise data from API
@@ -270,28 +185,28 @@ export default {
       this.questionStatus = this.exercise.questions.map(() => 'not-attempted');
     },
     initializeUserAnswers() {
-      // Initialize empty answers for each question based on type
+      // Initialize empty answers for each question based on questionType
       this.userAnswers = this.exercise.questions.map(question => {
-        if (question.type === 'multichoice') {
+        if (question.questionType === 'MULTIPLE_CHOICE') {
           return new Set(); // for storing selected indices
-        } else if (question.type === 'truefalse') {
+        } else if (question.questionType === 'TRUE_FALSE') {
           return null; // true, false, or null (not answered)
-        } else if (question.type === 'shortanswer') {
+        } else if (question.questionType === 'SHORT_ANSWER') {
           return ''; // empty string for short answer
         }
         return null;
       });
     },
-    getQuestionComponent(type) {
-      switch (type) {
-        case 'multichoice':
+    getQuestionComponent(questionType) {
+      switch (questionType) {
+        case 'MULTIPLE_CHOICE':
           return 'MultipleChoiceQuestion';
-        case 'truefalse':
+        case 'TRUE_FALSE':
           return 'TrueFalseQuestion';
-        case 'shortanswer':
+        case 'SHORT_ANSWER':
           return 'ShortAnswerQuestion';
         default:
-          console.error(`Unknown question type: ${type}`);
+          console.error(`Unknown question type: ${questionType}`);
           return null;
       }
     },
@@ -338,29 +253,30 @@ export default {
       if (currentStatus === 'bookmarked') {
         // If already bookmarked, revert to previous status or not-attempted
         this.questionStatus[this.currentQuestionIndex] =
-          this.hasValidAnswer(this.userAnswers[this.currentQuestionIndex])
-            ? 'completed'
-            : 'not-attempted';
+            this.hasValidAnswer(this.userAnswers[this.currentQuestionIndex])
+                ? 'completed'
+                : 'not-attempted';
       } else {
         // If not bookmarked, set to bookmarked
         this.questionStatus[this.currentQuestionIndex] = 'bookmarked';
       }
     },
     fetchExerciseData() {
-      // TODO: Replace with actual API call
-      // Example API call:
-      // this.$api.getExercise(this.exerciseId)
-      //   .then(response => {
-      //     this.exercise = response.data;
-      //     this.initializeQuestionStatus();
-      //     this.initializeUserAnswers();
-      //   })
-      //   .catch(error => {
-      //     console.error('Error fetching exercise:', error);
-      //   });
-
-      // For now we're using placeholder data already defined
-      console.log('Fetching exercise data for ID:', this.exerciseId);
+      fetch(`http://localhost:8080/exercises/${this.exerciseId}`)
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Network response was not ok');
+            }
+            return response.json();
+          })
+          .then(data => {
+            this.exercise = data;
+            this.initializeQuestionStatus();
+            this.initializeUserAnswers();
+          })
+          .catch(error => {
+            console.error('Error fetching exercise:', error);
+          });
     },
     submitExercise() {
       // Prepare data for submission
@@ -371,7 +287,7 @@ export default {
 
           // Format answer according to what backend expects
           let formattedAnswer;
-          if (question.type === 'multichoice') {
+          if (question.questionType === 'MULTIPLE_CHOICE') {
             formattedAnswer = Array.from(answer); // Convert Set to Array
           } else {
             formattedAnswer = answer;
@@ -379,7 +295,7 @@ export default {
 
           return {
             questionId: question.id,
-            type: question.type,
+            type: question.questionType,
             answer: formattedAnswer
           };
         })
@@ -409,66 +325,66 @@ export default {
         score: Math.floor(Math.random() * 100),
         feedback: this.generateMockFeedback()
       };
-      
+
       // Store in localStorage so the feedback page can access it
       localStorage.setItem('latestAttempt', JSON.stringify(mockResult));
-      
+
       // Navigate to feedback page
-      this.$router.push({ 
-        name: 'ExerciseFeedback', 
-        params: { 
+      this.$router.push({
+        name: 'ExerciseFeedback',
+        params: {
           attemptId: mockResult.id,
-          exerciseId: this.exercise.id 
-        } 
+          exerciseId: this.exercise.id
+        }
       });
     },
-    
+
     // Helper method to generate mock feedback data
     generateMockFeedback() {
       return this.exercise.questions.map((question, index) => {
         const userAnswer = this.userAnswers[index];
         const isCorrect = this.evaluateAnswer(question, userAnswer);
-        
+
         return {
           questionId: question.id,
           questionText: question.text,
           userAnswer: userAnswer instanceof Set ? Array.from(userAnswer) : userAnswer,
           correctAnswer: question.correctAnswer,
           isCorrect,
-          explanation: isCorrect 
-            ? 'Correct answer!' 
-            : 'Incorrect. The correct answer is: ' + this.formatCorrectAnswer(question)
+          explanation: isCorrect
+              ? 'Correct answer!'
+              : 'Incorrect. The correct answer is: ' + this.formatCorrectAnswer(question)
         };
       });
     },
-    
+
     // evaluateAnswer 
     evaluateAnswer(question, userAnswer) {
       if (!userAnswer) return false;
-      
-      if (question.type === 'multichoice') {
+
+      if (question.questionType === 'MULTIPLE_CHOICE') {
         const userAnswerArray = Array.from(userAnswer);
         if (userAnswerArray.length !== question.correctAnswer.length) return false;
         return question.correctAnswer.every(ans => userAnswerArray.includes(ans));
-      } else if (question.type === 'truefalse') {
+      } else if (question.questionType === 'TRUE_FALSE') {
         return userAnswer === question.correctAnswer;
-      } else if (question.type === 'shortanswer') {
+      } else if (question.questionType === 'SHORT_ANSWER') {
         const userAnswerLower = userAnswer.toLowerCase().trim();
-        return question.correctAnswer.some(ans => 
-          userAnswerLower.includes(ans.toLowerCase())
+        return question.correctAnswer.some(ans =>
+            userAnswerLower.includes(ans.toLowerCase())
         );
       }
-      
+
       return false;
     },
-    
+
     // Helper method to format the correct answer
     formatCorrectAnswer(question) {
-      if (question.type === 'multichoice') {
+      if (question.questionType === 'MULTIPLE_CHOICE') {
         return question.correctAnswer.map(index => question.options[index]).join(', ');
-      } else if (question.type === 'truefalse') {
+      } else if (question.questionType === 'TRUE_FALSE') {
         return question.correctAnswer ? 'True' : 'False';
-      } else if (question.type === 'shortanswer') {
+      } else if (question.questionType === 'SHORT_ANSWER') {
         return question.correctAnswer[0];
       }
       return '';
