@@ -15,10 +15,13 @@ export default {
 <template>
   <header class="header" :class="{ 'landing-header': isLandingPage }">
     <div class="nav-container">
-      <RouterLink to="/home" class="nav-link">Home</RouterLink>
-      <RouterLink to="/topics" class="nav-link">Topics</RouterLink>
-      <RouterLink to="/dashboard" class="nav-link">Materials</RouterLink>
-      <RouterLink to="/exercises" class="nav-link">Exercises</RouterLink>
+      <!-- Link to LIST of ALL Topics -->
+      <RouterLink to="/topics" class="nav-link">Home</RouterLink>
+      <!-- Link to LIST of ALL materials -->
+      <RouterLink to="/materials" class="nav-link">Materials</RouterLink>
+      <!-- link to LIST of ALL exercises -->
+      <RouterLink to="/exercises" class="nav-link">Exercises</RouterLink>  
+      
     </div>
     <RouterLink to="/profile" class="profile-icon" :class="{ 'landing-profile': isLandingPage }">
       <i class="pi pi-user"></i>

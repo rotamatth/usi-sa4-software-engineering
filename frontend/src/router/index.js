@@ -10,19 +10,19 @@ const router = createRouter({
       component: LandingPage,
     },
     {
-      path: '/home',
-      name: 'home',
-      component: () => import('../views/HomeView.vue'),
-    },
-    {
       path: '/teacher-dashboard',
       name: 'teacher-dashboard',
       component: () => import('../views/TeacherDashboardView.vue'),
     },
     {
-      path: '/courses',
-      name: 'courses',
-      component: () => import('../views/TopicListView.vue'),
+      path: '/topics',
+      name: 'topics',
+      component: () => import('../views/TopicPage.vue'),
+    },
+    {
+      path: '/TeacherTopics',
+      name: 'TeacherTopics',
+      component: () => import('../views/TopicPageEnhanced.vue'),
     },
     {
       path: '/users',
@@ -45,20 +45,24 @@ const router = createRouter({
       component: () => import('../views/UserProfileView.vue'),
     },
     {
+      // TODO change later when Yujia is done with the page. List of ALL materials.
       path: '/materials',
       name: 'materials',
       component: () => import('../views/MaterialsPageView.vue'),
     },
     {
+      //TODO change later when Yujia is done with the page. List of ALL Exercises.
       path: '/exercises',
       name: 'exercises',
       component: () => import('../views/ExercisesPageView.vue'),
     },
-    {
-      path: '/currentExercise',
-      name: 'currentExercise',
-      component: () => import('../views/ExerciseView.vue'),
-    },
+    // {
+    //   path: '/currentExercise',
+    //   name: 'currentExercise',
+    //   component: () => import('../views/ExerciseView.vue'),
+    // },
+    
+    // Current exercise which is being attempted.
     {
       path: '/exercise/:id',
       name: 'Exercise',
@@ -70,18 +74,14 @@ const router = createRouter({
       component: () => import('../views/ExerciseFeedbackView.vue')
     },
     {
-      path: '/topicPage',
-      name: 'test-topicPage',
-      component: () => import('../views/TopicPage.vue'), 
-    },
-    {
+      // Topic page, contains materials + exercises for selected Topic.
       path: '/materialPage',
       name: 'test-materialPage',
       component: () => import('../views/MaterialPage.vue'), 
     },
     {
-      path: '/teacher',
-      name: 'teacher',
+      path: '/teacherMaterials',
+      name: 'teacherMaterials',
       component: () => import('../views/TeacherMaterialPage.vue'), 
     }
   ],
