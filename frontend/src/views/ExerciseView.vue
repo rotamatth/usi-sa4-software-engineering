@@ -3,7 +3,7 @@
 
     <!-- Exercise Header - full width -->
     <div class="exercise-header">
-      <h1>Requirements Engineering/Categories-Exercise</h1>
+      <h1>{{exercise.title}}</h1>
       <div class="progress-indicator">
         <div class="question-dots">
           <div
@@ -270,6 +270,7 @@ export default {
             return response.json();
           })
           .then(data => {
+            console.log(data);
             this.exercise = data;
             this.initializeQuestionStatus();
             this.initializeUserAnswers();
