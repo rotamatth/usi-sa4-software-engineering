@@ -52,7 +52,7 @@ public class UserService {
             createUserDTO.email(),
             createUserDTO.password(),
             createUserDTO.UserType(),
-            new Statistics(0,0,0,0.0)
+            new Statistics(0,0,0,0,0.0)
     );
     return this.userRepository.save(newUser);
   }
