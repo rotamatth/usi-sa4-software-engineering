@@ -14,13 +14,11 @@ import java.util.Optional;
 @Service
 public class StatisticService {
 
-    private UserRepository userRepository;
-    private ExerciseRepository exerciseRepository;
-    private AttemptRepository attemptRepository;
+    private final UserRepository userRepository;
 
-    private ExerciseService exerciseService;
-    private UserService userService;
-    private AttemptService attemptService;
+    private final ExerciseService exerciseService;
+    private final UserService userService;
+    private final AttemptService attemptService;
 
 
     @Autowired
@@ -43,23 +41,15 @@ public class StatisticService {
             //Number correct Exercises
             int correctExercises = exerciseService.getCompletedExercise(userObject.getId()).size();
 
-            int incorrectExercises = totalAttempts - correctExercises;//TODO: I'm assuming all the remaining attempts are NOT correct  (this has to be improved later on)
-
-            // int correctExercises = exerciseService.getCorrectExercises(userObject.getId()); // TODO: remove comment once the getCorrectExercises method has been implemented
-            // int wrongExercises = exerciseService.getWrongExercises(userObject.getId()); // TODO: remove comment once the getWrongExercises method has been implemented ( I will implement both methods, I just need additional methods in Exercise and Attempts)
-
+            int incorrectExercises = totalAttempts - correctExercises;
             int totalExercisesAssigned = exerciseService.getAllExercises().size(); // TODO: this is a temporary solution, we need to get the exercises assigned to the user
 
             double completionRate = totalExercisesAssigned > 0
                     ?
-                    (double) correctExercises / totalExercisesAssigned * 100
+                    (double) (correctExercises / totalExercisesAssigned * 100)
                     :
-                    0f;
+                    0.0f;
 
-            /* // For testing purposes
-            int correctExercises = 2;
-            int wrongExercises = 4;
-            */
 
             userObject.updateStats(old_stats.newStats(
                     totalAttempts,
