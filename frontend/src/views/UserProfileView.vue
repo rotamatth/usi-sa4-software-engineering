@@ -7,7 +7,7 @@
         <div class="user-details">
           <h2 class="user-name">{{ userName }}</h2>
           <p class="user-email">{{ userEmail }}</p>
-          <span class="user-role">Student</span>
+          <span class="user-role">{{userType}}</span>
         </div>
       </div>
       <div class="quick-stats">
@@ -170,6 +170,10 @@
 import { RouterLink } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
 
+import { useUsersStore } from '@/stores/users'
+
+const usersStore = useUsersStore()
+
 export default {
   name: "StudentDashboardView",
   components: {
@@ -177,8 +181,14 @@ export default {
   },
   setup() {
     // User information
-    const userName = ref('Banana Student');
-    const userEmail = ref('student@usi.ch');
+     const user = ref(null)
+     onMounted(async () => {
+      await usersStore.fetchUsers()
+      user.value = usersStore.users[0]
+    })
+    const userName = computed(() => user.value?.name || 'Loading...')
+    const userEmail = computed(() => user.value?.email || 'Loading...')
+    const userType = computed(() => user.value?.userType || 'Loading...')
     
     // Statistics data
     const overallProgress = ref(74);
@@ -291,6 +301,7 @@ export default {
     return {
       userName,
       userEmail,
+      userType,
       overallProgress,
       completedExercises,
       averageScore,
