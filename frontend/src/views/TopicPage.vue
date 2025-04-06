@@ -1,22 +1,22 @@
 <template>
   <div class="topic-list-container">
     <div class="header-section">
-      <h1>Study Topic</h1>
+      <h1>Study Topics</h1>
       <p class="subtitle">Choose a topic to start your learning journey</p>
     </div>
     
     <div v-if="loading" class="loading-message">
       <div class="loading-spinner"></div>
-      <p>Loading Topic...</p>
+      <p>Loading Topics...</p>
     </div>
     
     <div v-else-if="error" class="error-message">
-      <p>Error loading topics: {{ error }}</p>
-      <button @click="loadLocalTopics" class="retry-button">Retry</button>
+      <p>{{ error }}</p>
+      <button @click="retryLoading" class="retry-button">Retry</button>
     </div>
     
     <div v-else class="topics-section">
-      <!-- Modified left arrow button, only shown when not on the first page -->
+      <!-- Left arrow button -->
       <button 
         v-if="scrollPosition > 0"
         class="arrow-button left-arrow" 
@@ -25,10 +25,15 @@
       </button>
       
       <div class="topics-container" ref="scrollContainer">
-        <TopicCard v-for="topic in displayedTopics" :key="topic.id" :topic="topic" />
+        <TopicCard 
+          v-for="topic in displayedTopics" 
+          :key="topic.id" 
+          :topic="topic"
+          @topic-action="handleTopicAction" 
+        />
       </div>
       
-      <!-- Modified right arrow button, only shown when not on the last page -->
+      <!-- Right arrow button -->
       <button 
         v-if="scrollPosition + cardsToShow < topics.length"
         class="arrow-button right-arrow" 
@@ -36,6 +41,7 @@
         <span class="arrow-icon">&#10095;</span>
       </button>
       
+      <!-- Pagination dots -->
       <div class="pagination-dots">
         <span 
           v-for="(_, index) in Math.ceil(topics.length / cardsToShow)" 
@@ -50,6 +56,8 @@
 
 <script>
 import { defineComponent, ref, computed, onMounted, onUnmounted } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useTopicsStore } from '../stores/topics';
 import TopicCard from '../components/TopicCard.vue';
 
 export default defineComponent({
@@ -60,13 +68,76 @@ export default defineComponent({
   setup() {
     const scrollContainer = ref(null);
     const windowWidth = ref(window.innerWidth);
+    const scrollPosition = ref(0);
+    
+    // Initialize topics store
+    const topicsStore = useTopicsStore();
+    const { topics, loading, error } = storeToRefs(topicsStore);
 
+    // Computed properties
+    const cardsToShow = computed(() => {
+      return windowWidth.value < 768 ? 1 : 3;
+    });
+
+    const displayedTopics = computed(() => {
+      return topics.value.slice(
+        scrollPosition.value,
+        scrollPosition.value + cardsToShow.value
+      );
+    });
+
+    // Methods
     const handleResize = () => {
       windowWidth.value = window.innerWidth;
+      // Ensure the current scroll position is valid
+      const maxScrollPosition = Math.max(0, topics.value.length - cardsToShow.value);
+      scrollPosition.value = Math.min(scrollPosition.value, maxScrollPosition);
     };
 
+    const scrollRight = () => {
+      if (scrollPosition.value + cardsToShow.value < topics.value.length) {
+        scrollPosition.value += cardsToShow.value;
+        scrollContainer.value.scrollLeft += scrollContainer.value.offsetWidth;
+      }
+    };
+
+    const scrollLeft = () => {
+      if (scrollPosition.value > 0) {
+        scrollPosition.value -= cardsToShow.value;
+        scrollContainer.value.scrollLeft -= scrollContainer.value.offsetWidth;
+      }
+    };
+
+    const goToPage = (pageIndex) => {
+      scrollPosition.value = pageIndex * cardsToShow.value;
+      if (scrollContainer.value) {
+        scrollContainer.value.scrollLeft = scrollPosition.value * 
+          (scrollContainer.value.offsetWidth / cardsToShow.value);
+      }
+    };
+
+    const retryLoading = async () => {
+      await topicsStore.fetchTopics();
+    };
+
+    const handleTopicAction = async (action, topicId) => {
+      try {
+        switch (action) {
+          case 'start':
+          case 'continue':
+          case 'review':
+            await topicsStore.fetchTopicById(topicId);
+            break;
+        }
+      } catch (err) {
+        console.error('Error handling topic action:', err);
+      }
+    };
+
+    // Lifecycle hooks
     onMounted(() => {
       window.addEventListener('resize', handleResize);
+      topicsStore.fetchTopics();
     });
 
     onUnmounted(() => {
@@ -75,118 +146,19 @@ export default defineComponent({
 
     return {
       scrollContainer,
-      windowWidth,
-      handleResize
+      topics,
+      loading,
+      error,
+      scrollPosition,
+      cardsToShow,
+      displayedTopics,
+      scrollRight,
+      scrollLeft,
+      goToPage,
+      retryLoading,
+      handleTopicAction
     };
-  },
-  data() {
-    return {
-      topics: [],
-      scrollPosition: 0,
-      loading: true,
-      error: null,
-      windowWidth: window.innerWidth,
-    };
-  },
-  computed: {
-    cardsToShow() {
-      return this.windowWidth < 768 ? 1 : 3;
-    },
-    displayedTopics() {
-      return this.topics.slice(this.scrollPosition, this.scrollPosition + this.cardsToShow);
-    },
-  },
-  methods: {
-    scrollRight() {
-      if (this.scrollPosition + this.cardsToShow < this.topics.length) {
-        this.scrollPosition += this.cardsToShow;
-        this.scrollContainer.value.scrollLeft += this.scrollContainer.value.offsetWidth;
-      }
-    },
-    scrollLeft() {
-      if (this.scrollPosition > 0) {
-        this.scrollPosition -= this.cardsToShow;
-        this.scrollContainer.value.scrollLeft -= this.scrollContainer.value.offsetWidth;
-      }
-    },
-    handleResize() {
-      this.windowWidth = window.innerWidth;
-    },
-    loadLocalTopics() {
-      this.loading = false;
-      this.topics = [
-        { 
-          id: '1', 
-          name: 'Frontend Basics', 
-          description: 'Learn the basics of HTML, CSS and JavaScript to build the fundamental structure of websites', 
-          image: 'frontend.jpg', 
-          completion: 100, 
-          locked: false 
-        },
-        { 
-          id: '2', 
-          name: 'Vue Framework', 
-          description: 'Master the Vue.js framework to create interactive single-page applications', 
-          image: 'vue.jpg', 
-          completion: 50, 
-          locked: false 
-        },
-        { 
-          id: '3', 
-          name: 'Backend Development', 
-          description: 'Learn Node.js and Express to build powerful web servers', 
-          image: 'backend.jpg', 
-          completion: 0, 
-          locked: true 
-        },
-        { 
-          id: '4', 
-          name: 'Database', 
-          description: 'Master SQL and NoSQL databases to effectively manage application data', 
-          image: 'database.jpg', 
-          completion: 100, 
-          locked: false 
-        },
-        { 
-          id: '5', 
-          name: 'Mobile Development', 
-          description: 'Create mobile-friendly applications using responsive design and mobile frameworks', 
-          image: 'mobile.jpg', 
-          completion: 50, 
-          locked: false 
-        },
-        { 
-          id: '6', 
-          name: 'Cloud Deployment', 
-          description: 'Learn how to deploy applications to cloud services to ensure high availability', 
-          image: 'cloud.jpg', 
-          completion: 0, 
-          locked: true 
-        },
-        { 
-          id: '7', 
-          name: 'Project Practice', 
-          description: 'Apply all your knowledge to complete a full web application project', 
-          image: 'project.jpg', 
-          completion: 100, 
-          locked: false 
-        },
-      ];
-    },
-    goToPage(pageIndex) {
-      this.scrollPosition = pageIndex * this.cardsToShow;
-      if (this.scrollContainer.value) {
-        this.scrollContainer.value.scrollLeft = this.scrollPosition * (this.scrollContainer.value.offsetWidth / this.cardsToShow);
-      }
-    }
-  },
-  mounted() {
-    this.loadLocalTopics();
-    window.addEventListener('resize', this.handleResize);
-  },
-  beforeUnmount() {
-    window.removeEventListener('resize', this.handleResize);
-  },
+  }
 });
 </script>
 
