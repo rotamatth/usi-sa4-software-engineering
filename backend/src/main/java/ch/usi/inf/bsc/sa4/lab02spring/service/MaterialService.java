@@ -50,4 +50,8 @@ public class MaterialService {
         return this.materialRepository.save(newMaterial);
     }
 
+    public void deleteMaterial(String id) {
+        this.materialRepository.deleteById(id);
+    }
+
 }

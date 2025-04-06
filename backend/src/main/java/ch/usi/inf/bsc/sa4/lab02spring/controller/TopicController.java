@@ -140,6 +140,11 @@ public class TopicController {
         return ResponseEntity.of(this.topicService.createMaterial(topicId, createMaterialDTO));
     }
 
+    @DeleteMapping("/{topicId}/{materialId}/delete")
+    public ResponseEntity<String> deleteMaterial(@PathVariable String topicId, @PathVariable String materialId) {
+        return this.topicService.deleteMaterial(topicId, materialId);
+    }
+
 
     /**
      * Returns a list of all exercises as DTOs of a specified topic.
