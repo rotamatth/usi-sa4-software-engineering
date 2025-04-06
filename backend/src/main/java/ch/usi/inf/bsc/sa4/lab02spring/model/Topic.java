@@ -64,4 +64,6 @@ public class Topic {
     public void addExercise(Exercise newExercise) {
         items.add(newExercise);
     }
+
+    public void addMaterial(Material newMaterial) { items.add(newMaterial); }
 }
