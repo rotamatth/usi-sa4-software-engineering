@@ -9,8 +9,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class TrueFalseQuestion extends Question<Boolean> {
 
     @PersistenceConstructor
-    public TrueFalseQuestion(String id, String text, boolean correctAnswerValue, QuestionType questionType) {
-        super(id, text, correctAnswerValue, questionType);
+    public TrueFalseQuestion(String text, boolean correctAnswerValue) {
+        super(text, correctAnswerValue, QuestionType.TRUE_FALSE);
     }
 
     @Override

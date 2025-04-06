@@ -1,6 +1,5 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
-import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -67,6 +66,23 @@ public class Exercise extends Item {
     }
 
     /**
+     * Returns whether the provided attempt is valid, i.e. contains the right number of answers and the answers are valid for respective questions
+     */
+    public boolean isValidAttempt(Attempt studentAttempt) {
+        if (numOfQuestions() != studentAttempt.numOfAnswers()) {
+            return false;
+        }
+        for (int i = 0; i < numOfQuestions(); i++) {
+            Question question = questions.get(i);
+            Answer answer = studentAttempt.getAnswers().get(i);
+            if (!question.isValidAnswer(answer)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * @return the number of questions in the exercise
      */
     public int numOfQuestions() {
@@ -87,5 +103,29 @@ public class Exercise extends Item {
      */
     public void closeDraftMode() {
         this.draft = false;
+    }
+
+    /**
+     * Returns whether the given index is valid index of a question in the exercise
+     *
+     * @param index the index to check
+     * @return true if the index is valid, false otherwise
+     */
+    public boolean isValidQuestionIndex(Integer index) {
+        return index >= 0 && index < questions.size();
+    }
+
+    /**
+     * Swaps two questions in the exercise
+     *
+     * @param first the index of the first question
+     * @param second the index of the second question
+     * @spec.modifies this
+     * @spec.requires isValidQuestionIndex(first) and isValidQuestionIndex(second) and isDraft()
+     */
+    public void swapQuestions(Integer first, Integer second) {
+        Question temp = questions.get(first);
+        questions.set(first, questions.get(second));
+        questions.set(second, temp);
     }
 }

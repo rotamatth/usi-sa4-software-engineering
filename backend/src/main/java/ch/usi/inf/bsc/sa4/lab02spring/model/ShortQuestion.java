@@ -6,9 +6,8 @@ import java.util.Set;
 
 public class ShortQuestion extends Question<Set<String>> {
 
-    @PersistenceConstructor
-    public ShortQuestion(String id, String text, Set<String> correctAnswerValue, QuestionType QuestionType) {
-        super(id, text, correctAnswerValue, QuestionType);
+    public ShortQuestion(String text, Set<String> correctAnswerValue) {
+        super(text, correctAnswerValue, QuestionType.SHORT_ANSWER);
     }
 
     @Override

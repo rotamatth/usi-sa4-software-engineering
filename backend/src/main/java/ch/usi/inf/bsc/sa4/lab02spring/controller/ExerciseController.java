@@ -1,10 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TrueFalseQuestionDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,6 +12,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 
 @RestController
@@ -39,15 +39,59 @@ public class ExerciseController {
     }
 
     /**
-     * Adds a new TF Question.
+     * Specific exercise by specific user
+     *
+     * @param id the id of the exercise
+     * @param userid the id of the specific user
+     * @return the specific completed exercise with the specific user.
      */
 
-    // Random comment to trigger a change
+    @GetMapping("/{id}/{userid}")
 
+    public ResponseEntity<Exercise> getSpecificExercise(@PathVariable String id,
+                                                        @PathVariable String userid) {
+        return ResponseEntity.of(exerciseService.getSpecificExercise(id, userid));
+    }
+
+    /**
+     * all completed exercises by specific user
+     *
+     * @param userid the id of the specific user
+     * @return all completed exercise with the specific user.
+     */
+
+    @GetMapping("/completed/{userid}")
+
+    public List<ExerciseDTO> getCompletedExercise(@PathVariable String userid) {
+
+        var exercise = this.exerciseService.getCompletedExercise(userid);
+        return exercise.stream().map(ExerciseDTO::new).collect(Collectors.toList());
+
+    }
+    /**
+     * Adds a new true/false question.
+     */
     @PostMapping("/{id}/addTrueFalseQuestion")
     public ResponseEntity<Exercise> createTrueFalseQuestion(@PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
         return ResponseEntity.of(exerciseService.addTrueFalseQuestion(id, createTrueFalseQuestionDTO));
     }
+
+    /**
+     * Adds a new short answer question.
+     */
+    @PostMapping("/{id}/addShortAnswerQuestion")
+    public ResponseEntity<Exercise> createShortAnswerQuestion(@PathVariable String id, @RequestBody CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
+        return ResponseEntity.of(exerciseService.addShortAnswerQuestion(id, createShortAnswerQuestionDTO));
+    }
+
+    /**
+     * Adds a new multiple choice question.
+     */
+    @PostMapping("/{id}/addMultipleChoiceQuestion")
+    public ResponseEntity<Exercise> createMultipleChoiceQuestion(@PathVariable String id, @RequestBody CreateMultipleChoiceQuestionDTO createMultipleChoiceQuestionDTO) {
+        return ResponseEntity.of(exerciseService.addMultipleChoiceQuestion(id, createMultipleChoiceQuestionDTO));
+    }
+
 
     /**
      * Disables the draft mode of an exercise so it cannot be changed anymore.
@@ -58,6 +102,18 @@ public class ExerciseController {
     @PostMapping("/{id}/closeDraftMode")
     public ResponseEntity<Exercise> closeDraftMode(@PathVariable String id) {
         return ResponseEntity.of(exerciseService.closeDraftMode(id));
+    }
+
+    /**
+     * Swaps two questions in the exercise.
+     *
+     * @param id the id of the exercise
+     * @param swapQuestionsDTO the DTO containing the indices of the questions to swap
+     * @return the exercise with the questions swapped, if it exists and the indices are valid
+     */
+    @PostMapping("/{id}/swapQuestions")
+    public ResponseEntity<Exercise> swapQuestions(@PathVariable String id, @RequestBody SwapQuestionsDTO swapQuestionsDTO) {
+        return ResponseEntity.of(exerciseService.swapQuestions(id, swapQuestionsDTO.first(), swapQuestionsDTO.second()));
     }
 
 }

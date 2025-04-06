@@ -1,29 +1,25 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Question;
-import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.QuestionRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.swing.text.html.Option;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class ExerciseService {
 
     private ExerciseRepository exerciseRepository;
-    private QuestionRepository questionRepository;
-
+    private AttemptRepository attemptRepository;
     @Autowired
-    public ExerciseService(ExerciseRepository exerciseRepository) {
+    public ExerciseService(ExerciseRepository exerciseRepository, AttemptRepository attemptRepository) {
         this.exerciseRepository = exerciseRepository;
+        this.attemptRepository = attemptRepository;
     }
 
     /**
@@ -36,6 +32,54 @@ public class ExerciseService {
         return exerciseRepository.findById(id);
     }
 
+    public Optional<Exercise> getSpecificExercise(String id, String userid) {
+        Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
+        List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userid);
+        if (exerciseOpt.isPresent() && !attemptlst.isEmpty()) {
+            for (Attempt attempt : attemptlst) {
+                if (attempt.getExerciseid().equals(id)) {
+                    if (attempt.getSuccessful()) {
+                        return exerciseOpt;
+                    }
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Returns the exercise with the given id.
+     *
+     * @param userid the id of the user.
+     * @return an optional containing all exercises with the given userid if it exists, an empty optional otherwise.
+     */
+
+    public List<Exercise> getCompletedExercise(String userid) {
+        List<Exercise> exerciseOpt = this.exerciseRepository.findAll();
+        List<Exercise> exerciseList = new ArrayList<>();
+        List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userid);
+
+        if (!exerciseOpt.isEmpty() && !attemptlst.isEmpty()) {
+            // Create a map to track which exercise IDs the user has successfully completed
+            Map<String, Boolean> completedExerciseIds = new HashMap<>();
+
+            // Mark exercises as completed based on successful attempts
+            for (Attempt attempt : attemptlst) {
+                if (attempt.getSuccessful()) {
+                    completedExerciseIds.put(attempt.getExerciseid(), true);
+                }
+            }
+
+            // Add all exercises that have been successfully completed
+            for (Exercise exercise : exerciseOpt) {
+                if (completedExerciseIds.containsKey(exercise.getId())) {
+                    exerciseList.add(exercise);
+                }
+            }
+        }
+
+        return exerciseList;
+    }
     /**
      * Creates a new exercise and persists it in the DB.
      *
@@ -50,15 +94,12 @@ public class ExerciseService {
     public Optional<Exercise> addTrueFalseQuestion(String eid, CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
         Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
-        if (exerciseOpt.isPresent()) {
+        if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
             Exercise exercise = exerciseOpt.get();
 
-            String id = createTrueFalseQuestionDTO.id();
             String text = createTrueFalseQuestionDTO.text();
             boolean correctAnswerValue = createTrueFalseQuestionDTO.correctAnswerValue();
-            QuestionType questionType = createTrueFalseQuestionDTO.questionType();
-            TrueFalseQuestion newQuestion = new TrueFalseQuestion(id, text, correctAnswerValue, questionType);
-
+            TrueFalseQuestion newQuestion = new TrueFalseQuestion(text, correctAnswerValue);
 
             exercise.getQuestions().add(newQuestion);
             return Optional.of( this.exerciseRepository.save(exercise));
@@ -67,6 +108,93 @@ public class ExerciseService {
             return Optional.empty();
         }
 
+    }
+
+    /**
+     * Adds a short answer question to the exercise with the given id and persists the change in the DB. If the exercise does not exist, exercise is not a draft, nothing happens.
+     *
+     * @param eid the id of the exercise to add the question to.
+     * @param createShortAnswerQuestionDTO the DTO containing the data for the new question.
+     * @return an optional containing the modified exercise if the question has been added, an empty optional otherwise.
+     * @spec.modifies the exercise with the given id in the system
+     */
+    public Optional<Exercise> addShortAnswerQuestion(String eid, CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
+        Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
+
+        if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
+            Exercise exercise = exerciseOpt.get();
+
+            String text = createShortAnswerQuestionDTO.text();
+            Set<String> correctAnswerValue = createShortAnswerQuestionDTO.requiredKeywords();
+            ShortQuestion newQuestion = new ShortQuestion(text, correctAnswerValue);
+
+            exercise.getQuestions().add(newQuestion);
+            return Optional.of( this.exerciseRepository.save(exercise));
+        }
+        else {
+            return Optional.empty();
+        }
+
+    }
+
+    /**
+     * Adds a multiple choice question to the exercise with the given id and persists the change in the DB. If the exercise does not exist, exercise is not a draft or submitted data is inconsistent (correctOptions are not valid indices for options), nothing happens.
+     *
+     * @param eid the id of the exercise to add the question to.
+     * @param createMultipleChoiceQuestionDTO the DTO containing the data for the new question.
+     * @return an optional containing the modified exercise if the question has been added, an empty optional otherwise.
+     * @spec.modifies the exercise with the given id in the system
+     */
+    public Optional<Exercise> addMultipleChoiceQuestion(String eid, CreateMultipleChoiceQuestionDTO createMultipleChoiceQuestionDTO) {
+        Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
+
+        if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
+            Exercise exercise = exerciseOpt.get();
+
+            String text = createMultipleChoiceQuestionDTO.text();
+            List<String> options = createMultipleChoiceQuestionDTO.options();
+            Set<Integer> correctOptions = createMultipleChoiceQuestionDTO.correctOptions();
+
+            for (Integer i : correctOptions) {
+                if (i < 0 || i >= options.size()) {
+                    return Optional.empty();
+                }
+            }
+
+            MultipleChoiceQuestion newQuestion = new MultipleChoiceQuestion(text, options, correctOptions);
+
+            exercise.getQuestions().add(newQuestion);
+            return Optional.of( this.exerciseRepository.save(exercise));
+        }
+        else {
+            return Optional.empty();
+        }
+
+    }
+
+    /**
+     * Swaps two questions in the exercise with the given id and persists the change in the DB. If the exercise does not exist, indexes are not valid or exercise is not a draft, nothing happens.
+     *
+     * @param id the id of the exercise to swap questions for.
+     * @param first the index of the first question to swap.
+     * @param second the index of the second question to swap.
+     * @return an optional containing the modified exercise if it exists and the indices are valid, an empty optional otherwise.
+     * @spec.modifies the exercise with the given id in the system
+     */
+    public Optional<Exercise> swapQuestions(String id, Integer first, Integer second) {
+        Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
+
+        if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
+            Exercise exercise = exerciseOpt.get();
+            if (exercise.isValidQuestionIndex(first) && exercise.isValidQuestionIndex(second)) {
+                exercise.swapQuestions(first, second);
+                return Optional.of(this.exerciseRepository.save(exercise));
+            } else {
+                return Optional.empty();
+            }
+        } else {
+            return Optional.empty();
+        }
     }
 
     /**
@@ -79,12 +207,19 @@ public class ExerciseService {
     public Optional<Exercise> closeDraftMode(String eid) {
         Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
-        if (exerciseOpt.isPresent()) {
+        if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
             Exercise exercise = exerciseOpt.get();
             exercise.closeDraftMode();
             return Optional.of(this.exerciseRepository.save(exercise));
         } else {
             return Optional.empty();
         }
+    }
+
+
+
+    //TODO: REVISION this method to retrieve all the exercises from an USER id
+    public Collection<Exercise> getAllExercises() {
+        return this.exerciseRepository.findAll();
     }
 }
