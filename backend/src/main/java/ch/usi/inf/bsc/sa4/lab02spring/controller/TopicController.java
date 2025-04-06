@@ -140,7 +140,7 @@ public class TopicController {
         return ResponseEntity.of(this.topicService.createMaterial(topicId, createMaterialDTO));
     }
 
-    @DeleteMapping("/{topicId}/{materialId}/delete")
+    @DeleteMapping("/{topicId}/{materialId}")
     public ResponseEntity<String> deleteMaterial(@PathVariable String topicId, @PathVariable String materialId) {
         return this.topicService.deleteMaterial(topicId, materialId);
     }

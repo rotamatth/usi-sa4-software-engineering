@@ -139,6 +139,12 @@ public class TopicService {
         return Optional.empty();
     }
 
+    /**
+     * If a topic and material of provided ids exists, deletes the given material and its DBRefs from the topic. Handling of DBRefs can be discussed later on.
+     * @param topicId the topic id in which the material exists
+     * @param materialId the material id of the material to be deleted
+     * @return 200 for OK if deleted, else if not successful
+     */
     public ResponseEntity<String> deleteMaterial(String topicId, String materialId) {
         Optional<Topic> optTopic = this.getById(topicId);
         if (optTopic.isEmpty()) return ResponseEntity.notFound().build();
