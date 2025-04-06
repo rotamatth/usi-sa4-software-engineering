@@ -37,7 +37,7 @@
           <input type="text" v-model="newQuestion.options[index]"/>
           <button type="button" @click="removeOption(index)">Remove</button>
           <label>
-            <input type="checkbox" :value="index" v-model="newQuestion.correctAnswerValue"/>
+            <input type="checkbox" :value="index" v-model="newQuestion.correctOptions"/>
             Correct
           </label>
         </div>
@@ -56,12 +56,14 @@
         <label for="keywordInput">Add Key Word:</label>
         <input type="text" v-model="keywordInput" id="keywordInput"/>
         <button type="button" @click="addKeyword">Add</button>
-        <ul>
-          <li v-for="(keyword, index) in newQuestion.correctAnswerValue" :key="index">
+        <label>Key Words:</label>
+        <ul v-if="newQuestion.requiredKeywords.length">
+          <li v-for="(keyword, index) in newQuestion.requiredKeywords" :key="index">
             {{ keyword }}
             <button type="button" @click="removeKeyword(index)">Remove</button>
           </li>
         </ul>
+        <p v-else style="color: lightgrey">No key words added yet.</p>
       </div>
 
       <button type="button" class="nav-button" @click="addQuestion">Add Question</button>
@@ -89,7 +91,9 @@ export default {
         questionType: 'MULTIPLE_CHOICE',
         text: '',
         options: [],
-        correctAnswerValue: []
+        correctOptions: [],
+        correctAnswerValue: true,
+        requiredKeywords: []
       },
       keywordInput: ''
     };
@@ -99,8 +103,34 @@ export default {
   },
   watch: {
     'newQuestion.questionType': function () {
-      this.newQuestion.options = [];
-      this.newQuestion.correctAnswerValue = [];
+      if (this.newQuestion.questionType === 'MULTIPLE_CHOICE') {
+        this.newQuestion = {
+          questionType: 'MULTIPLE_CHOICE',
+          text: this.newQuestion.text,
+          options: [],
+          correctOptions: [],
+          correctAnswerValue: true,
+          requiredKeywords: []
+        }
+      } else if (this.newQuestion.questionType === 'TRUE_FALSE') {
+        this.newQuestion = {
+          questionType: 'TRUE_FALSE',
+          text: this.newQuestion.text,
+          options: [],
+          correctOptions: [],
+          correctAnswerValue: true,
+          requiredKeywords: []
+        }
+      } else if (this.newQuestion.questionType === 'SHORT_ANSWER') {
+        this.newQuestion = {
+          questionType: 'SHORT_ANSWER',
+          text: this.newQuestion.text,
+          options: [],
+          correctOptions: [],
+          correctAnswerValue: true,
+          requiredKeywords: []
+        }
+      }
     }
   },
   methods: {
@@ -193,31 +223,62 @@ export default {
     },
     removeOption(index) {
       this.newQuestion.options.splice(index, 1);
-      this.newQuestion.correctAnswerValue = this.newQuestion.correctAnswerValue
+      this.newQuestion.correctOptions = this.newQuestion.correctOptions
           .filter(i => i !== index)
           .map(i => (i > index ? i - 1 : i));
     },
     addKeyword() {
       if (this.keywordInput.trim() !== '') {
-        this.newQuestion.correctAnswerValue.push(this.keywordInput.trim());
+        this.newQuestion.requiredKeywords.push(this.keywordInput.trim());
         this.keywordInput = '';
       }
     },
     removeKeyword(index) {
-      this.newQuestion.correctAnswerValue.splice(index, 1);
+      this.newQuestion.requiredKeywords.splice(index, 1);
     },
     addQuestion() {
       const newQuestion = {...this.newQuestion};
-      if (newQuestion.questionType === 'MULTIPLE_CHOICE') {
-        newQuestion.correctAnswerValue = newQuestion.correctAnswerValue.map(index => parseInt(index));
+      let url = '';
+      switch (newQuestion.questionType) {
+        case 'MULTIPLE_CHOICE':
+          newQuestion.correctOptions = newQuestion.correctOptions.map(index => parseInt(index));
+          url = `http://localhost:8080/exercises/${this.exercise.id}/addMultipleChoiceQuestion`;
+          break;
+        case 'TRUE_FALSE':
+          url = `http://localhost:8080/exercises/${this.exercise.id}/addTrueFalseQuestion`;
+          break;
+        case 'SHORT_ANSWER':
+          url = `http://localhost:8080/exercises/${this.exercise.id}/addShortAnswerQuestion`;
+          break;
       }
-      this.exercise.questions.push(newQuestion);
-      this.newQuestion = {
-        questionType: 'MULTIPLE_CHOICE',
-        text: '',
-        options: [],
-        correctAnswerValue: []
-      };
+
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(newQuestion)
+      })
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Network response was not ok');
+            }
+            return response.json();
+          })
+          .then(body => {
+            this.exercise.questions.push(body.questions[body.questions.length - 1]);
+            this.newQuestion = {
+              questionType: 'MULTIPLE_CHOICE',
+              text: '',
+              options: [],
+              correctOptions: [],
+              correctAnswerValue: true,
+              requiredKeywords: []
+            };
+          })
+          .catch(error => {
+            console.error('Error adding question:', error);
+          });
     }
   }
 };
