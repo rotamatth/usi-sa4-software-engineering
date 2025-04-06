@@ -5,7 +5,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
+import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 
@@ -135,5 +137,32 @@ public class TopicService {
             return Optional.of(newMaterial);
         }
         return Optional.empty();
+    }
+
+    /**
+     * If a topic and material of provided ids exists, deletes the given material and its DBRefs from the topic. Handling of DBRefs can be discussed later on.
+     * @param topicId the topic id in which the material exists
+     * @param materialId the material id of the material to be deleted
+     * @return 200 for OK if deleted, else if not successful
+     */
+    public ResponseEntity<String> deleteMaterial(String topicId, String materialId) {
+        Optional<Topic> optTopic = this.getById(topicId);
+        if (optTopic.isEmpty()) return ResponseEntity.notFound().build();
+
+        Optional<Material> optMaterial = this.materialService.getMaterial(materialId);
+        if (optMaterial.isEmpty()) return ResponseEntity.notFound().build();
+
+        Topic topic = optTopic.get();
+        Material material = optMaterial.get();
+
+        boolean removed = topic.getItems().removeIf(item ->
+                item instanceof Material && item.getId().equals(materialId)
+        );
+        if (removed) {
+            topicRepository.save(topic);
+        }
+        materialService.deleteMaterial(materialId);
+
+        return ResponseEntity.ok().build();
     }
 }

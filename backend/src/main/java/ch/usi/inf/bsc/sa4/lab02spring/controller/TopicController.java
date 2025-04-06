@@ -140,6 +140,21 @@ public class TopicController {
         return ResponseEntity.of(this.topicService.createMaterial(topicId, createMaterialDTO));
     }
 
+    /**
+     * Deletes the specified material and it's Refs. Done here because of the refs, can be changed later to be in material controller if needed, would need a ref deleting function to be created/researched from mongo repository.
+     * @param topicId id of the topic where the material is refed
+     * @param materialId id of the material to be deleted
+     * @return 200 if deleted, else if not successful
+     */
+    @DeleteMapping("/{topicId}/{materialId}")
+    @Operation(
+            summary = "Deletes the specified material and it's Refs.",
+            description = "Deletes the specified material and it's Refs."
+    )
+    public ResponseEntity<String> deleteMaterial(@PathVariable String topicId, @PathVariable String materialId) {
+        return this.topicService.deleteMaterial(topicId, materialId);
+    }
+
 
     /**
      * Returns a list of all exercises as DTOs of a specified topic.

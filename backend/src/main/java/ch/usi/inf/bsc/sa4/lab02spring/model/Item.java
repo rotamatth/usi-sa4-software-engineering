@@ -10,9 +10,9 @@ public abstract class Item {
     @Id
     private String id;
     // moodle inspired
-    private final String title;
-    private final String description;
-    private final String icon;
+    private String title;
+    private String description;
+    private String icon;
   //private Boolean active; //idea
 
     @PersistenceConstructor
@@ -44,4 +44,18 @@ public abstract class Item {
     public String getIcon() {
         return icon;
     }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
+    }
+
+
 }
