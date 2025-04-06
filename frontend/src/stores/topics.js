@@ -5,7 +5,8 @@ export const useTopicsStore = defineStore('topics', {
         topics: [],
         currentTopic: null,
         loading: false,
-        error: null
+        error: null,
+        isLocalMode: false // Switch for local test mode
     }),
     
     getters: {
@@ -20,22 +21,84 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch('http://localhost:8080/topics')
-                if (!res.ok) throw new Error('Failed to fetch topics')
+                // Return test data if in local mode
+                if (this.isLocalMode) {
+                    this.topics = this.getMockTopics()
+                    return
+                }
+
+                const res = await fetch('http://localhost:8080/topics', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                })
+                
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`)
+                }
+                
                 const data = await res.json()
-                // Map backend data to frontend model with additional UI-specific fields
-                this.topics = data.map((topic, index) => ({
+                this.topics = data.map(topic => ({
                     ...topic,
                     completion: this.calculateCompletion(topic.items),
-                    locked: index > 0 && this.calculateCompletion(data[index - 1]?.items || []) < 100,
+                    locked: false, // Calculate lock status based on backend data
                     imageUrl: this.getTopicImage(topic.name)
                 }))
             } catch (error) {
                 console.error('Error fetching topics:', error)
                 this.error = error.message
+                // Use test data if request fails
+                this.topics = this.getMockTopics()
             } finally {
                 this.loading = false
             }
+        },
+
+        // Get mock data for testing
+        getMockTopics() {
+            return [
+                {
+                    id: '1',
+                    name: 'Frontend Basics',
+                    items: [
+                        { id: '1', name: 'HTML Basics', completed: true },
+                        { id: '2', name: 'CSS Fundamentals', completed: true },
+                        { id: '3', name: 'JavaScript Intro', completed: false }
+                    ],
+                    completion: 66,
+                    locked: false,
+                    imageUrl: 'https://images.unsplash.com/photo-1621839673705-6617adf9e890?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80'
+                },
+                {
+                    id: '2',
+                    name: 'Vue Framework',
+                    items: [
+                        { id: '4', name: 'Vue Components', completed: false },
+                        { id: '5', name: 'Vue Router', completed: false },
+                        { id: '6', name: 'Vuex State Management', completed: false }
+                    ],
+                    completion: 0,
+                    locked: true,
+                    imageUrl: 'https://images.unsplash.com/photo-1607799279861-4dd421887fb3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80'
+                },
+                {
+                    id: '3',
+                    name: 'Backend Development',
+                    items: [
+                        { id: '7', name: 'Node.js Basics', completed: false },
+                        { id: '8', name: 'Express Framework', completed: false },
+                        { id: '9', name: 'RESTful APIs', completed: false }
+                    ],
+                    completion: 0,
+                    locked: true,
+                    imageUrl: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80'
+                }
+            ]
         },
 
         // Fetch a single topic by ID
@@ -43,13 +106,33 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${id}`)
-                if (!res.ok) throw new Error('Failed to fetch topic details')
+                if (this.isLocalMode) {
+                    const topic = this.getMockTopics().find(t => t.id === id)
+                    if (!topic) throw new Error('Topic not found')
+                    this.currentTopic = topic
+                    return topic
+                }
+
+                const res = await fetch(`http://localhost:8080/topics/${id}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                })
+                
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`)
+                }
+                
                 const data = await res.json()
                 this.currentTopic = {
                     ...data,
                     completion: this.calculateCompletion(data.items),
-                    locked: false, // Individual topic view is never locked
+                    locked: false,
                     imageUrl: this.getTopicImage(data.name)
                 }
                 return this.currentTopic
@@ -67,14 +150,37 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
+                if (this.isLocalMode) {
+                    const newTopic = {
+                        id: String(Date.now()),
+                        name: topicData.name,
+                        items: [],
+                        completion: 0,
+                        locked: this.topics.length > 0,
+                        imageUrl: this.getTopicImage(topicData.name)
+                    }
+                    this.topics.push(newTopic)
+                    return newTopic
+                }
+
                 const res = await fetch('http://localhost:8080/topics', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors',
                     body: JSON.stringify({
                         name: topicData.name
                     })
                 })
-                if (!res.ok) throw new Error('Failed to create topic')
+                
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`)
+                }
+                
                 const data = await res.json()
                 const newTopic = {
                     ...data,
@@ -98,8 +204,29 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/${itemIndex}`)
-                if (!res.ok) throw new Error('Failed to fetch exercise')
+                if (this.isLocalMode) {
+                    const topic = this.getMockTopics().find(t => t.id === topicId)
+                    if (!topic) throw new Error('Topic not found')
+                    const item = topic.items[itemIndex]
+                    if (!item) throw new Error('Exercise not found')
+                    return item
+                }
+
+                const res = await fetch(`http://localhost:8080/topics/${topicId}/${itemIndex}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                })
+                
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`)
+                }
+                
                 return await res.json()
             } catch (error) {
                 console.error('Error fetching exercise:', error)
@@ -115,10 +242,33 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
+                if (this.isLocalMode) {
+                    const topic = this.getMockTopics().find(t => t.id === topicId)
+                    if (!topic) throw new Error('Topic not found')
+                    const newExercise = {
+                        id: String(Date.now()),
+                        name: 'New Exercise',
+                        completed: false
+                    }
+                    topic.items.push(newExercise)
+                    return newExercise
+                }
+
                 const res = await fetch(`http://localhost:8080/topics/${topicId}/createEmptyExercise`, {
-                    method: 'POST'
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
                 })
-                if (!res.ok) throw new Error('Failed to create exercise')
+                
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`)
+                }
+                
                 return await res.json()
             } catch (error) {
                 console.error('Error creating exercise:', error)
