@@ -1,5 +1,6 @@
 <template>
   <div class="landing-page">
+    <canvas id="background-canvas"></canvas>
     
     <div class="hero-section">
       <div class="hero-content">
@@ -18,18 +19,13 @@
           <span class="dot yellow"></span>
           <span class="dot green"></span>
         </div>
-        <div class="browser-nav">
-          <span>Home</span>
-          <span>Courses</span>
-          <span>Favourites</span>
-          <span>Quizzes</span>
-        </div>
+
         <div class="browser-profile">
           <div class="profile-icon">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path> 
-            <circle cx="12" cy="7" r="4"></circle>
-      </svg>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
           </div>
         </div>
       </div>
@@ -67,7 +63,142 @@
 
 <script>
 export default {
-  name: 'LandingPage'
+  name: 'LandingPage',
+  data() {
+    return {
+      canvas: null,
+      ctx: null,
+      points: [],
+      mouse: {
+        x: 0,
+        y: 0,
+        radius: 100
+      },
+      animationId: null
+    }
+  },
+  mounted() {
+    // Setup canvas
+    this.canvas = document.getElementById('background-canvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.canvas.width = window.innerWidth;
+    this.canvas.height = window.innerHeight;
+    
+    // Event listeners
+    window.addEventListener('resize', this.handleResize);
+    window.addEventListener('mousemove', this.handleMouseMove);
+    
+    // Initialize the network
+    this.initNetwork();
+    
+    // Start animation
+    this.animate();
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.handleResize);
+    window.removeEventListener('mousemove', this.handleMouseMove);
+    cancelAnimationFrame(this.animationId);
+  },
+  methods: {
+    initNetwork() {
+      this.points = [];
+      
+      // Create points
+      const numberOfPoints = Math.floor((this.canvas.width * this.canvas.height) / 8000);
+      for (let i = 0; i < numberOfPoints; i++) {
+        const x = Math.random() * this.canvas.width;
+        const y = Math.random() * this.canvas.height;
+        const directionX = (Math.random() - 0.5) * 0.7;
+        const directionY = (Math.random() - 0.5) * 0.7;
+        const size = Math.random() * 2 + 1;
+        
+        this.points.push({
+          x,
+          y,
+          directionX,
+          directionY,
+          size
+        });
+      }
+    },
+    
+    animate() {
+      this.animationId = requestAnimationFrame(this.animate);
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      
+      for (let i = 0; i < this.points.length; i++) {
+        const point = this.points[i];
+        
+        // Move points
+        point.x += point.directionX;
+        point.y += point.directionY;
+        
+        // Boundary check and bounce
+        if (point.x < 0 || point.x > this.canvas.width) {
+          point.directionX = -point.directionX;
+        }
+        
+        if (point.y < 0 || point.y > this.canvas.height) {
+          point.directionY = -point.directionY;
+        }
+        
+        // Draw point
+        this.ctx.beginPath();
+        this.ctx.arc(point.x, point.y, point.size, 0, Math.PI * 2);
+        this.ctx.fillStyle = '#FFFFFF';
+        this.ctx.fill();
+        
+        // Connect points
+        for (let j = i + 1; j < this.points.length; j++) {
+          const nextPoint = this.points[j];
+          const distance = this.getDistance(point, nextPoint);
+          
+          if (distance < 120) {
+            // Draw line with opacity based on distance
+            this.ctx.beginPath();
+            this.ctx.strokeStyle = `rgba(52, 152, 219, ${1 - distance / 120})`;
+            this.ctx.lineWidth = 0.5;
+            this.ctx.moveTo(point.x, point.y);
+            this.ctx.lineTo(nextPoint.x, nextPoint.y);
+            this.ctx.stroke();
+          }
+        }
+        
+        // Interactive with mouse
+        if (this.mouse.x && this.mouse.y) {
+          const distance = this.getDistance(point, this.mouse);
+          if (distance < this.mouse.radius) {
+            const forceDirectionX = point.x - this.mouse.x;
+            const forceDirectionY = point.y - this.mouse.y;
+            const force = (this.mouse.radius - distance) / this.mouse.radius;
+            
+            const directionX = forceDirectionX * force * 0.6;
+            const directionY = forceDirectionY * force * 0.6;
+            
+            point.x += directionX;
+            point.y += directionY;
+          }
+        }
+      }
+    },
+    
+    getDistance(point1, point2) {
+      const dx = point1.x - point2.x;
+      const dy = point1.y - point2.y;
+      return Math.sqrt(dx * dx + dy * dy);
+    },
+    
+    handleResize() {
+      this.canvas.width = window.innerWidth;
+      this.canvas.height = window.innerHeight;
+      this.initNetwork();
+    },
+    
+    handleMouseMove(e) {
+      this.mouse.x = e.clientX;
+      this.mouse.y = e.clientY;
+    }
+  }
 }
 </script>
 
@@ -86,6 +217,16 @@ export default {
   position: relative;
   overflow: hidden;
   padding: 0 5%;
+}
+
+#background-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .top-nav {
@@ -136,6 +277,17 @@ export default {
   display: block;
   font-size: 80px;
   font-weight: 700;
+  text-shadow: 0 0 15px rgba(241, 249, 255, 0.8);
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from {
+    text-shadow: 0 0 5px rgba(238, 246, 251, 0.8);
+  }
+  to {
+    text-shadow: 0 0 20px rgb(238, 248, 255);
+  }
 }
 
 .grade-badge {
@@ -237,6 +389,12 @@ export default {
   overflow: hidden;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   position: relative;
+  transition: transform 0.3s ease;
+}
+
+.course-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
 }
 
 .card-image {
@@ -277,7 +435,4 @@ export default {
   border-radius: 50% 50% 0 0;
   z-index: 1;
 }
-
-
-
 </style>
