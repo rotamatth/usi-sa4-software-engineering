@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UpdateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 
@@ -50,6 +51,28 @@ public class MaterialService {
         return this.materialRepository.save(newMaterial);
     }
 
+    /**
+     * Updates the specified material. Does not change anything with the DBRef.
+     * @param id of the material to be deleted
+     * @param updateMaterialDTO full or partial UpdateMaterialDTO
+     * @return Either the updated material if successful or empty if not
+     */
+    public Optional<Material> updateMaterial(String id, UpdateMaterialDTO updateMaterialDTO) {
+        Optional<Material> optMaterial = materialRepository.findById(id);
+        if (optMaterial.isPresent()) {
+            Material material = optMaterial.get();
+            if (updateMaterialDTO.title() != null) {material.setTitle(updateMaterialDTO.title());}
+            if (updateMaterialDTO.description() != null) {material.setDescription(updateMaterialDTO.description());}
+            if (updateMaterialDTO.content() != null) {material.setContent(updateMaterialDTO.content());}
+            return Optional.of(this.materialRepository.save(material));
+        }
+        return  Optional.empty();
+    }
+
+    /**
+     * Deletes material from the database. Only the material collection for now, DBRefs need to be handled separately.
+     * @param id of the material to be deleted
+     */
     public void deleteMaterial(String id) {
         this.materialRepository.deleteById(id);
     }

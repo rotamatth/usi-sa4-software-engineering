@@ -2,20 +2,16 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import java.util.List;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UpdateMaterialDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 
 @RestController
@@ -68,6 +64,21 @@ public class MaterialController {
     )
     public Material createMaterial(@RequestBody CreateMaterialDTO createMaterialDTO) {
         return materialService.createMaterial(createMaterialDTO);
+    }
+
+    /**
+     * Edits the specified material. Supports partial updates.
+     * @param materialId the id of the material to be changed
+     * @param updateMaterialDTO full or partial(!) DTO accepted
+     * @return response entity, 200 for OK, material changed
+     */
+    @PatchMapping("/{materialId}")
+    @Operation(
+            summary = "Edits the specified material. Supports partial updates.",
+            description = "Edits the specified material. Supports partial updates. Uses UpdateMaterialDTO which is for now the same as CreateMaterialDTO."
+    )
+    public ResponseEntity<Material> updateMaterial(@PathVariable String materialId, @RequestBody UpdateMaterialDTO updateMaterialDTO) {
+        return ResponseEntity.of(materialService.updateMaterial(materialId, updateMaterialDTO));
     }
     
 }
