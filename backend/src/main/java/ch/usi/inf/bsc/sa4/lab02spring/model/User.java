@@ -23,7 +23,7 @@ public class User {
     this.email = email;
     this.password = password;
     this.UserType = UserType;
-    this.stats = new Statistics(0,0,0);
+    this.stats = stats;
   }
 
   public User(String name, String email,String password, UserType UserType, Statistics stats) {
@@ -31,7 +31,7 @@ public class User {
     this.email = email;
     this.password = PasswordHashingUtils.hashPassword(password);
     this.UserType = UserType;
-    this.stats = new Statistics(0,0,0);
+    this.stats = stats;
   }
 
   public String getId() {
@@ -51,7 +51,7 @@ public class User {
   }
 
   public Statistics getStats() {
-    return stats;
+    return this.stats;
   }
 
   public User changePassword(String oldPassword, String newPassword) {
@@ -61,6 +61,10 @@ public class User {
     }
     this.password = PasswordHashingUtils.hashPassword(newPassword);
     return this;
+  }
+
+  public void updateStats(Statistics stats) {
+    this.stats = stats;
   }
 
     public UserType getUserType() {

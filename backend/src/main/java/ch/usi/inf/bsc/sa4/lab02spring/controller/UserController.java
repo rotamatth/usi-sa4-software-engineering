@@ -4,37 +4,48 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ChangePasswordDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
+import ch.usi.inf.bsc.sa4.lab02spring.model.User;
+import ch.usi.inf.bsc.sa4.lab02spring.service.StatisticService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
+import java.util.Optional;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import static ch.usi.inf.bsc.sa4.lab02spring.utils.UserType.STUDENT;
 
 /**
  * The controller for users.
  */
+@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/users")
 @Tag(name="User Controller", description = "Everything that has to do with getting, creating and changing users")
 public class UserController {
 
   private UserService userService;
+  private StatisticService statisticService;
 
   @Autowired
-  public UserController(UserService userService) {
+  public UserController(UserService userService, StatisticService statisticService) {
     this.userService = userService;
+    this.statisticService = statisticService;
+  }
+
+  @GetMapping("/{userId}/stats")
+  public UserDTO getUpdatedStatistics(@PathVariable String userId){
+    var user = this.statisticService.updateStatistics(userId);
+    if (user != null) {
+      return new UserDTO(user);
+    } else {
+      return null;
+    }
+
   }
 
   /**
@@ -44,7 +55,7 @@ public class UserController {
    * @return a list of UserDTOs representing the current user. If the user does not exist, a new user is created and returned.
    *
    */
-  @GetMapping()
+  @GetMapping("/login")
   @Operation(
           summary = "Get current user's information",
           description = "Retrieves the current user's information based on the OAuth2 authentication token."
@@ -52,11 +63,11 @@ public class UserController {
   public List<UserDTO> getMe(OAuth2AuthenticationToken token) {
     String userName = token.getPrincipal().getAttribute("given_name");
     String userEmail = token.getPrincipal().getAttribute("preferred_username"); // This is how switch saves your email
-
+    assert(userEmail != null && userName != null);
     if(this.userService.existsByEmail(userEmail) && this.userService.existsByName(userName)){
       return this.userService.getByEmail(userEmail).stream().map(UserDTO::new).toList();
     } else {
-      CreateUserDTO createUserDTO = new CreateUserDTO(userName, userEmail, "password", STUDENT, new Statistics(0,0,0));
+      CreateUserDTO createUserDTO = new CreateUserDTO(userName, userEmail, "password", STUDENT, new Statistics(0,0,0, 0, 0.0));
       return List.of(new UserDTO(this.userService.createUser(createUserDTO)));
     }
 
