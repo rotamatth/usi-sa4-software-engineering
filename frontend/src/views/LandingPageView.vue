@@ -18,7 +18,7 @@
           <span class="highlight">Software Engineering</span>
           <div class="grade-badge">A+</div>
         </h1>
-        <router-link to="/login" class="get-started-btn">Get Started</router-link>
+        <button class="get-started-btn" @click="handleGetStarted">Get Started</button>
       </div>
     </div>
 
@@ -129,8 +129,28 @@
 </template>
 
 <script>
+import { useRouter } from 'vue-router'
+import { useUsersStore } from '@/stores/users'
+
 export default {
   name: 'LandingPage',
+  setup() {
+    const router = useRouter()
+    const usersStore = useUsersStore()
+
+    const handleGetStarted = async () => {
+      const user = await usersStore.checkLogin?.()
+      if (user) {
+        router.push('/home')
+      } else {
+        router.push('/login')
+      }
+    }
+
+    return {
+      handleGetStarted
+    }
+  },
   data() {
     return {
       canvas: null,
