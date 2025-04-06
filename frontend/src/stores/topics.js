@@ -6,11 +6,7 @@ export const useTopicsStore = defineStore('topics', {
         currentTopic: null,
         loading: false,
         error: null,
-<<<<<<< HEAD
-        isLocalMode: false // Switch for local test mode
-=======
         isLocalMode: true // Switch for local test mode
->>>>>>> 8af2e9ebb156b1c67fa4079ae02b2dd914816aef
     }),
     
     getters: {
