@@ -31,6 +31,13 @@
             <span class="dot green"></span>
           </div>
 
+          <div class="browser-nav">
+          <span>Home</span>
+          <span>Materials</span>
+          <span>Exercises</span>
+        </div>
+
+
           <div class="browser-profile">
             <div class="profile-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -43,22 +50,22 @@
         </div>
 
         <div class="browser-content">
-          <h2 class="content-title">Software Engineering Skills</h2>
+          <h2 class="content-title">Software Engineering</h2>
 
           <div class="course-cards">
             <div class="course-card">
               <div class="card-image"></div>
-              <div class="card-title">Programming Fundamentals</div>
+              <div class="card-title">Requirements Engineering</div>
             </div>
 
             <div class="course-card">
               <div class="card-image"></div>
-              <div class="card-title">Web Basics</div>
+              <div class="card-title">Software Specifications</div>
             </div>
 
             <div class="course-card">
               <div class="card-image"></div>
-              <div class="card-title">DDD Approach</div>
+              <div class="card-title">(Black Box) Testing</div>
               <div class="lock-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#ff4757">
                   <path
@@ -635,6 +642,13 @@ export default {
   width: 30px;
   height: 30px;
 }
+
+.browser-nav {
+  display: flex;
+  gap: 30px;
+  color: #495057;
+}
+
 
 .profile-icon {
   width: 40px;
