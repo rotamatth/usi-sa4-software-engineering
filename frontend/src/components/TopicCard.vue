@@ -1,18 +1,18 @@
 <template>
-  <div class="topic-card" :class="{ 'locked': topic.locked }" :style="{ backgroundImage: `url(${getImageUrl})` }">
+  <div class="topic-card" :class="{ 'locked': topic.locked }" :style="{ backgroundImage: `url(${topic.imageUrl})` }">
     <div class="image-overlay"></div>
     
-    <!-- Add lock overlay display -->
+    <!-- Lock overlay display -->
     <div v-if="topic.locked" class="lock-overlay">
       <div class="lock-icon">
         <i class="fas fa-lock"></i>
       </div>
-      <p class="lock-text">Complete previous courses to unlock</p>
+      <p class="lock-text">Complete previous topics first</p>
     </div>
     
     <div class="content-overlay">
-      <h3>{{ topic.name || topic.title }}</h3>
-      <p>{{ topic.description }}</p>
+      <h3>{{ topic.name }}</h3>
+      <p>{{ topic.description || `Learn about ${topic.name}` }}</p>
 
       <div v-if="topic.completion > 0" class="progress-container">
         <svg class="progress-circle" width="80" height="80" viewBox="0 0 100 100">
@@ -25,26 +25,26 @@
       <button
         v-if="!topic.locked && topic.completion === 0"
         class="start-button"
-        @click="goToTopic"
+        @click="handleAction('start')"
       >
         Start Learning
       </button>
       <button
         v-else-if="!topic.locked && topic.completion === 100"
         class="review-button"
-        @click="goToTopic"
+        @click="handleAction('review')"
       >
         Review
       </button>
       <button 
         v-else-if="!topic.locked" 
         class="continue-button" 
-        @click="goToTopic"
+        @click="handleAction('continue')"
       >
         Continue Learning
       </button>
       <div v-else class="locked-message">
-        Complete previous courses first
+        Complete previous topics first
       </div>
     </div>
   </div>
@@ -53,6 +53,7 @@
 <script>
 import { defineComponent } from 'vue';
 import { useRouter } from 'vue-router';
+import { useTopicsStore } from '../stores/topics';
 
 export default defineComponent({
   name: 'TopicCard',
@@ -60,17 +61,31 @@ export default defineComponent({
     topic: {
       type: Object,
       required: true,
+      validator: (topic) => {
+        return topic && topic.id && topic.name && Array.isArray(topic.items);
+      }
     },
   },
-  setup(props) {
+  emits: ['topic-action'],
+  setup(props, { emit }) {
     const router = useRouter();
+    const topicsStore = useTopicsStore();
 
-    const goToTopic = () => {
-      router.push(`/topics/${props.topic.id}`);
+    const handleAction = async (action) => {
+      try {
+        if (action === 'start') {
+          // create new exercise
+          await topicsStore.createEmptyExercise(props.topic.id);
+        }
+        emit('topic-action', action, props.topic.id);
+        router.push(`/topics/${props.topic.id}`);
+      } catch (error) {
+        console.error('Error handling topic action:', error);
+      }
     };
 
     return {
-      goToTopic,
+      handleAction,
     };
   },
   computed: {
@@ -78,53 +93,7 @@ export default defineComponent({
       return 2 * Math.PI * 45;
     },
     dashOffset() {
-      return this.circumference * (1 - this.topic.completion / 100);
-    },
-    getImageUrl() {
-      // Define online images for topics
-      const onlineImages = {
-        'Frontend Basics': 'https://images.unsplash.com/photo-1621839673705-6617adf9e890?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'Vue Framework': 'https://images.unsplash.com/photo-1607799279861-4dd421887fb3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'Backend Development': 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'Database': 'https://images.unsplash.com/photo-1544383835-bda2bc66a55d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'Mobile Development': 'https://images.unsplash.com/photo-1526498460520-4c246339dccb?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'Cloud Deployment': 'https://images.unsplash.com/photo-1603695762547-fba8b88ac8ad?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'Project Practice': 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        
-        // Keep old mappings for compatibility
-        'Task 1': 'https://images.unsplash.com/photo-1587620962725-abab7fe55159?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'Task 2': 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'Task 3': 'https://images.unsplash.com/photo-1522542550221-31fd19575a2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'Task 4': 'https://images.unsplash.com/photo-1535378620166-273708d44e4c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'Task 5': 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'Task 6': 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'Task 7': 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80',
-        'default': 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80'
-      };
-      
-      // Check if image path is a complete URL
-      if (this.topic.image && this.topic.image.startsWith('http')) {
-        return this.topic.image;
-      }
-      
-      // If topic name matches predefined images, use corresponding image
-      const topicName = this.topic.name || this.topic.title;
-      if (topicName && onlineImages[topicName]) {
-        return onlineImages[topicName];
-      }
-      
-      // If there's an image name but not a complete URL, try loading from local resources
-      if (this.topic.image) {
-        try {
-          // Try to load local image
-          return `/src/assets/images/topics/${this.topic.image}`;
-        } catch (error) {
-          console.warn('Unable to load local image:', this.topic.image);
-        }
-      }
-      
-      // Use default image
-      return onlineImages.default;
+      return this.circumference * (1 - (this.topic.completion || 0) / 100);
     }
   },
 });
