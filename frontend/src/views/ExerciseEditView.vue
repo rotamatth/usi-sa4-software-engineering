@@ -1,6 +1,6 @@
 <template>
   <div class="exercise-edit-container" v-if="exercise && exercise.questions">
-    <h1>Edit Exercise</h1>
+    <h1>Edit Exercise (drag to reorder questions)</h1>
     <div
         v-for="(question, index) in exercise.questions"
         :key="index"
@@ -11,19 +11,28 @@
         @drop="onDrop($event, index)"
     >
       <div class="question-header">
-        <h3>Question {{ index + 1 }}</h3>
+        <h3>Question {{ index + 1 }} ({{ getQuestionTypeLabel(question.questionType) }})</h3>
         <button type="button" class="nav-button" @click="removeQuestion(index)">Remove</button>
       </div>
       <div class="question-body">
-        <p>{{ question.text }}</p>
+        <component :is="getQuestionComponent(question.questionType)" :question="question"></component>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import MultipleChoiceQuestionPreview from '../components/MultipleChoiceQuestionPreview.vue';
+import TrueFalseQuestionPreview from '../components/TrueFalseQuestionPreview.vue';
+import ShortAnswerQuestionPreview from '../components/ShortAnswerQuestionPreview.vue';
+
 export default {
   name: "ExerciseEditView",
+  components: {
+    MultipleChoiceQuestionPreview,
+    TrueFalseQuestionPreview,
+    ShortAnswerQuestionPreview
+  },
   data() {
     return {
       exercise: null,
@@ -93,6 +102,30 @@ export default {
           .catch(error => {
             console.error('Error swapping questions:', error);
           });
+    },
+    getQuestionComponent(type) {
+      switch (type) {
+        case 'MULTIPLE_CHOICE':
+          return 'MultipleChoiceQuestionPreview';
+        case 'TRUE_FALSE':
+          return 'TrueFalseQuestionPreview';
+        case 'SHORT_ANSWER':
+          return 'ShortAnswerQuestionPreview';
+        default:
+          return null;
+      }
+    },
+    getQuestionTypeLabel(type) {
+      switch (type) {
+        case 'MULTIPLE_CHOICE':
+          return 'Multiple Choice';
+        case 'TRUE_FALSE':
+          return 'True/False';
+        case 'SHORT_ANSWER':
+          return 'Short Answer';
+        default:
+          return 'Unknown';
+      }
     }
   }
 };
@@ -102,14 +135,14 @@ export default {
 .exercise-edit-container {
   max-width: 800px;
   margin: 0 auto;
-  padding: 30px;
+  padding: 20px; /* Reduced padding */
   border: 1px solid #ccc;
   border-radius: 8px;
   overflow-y: auto;
 }
 
 .question-item {
-  margin-bottom: 40px;
+  margin-bottom: 20px; /* Reduced margin */
   padding: 10px;
   border: 1px solid #ddd;
   border-radius: 4px;
@@ -122,11 +155,11 @@ export default {
 }
 
 .question-body {
-  margin-top: 10px;
+  margin-top: 5px; /* Reduced margin */
 }
 
 .nav-button {
-  padding: 10px 20px;
+  padding: 8px 16px; /* Reduced padding */
   background-color: #4a90e2;
   color: white;
   border: none;
