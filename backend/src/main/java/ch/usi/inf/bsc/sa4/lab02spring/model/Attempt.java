@@ -39,6 +39,7 @@ public class Attempt {
         }
         this.feedback = "";
     }
+
     public String getAttemptid() {
         return attemptid;
     }
@@ -54,6 +55,7 @@ public class Attempt {
     }
     public boolean getSuccessful() {return successful;}
     public void setSuccessful(boolean successful) {this.successful = successful;}
+    public void setFeedback(String feedback) {this.feedback = feedback;}
     /**
      * @return the number of answers in the attempt
      */

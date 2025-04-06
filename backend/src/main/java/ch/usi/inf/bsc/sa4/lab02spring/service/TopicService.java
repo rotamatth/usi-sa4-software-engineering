@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
@@ -23,9 +24,9 @@ public class TopicService {
 
 
     @Autowired
-    public TopicService(TopicRepository topicRepository, ExerciseRepository exerciseRepository, MaterialRepository materialRepository) {
+    public TopicService(TopicRepository topicRepository, ExerciseRepository exerciseRepository, MaterialRepository materialRepository, AttemptRepository attemptRepository) {
         this.topicRepository = topicRepository;
-        this.exerciseService = new ExerciseService(exerciseRepository);
+        this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository);
         this.materialService = new MaterialService(materialRepository);
     }
 
