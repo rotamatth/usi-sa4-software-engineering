@@ -17,7 +17,7 @@ public class ExerciseService {
     private ExerciseRepository exerciseRepository;
     private AttemptRepository attemptRepository;
     @Autowired
-    public ExerciseService(ExerciseRepository exerciseRepository) {
+    public ExerciseService(ExerciseRepository exerciseRepository, AttemptRepository attemptRepository) {
         this.exerciseRepository = exerciseRepository;
         this.attemptRepository = attemptRepository;
     }
@@ -30,6 +30,32 @@ public class ExerciseService {
      */
     public Optional<Exercise> getExercise(String id) {
         return exerciseRepository.findById(id);
+    }
+
+
+    public Map<String, Object> getSpecificExerciseWithFeedback(String id, String userid) {
+        Map<String, Object> result = new HashMap<>();
+        String feedback = "";
+
+        Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
+        List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userid);
+
+        if (exerciseOpt.isPresent() && !attemptlst.isEmpty()) {
+            for (Attempt attempt : attemptlst) {
+                if (attempt.getExerciseid().equals(id)) {
+                    if (attempt.getSuccessful()) {
+                        result.put("exercise", exerciseOpt);
+                        result.put("feedback", attempt.getFeedback());
+                        return result;
+                    }
+                }
+            }
+        }
+
+        result.put("exercise", Optional.empty());
+        feedback = "Exercise not found or not completed successfully";
+        result.put("feedback", feedback);
+        return result;
     }
 
     public Optional<Exercise> getSpecificExercise(String id, String userid) {
