@@ -20,7 +20,7 @@ const router = createRouter({
       path: '/topics',
       name: 'topics',
       component: () => import('../views/TopicPage.vue'),
-      meta: { requiresAuth: true, requiresTeacher: true }
+      meta: { requiresAuth: true }
     },
     {
       path: '/TeacherTopics',
