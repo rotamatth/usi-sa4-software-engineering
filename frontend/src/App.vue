@@ -7,7 +7,7 @@ import "./assets/main.css";
 import 'primeicons/primeicons.css'
 
 const route = useRoute()
-const isLandingPage = computed(() => route.path === '/')
+const isLandingPage = computed(() => route.path === '/' || route.path === '/login')
 </script>
 
 <template>
