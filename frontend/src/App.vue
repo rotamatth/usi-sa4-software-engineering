@@ -13,8 +13,9 @@ const isLandingPage = computed(() => route.path === '/')
 <template>
     <NavigationBar v-if="!isLandingPage" />
     <RouterView />
-    <MiscellaneousBar v-if="!isLandingPage" />
+    <MiscellaneousBar/>
 </template>
 
 <style scoped>
+
 </style>
