@@ -28,6 +28,21 @@ export const useUsersStore = defineStore('users', {
             } catch (error) {
                 console.error('Post user error:', error)
             }
+        },
+
+        //Check if user has login
+        async checkLogin() {
+            try {
+                const res = await fetch('http://localhost:8080/users/login', {
+                    credentials: 'include',
+                });
+                if (!res.ok) throw new Error('Not logged in');
+                const data = await res.json();
+                return data;
+            } catch (error) {
+                return null; 
+            }
         }
+
     }
 })
