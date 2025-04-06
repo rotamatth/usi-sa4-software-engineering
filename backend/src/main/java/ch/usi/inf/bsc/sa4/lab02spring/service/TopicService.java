@@ -1,9 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
@@ -61,8 +58,7 @@ public class TopicService {
                 .map(Topic::getItems)
                 .orElse(List.of())
                 .stream()
-                .filter(item -> item instanceof Exercise)
-                .map(item -> new IdItemDTO((Exercise) item)) // Convert Exercise to ExerciseDTO
+                .map(IdItemDTO::new)
                 .toList();
     }
 
@@ -120,6 +116,23 @@ public class TopicService {
             topic.addExercise(newExercise);
             topicRepository.save(topic);
             return Optional.of(newExercise);
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * If a topic of provided id exists, creates a new material with given body as createMaterialDTO within that topic.
+     *
+     * @spec.requires <code>topicId != null</code>
+     */
+    public Optional<Material> createMaterial(String topicId, CreateMaterialDTO createMaterialDTO) {
+        Optional<Topic> optTopic = this.getById(topicId);
+        if (optTopic.isPresent()) {
+            Topic topic = optTopic.get();
+            Material newMaterial = materialService.createMaterial(createMaterialDTO);
+            topic.addMaterial(newMaterial);
+            topicRepository.save(topic);
+            return Optional.of(newMaterial);
         }
         return Optional.empty();
     }

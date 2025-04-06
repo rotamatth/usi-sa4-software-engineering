@@ -125,6 +125,23 @@ public class TopicController {
     }
 
     /**
+     * Creates a specified material (with createMaterialDTO) inside the specified topic and throws if the topic does not exist.
+     *
+     * @param topicId a path variable containing the target topic's id
+     * @param createMaterialDTO body containing information that should be stored in the newly created material
+     * @return
+     */
+    @PostMapping("/{topicId}/createMaterial")
+    @Operation(
+            summary = "Creates a specified material inside of the specified topic.",
+            description = "Creates a specified material inside of the specified topic and throws if the topic does not exist."
+    )
+    public ResponseEntity<Material> createMaterial(@PathVariable String topicId, @RequestBody CreateMaterialDTO createMaterialDTO) {
+        return ResponseEntity.of(this.topicService.createMaterial(topicId, createMaterialDTO));
+    }
+
+
+    /**
      * Returns a list of all exercises as DTOs of a specified topic.
      * @param topicId a path variable containing the topic's id.
      * @return List of all exercises of a specified topic
