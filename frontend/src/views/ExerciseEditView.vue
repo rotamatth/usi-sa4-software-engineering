@@ -1,6 +1,6 @@
 <template>
   <div class="exercise-edit-container" v-if="exercise && exercise.questions">
-    <h1>Edit Exercise (drag to reorder questions)</h1>
+    <h1>Questions (drag to reorder)</h1>
     <div
         v-for="(question, index) in exercise.questions"
         :key="index"
@@ -17,6 +17,54 @@
       <div class="question-body">
         <component :is="getQuestionComponent(question.questionType)" :question="question"></component>
       </div>
+    </div>
+
+    <h2>Add New Question</h2>
+    <div class="new-question-form">
+      <label for="questionType">Question Type:</label>
+      <select v-model="newQuestion.questionType" id="questionType">
+        <option value="MULTIPLE_CHOICE">Multiple Choice</option>
+        <option value="TRUE_FALSE">True/False</option>
+        <option value="SHORT_ANSWER">Short Answer</option>
+      </select>
+
+      <label for="questionText">Question Text:</label>
+      <input type="text" v-model="newQuestion.text" id="questionText"/>
+
+      <div v-if="newQuestion.questionType === 'MULTIPLE_CHOICE'">
+        <label>Options:</label>
+        <div v-for="(option, index) in newQuestion.options" :key="index" class="option-item">
+          <input type="text" v-model="newQuestion.options[index]"/>
+          <button type="button" @click="removeOption(index)">Remove</button>
+          <label>
+            <input type="checkbox" :value="index" v-model="newQuestion.correctAnswerValue"/>
+            Correct
+          </label>
+        </div>
+        <button type="button" @click="addOption">Add Option</button>
+      </div>
+
+      <div v-if="newQuestion.questionType === 'TRUE_FALSE'">
+        <label for="correctAnswerValue">Correct Answer:</label>
+        <select v-model="newQuestion.correctAnswerValue" id="correctAnswerValue">
+          <option :value="true">True</option>
+          <option :value="false">False</option>
+        </select>
+      </div>
+
+      <div v-if="newQuestion.questionType === 'SHORT_ANSWER'">
+        <label for="keywordInput">Add Key Word:</label>
+        <input type="text" v-model="keywordInput" id="keywordInput"/>
+        <button type="button" @click="addKeyword">Add</button>
+        <ul>
+          <li v-for="(keyword, index) in newQuestion.correctAnswerValue" :key="index">
+            {{ keyword }}
+            <button type="button" @click="removeKeyword(index)">Remove</button>
+          </li>
+        </ul>
+      </div>
+
+      <button type="button" class="nav-button" @click="addQuestion">Add Question</button>
     </div>
   </div>
 </template>
@@ -36,11 +84,24 @@ export default {
   data() {
     return {
       exercise: null,
-      draggedIndex: null
+      draggedIndex: null,
+      newQuestion: {
+        questionType: 'MULTIPLE_CHOICE',
+        text: '',
+        options: [],
+        correctAnswerValue: []
+      },
+      keywordInput: ''
     };
   },
   created() {
     this.fetchExercise();
+  },
+  watch: {
+    'newQuestion.questionType': function () {
+      this.newQuestion.options = [];
+      this.newQuestion.correctAnswerValue = [];
+    }
   },
   methods: {
     fetchExercise() {
@@ -126,6 +187,37 @@ export default {
         default:
           return 'Unknown';
       }
+    },
+    addOption() {
+      this.newQuestion.options.push('');
+    },
+    removeOption(index) {
+      this.newQuestion.options.splice(index, 1);
+      this.newQuestion.correctAnswerValue = this.newQuestion.correctAnswerValue
+          .filter(i => i !== index)
+          .map(i => (i > index ? i - 1 : i));
+    },
+    addKeyword() {
+      if (this.keywordInput.trim() !== '') {
+        this.newQuestion.correctAnswerValue.push(this.keywordInput.trim());
+        this.keywordInput = '';
+      }
+    },
+    removeKeyword(index) {
+      this.newQuestion.correctAnswerValue.splice(index, 1);
+    },
+    addQuestion() {
+      const newQuestion = {...this.newQuestion};
+      if (newQuestion.questionType === 'MULTIPLE_CHOICE') {
+        newQuestion.correctAnswerValue = newQuestion.correctAnswerValue.map(index => parseInt(index));
+      }
+      this.exercise.questions.push(newQuestion);
+      this.newQuestion = {
+        questionType: 'MULTIPLE_CHOICE',
+        text: '',
+        options: [],
+        correctAnswerValue: []
+      };
     }
   }
 };
@@ -174,5 +266,41 @@ export default {
 .nav-button:disabled {
   background-color: #a0a0a0;
   cursor: not-allowed;
+}
+
+.new-question-form {
+  margin-top: 20px;
+}
+
+.new-question-form label {
+  display: block;
+  margin-top: 10px;
+}
+
+.new-question-form input,
+.new-question-form select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  box-sizing: border-box;
+}
+
+.new-question-form button {
+  margin-top: 10px;
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+  margin-top: 5px;
+}
+
+.option-item input[type="text"] {
+  flex: 1;
+  margin-right: 10px;
+}
+
+.option-item button {
+  margin-right: 10px;
 }
 </style>
