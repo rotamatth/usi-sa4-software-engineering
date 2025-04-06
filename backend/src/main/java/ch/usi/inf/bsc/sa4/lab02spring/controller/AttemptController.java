@@ -7,6 +7,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AttemptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateFeedbackDTO;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -90,6 +91,15 @@ public class AttemptController {
                         .map(AttemptDTO::new)
         );
     }
+
+    @PostMapping("/{id}/addFeedback")
+
+    public ResponseEntity<AttemptDTO> createFeedback(@PathVariable String id, @RequestBody CreateFeedbackDTO createFeedbackDTO) {
+        return ResponseEntity.of(attemptService.createFeedback(id, createFeedbackDTO).map(AttemptDTO::new));
+
+    }
+
+
 
 }
 
