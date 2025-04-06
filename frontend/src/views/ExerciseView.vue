@@ -103,8 +103,6 @@
 </template>
 
 <script>
-// Import question components 
-// TODO: Create these components in separate files
 import MultipleChoiceQuestion from '../components/MultipleChoiceQuestion.vue'; // To be created
 import TrueFalseQuestion from '../components/TrueFalseQuestion.vue'; // To be created
 import ShortAnswerQuestion from '../components/ShortAnswerQuestion.vue'; // To be created
@@ -173,7 +171,6 @@ export default {
     // Get the exercise ID from route
     this.exerciseId = this.$route?.params?.id || 'default-exercise';
 
-    // TODO: Fetch exercise data from API
     this.fetchExerciseData();
 
     // Initialize empty answers for all questions
