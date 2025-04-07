@@ -6,7 +6,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public final class PasswordHashingUtils {
   private static final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-  // Make default constructor private to prevent initialization without the use of singleton getInstance()
+  // Make default constructor private to prevent initialization without the use of singleton
+  // getInstance()
   private PasswordHashingUtils() {}
 
   /**
@@ -28,7 +29,7 @@ public final class PasswordHashingUtils {
    * Checks if a password matches a hash.
    *
    * @param password a password
-   * @param hash     a hash
+   * @param hash a hash
    * @return <code>true</code> iff the password matches the hash.
    * @throws IllegalArgumentException if the password or the hash are null.
    */
@@ -41,5 +42,4 @@ public final class PasswordHashingUtils {
     }
     return passwordEncoder.matches(password, hash);
   }
-
 }

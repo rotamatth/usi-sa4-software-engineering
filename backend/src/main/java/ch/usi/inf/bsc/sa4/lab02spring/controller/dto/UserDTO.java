@@ -9,5 +9,4 @@ public record UserDTO(String id, String name, String email, UserType userType, S
   public UserDTO(User user) {
     this(user.getId(), user.getName(), user.getEmail(), user.getUserType(), user.getStats());
   }
-
 }
