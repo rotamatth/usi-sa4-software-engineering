@@ -13,7 +13,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialService;
 
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/materials")
 @Tag(name="Material Controller", description = "Everything that has to do with getting, creating and changing materials")
