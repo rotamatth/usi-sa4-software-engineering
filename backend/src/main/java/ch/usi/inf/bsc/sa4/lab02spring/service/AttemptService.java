@@ -97,11 +97,6 @@ public class AttemptService {
         return attemptRepository.findById(attemptid);
     }
 
-    public List<Attempt> getAttemptsByExerciseId(String exerciseid) {
-        return attemptRepository.findByExerciseidContaining(exerciseid);
-    }
-
-
     public List<Attempt> getByUserId(String userid) {
         return attemptRepository.findByUseridContaining(userid);
     }
