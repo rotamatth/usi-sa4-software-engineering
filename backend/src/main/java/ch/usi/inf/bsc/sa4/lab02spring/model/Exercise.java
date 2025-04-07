@@ -48,8 +48,9 @@ public class Exercise extends Item {
     /**
      * Returns whether the student attempt is fully correct, i.e. all answers are correct
      *
-     * @param studentAttempt
-     * @return
+     * @param studentAttempt the attempt to check
+     * @return true if the attempt is correct, false otherwise
+     * @spec.requires the attempt is valid for this exercise, i.e. exercise.isValidAttempt(studentAttempt)
      */
     public boolean checkAttempt(Attempt studentAttempt) {
         if ( numOfQuestions() != studentAttempt.numOfAnswers() ) {
@@ -127,5 +128,17 @@ public class Exercise extends Item {
         Question temp = questions.get(first);
         questions.set(first, questions.get(second));
         questions.set(second, temp);
+    }
+
+    /**
+     * Deletes a question from the exercise. If the provided index is invalid, does nothing.
+     *
+     * @param questionIndex the index of the question to delete
+     * @spec.modifies this
+     */
+    public void deleteQuestion(int questionIndex) {
+        if (isValidQuestionIndex(questionIndex)) {
+            questions.remove(questionIndex);
+        }
     }
 }
