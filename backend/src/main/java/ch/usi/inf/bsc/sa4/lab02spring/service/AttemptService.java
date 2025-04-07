@@ -1,6 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AttemptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateFeedbackDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
@@ -58,6 +60,23 @@ public class AttemptService {
                 } else {
                     return Optional.empty();
                 }
+            } catch (Exception e) {
+                return Optional.empty();
+            }
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    public Optional<Attempt> createFeedback(String id, CreateFeedbackDTO createFeedbackDTO) {
+        Optional<Attempt> attemptOpt = attemptRepository.findById(id);
+        if (attemptOpt.isPresent()) {
+            Attempt attempt = attemptOpt.get();
+            try {
+                attempt.setFeedback(createFeedbackDTO.feedback());
+                return Optional.of(
+                        this.attemptRepository.save(attempt)
+                );
             } catch (Exception e) {
                 return Optional.empty();
             }
