@@ -27,11 +27,22 @@
 </template>
 
 <script setup>
-function handleSignIn() {
-  // TODO: For the backend
-  alert('Redirecting to SWITCH Edu-ID login...')
+import { useUsersStore } from '@/stores/users'
+const usersStore = useUsersStore()
+
+async function handleSignIn() {
+  const user = await usersStore.checkLogin()
+
+  if (user) {
+    // if login 
+    window.location.href = '/home'
+  } else {
+    // if not login
+    window.location.href = 'http://localhost:8080/login'
+  }
 }
 </script>
+
 
 <style scoped>
 .login-container {
