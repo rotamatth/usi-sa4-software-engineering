@@ -15,6 +15,12 @@
     </div>
 
     <div v-else class="exercises-section">
+      <div class="add-exercise-section">
+        <button @click="addNewExercise" class="add-button">
+          <span class="add-icon">+</span> Add new exercise
+        </button>
+      </div>
+      
       <div class="search-bar">
         <input 
           type="text" 
@@ -105,6 +111,10 @@ export default defineComponent({
       router.push(`/exercises/${exerciseId}`);
     };
 
+    const addNewExercise = () => {
+      router.push('/exercises/new');
+    };
+
     const exercises = computed(() => {
       return topicsStore.topics.flatMap(topic => 
         topic.items.map(item => ({
@@ -152,7 +162,8 @@ export default defineComponent({
       uniqueTopics,
       filteredExercises,
       loadExercises,
-      goToExercise
+      goToExercise,
+      addNewExercise
     };
   }
 });
@@ -209,6 +220,12 @@ export default defineComponent({
   line-height: 1.6;
 }
 
+.add-exercise-section {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 20px;
+}
+
 .search-bar {
   display: flex;
   gap: 20px;
@@ -251,6 +268,32 @@ export default defineComponent({
   outline: none;
   border-color: #4361ee;
   box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+}
+
+.add-button {
+  background-color: #4361ee;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.add-button:hover {
+  background-color: #3a0ca3;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.add-icon {
+  font-size: 1.2rem;
+  font-weight: bold;
 }
 
 .exercises-table {
@@ -381,4 +424,4 @@ tr:hover {
   background-color: #d00000;
   transform: translateY(-2px);
 }
-</style> 
+</style>
