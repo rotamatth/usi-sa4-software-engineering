@@ -13,7 +13,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfiguration {
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-      return http.csrf(AbstractHttpConfigurer::disable)
+      return http.csrf(AbstractHttpConfigurer::disable).cors(Customizer.withDefaults())
               .authorizeHttpRequests(auth -> auth
                       .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                       .anyRequest().authenticated()
