@@ -111,6 +111,21 @@ public class ExerciseController {
         return ResponseEntity.of(exerciseService.addShortAnswerQuestion(id, createShortAnswerQuestionDTO));
     }
 
+    @GetMapping("/{id}/stats")
+    @Operation(
+            summary = "Gets exercise by id and shows stats",
+            description = "Gets exercise by id and shows stats for teacher POV. Trigger change"
+    )
+
+    public ResponseEntity<List<AttemptDTO>> getExerciseStats(@PathVariable String id) {
+        var exercise = this.exerciseService.getExercise(id);
+        if (exercise.isPresent()) {
+            return ResponseEntity.ok(attemptService.getAttemptsByExerciseId(id).stream().map(AttemptDTO::new).toList());
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     /**
      * Adds a new multiple choice question.
      *

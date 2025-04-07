@@ -101,6 +101,10 @@ public class AttemptService {
         return attemptRepository.findByUseridContaining(userid);
     }
 
+    public List<Attempt> getAttemptsByExerciseId(String exerciseid) {
+        return attemptRepository.findByExerciseidContaining(exerciseid);
+    }
+
     /**
      * Returns all existing attempts.
      *
