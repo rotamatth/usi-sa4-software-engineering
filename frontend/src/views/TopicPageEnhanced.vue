@@ -9,7 +9,7 @@
         <button class="create-topic-btn" @click="createNewTopic">
           <i class="fas fa-plus"></i> Create New Topic
         </button>
-        <button class="add-exercise-btn">
+        <button class="add-exercise-btn" @click="navigateToCreateExercise">
           <i class="fas fa-tasks"></i> Add New Exercise
         </button>
         <div class="view-toggle">
@@ -206,6 +206,9 @@ export default defineComponent({
         this.scrollPosition -= this.cardsToShow;
         this.scrollContainer.value.scrollLeft -= this.scrollContainer.value.offsetWidth;
       }
+    },
+    navigateToCreateExercise() {
+      this.router.push('/exercises/new');
     },
     handleResize() {
       this.windowWidth = window.innerWidth;

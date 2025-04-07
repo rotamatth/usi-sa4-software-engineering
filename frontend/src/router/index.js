@@ -73,6 +73,11 @@ const router = createRouter({
 
     // Current exercise which is being attempted.
     {
+      path: '/exercises/new',
+      name: 'ExerciseCreate',
+      component: () => import('../views/ExerciseCreateView.vue')
+    },
+    {
       path: '/exercise/:id',
       name: 'Exercise',
       component: () => import('../views/ExerciseView.vue'),
