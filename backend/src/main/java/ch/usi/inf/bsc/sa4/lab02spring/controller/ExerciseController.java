@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-
+@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/exercises")
 @Tag(name="Exercise Controller", description = "Everything that has to do with getting, creating and changing exercises")
