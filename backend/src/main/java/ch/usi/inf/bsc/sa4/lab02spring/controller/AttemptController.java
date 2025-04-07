@@ -74,8 +74,8 @@ public class AttemptController {
     /**
      * Adds a new attempt.
      *
-     * @param createAttemptDTO the information needed to create a attempt.
-     * @return a 200 OK with the newly created attempt DTO if attempt data is valid, 404 otherwise.
+     * @param createAttemptDTO the information needed to create an attempt.
+     * @return a 200 OK with data of the newly created attempt if attempt data is valid, 404 otherwise.
      * @spec.modifies the list of attempts in the system.
      * @spec.requires nothing
      */
@@ -93,13 +93,9 @@ public class AttemptController {
     }
 
     @PostMapping("/{id}/addFeedback")
-
     public ResponseEntity<AttemptDTO> createFeedback(@PathVariable String id, @RequestBody CreateFeedbackDTO createFeedbackDTO) {
         return ResponseEntity.of(attemptService.createFeedback(id, createFeedbackDTO).map(AttemptDTO::new));
 
     }
-
-
-
 }
 
