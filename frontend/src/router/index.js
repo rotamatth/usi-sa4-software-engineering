@@ -14,31 +14,31 @@ const router = createRouter({
       path: '/teacher-dashboard',
       name: 'teacher-dashboard',
       component: () => import('../views/TeacherDashboardView.vue'),
-      meta: { requiresAuth: true, requiresTeacher: true }
+      // meta: { requiresAuth: true, requiresTeacher: true }
     },
     {
       path: '/topics',
       name: 'topics',
       component: () => import('../views/TopicPage.vue'),
-      meta: { requiresAuth: true }
+      // meta: { requiresAuth: true }
     },
     {
       path: '/TeacherTopics',
       name: 'TeacherTopics',
       component: () => import('../views/TopicPageEnhanced.vue'),
-      meta: { requiresAuth: true, requiresTeacher: true },
+      // meta: { requiresAuth: true, requiresTeacher: true },
     },
     {
       path: '/users',
       name: 'users',
       component: () => import('../views/UserListView.vue'),
-      meta: { requiresAuth: true },
+      // meta: { requiresAuth: true },
     },
     {
       path: '/register',
       name: 'register',
       component: () => import('../views/AddUserView.vue'),
-      meta: { requiresAuth: true },
+      // meta: { requiresAuth: true },
     },
     {
       path: '/login',
@@ -49,21 +49,21 @@ const router = createRouter({
       path: '/profile',
       name: 'profile',
       component: () => import('../views/UserProfileView.vue'),
-      meta: { requiresAuth: true },
+      // meta: { requiresAuth: true },
     },
     {
       // TODO change later when Yujia is done with the page. List of ALL materials.
       path: '/materials',
       name: 'materials',
       component: () => import('../views/MaterialsPageView.vue'),
-      meta: { requiresAuth: true },
+      // meta: { requiresAuth: true },
     },
     {
       //TODO change later when Yujia is done with the page. List of ALL Exercises.
       path: '/exercises',
       name: 'exercises',
       component: () => import('../views/ExercisesPageView.vue'),
-      meta: { requiresAuth: true },
+      // meta: { requiresAuth: true },
     },
     // {
     //   path: '/currentExercise',
@@ -76,26 +76,26 @@ const router = createRouter({
       path: '/exercise/:id',
       name: 'Exercise',
       component: () => import('../views/ExerciseView.vue'),
-      meta: { requiresAuth: true },
+      // meta: { requiresAuth: true },
     },
     {
       path: '/exercise-feedback/:attemptId',
       name: 'ExerciseFeedback',
       component: () => import('../views/ExerciseFeedbackView.vue'),
-      meta: { requiresAuth: true },
+      // meta: { requiresAuth: true },
     },
     {
       // Topic page, contains materials + exercises for selected Topic.
       path: '/materialPage',
       name: 'test-materialPage',
       component: () => import('../views/MaterialPage.vue'),
-      meta: { requiresAuth: true },
+      // meta: { requiresAuth: true },
     },
     {
       path: '/teacherMaterials',
       name: 'teacherMaterials',
       component: () => import('../views/TeacherMaterialPage.vue'),
-      meta: { requiresAuth: true, requiresTeacher: true },
+      // meta: { requiresAuth: true, requiresTeacher: true },
     }
   ],
 })
