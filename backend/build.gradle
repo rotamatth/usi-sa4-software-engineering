@@ -3,6 +3,7 @@ plugins {
 	id 'org.springframework.boot' version '3.4.3'
 	id 'io.spring.dependency-management' version '1.1.7'
 	id 'jacoco'
+	id 'com.diffplug.spotless' version '6.25.0'
 }
 
 java {
@@ -41,6 +42,13 @@ jacocoTestReport {
 	dependsOn test
 	reports {
 		xml.required = true
+	}
+}
+
+spotless{
+	java {
+		target 'src/**/*.java'
+		googleJavaFormat()
 	}
 }
 

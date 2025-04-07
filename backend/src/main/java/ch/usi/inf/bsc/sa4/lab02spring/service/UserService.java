@@ -1,21 +1,14 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserProfileDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.*;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-
-/**
- * A service class to support user management.
- */
+/** A service class to support user management. */
 @Service
 public class UserService {
   private final UserRepository userRepository;
@@ -34,7 +27,6 @@ public class UserService {
     return this.userRepository.findAll();
   }
 
-
   public Optional<User> getByName(String name) {
     return this.userRepository.findByName(name);
   }
@@ -47,13 +39,13 @@ public class UserService {
    * @spec.requires <code>createUserDTO != null</code>
    */
   public User createUser(CreateUserDTO createUserDTO) {
-    User newUser = new User(
+    User newUser =
+        new User(
             createUserDTO.name(),
             createUserDTO.email(),
             createUserDTO.password(),
             createUserDTO.UserType(),
-            new Statistics(0,0,0,0,0.0)
-    );
+            new Statistics(0, 0, 0, 0, 0.0));
     return this.userRepository.save(newUser);
   }
 
@@ -61,7 +53,8 @@ public class UserService {
    * Looks for a user by its id.
    *
    * @param userId
-   * @return an optional which contains the user with the given id if it exists, otherwise an empty optional.
+   * @return an optional which contains the user with the given id if it exists, otherwise an empty
+   *     optional.
    * @spec.requires <code>userId != null</code>
    */
   public Optional<User> getById(String userId) {
@@ -71,18 +64,19 @@ public class UserService {
   /**
    * Changes the user's password.
    *
-   * @param userId      a user id.
+   * @param userId a user id.
    * @param oldPassword the old password.
    * @param newPassword the new password.
    * @return an optional with the updated user if the password has been changed successfully. An
-   * empty option if the user does not exist.
+   *     empty option if the user does not exist.
    */
   public Optional<User> changePassword(String userId, String oldPassword, String newPassword) {
     Optional<User> optUser = this.getById(userId);
-    return optUser.map(user -> {
-      User updatedUser = user.changePassword(oldPassword, newPassword);
-      return this.userRepository.save(updatedUser);
-    });
+    return optUser.map(
+        user -> {
+          User updatedUser = user.changePassword(oldPassword, newPassword);
+          return this.userRepository.save(updatedUser);
+        });
   }
 
   /**
@@ -96,11 +90,9 @@ public class UserService {
     return userRepository.findByNameContaining(partialName);
   }
 
-
   public boolean existsByEmail(String email) {
-    return  this.userRepository.existsByEmail(email);
+    return this.userRepository.existsByEmail(email);
   }
-
 
   public boolean existsByName(String name) {
     return this.userRepository.existsByName(name);
@@ -110,27 +102,22 @@ public class UserService {
     return this.userRepository.findByEmail(email);
   }
 
-
-
-    /**
-     * Deletes a user by its id.
-     *
-     * @param userId the id of the user to delete.
-     * @return true if the user has been deleted, false otherwise.
-     */
-
-    public boolean deleteUserById(String userId) {
-      if (userRepository.existsById(userId)) {
-        userRepository.deleteById(userId);
-        return true;
-      } else {
-        return false;
-      }
+  /**
+   * Deletes a user by its id.
+   *
+   * @param userId the id of the user to delete.
+   * @return true if the user has been deleted, false otherwise.
+   */
+  public boolean deleteUserById(String userId) {
+    if (userRepository.existsById(userId)) {
+      userRepository.deleteById(userId);
+      return true;
+    } else {
+      return false;
     }
-
+  }
 
   public Optional<Statistics> getUserStats(String userEmail) {
     return userRepository.findByEmail(userEmail).map(User::getStats);
   }
-
 }

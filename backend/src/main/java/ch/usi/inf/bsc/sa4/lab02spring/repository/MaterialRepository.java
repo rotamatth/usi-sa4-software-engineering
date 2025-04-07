@@ -1,7 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.repository;
 
-import org.springframework.data.mongodb.repository.MongoRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
-public interface MaterialRepository extends MongoRepository<Material, String> {
-}
+public interface MaterialRepository extends MongoRepository<Material, String> {}

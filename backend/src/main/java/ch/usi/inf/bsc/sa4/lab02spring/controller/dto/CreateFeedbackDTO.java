@@ -1,4 +1,3 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
-public record CreateFeedbackDTO(String feedback) {
-}
+public record CreateFeedbackDTO(String feedback) {}

@@ -8,8 +8,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document(collection = "users")
 public class User {
-  @Id
-  private String id;
+  @Id private String id;
   private final String name;
   private final String email;
   private String password;
@@ -17,7 +16,8 @@ public class User {
   private Statistics stats;
 
   @PersistenceConstructor
-  public User(String id, String name, String email, String password, UserType UserType, Statistics stats) {
+  public User(
+      String id, String name, String email, String password, UserType UserType, Statistics stats) {
     this.id = id;
     this.name = name;
     this.email = email;
@@ -26,7 +26,7 @@ public class User {
     this.stats = stats;
   }
 
-  public User(String name, String email,String password, UserType UserType, Statistics stats) {
+  public User(String name, String email, String password, UserType UserType, Statistics stats) {
     this.name = name;
     this.email = email;
     this.password = PasswordHashingUtils.hashPassword(password);
@@ -67,7 +67,7 @@ public class User {
     this.stats = stats;
   }
 
-    public UserType getUserType() {
+  public UserType getUserType() {
     return this.UserType;
-    }
+  }
 }
