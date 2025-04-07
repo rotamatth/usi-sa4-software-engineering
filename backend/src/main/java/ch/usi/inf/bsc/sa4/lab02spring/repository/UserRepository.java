@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface UserRepository extends MongoRepository<User, String> {
   List<User> findByNameContaining(String name);
+  Optional<User> findByName(String name);
   Boolean existsByName(String name);
   Boolean existsByEmail(String email);
   Optional<User> findByEmail(String email);

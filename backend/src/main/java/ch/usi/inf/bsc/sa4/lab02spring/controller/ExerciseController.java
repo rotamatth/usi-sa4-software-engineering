@@ -1,20 +1,23 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SwapQuestionsDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 @RestController
@@ -38,6 +41,47 @@ public class ExerciseController {
         return ResponseEntity.of(exerciseService.getExercise(id));
     }
 
+    @GetMapping("/{id}/{userid}/feedback")
+    public ResponseEntity<Map<String, Object>> getExercise(@PathVariable String id, @RequestParam String userid) {
+        Map<String, Object> result = exerciseService.getSpecificExerciseWithFeedback(id, userid);
+        Optional<Exercise> exerciseOpt = (Optional<Exercise>) result.get("exercise");
+
+        if (exerciseOpt.isPresent()) {
+            return ResponseEntity.ok(result);
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(result);
+        }
+    }
+    /**
+     * Specific exercise by specific user
+     *
+     * @param id the id of the exercise
+     * @param userid the id of the specific user
+     * @return the specific completed exercise with the specific user.
+     */
+
+    @GetMapping("/{id}/{userid}")
+
+    public ResponseEntity<Exercise> getSpecificExercise(@PathVariable String id,
+                                                        @PathVariable String userid) {
+        return ResponseEntity.of(exerciseService.getSpecificExercise(id, userid));
+    }
+
+    /**
+     * all completed exercises by specific user
+     *
+     * @param userid the id of the specific user
+     * @return all completed exercise with the specific user.
+     */
+
+    @GetMapping("/completed/{userid}")
+
+    public List<ExerciseDTO> getCompletedExercise(@PathVariable String userid) {
+
+        var exercise = this.exerciseService.getCompletedExercise(userid);
+        return exercise.stream().map(ExerciseDTO::new).collect(Collectors.toList());
+
+    }
     /**
      * Adds a new true/false question.
      */

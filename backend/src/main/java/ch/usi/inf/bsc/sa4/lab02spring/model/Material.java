@@ -4,7 +4,7 @@ import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-@Document("materials")
+@Document(collection = "materials")
 public class Material extends Item {
     private String content; // to be determined how to implement different types of material contents
 
@@ -24,5 +24,9 @@ public class Material extends Item {
      */
     public String getContent() {
         return content;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
     }
 }

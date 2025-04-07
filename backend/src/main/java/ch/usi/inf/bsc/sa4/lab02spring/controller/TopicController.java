@@ -1,9 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Item;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -95,6 +94,80 @@ public class TopicController {
                         .flatMap(topic -> topic.itemAtIndex(itemIndex))
                         .map(ItemDTO::new)
         );
+    }
+
+    /**
+     * Returns all items of a topic as IdItemDTOs. Not standard ItemDTO because id might be needed for the routing for the frontend, to be discussed.
+     * @param topicId a path variable containing the topic's id.
+     * @return List of IdItemDTOs for a specified topic.
+     */
+    @GetMapping("/{topicId}/items")
+    @Operation(
+            summary = "Returns all items of a topic as IdItemDTOs.",
+            description = "Returns all items of a topic as IdItemDTOs. Not standard ItemDTO because id might be needed for the routing for the frontend, to be discussed."
+    )
+    public List<IdItemDTO> getItemsFromTopic(@PathVariable String topicId) {
+        return this.topicService.getAllItems(topicId);
+    }
+
+    /**
+     * Returns list of all materials of a specified topic. No DTO.
+     * @param topicId a path variable containing the topic's id.
+     * @return List of all materials of a specified topic
+     */
+    @GetMapping("/{topicId}/materials")
+    @Operation(
+            summary = "Returns list of all materials of a specified topic.",
+            description = "Returns list of all materials of a specified topic. No DTO."
+    )
+    public List<Material> getMaterialsFromTopic(@PathVariable String topicId) {
+        return this.topicService.getAllMaterials(topicId);
+    }
+
+    /**
+     * Creates a specified material (with createMaterialDTO) inside the specified topic and throws if the topic does not exist.
+     *
+     * @param topicId a path variable containing the target topic's id
+     * @param createMaterialDTO body containing information that should be stored in the newly created material
+     * @return
+     */
+    @PostMapping("/{topicId}/createMaterial")
+    @Operation(
+            summary = "Creates a specified material inside of the specified topic.",
+            description = "Creates a specified material inside of the specified topic and throws if the topic does not exist."
+    )
+    public ResponseEntity<Material> createMaterial(@PathVariable String topicId, @RequestBody CreateMaterialDTO createMaterialDTO) {
+        return ResponseEntity.of(this.topicService.createMaterial(topicId, createMaterialDTO));
+    }
+
+    /**
+     * Deletes the specified material and it's Refs. Done here because of the refs, can be changed later to be in material controller if needed, would need a ref deleting function to be created/researched from mongo repository.
+     * @param topicId id of the topic where the material is refed
+     * @param materialId id of the material to be deleted
+     * @return 200 if deleted, else if not successful
+     */
+    @DeleteMapping("/{topicId}/{materialId}")
+    @Operation(
+            summary = "Deletes the specified material and it's Refs.",
+            description = "Deletes the specified material and it's Refs."
+    )
+    public ResponseEntity<String> deleteMaterial(@PathVariable String topicId, @PathVariable String materialId) {
+        return this.topicService.deleteMaterial(topicId, materialId);
+    }
+
+
+    /**
+     * Returns a list of all exercises as DTOs of a specified topic.
+     * @param topicId a path variable containing the topic's id.
+     * @return List of all exercises of a specified topic
+     */
+    @GetMapping("/{topicId}/exercises")
+    @Operation(
+            summary = "List of all exercises of a specified topic",
+            description = "Returns a list of all exercises as DTOs of a specified topic."
+    )
+    public List<ExerciseDTO> getExercisesFromTopic(@PathVariable String topicId) {
+        return this.topicService.getAllExercises(topicId);
     }
 
     /**
