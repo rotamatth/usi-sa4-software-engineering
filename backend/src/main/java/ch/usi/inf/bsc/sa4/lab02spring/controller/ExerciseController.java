@@ -1,7 +1,9 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,10 +28,12 @@ import java.util.stream.Collectors;
 public class ExerciseController {
 
     private ExerciseService exerciseService;
+    private AttemptService attemptService;
 
     @Autowired
-    public ExerciseController(ExerciseService exerciseService) {
+    public ExerciseController(ExerciseService exerciseService, AttemptService attemptService) {
         this.exerciseService = exerciseService;
+        this.attemptService = attemptService;
     }
 
     @GetMapping("/{id}")
