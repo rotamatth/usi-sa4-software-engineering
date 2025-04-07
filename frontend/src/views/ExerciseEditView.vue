@@ -147,7 +147,7 @@ export default {
           });
     },
     removeQuestion(index) {
-      fetch(`http://localhost:8080/exercises/${this.exercise.id}/questions/${index}`, {
+      fetch(`http://localhost:8080/exercises/${this.exercise.id}/deleteQuestion/${index}`, {
         method: 'DELETE'
       })
           .then(response => {
