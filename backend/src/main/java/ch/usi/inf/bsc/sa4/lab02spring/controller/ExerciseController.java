@@ -1,7 +1,9 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,10 +28,12 @@ import java.util.stream.Collectors;
 public class ExerciseController {
 
     private ExerciseService exerciseService;
+    private AttemptService attemptService;
 
     @Autowired
-    public ExerciseController(ExerciseService exerciseService) {
+    public ExerciseController(ExerciseService exerciseService, AttemptService attemptService) {
         this.exerciseService = exerciseService;
+        this.attemptService = attemptService;
     }
 
     @GetMapping("/{id}")
@@ -105,6 +109,21 @@ public class ExerciseController {
     @PostMapping("/{id}/addShortAnswerQuestion")
     public ResponseEntity<Exercise> createShortAnswerQuestion(@PathVariable String id, @RequestBody CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
         return ResponseEntity.of(exerciseService.addShortAnswerQuestion(id, createShortAnswerQuestionDTO));
+    }
+
+    @GetMapping("/{id}/stats")
+    @Operation(
+            summary = "Gets exercise by id and shows stats",
+            description = "Gets exercise by id and shows stats for teacher POV. Trigger change"
+    )
+
+    public ResponseEntity<List<AttemptDTO>> getExerciseStats(@PathVariable String id) {
+        var exercise = this.exerciseService.getExercise(id);
+        if (exercise.isPresent()) {
+            return ResponseEntity.ok(attemptService.getAttemptsByExerciseId(id).stream().map(AttemptDTO::new).toList());
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     /**

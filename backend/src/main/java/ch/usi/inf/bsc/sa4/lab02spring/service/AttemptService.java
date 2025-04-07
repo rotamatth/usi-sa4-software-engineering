@@ -92,12 +92,17 @@ public class AttemptService {
      * @return an optional which contains the user with the given id if it exists, otherwise an empty optional.
      * @spec.requires <code>attemptId != null</code>
      */
+
     public Optional<Attempt> getByAttemptId(String attemptid) {
         return attemptRepository.findById(attemptid);
     }
 
     public List<Attempt> getByUserId(String userid) {
         return attemptRepository.findByUseridContaining(userid);
+    }
+
+    public List<Attempt> getAttemptsByExerciseId(String exerciseid) {
+        return attemptRepository.findByExerciseidContaining(exerciseid);
     }
 
     /**
