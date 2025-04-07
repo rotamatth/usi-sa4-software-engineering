@@ -16,8 +16,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 
-/** The controller for users. */
-@CrossOrigin(origins = "*")
+import static ch.usi.inf.bsc.sa4.lab02spring.utils.UserType.STUDENT;
+
+/**
+ * The controller for users.
+ */
+@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/users")
 @Tag(

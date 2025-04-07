@@ -12,14 +12,12 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfiguration {
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-    return http.csrf(AbstractHttpConfigurer::disable)
-        .authorizeHttpRequests(
-            auth ->
-                auth.requestMatchers("/swagger-ui/**", "/v3/api-docs/**")
-                    .permitAll()
-                    .anyRequest()
-                    .authenticated())
-        .oauth2Login(oauth2 -> oauth2.defaultSuccessUrl("http://localhost:3000/", true))
-        .build();
+      return http.csrf(AbstractHttpConfigurer::disable).cors(Customizer.withDefaults())
+              .authorizeHttpRequests(auth -> auth
+                      .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                      .anyRequest().authenticated()
+              )
+              .oauth2Login(oauth2 -> oauth2.defaultSuccessUrl("http://localhost:3000/", true))
+              .build();
   }
 }

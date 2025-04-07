@@ -11,7 +11,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@CrossOrigin(origins = "*")
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
+import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialService;
+
+@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/materials")
 @Tag(
