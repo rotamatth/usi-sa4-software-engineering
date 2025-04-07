@@ -82,8 +82,13 @@ public class ExerciseController {
         return exercise.stream().map(ExerciseDTO::new).collect(Collectors.toList());
 
     }
+
     /**
      * Adds a new true/false question.
+     *
+     * @param id the id of the exercise
+     * @param createTrueFalseQuestionDTO the DTO containing the data for the new question
+     * @return the exercise with the question added, if it exists
      */
     @PostMapping("/{id}/addTrueFalseQuestion")
     public ResponseEntity<Exercise> createTrueFalseQuestion(@PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
@@ -92,6 +97,10 @@ public class ExerciseController {
 
     /**
      * Adds a new short answer question.
+     *
+     * @param id the id of the exercise
+     * @param createShortAnswerQuestionDTO the DTO containing the data for the new question
+     * @return the exercise with the question added, if it exists
      */
     @PostMapping("/{id}/addShortAnswerQuestion")
     public ResponseEntity<Exercise> createShortAnswerQuestion(@PathVariable String id, @RequestBody CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
@@ -100,12 +109,27 @@ public class ExerciseController {
 
     /**
      * Adds a new multiple choice question.
+     *
+     * @param id the id of the exercise
+     * @param createMultipleChoiceQuestionDTO the DTO containing the data for the new question
+     * @return the exercise with the question added, if it exists and the correctOptions are valid indices for the options
      */
     @PostMapping("/{id}/addMultipleChoiceQuestion")
     public ResponseEntity<Exercise> createMultipleChoiceQuestion(@PathVariable String id, @RequestBody CreateMultipleChoiceQuestionDTO createMultipleChoiceQuestionDTO) {
         return ResponseEntity.of(exerciseService.addMultipleChoiceQuestion(id, createMultipleChoiceQuestionDTO));
     }
 
+    /**
+     * Deletes a question from exercise.
+     *
+     * @param id the id of the exercise
+     * @param questionIndex the index of the question to delete
+     * @return the exercise with the question deleted, if it exists and the index is valid
+     */
+    @DeleteMapping("/{id}/deleteQuestion/{questionIndex}")
+    public ResponseEntity<Exercise> deleteQuestion(@PathVariable String id, @PathVariable int questionIndex) {
+        return ResponseEntity.of(exerciseService.deleteQuestion(id, questionIndex));
+    }
 
     /**
      * Disables the draft mode of an exercise so it cannot be changed anymore.

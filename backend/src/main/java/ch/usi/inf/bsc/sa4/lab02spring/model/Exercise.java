@@ -128,4 +128,16 @@ public class Exercise extends Item {
         questions.set(first, questions.get(second));
         questions.set(second, temp);
     }
+
+    /**
+     * Deletes a question from the exercise. If the provided index is invalid, does nothing.
+     *
+     * @param questionIndex the index of the question to delete
+     * @spec.modifies this
+     */
+    public void deleteQuestion(int questionIndex) {
+        if (isValidQuestionIndex(questionIndex)) {
+            questions.remove(questionIndex);
+        }
+    }
 }

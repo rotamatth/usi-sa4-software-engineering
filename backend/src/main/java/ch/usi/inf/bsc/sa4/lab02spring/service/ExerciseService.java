@@ -106,10 +106,12 @@ public class ExerciseService {
 
         return exerciseList;
     }
+
     /**
      * Creates a new exercise and persists it in the DB.
      *
      * @return the newly created exercise.
+     * @spec.modifies the exercise collection in the system by adding a new exercise
      */
     public Exercise createEmptyExercise() {
         Exercise newExercise = new Exercise();
@@ -242,10 +244,36 @@ public class ExerciseService {
         }
     }
 
-
-
-    //TODO: REVISION this method to retrieve all the exercises from an USER id
+    /**
+     * Returns all exercises in the system.
+     *
+     * @return a collection of all exercises.
+     */
     public Collection<Exercise> getAllExercises() {
         return this.exerciseRepository.findAll();
+    }
+
+    /**
+     * Deletes a question at questionIndex from the exercise with the given id and persists the change in the DB. If the exercise does not exist, questionIndex is not valid or exercise is not a draft, nothing happens.
+     *
+     * @param id the id of the exercise to delete the question from.
+     * @param questionIndex the index of the question to delete.
+     * @return an optional containing the exercise with the question removed if it exists, an empty optional otherwise.
+     * @spec.modifies the exercise with the given id in the system
+     */
+    public Optional<Exercise> deleteQuestion(String id, int questionIndex) {
+        Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
+
+        if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
+            Exercise exercise = exerciseOpt.get();
+            if (exercise.isValidQuestionIndex(questionIndex)) {
+                exercise.deleteQuestion(questionIndex);
+                return Optional.of(this.exerciseRepository.save(exercise));
+            } else {
+                return Optional.empty();
+            }
+        } else {
+            return Optional.empty();
+        }
     }
 }
