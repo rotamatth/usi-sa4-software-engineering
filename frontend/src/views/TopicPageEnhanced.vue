@@ -9,8 +9,8 @@
         <button class="create-topic-btn" @click="createNewTopic">
           <i class="fas fa-plus"></i> Create New Topic
         </button>
-        <button class="manage-topics-btn" @click="manageTopics">
-          <i class="fas fa-cog"></i> Manage Topics
+        <button class="add-exercise-btn">
+          <i class="fas fa-tasks"></i> Add New Exercise
         </button>
         <div class="view-toggle">
           <span>View as:</span>
@@ -413,7 +413,7 @@ export default defineComponent({
   flex-wrap: wrap;
 }
 
-.create-topic-btn, .manage-topics-btn {
+.create-topic-btn, .manage-topics-btn, .add-exercise-btn {
   background-color: #4361ee;
   color: white;
   border: none;
@@ -428,7 +428,7 @@ export default defineComponent({
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-.create-topic-btn:hover, .manage-topics-btn:hover {
+.create-topic-btn:hover, .manage-topics-btn:hover, .add-exercise-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
 }
@@ -439,6 +439,10 @@ export default defineComponent({
 
 .manage-topics-btn {
   background-color: #8338ec;
+}
+
+.add-exercise-btn {
+  background-color: #7dcfb6;
 }
 
 .view-toggle {
