@@ -75,7 +75,7 @@ public class ExerciseController {
     @GetMapping("/{id}/stats")
     @Operation(
             summary = "Gets exercise by id and shows stats",
-            description = "Gets exercise by id and shows stats for teacher POV."
+            description = "Gets exercise by id and shows stats for teacher POV. Trigger change"
     )
 
     public ResponseEntity<List<AttemptDTO>> getExerciseStats(@PathVariable String id) {
