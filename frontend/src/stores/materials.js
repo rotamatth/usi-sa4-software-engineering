@@ -3,120 +3,214 @@ import { defineStore } from 'pinia'
 export const useMaterialsStore = defineStore('materials', {
     state: () => ({
         materials: [],
-        userRole: 'teacher', // This would normally come from auth store
-        recentUploads: []
+        loading: false,
+        error: null
     }),
     actions: {
         async fetchMaterials() {
+            this.loading = true
             try {
-                const res = await fetch('http://localhost:8080/materials')
-                this.materials = await res.json()
-            } catch (error) {
-                console.error('Error fetching materials:', error)
-                // Initialize with sample data if API fails
-                this.materials = [
-                    { 
-                        id: 1, 
-                        title: 'Introduction to Programming', 
-                        type: 'PDF',
-                        course: 'Programming Fundamentals',
-                        dateAdded: '2 days ago',
-                        views: 42
-                    },
-                    { 
-                        id: 2, 
-                        title: 'Object-Oriented Programming Concepts', 
-                        type: 'Video',
-                        course: 'Java Programming',
-                        dateAdded: 'Yesterday',
-                        views: 28
-                    },
-                    { 
-                        id: 3, 
-                        title: 'React Hooks Tutorial', 
-                        type: 'Interactive',
-                        course: 'React Frontend Development',
-                        dateAdded: 'Today',
-                        views: 17
+                const res = await fetch('/api/materials', {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
                     }
-                ]
+                })
+                const data = await res.json()
+                console.log('Raw data from backend:', data)
+                
+                if (!Array.isArray(data)) {
+                    console.error('Backend data is not an array:', data)
+                    this.materials = []
+                    return
+                }
+
+                this.materials = data.map(item => {
+                    console.log('Processing individual material:', item)
+                    // Try to get _id first, then fallback to id
+                    const materialId = item._id || item.id || ''
+                    return {
+                        id: materialId,
+                        title: item.title || 'Untitled',
+                        description: item.description || 'No description',
+                        content: item.content || '',
+                        type: this.getTypeFromContent(item.content || '')
+                    }
+                })
+                console.log('Transformed materials data:', this.materials)
+            } catch (error) {
+                console.error('Failed to fetch materials:', error)
+                this.error = 'Failed to fetch materials'
+                this.materials = []
+            } finally {
+                this.loading = false
             }
         },
+
+        // Helper method to determine type from content
+        getTypeFromContent(content) {
+            if (!content) return 'Document'
+            if (content.endsWith('.pdf')) return 'PDF'
+            if (content.includes('docs.gitlab.com')) return 'Document'
+            if (content.endsWith('.mp4') || content.endsWith('.avi') || content.endsWith('.mov')) return 'Video'
+            if (content.endsWith('.html') || content.endsWith('.js')) return 'Interactive'
+            return 'Document'
+        },
+
         async fetchRecentUploads() {
+            this.loading = true
             try {
-                const res = await fetch('http://localhost:8080/materials/recent')
-                this.recentUploads = await res.json()
+                const res = await fetch('/api/materials/recent')
+                const data = await res.json()
+                this.recentUploads = data.map(item => ({
+                    id: item._id,
+                    title: item.title || 'Untitled',
+                    description: item.description || 'No description',
+                    date: new Date().toLocaleString(),
+                    status: 'Published'
+                }))
             } catch (error) {
                 console.error('Error fetching recent uploads:', error)
-                // Initialize with sample data if API fails
-                this.recentUploads = [
-                    { 
-                        id: 1,
-                        title: 'Data Structures Lecture Notes', 
-                        course: 'Programming Fundamentals', 
-                        date: 'Today, 2:45 PM', 
-                        status: 'Published' 
-                    },
-                    { 
-                        id: 2,
-                        title: 'Java Inheritance Examples', 
-                        course: 'Java Programming', 
-                        date: 'Today, 11:20 AM', 
-                        status: 'Draft' 
-                    },
-                    { 
-                        id: 3,
-                        title: 'React Components Video', 
-                        course: 'React Frontend Development', 
-                        date: 'Yesterday, 4:15 PM', 
-                        status: 'Published' 
-                    }
-                ]
+                this.error = 'Failed to fetch recent uploads'
+            } finally {
+                this.loading = false
             }
         },
-        async addMaterial(material) {
+
+        async addMaterial(materialData) {
+            this.loading = true
             try {
-                const res = await fetch('http://localhost:8080/materials', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(material)
-                })
-                const newMaterial = await res.json()
-                this.materials.push(newMaterial)
-                return newMaterial
-            } catch (error) {
-                console.error('Error adding material:', error)
-                throw error
-            }
-        },
-        async updateMaterial(material) {
-            try {
-                const res = await fetch(`http://localhost:8080/materials/${material.id}`, {
-                    method: 'PUT',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(material)
-                })
-                const updatedMaterial = await res.json()
-                const index = this.materials.findIndex(m => m.id === updatedMaterial.id)
-                if (index !== -1) {
-                    this.materials[index] = updatedMaterial
+                const submitData = {
+                    ...materialData,
+                    icon: ''
                 }
-                return updatedMaterial
+
+                const res = await fetch('/api/materials', {
+                    method: 'POST',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(submitData)
+                })
+                
+                if (!res.ok) {
+                    const errorText = await res.text()
+                    console.error('Server error response:', errorText)
+                    throw new Error('Failed to add material')
+                }
+                
+                const newMaterial = await res.json()
+                const formattedMaterial = {
+                    id: newMaterial._id || newMaterial.id,
+                    title: newMaterial.title || 'Untitled',
+                    description: newMaterial.description || 'No description',
+                    content: newMaterial.content || '',
+                    type: this.getTypeFromContent(newMaterial.content || '')
+                }
+                this.materials.push(formattedMaterial)
+                return formattedMaterial
+            } catch (error) {
+                console.error('Failed to add material:', error)
+                this.error = error.message || 'Failed to add material'
+                throw error
+            } finally {
+                this.loading = false
+            }
+        },
+
+        async updateMaterial(materialId, materialData) {
+            this.loading = true
+            try {
+                if (!materialId) {
+                    throw new Error('Material ID is required')
+                }
+
+                const submitData = {
+                    ...materialData,
+                    icon: ''
+                }
+
+                console.log('Updating material:', materialId, submitData)
+                const res = await fetch(`/api/materials/${materialId}`, {
+                    method: 'PATCH',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(submitData)
+                })
+                
+                if (!res.ok) {
+                    const errorText = await res.text()
+                    console.error('Server error response:', errorText)
+                    throw new Error('Failed to update material')
+                }
+                
+                const updatedMaterial = await res.json()
+                const formattedMaterial = {
+                    id: updatedMaterial._id || updatedMaterial.id,
+                    title: updatedMaterial.title || 'Untitled',
+                    description: updatedMaterial.description || 'No description',
+                    content: updatedMaterial.content || '',
+                    type: this.getTypeFromContent(updatedMaterial.content || '')
+                }
+                
+                const index = this.materials.findIndex(m => m.id === materialId)
+                if (index !== -1) {
+                    this.materials[index] = formattedMaterial
+                }
+                return formattedMaterial
             } catch (error) {
                 console.error('Error updating material:', error)
+                this.error = error.message || 'Failed to update material'
                 throw error
+            } finally {
+                this.loading = false
             }
         },
+
         async deleteMaterial(id) {
+            this.loading = true
             try {
-                await fetch(`http://localhost:8080/materials/${id}`, {
-                    method: 'DELETE'
+                const res = await fetch(`/api/materials/${id}`, {
+                    method: 'DELETE',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
                 })
+                
+                if (!res.ok) {
+                    throw new Error('Failed to delete material')
+                }
+                
                 this.materials = this.materials.filter(m => m.id !== id)
             } catch (error) {
                 console.error('Error deleting material:', error)
+                this.error = 'Failed to delete material'
                 throw error
+            } finally {
+                this.loading = false
             }
+        },
+
+        getMaterialsByTopicId(topicId) {
+            return this.materials.filter(material => material.topicId === topicId)
         }
+    },
+    getters: {
+        isLoading: (state) => state.loading,
+        hasError: (state) => state.error !== null,
+        errorMessage: (state) => state.error
     }
 })
