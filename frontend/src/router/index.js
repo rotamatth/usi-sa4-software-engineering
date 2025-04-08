@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LandingPage from '../views/LandingPageView.vue'
 import { useUsersStore } from '@/stores/users'
+import MaterialDetailView from '../views/MaterialDetailView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -96,6 +97,11 @@ const router = createRouter({
       name: 'teacherMaterials',
       component: () => import('../views/TeacherMaterialPage.vue'),
       // meta: { requiresAuth: true, requiresTeacher: true },
+    },
+    {
+      path: '/materials/:topicId/:materialId',
+      name: 'MaterialDetail',
+      component: () => import('../views/MaterialDetailView.vue'),
     }
   ],
 })
