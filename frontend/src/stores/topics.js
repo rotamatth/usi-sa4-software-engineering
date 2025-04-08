@@ -5,12 +5,16 @@ export const useTopicsStore = defineStore('topics', {
         topics: [],
         currentTopic: null,
         loading: false,
-        error: null
+        error: null,
+        materials: {} // Cache for materials by topic
     }),
     
     getters: {
         getTopicById: (state) => (id) => {
             return state.topics.find(topic => topic.id === id)
+        },
+        getMaterialsByTopicId: (state) => (topicId) => {
+            return state.materials[topicId] || []
         }
     },
 
@@ -207,6 +211,67 @@ export const useTopicsStore = defineStore('topics', {
                 'Project Practice': 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80'
             }
             return imageMap[topicName] || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80'
+        },
+
+        // Fetch materials for a specific topic
+        async fetchMaterialsByTopicId(topicId) {
+            this.loading = true
+            this.error = null
+            try {
+                const res = await fetch(`http://localhost:8080/topics/${topicId}/materials`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                })
+                
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`)
+                }
+                
+                const data = await res.json()
+                // Update cache
+                this.materials = {
+                    ...this.materials,
+                    [topicId]: data
+                }
+                return data
+            } catch (error) {
+                console.error('Error fetching materials:', error)
+                this.error = error.message
+                throw error
+            } finally {
+                this.loading = false
+            }
+        },
+
+        // Fetch materials for all topics
+        async fetchAllMaterials() {
+            this.loading = true
+            this.error = null
+            try {
+                // Ensure topics are loaded
+                if (this.topics.length === 0) {
+                    await this.fetchTopics()
+                }
+                
+                // Fetch materials for all topics in parallel
+                const promises = this.topics.map(topic => 
+                    this.fetchMaterialsByTopicId(topic.id)
+                )
+                
+                await Promise.all(promises)
+            } catch (error) {
+                console.error('Error fetching all materials:', error)
+                this.error = error.message
+                throw error
+            } finally {
+                this.loading = false
+            }
         }
     }
 })

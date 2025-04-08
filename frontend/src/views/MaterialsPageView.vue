@@ -10,71 +10,31 @@
           </div>
 
           <div class="sections-container">
-            <section class="resource-section">
-              <h2 class="section-title">Requirements Engineering</h2>
+            <section v-for="topic in topics" :key="topic.id" class="resource-section">
+              <h2 class="section-title">{{ topic.name }}</h2>
               <div class="resource-table">
                 <table>
                   <thead>
                     <tr>
                       <th>Resource</th>
-                      <th>Date added</th>
-                      <th>Opened</th>
-                      <th>Mark completed</th>
+                      <th>Description</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="(resource, index) in resources" :key="index">
+                    <tr v-for="material in getMaterialsByTopic(topic.id)" :key="material.id">
                       <td class="resource-name">
-                        <i :class="getResourceIcon(resource.type)"></i>
-                        {{ resource.name }}
+                        <i :class="getResourceIcon(material.icon)"></i>
+                        {{ material.title }}
                       </td>
-                      <td>{{ resource.dateAdded }}</td>
-                      <td>{{ resource.opened }}</td>
+                      <td>{{ material.description }}</td>
                       <td class="actions">
                         <button 
-                          class="status-button"
-                          :class="{ 'completed': resource.completed }"
-                          @click="toggleComplete(index)"
+                          class="view-button"
+                          @click="viewMaterial(material, topic.id)"
                         >
-                          <i class="pi" :class="resource.completed ? 'pi-check' : 'pi-times'"></i>
+                          <i class="pi pi-eye"></i>
                         </button>
-                        <span v-if="resource.completed" class="completed-label">completed</span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </section>
-
-            <section class="resource-section">
-              <h2 class="section-title">Software Specifications</h2>
-              <div class="resource-table">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Resource</th>
-                      <th>Date added</th>
-                      <th>Opened</th>
-                      <th>Mark completed</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="(resource, index) in softwareResources" :key="index">
-                      <td class="resource-name">
-                        <i :class="getResourceIcon(resource.type)"></i>
-                        {{ resource.name }}
-                      </td>
-                      <td>{{ resource.dateAdded }}</td>
-                      <td>{{ resource.opened }}</td>
-                      <td class="actions">
-                        <button 
-                          class="status-button"
-                          :class="{ 'completed': resource.completed }"
-                          @click="toggleCompleteSoftware(index)"
-                        >
-                          <i class="pi" :class="resource.completed ? 'pi-check' : 'pi-times'"></i>
-                        </button>
-                        <span v-if="resource.completed" class="completed-label">completed</span>
                       </td>
                     </tr>
                   </tbody>
@@ -89,59 +49,52 @@
 </template>
 
 <script>
+import { useTopicsStore } from '@/stores/topics'
+import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+
 export default {
-  name: 'AllResourcesPage',
-  data() {
-    return {
-      resources: [
-        {
-          name: 'something.pdf',
-          type: 'pdf',
-          dateAdded: '',
-          opened: 'yes',
-          completed: true
-        },
-        {
-          name: 'another something video',
-          type: 'video',
-          dateAdded: '',
-          opened: 'no',
-          completed: true
-        },
-        {
-          name: 'some book probably',
-          type: 'book',
-          dateAdded: '',
-          opened: '',
-          completed: false
-        }
-      ],
-      softwareResources: [
-        {
-          name: 'grading scheme',
-          type: 'document',
-          dateAdded: '',
-          opened: '',
-          completed: false
-        }
-      ]
+  name: 'MaterialsPageView',
+  setup() {
+    const topicsStore = useTopicsStore()
+    const router = useRouter()
+
+    onMounted(async () => {
+      await topicsStore.fetchTopics()
+      await topicsStore.fetchAllMaterials()
+    })
+
+    const getMaterialsByTopic = (topicId) => {
+      return topicsStore.getMaterialsByTopicId(topicId)
     }
-  },
-  methods: {
-    getResourceIcon(type) {
+
+    const getResourceIcon = (icon) => {
       const icons = {
         pdf: 'pi-file-pdf',
         video: 'pi-video',
-        book: 'pi-book',
-        document: 'pi-file'
+        document: 'pi-file',
+        default: 'pi-file'
       }
-      return `pi ${icons[type] || 'pi-file'}`
-    },
-    toggleComplete(index) {
-      this.resources[index].completed = !this.resources[index].completed
-    },
-    toggleCompleteSoftware(index) {
-      this.softwareResources[index].completed = !this.softwareResources[index].completed
+      return `pi ${icons[icon] || icons.default}`
+    }
+
+    const viewMaterial = (material, topicId) => {
+      router.push({
+        name: 'MaterialDetail',
+        params: {
+          topicId: topicId,
+          materialId: material.id
+        }
+      })
+    }
+
+    return {
+      topics: topicsStore.topics,
+      getMaterialsByTopic,
+      getResourceIcon,
+      viewMaterial,
+      loading: topicsStore.loading,
+      error: topicsStore.error
     }
   }
 }
@@ -315,7 +268,7 @@ tr:hover td {
   gap: 12px;
 }
 
-.status-button {
+.view-button {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -325,42 +278,15 @@ tr:hover td {
   justify-content: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  background-color: #dc3545;
+  background-color: #0066cc;
   color: white;
   font-size: 16px;
-  box-shadow: 0 2px 6px rgba(220, 53, 69, 0.2);
+  box-shadow: 0 2px 6px rgba(0, 102, 204, 0.2);
 }
 
-.status-button:hover {
+.view-button:hover {
   transform: scale(1.1);
-  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
-}
-
-.status-button.completed {
-  background-color: #28a745;
-  box-shadow: 0 2px 6px rgba(40, 167, 69, 0.2);
-}
-
-.status-button.completed:hover {
-  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
-}
-
-.completed-label {
-  font-size: 14px;
-  color: #28a745;
-  background-color: #e8f5e9;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
-}
-
-.completed-label:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(40, 167, 69, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
 }
 
 @media (max-width: 768px) {
@@ -415,7 +341,7 @@ tr:hover td {
     font-size: 16px;
   }
 
-  .status-button {
+  .view-button {
     width: 32px;
     height: 32px;
   }
