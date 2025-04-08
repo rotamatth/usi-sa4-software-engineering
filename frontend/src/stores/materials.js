@@ -10,7 +10,7 @@ export const useMaterialsStore = defineStore('materials', {
         async fetchMaterials() {
             this.loading = true
             try {
-                const res = await fetch('/api/materials', {
+                const res = await fetch('http://localhost:8080/materials', {
                     method: 'GET',
                     mode: 'cors',
                     credentials: 'include',
@@ -63,7 +63,7 @@ export const useMaterialsStore = defineStore('materials', {
         async fetchRecentUploads() {
             this.loading = true
             try {
-                const res = await fetch('/api/materials/recent')
+                const res = await fetch('http://localhost:8080/materials/recent')
                 const data = await res.json()
                 this.recentUploads = data.map(item => ({
                     id: item._id,
@@ -88,7 +88,7 @@ export const useMaterialsStore = defineStore('materials', {
                     icon: ''
                 }
 
-                const res = await fetch('/api/materials', {
+                const res = await fetch('http://localhost:8080/materials', {
                     method: 'POST',
                     mode: 'cors',
                     credentials: 'include',
@@ -137,7 +137,7 @@ export const useMaterialsStore = defineStore('materials', {
                 }
 
                 console.log('Updating material:', materialId, submitData)
-                const res = await fetch(`/api/materials/${materialId}`, {
+                const res = await fetch(`http://localhost:8080/materials/${materialId}`, {
                     method: 'PATCH',
                     mode: 'cors',
                     credentials: 'include',
@@ -180,7 +180,7 @@ export const useMaterialsStore = defineStore('materials', {
         async deleteMaterial(id) {
             this.loading = true
             try {
-                const res = await fetch(`/api/materials/${id}`, {
+                const res = await fetch(`http://localhost:8080/materials/${id}`, {
                     method: 'DELETE',
                     mode: 'cors',
                     credentials: 'include',
