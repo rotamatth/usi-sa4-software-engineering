@@ -35,7 +35,7 @@ async function handleSignIn() {
 
   if (user) {
     // if login 
-    window.location.href = '/home'
+    window.location.href = '/topics'
   } else {
     // if not login
     window.location.href = 'http://localhost:8080/login'
