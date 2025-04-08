@@ -1,9 +1,11 @@
 <template>
   <div class="login-container">
     <div class="login-card">
-      <div class="logo">logo</div>
+      <div class="logo">
+        <img src="@/assets/whitelogo.png" alt="Logo" />
+      </div>
 
-      <h2 class="welcome">Welcome Back</h2>
+      <h2 class="welcome">Welcome Back!</h2>
       <p class="subtext">Sign in to continue to SEWorld</p>
 
       <button class="login-button" @click="handleSignIn">
@@ -63,10 +65,14 @@ async function handleSignIn() {
 }
 
 .logo {
-  font-family: cursive;
-  font-size: 24px;
-  color: #3b82f6;
-  margin-bottom: 16px;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.logo img {
+  max-width: 70%;
+  height: auto;
 }
 
 .welcome {
