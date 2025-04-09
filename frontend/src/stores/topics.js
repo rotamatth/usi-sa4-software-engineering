@@ -42,7 +42,6 @@ export const useTopicsStore = defineStore('topics', {
                 const data = await res.json()
                 this.topics = data.map(topic => ({
                     ...topic,
-                    completion: this.calculateCompletion(topic.items),
                     locked: false,
                     imageUrl: this.getTopicImage(topic.name)
                 }))
@@ -77,7 +76,6 @@ export const useTopicsStore = defineStore('topics', {
                 const data = await res.json()
                 this.currentTopic = {
                     ...data,
-                    completion: this.calculateCompletion(data.items),
                     locked: false,
                     imageUrl: this.getTopicImage(data.name)
                 }
@@ -117,7 +115,6 @@ export const useTopicsStore = defineStore('topics', {
                 const data = await res.json()
                 const newTopic = {
                     ...data,
-                    completion: 0,
                     locked: this.topics.length > 0,
                     imageUrl: this.getTopicImage(data.name)
                 }
@@ -190,13 +187,6 @@ export const useTopicsStore = defineStore('topics', {
             } finally {
                 this.loading = false
             }
-        },
-
-        // Calculate completion percentage based on items
-        calculateCompletion(items = []) {
-            if (!items.length) return 0
-            const completedItems = items.filter(item => item.completed).length
-            return Math.round((completedItems / items.length) * 100)
         },
 
         // Get topic image based on topic name
