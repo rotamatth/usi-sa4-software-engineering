@@ -32,20 +32,20 @@
       <div class="content-left">
         <div class="section-card">
           <div class="card-header">
-            <h3>My Courses</h3>
-            <RouterLink to="/courses" class="view-all">View All</RouterLink>
+            <h3>My Topics</h3>
+            <RouterLink to="/topics" class="view-all">View All</RouterLink>
           </div>
           <div class="courses-list">
             <div v-for="(course, index) in courses" :key="index" class="course-item">
               <div class="course-info">
                 <h4>{{ course.name }}</h4>
-                <div class="progress-bar">
-                  <div class="progress-fill" :style="{ width: course.progress + '%', backgroundColor: course.color }"></div>
+                <!-- <div class="progress-bar">
+                  <div class="progress-fill" :style="{ width: course.completion + '%', backgroundColor: blue }"></div>
                 </div>
                 <div class="progress-info">
-                  <span>{{ course.progress }}% Complete</span>
+                  <span>{{ course.completion }}% Complete</span>
                   <span>{{ course.modulesCompleted }}/{{ course.totalModules }} Modules</span>
-                </div>
+                </div> -->
               </div>
               <RouterLink :to="`/courses/${course.id}`" class="continue-btn">Continue Learning</RouterLink>
             </div>
@@ -171,8 +171,10 @@ import { RouterLink } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
 
 import { useUsersStore } from '@/stores/users'
+import { useTopicsStore } from '@/stores/topics'
 
 const usersStore = useUsersStore()
+const topicsStore = useTopicsStore()
 
 export default {
   name: "StudentDashboardView",
@@ -183,8 +185,11 @@ export default {
     // User information
      const user = ref(null)
      onMounted(async () => {
+      //fetch user
       await usersStore.fetchUsers()
       user.value = usersStore.users[0]
+      //fetch topics
+      await topicsStore.fetchTopics()
     })
     const userName = computed(() => user.value?.name || 'Loading...')
     const userEmail = computed(() => user.value?.email || 'Loading...')
@@ -195,33 +200,23 @@ export default {
     const completedExercises = ref(12);
     const averageScore = ref(92);
     
-    // Course data
-    const courses = ref([
-      { 
-        id: 1, 
-        name: 'Programming Fundamentals', 
-        progress: 100, 
-        color: '#4CAF50',
-        modulesCompleted: 8,
-        totalModules: 8
-      },
-      { 
-        id: 2, 
-        name: 'Java Programming', 
-        progress: 65, 
-        color: '#2196F3',
-        modulesCompleted: 5,
-        totalModules: 8
-      },
-      { 
-        id: 3, 
-        name: 'React Frontend Development', 
-        progress: 25, 
-        color: '#FFEB3B',
-        modulesCompleted: 2,
-        totalModules: 8
-      }
-    ]);
+    // Topic data
+    const courses = computed(() => {
+  const colorPalette = ['#4CAF50', '#2196F3', '#FFEB3B', '#FF9800', '#9C27B0']
+
+  return topicsStore.topics.slice(0, 4).map((topic, index) => {
+    const modulesCompleted = topic.items.filter(item => item.completed).length
+    const totalModules = topic.items.length
+    const color = colorPalette[index % colorPalette.length]
+    return {
+      ...topic,
+      modulesCompleted,
+      totalModules,
+      color
+    }
+  })
+})
+
     
     // Achievement data
     const achievedStars = ref(5);
