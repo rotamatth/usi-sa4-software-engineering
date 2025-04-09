@@ -18,8 +18,7 @@
         <select 
           id="topic" 
           v-model="exerciseData.topicId" 
-          required
-          :disabled="loading"
+          :disabled="loading || newTopicName.length > 0"
         >
           <option value="">Please select a topic</option>
           <option v-for="topic in topics" :key="topic.id" :value="topic.id">
@@ -35,7 +34,8 @@
           v-model="newTopicName" 
           type="text" 
           placeholder="Enter new topic name"
-          :disabled="loading || exerciseData.topicId"
+          :disabled="loading || exerciseData.topicId !== ''"
+          class="topic-input"
         />
       </div>
       
@@ -212,7 +212,28 @@ label {
   font-weight: 500;
 }
 
-select, input {
+.topic-input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
+  background-color: white;
+  transition: border-color 0.3s ease;
+}
+
+.topic-input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.topic-input:disabled {
+  background-color: #f5f5f5;
+  cursor: not-allowed;
+}
+
+select {
   width: 100%;
   padding: 0.75rem;
   border: 1px solid #ddd;
@@ -220,9 +241,16 @@ select, input {
   font-size: 1rem;
   color: #2c3e50;
   background-color: white;
+  transition: border-color 0.3s ease;
 }
 
-select:disabled, input:disabled {
+select:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+select:disabled {
   background-color: #f5f5f5;
   cursor: not-allowed;
 }

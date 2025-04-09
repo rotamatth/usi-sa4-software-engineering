@@ -182,17 +182,31 @@ export default {
     },
     removeQuestion(index) {
       fetch(`http://localhost:8080/exercises/${this.exercise.id}/deleteQuestion/${index}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Origin': 'http://localhost:3000'
+        },
+        credentials: 'include',
+        mode: 'cors'
       })
-          .then(response => {
-            if (!response.ok) {
-              throw new Error('Network response was not ok');
-            }
-            this.exercise.questions.splice(index, 1);
-          })
-          .catch(error => {
-            console.error('Error removing question:', error);
-          });
+      .then(response => {
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 403) {
+            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+            return;
+          }
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        this.exercise.questions.splice(index, 1);
+      })
+      .catch(error => {
+        console.error('Error removing question:', error);
+        if (error.message === 'Failed to fetch') {
+          window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+        }
+      });
     },
     onDragStart(event, index) {
       this.draggedIndex = index;

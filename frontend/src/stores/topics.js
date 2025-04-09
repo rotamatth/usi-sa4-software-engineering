@@ -207,7 +207,7 @@ export const useTopicsStore = defineStore('topics', {
             try {
                 console.log('Creating empty exercise for topic:', topicId)
                 
-                const createExerciseRes = await fetch('http://localhost:8080/exercises', {
+                const res = await fetch(`http://localhost:8080/topics/${topicId}/createEmptyExercise`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -215,68 +215,34 @@ export const useTopicsStore = defineStore('topics', {
                         'Origin': 'http://localhost:3000'
                     },
                     credentials: 'include',
-                    mode: 'cors',
-                    body: JSON.stringify({
-                        title: 'New Exercise',
-                        description: 'Exercise description',
-                        type: 'EXERCISE'
-                    })
+                    mode: 'cors'
                 })
                 
-                if (!createExerciseRes.ok) {
+                if (!res.ok) {
                     // If authentication error, redirect to login page
-                    if (createExerciseRes.status === 401 || createExerciseRes.status === 403) {
-                        console.error('Authentication error:', createExerciseRes.status)
+                    if (res.status === 401 || res.status === 403) {
+                        console.error('Authentication error:', res.status)
                         window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
                         return
                     }
-                    throw new Error(`HTTP error! status: ${createExerciseRes.status}`)
+                    throw new Error(`HTTP error! status: ${res.status}`)
                 }
                 
-                const exerciseData = await createExerciseRes.json()
-                console.log('Created exercise:', exerciseData)
+                const responseData = await res.json()
+                console.log('API Response:', responseData)
                 
-                if (!exerciseData || !exerciseData.id) {
-                    throw new Error('Failed to create exercise: No ID returned')
-                }
-                
-                const addToTopicRes = await fetch(`http://localhost:8080/topics/${topicId}/items`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
-                    },
-                    credentials: 'include',
-                    mode: 'cors',
-                    body: JSON.stringify({
-                        itemId: exerciseData.id
-                    })
-                })
-                
-                if (!addToTopicRes.ok) {
-                    // If authentication error, redirect to login page
-                    if (addToTopicRes.status === 401 || addToTopicRes.status === 403) {
-                        console.error('Authentication error:', addToTopicRes.status)
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
-                        return
-                    }
-                    throw new Error(`HTTP error! status: ${addToTopicRes.status}`)
-                }
-                
-                const responseData = await addToTopicRes.json()
-                console.log('API Response after adding to topic:', responseData)
-                
+                // 检查响应是否直接包含练习数据
                 if (responseData.id && responseData.title) {
                     console.log('Found exercise directly in response')
                     newExercise = responseData
                 } 
+                // 检查是否有 items 数组
                 else if (responseData.items && responseData.items.length > 0) {
                     console.log('Found exercise in items array')
                     newExercise = responseData.items[responseData.items.length - 1]
                 }
                 
-                
+                // 如果仍然没有找到练习，尝试从本地状态获取
                 const topicIndex = this.topics.findIndex(t => t.id === topicId)
                 if (!newExercise && topicIndex !== -1) {
                     console.log('Trying to find exercise in local state')
@@ -286,10 +252,10 @@ export const useTopicsStore = defineStore('topics', {
                     }
                 }
                 
-                
+                // 如果仍然没有找到练习，尝试直接获取练习
                 if (!newExercise) {
                     console.log('Trying to fetch the exercise directly...')
-                    
+                    // 尝试获取主题中的所有项目
                     const topicRes = await fetch(`http://localhost:8080/topics/${topicId}`, {
                         method: 'GET',
                         headers: {
@@ -312,10 +278,10 @@ export const useTopicsStore = defineStore('topics', {
                     }
                 }
                 
-                
+                // 如果仍然没有找到练习，抛出错误
                 if (!newExercise) {
-                    console.log('Using the initially created exercise')
-                    newExercise = exerciseData
+                    console.error('Could not find the newly created exercise')
+                    throw new Error('Could not find the newly created exercise in the response')
                 }
                 
                 console.log('New exercise:', newExercise)
