@@ -7,7 +7,7 @@
         <div class="user-details">
           <h2 class="user-name">{{ userName }}</h2>
           <p class="user-email">{{ userEmail }}</p>
-          <span class="user-role">Teacher</span>
+          <span class="user-role">{{userType}}</span>
         </div>
       </div>
       <div class="quick-stats">
@@ -203,6 +203,9 @@
 <script>
 import { RouterLink } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
+import { useUsersStore } from '@/stores/users'
+
+const usersStore = useUsersStore()
 
 export default {
   name: "TeacherDashboardView",
@@ -211,8 +214,14 @@ export default {
   },
   setup() {
     // User information
-    const userName = ref('Professor Banana');
-    const userEmail = ref('professor@usi.ch');
+     const user = ref(null)
+     onMounted(async () => {
+      await usersStore.fetchUsers()
+      user.value = usersStore.users[0]
+    })
+    const userName = computed(() => user.value?.name || 'Loading...')
+    const userEmail = computed(() => user.value?.email || 'Loading...')
+    const userType = computed(() => user.value?.userType || 'Loading...')
     
     // Statistics data
     const activeCourses = ref(3);
@@ -334,6 +343,7 @@ export default {
     return {
       userName,
       userEmail,
+      userType,
       activeCourses,
       totalStudents,
       pendingReviews,
