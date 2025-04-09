@@ -1,3 +1,138 @@
+<script>
+import { RouterLink } from 'vue-router';
+import { ref, computed, onMounted } from 'vue';
+
+import { useUsersStore } from '@/stores/users'
+import { useTopicsStore } from '@/stores/topics'
+
+const usersStore = useUsersStore()
+const topicsStore = useTopicsStore()
+
+export default {
+  name: "StudentDashboardView",
+  components: {
+    RouterLink
+  },
+  setup() {
+    // User information
+     const user = ref(null)
+     onMounted(async () => {
+      //fetch user
+      await usersStore.fetchUsers()
+      user.value = usersStore.users[0]
+      //fetch topics
+      await topicsStore.fetchTopics()
+    })
+    const userName = computed(() => user.value?.name || 'Loading...')
+    const userEmail = computed(() => user.value?.email || 'Loading...')
+    const userType = computed(() => user.value?.userType || 'Loading...')
+    
+    // Statistics data
+    const overallProgress = ref(74);
+    const completedExercises = ref(12);
+    const averageScore = ref(92);
+    
+    // Topic data
+    const courses = computed(() => {return topicsStore.topics.slice(0, 4);
+})
+
+    
+    // Achievement data
+    const achievedStars = ref(5);
+    const totalStars = ref(8);
+    
+    const badges = ref([
+      { 
+        name: 'Programming Novice', 
+        description: 'Complete your first programming task', 
+        icon: '🏆', 
+        achieved: true 
+      },
+      { 
+        name: 'Code Master', 
+        description: 'Complete programming exercises for 7 consecutive days', 
+        icon: '🥇', 
+        achieved: true 
+      },
+      { 
+        name: 'Full Stack Developer', 
+        description: 'Complete both frontend and backend courses', 
+        icon: '🌟', 
+        achieved: false 
+      }
+    ]);
+    
+    // Recent activities
+    const recentActivities = ref([
+      { 
+        type: 'course', 
+        title: 'Completed Course Module', 
+        description: 'Programming Fundamentals - Variables and Data Types', 
+        time: 'Today 14:30' 
+      },
+      { 
+        type: 'exercise', 
+        title: 'Submitted Exercise', 
+        description: 'Java Programming - Object-Oriented Programming Exercise', 
+        time: 'Yesterday 16:45' 
+      },
+      { 
+        type: 'achievement', 
+        title: 'Earned Achievement', 
+        description: 'Code Master - Complete programming exercises for 7 consecutive days', 
+        time: '3 days ago' 
+      }
+    ]);
+    
+    // Recent exercises
+    const recentExercises = ref([
+      { name: 'Advanced Data Structures', score: '95%', date: '2023-10-15', status: 'Completed' },
+      { name: 'Algorithm Analysis', score: '88%', date: '2023-10-12', status: 'Completed' },
+      { name: 'Database Design', score: '92%', date: '2023-10-10', status: 'Completed' }
+    ]);
+    
+    // Circle progress calculation
+    const circumference = computed(() => 2 * Math.PI * 54);
+    const dashOffset = computed(() => {
+      return circumference.value * (1 - overallProgress.value / 100);
+    });
+    
+    // Activity icons
+    const getActivityIcon = (type) => {
+      switch(type) {
+        case 'course': return 'pi pi-book';
+        case 'exercise': return 'pi pi-pencil';
+        case 'achievement': return 'pi pi-trophy';
+        default: return 'pi pi-info-circle';
+      }
+    };
+    
+    onMounted(() => {
+      // Logic for fetching data from API can be added here
+      console.log('Dashboard mounted');
+    });
+    
+    return {
+      userName,
+      userEmail,
+      userType,
+      overallProgress,
+      completedExercises,
+      averageScore,
+      courses,
+      achievedStars,
+      totalStars,
+      badges,
+      recentActivities,
+      recentExercises,
+      circumference,
+      dashOffset,
+      getActivityIcon
+    };
+  }
+};
+</script>
+
 <template>
   <main class="dashboard-container">
     <!-- Personal Information Overview -->
@@ -47,7 +182,8 @@
                   <span>{{ course.modulesCompleted }}/{{ course.totalModules }} Modules</span>
                 </div> -->
               </div>
-              <RouterLink :to="`/courses/${course.id}`" class="continue-btn">Continue Learning</RouterLink>
+              <!-- TODO:The link need to fix later -->
+              <RouterLink :to="`/topics/${course.id}`" class="continue-btn">Continue Learning</RouterLink>
             </div>
           </div>
         </div>
@@ -166,153 +302,7 @@
   </main>
 </template>
 
-<script>
-import { RouterLink } from 'vue-router';
-import { ref, computed, onMounted } from 'vue';
 
-import { useUsersStore } from '@/stores/users'
-import { useTopicsStore } from '@/stores/topics'
-
-const usersStore = useUsersStore()
-const topicsStore = useTopicsStore()
-
-export default {
-  name: "StudentDashboardView",
-  components: {
-    RouterLink
-  },
-  setup() {
-    // User information
-     const user = ref(null)
-     onMounted(async () => {
-      //fetch user
-      await usersStore.fetchUsers()
-      user.value = usersStore.users[0]
-      //fetch topics
-      await topicsStore.fetchTopics()
-    })
-    const userName = computed(() => user.value?.name || 'Loading...')
-    const userEmail = computed(() => user.value?.email || 'Loading...')
-    const userType = computed(() => user.value?.userType || 'Loading...')
-    
-    // Statistics data
-    const overallProgress = ref(74);
-    const completedExercises = ref(12);
-    const averageScore = ref(92);
-    
-    // Topic data
-    const courses = computed(() => {
-  const colorPalette = ['#4CAF50', '#2196F3', '#FFEB3B', '#FF9800', '#9C27B0']
-
-  return topicsStore.topics.slice(0, 4).map((topic, index) => {
-    const modulesCompleted = topic.items.filter(item => item.completed).length
-    const totalModules = topic.items.length
-    const color = colorPalette[index % colorPalette.length]
-    return {
-      ...topic,
-      modulesCompleted,
-      totalModules,
-      color
-    }
-  })
-})
-
-    
-    // Achievement data
-    const achievedStars = ref(5);
-    const totalStars = ref(8);
-    
-    const badges = ref([
-      { 
-        name: 'Programming Novice', 
-        description: 'Complete your first programming task', 
-        icon: '🏆', 
-        achieved: true 
-      },
-      { 
-        name: 'Code Master', 
-        description: 'Complete programming exercises for 7 consecutive days', 
-        icon: '🥇', 
-        achieved: true 
-      },
-      { 
-        name: 'Full Stack Developer', 
-        description: 'Complete both frontend and backend courses', 
-        icon: '🌟', 
-        achieved: false 
-      }
-    ]);
-    
-    // Recent activities
-    const recentActivities = ref([
-      { 
-        type: 'course', 
-        title: 'Completed Course Module', 
-        description: 'Programming Fundamentals - Variables and Data Types', 
-        time: 'Today 14:30' 
-      },
-      { 
-        type: 'exercise', 
-        title: 'Submitted Exercise', 
-        description: 'Java Programming - Object-Oriented Programming Exercise', 
-        time: 'Yesterday 16:45' 
-      },
-      { 
-        type: 'achievement', 
-        title: 'Earned Achievement', 
-        description: 'Code Master - Complete programming exercises for 7 consecutive days', 
-        time: '3 days ago' 
-      }
-    ]);
-    
-    // Recent exercises
-    const recentExercises = ref([
-      { name: 'Advanced Data Structures', score: '95%', date: '2023-10-15', status: 'Completed' },
-      { name: 'Algorithm Analysis', score: '88%', date: '2023-10-12', status: 'Completed' },
-      { name: 'Database Design', score: '92%', date: '2023-10-10', status: 'Completed' }
-    ]);
-    
-    // Circle progress calculation
-    const circumference = computed(() => 2 * Math.PI * 54);
-    const dashOffset = computed(() => {
-      return circumference.value * (1 - overallProgress.value / 100);
-    });
-    
-    // Activity icons
-    const getActivityIcon = (type) => {
-      switch(type) {
-        case 'course': return 'pi pi-book';
-        case 'exercise': return 'pi pi-pencil';
-        case 'achievement': return 'pi pi-trophy';
-        default: return 'pi pi-info-circle';
-      }
-    };
-    
-    onMounted(() => {
-      // Logic for fetching data from API can be added here
-      console.log('Dashboard mounted');
-    });
-    
-    return {
-      userName,
-      userEmail,
-      userType,
-      overallProgress,
-      completedExercises,
-      averageScore,
-      courses,
-      achievedStars,
-      totalStars,
-      badges,
-      recentActivities,
-      recentExercises,
-      circumference,
-      dashOffset,
-      getActivityIcon
-    };
-  }
-};
-</script>
 
 <style scoped>
 .dashboard-container {
