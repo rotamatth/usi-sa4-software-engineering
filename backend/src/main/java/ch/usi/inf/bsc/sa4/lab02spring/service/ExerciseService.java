@@ -44,34 +44,17 @@ public class ExerciseService {
     if (exerciseOpt.isPresent() && !attemptlst.isEmpty()) {
       for (Attempt attempt : attemptlst) {
         if (attempt.getExerciseid().equals(id)) {
-          if (attempt.getSuccessful()) {
-            result.put("exercise", exerciseOpt);
-            result.put("feedback", attempt.getFeedback());
-            return result;
-          }
+          result.put("exercise", exerciseOpt);
+          result.put("feedback", attempt.getFeedback());
         }
       }
-    }
+    } else {
 
-    result.put("exercise", Optional.empty());
-    feedback = "Exercise not found or not completed successfully";
-    result.put("feedback", feedback);
+      result.put("exercise", Optional.empty());
+      feedback = "Exercise not found or not completed successfully";
+      result.put("feedback", feedback);
+    }
     return result;
-  }
-
-  public Optional<Exercise> getSpecificExercise(String id, String userid) {
-    Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
-    List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userid);
-    if (exerciseOpt.isPresent() && !attemptlst.isEmpty()) {
-      for (Attempt attempt : attemptlst) {
-        if (attempt.getExerciseid().equals(id)) {
-          if (attempt.getSuccessful()) {
-            return exerciseOpt;
-          }
-        }
-      }
-    }
-    return Optional.empty();
   }
 
   /**
