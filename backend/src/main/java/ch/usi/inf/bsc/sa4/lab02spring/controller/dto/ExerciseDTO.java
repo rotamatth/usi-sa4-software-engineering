@@ -5,16 +5,18 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Question;
 import java.util.List;
 
 public class ExerciseDTO extends ItemDTO {
-  private String id;
+
   private final List<Question> questions;
+  private boolean draft;
 
   public ExerciseDTO(Exercise exercise) {
     super(exercise);
-    this.id = exercise.getId();
     this.questions = exercise.getQuestions();
+    this.draft = exercise.isDraft();
   }
 
   public List<Question> getQuestions() {
     return questions;
   }
+  public boolean getDraft() {return draft;}
 }
