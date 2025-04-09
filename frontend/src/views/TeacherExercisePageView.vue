@@ -3,7 +3,7 @@
     <main class="main-content">
       <div class="content-wrapper">
         <div class="exercises-container">
-    <div class="header-section">
+          <div class="header-section">
             <h1 class="page-title">
               <i class="pi pi-book"></i>
               Exercise Management
@@ -12,399 +12,80 @@
               <button class="action-button refresh-button" @click="refreshData" title="Refresh Data">
                 <i class="pi pi-refresh"></i>
               </button>
-              <button class="action-button add-button" @click="openAddExerciseModal" title="Add Exercise">
-                <i class="pi pi-plus"></i> Add Exercise
-              </button>
-              <button class="action-button add-button" @click="openAddQuestionModal" title="Add Question">
-                <i class="pi pi-plus-circle"></i> Add Question
-      </button>
             </div>
-    </div>
+          </div>
 
           <div v-if="loadingExercises" class="loading-container">
-      <div class="loading-spinner"></div>
+            <div class="loading-spinner"></div>
             <p>Loading exercises...</p>
-    </div>
+          </div>
 
           <div v-else-if="teacherTopicStore.hasError" class="error-container">
             <i class="pi pi-exclamation-triangle"></i>
             <p>{{ teacherTopicStore.errorMessage }}</p>
             <button class="retry-button" @click="retryFetch">Retry</button>
-    </div>
+          </div>
 
           <div v-else class="sections-container">
             <section v-for="exercise in exercises" :key="exercise.id" class="exercise-section">
               <h2 class="section-title">
                 {{ exercise.title }}
                 <span v-if="exercise.draft" class="draft-badge">Draft</span>
-                <div class="exercise-actions">
-                  <button 
-                    v-if="exercise.draft" 
-                    class="close-draft-button"
-                    @click="closeDraftMode(exercise.id)"
-                    title="Close Draft Mode"
-                  >
-                    <i class="pi pi-lock"></i>
-                  </button>
-                  <button 
-                    class="edit-exercise-button"
-                    @click="openEditExercise(exercise.id)"
-                    title="Edit Exercise"
-                  >
-                    <i class="pi pi-pencil"></i>
-                  </button>
-                </div>
               </h2>
               <div class="exercise-table">
-        <table>
-          <thead>
-            <tr>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Number</th>
                       <th>Question</th>
                       <th>Type</th>
-                      <th>Stats</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
+                      <th>Statistics</th>
+                    </tr>
+                  </thead>
+                  <tbody>
                     <tr v-for="(question, index) in exercise.questions" :key="index">
+                      <td class="question-number">
+                        {{ index + 1 }}
+                      </td>
                       <td class="question-content">
                         {{ question.text }}
-              </td>
+                      </td>
                       <td>{{ formatQuestionType(question) }}</td>
                       <td>
                         <div v-if="getExerciseStats(exercise.id)">
                           <span class="stat-item">
                             <i class="pi pi-check"></i>
                             {{ getExerciseStats(exercise.id).completed || 0 }}
-                </span>
+                          </span>
                           <span class="stat-item">
                             <i class="pi pi-times"></i>
                             {{ getExerciseStats(exercise.id).failed || 0 }}
                           </span>
                         </div>
                         <div v-else class="no-stats">
-                          No stats available
+                          No statistics available
                         </div>
-              </td>
-                      <td class="actions">
-                <button 
-                          class="action-icon move-up-button"
-                          @click="swapQuestions(exercise.id, index, index - 1)"
-                          :disabled="index === 0 || !exercise.draft"
-                          title="Move Up"
-                        >
-                          <i class="pi pi-arrow-up"></i>
-                </button>
-                <button 
-                          class="action-icon move-down-button"
-                          @click="swapQuestions(exercise.id, index, index + 1)"
-                          :disabled="index === exercise.questions.length - 1 || !exercise.draft"
-                          title="Move Down"
-                        >
-                          <i class="pi pi-arrow-down"></i>
-                </button>
-                <button 
-                          class="action-icon edit-button"
-                          @click="openEditQuestion(question, exercise.id)"
-                          :disabled="!exercise.draft"
-                          title="Edit"
-                        >
-                          <i class="pi pi-pencil"></i>
-                        </button>
-                        <button 
-                          class="action-icon delete-button"
-                          @click="confirmDelete(question, exercise.id)"
-                          :disabled="!exercise.draft"
-                          title="Delete"
-                        >
-                          <i class="pi pi-trash"></i>
-                </button>
-              </td>
-            </tr>
+                      </td>
+                    </tr>
                     <tr v-if="!exercise.questions || exercise.questions.length === 0">
                       <td colspan="4" class="empty-message">
                         No questions in this exercise
                       </td>
                     </tr>
-          </tbody>
-        </table>
-      </div>
+                  </tbody>
+                </table>
+              </div>
             </section>
-    </div>
-        </div>
-      </div>
-    </main>
-
-    <!-- Add Question Modal -->
-    <div v-if="showAddQuestionModal" class="modal-overlay">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2>Add New Question</h2>
-          <button class="close-button" @click="closeAddQuestionModal">
-            <i class="pi pi-times"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <form @submit.prevent="submitNewQuestion">
-            <div class="form-group">
-              <label for="questionType">Question Type</label>
-              <select 
-                id="questionType" 
-                v-model="newQuestion.type"
-                required
-                class="form-select"
-              >
-                <option value="" disabled>Select question type</option>
-                <option value="trueFalse">True/False</option>
-                <option value="shortAnswer">Short Answer</option>
-                <option value="multipleChoice">Multiple Choice</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="questionText">Question Text</label>
-              <textarea 
-                id="questionText" 
-                v-model="newQuestion.text" 
-                rows="3"
-                required
-                placeholder="Enter question text"
-              ></textarea>
-            </div>
-            <!-- Additional fields based on question type -->
-            <div v-if="newQuestion.type === 'trueFalse'" class="form-group">
-              <label>Correct Answer</label>
-              <div class="radio-group">
-                <label>
-                  <input type="radio" v-model="newQuestion.correctAnswer" value="true">
-                  True
-                </label>
-                <label>
-                  <input type="radio" v-model="newQuestion.correctAnswer" value="false">
-                  False
-                </label>
-              </div>
-            </div>
-            <div v-if="newQuestion.type === 'multipleChoice'" class="form-group">
-              <label>Options</label>
-              <div v-for="(option, index) in newQuestion.options" :key="index" class="option-input">
-                <input 
-                  type="text" 
-                  v-model="newQuestion.options[index]"
-                  :placeholder="'Option ' + (index + 1)"
-                  required
-                >
-                <button 
-                  type="button" 
-                  class="remove-option-button"
-                  @click="removeOption(index)"
-                  v-if="newQuestion.options.length > 2"
-                >
-                  <i class="pi pi-times"></i>
-                </button>
-              </div>
-              <button 
-                type="button" 
-                class="add-option-button"
-                @click="addOption"
-                v-if="newQuestion.options.length < 6"
-              >
-                Add Option
-              </button>
-              <div class="form-group">
-                <label>Correct Option</label>
-                <select v-model="newQuestion.correctOption" required>
-                  <option v-for="(option, index) in newQuestion.options" 
-                          :key="index" 
-                          :value="index">
-                    Option {{ index + 1 }}
-                  </option>
-                </select>
-              </div>
-            </div>
-            <div class="form-actions">
-              <button type="button" class="cancel-button" @click="closeAddQuestionModal">Cancel</button>
-              <button 
-                type="submit" 
-                class="submit-button" 
-                :disabled="!newQuestion.type || teacherTopicStore.isLoading"
-              >
-                {{ teacherTopicStore.isLoading ? 'Adding...' : 'Add' }}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <!-- Edit Question Modal -->
-    <div v-if="showEditModal" class="modal-overlay">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2>Edit Question</h2>
-          <button class="close-button" @click="closeEditModal">
-            <i class="pi pi-times"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <form @submit.prevent="submitEditQuestion">
-            <div class="form-group">
-              <label for="edit-questionText">Question Text</label>
-              <textarea 
-                id="edit-questionText" 
-                v-model="editingQuestion.text" 
-                rows="3"
-                required
-                placeholder="Enter question text"
-              ></textarea>
-            </div>
-            <!-- Additional fields based on question type -->
-            <div v-if="editingQuestion.type === 'trueFalse'" class="form-group">
-              <label>Correct Answer</label>
-              <div class="radio-group">
-                <label>
-                  <input type="radio" v-model="editingQuestion.correctAnswer" value="true">
-                  True
-                </label>
-                <label>
-                  <input type="radio" v-model="editingQuestion.correctAnswer" value="false">
-                  False
-                </label>
-              </div>
-            </div>
-            <div v-if="editingQuestion.type === 'multipleChoice'" class="form-group">
-              <label>Options</label>
-              <div v-for="(option, index) in editingQuestion.options" :key="index" class="option-input">
-                <input 
-                  type="text" 
-                  v-model="editingQuestion.options[index]"
-                  :placeholder="'Option ' + (index + 1)"
-                  required
-                >
-                <button 
-                  type="button" 
-                  class="remove-option-button"
-                  @click="removeOption(index)"
-                  v-if="editingQuestion.options.length > 2"
-                >
-                  <i class="pi pi-times"></i>
-                </button>
-              </div>
-              <button 
-                type="button" 
-                class="add-option-button"
-                @click="addOption"
-                v-if="editingQuestion.options.length < 6"
-              >
-                Add Option
-              </button>
-              <div class="form-group">
-                <label>Correct Option</label>
-                <select v-model="editingQuestion.correctOption" required>
-                  <option v-for="(option, index) in editingQuestion.options" 
-                          :key="index" 
-                          :value="index">
-                    Option {{ index + 1 }}
-                  </option>
-                </select>
-              </div>
-            </div>
-            <div class="form-actions">
-              <button type="button" class="cancel-button" @click="closeEditModal">Cancel</button>
-              <button type="submit" class="submit-button" :disabled="teacherTopicStore.isLoading">
-                {{ teacherTopicStore.isLoading ? 'Saving...' : 'Save Changes' }}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <!-- Delete Confirmation Modal -->
-    <div v-if="showDeleteModal" class="modal-overlay">
-      <div class="modal-content delete-modal">
-        <div class="modal-header">
-          <h2>Confirm Delete</h2>
-          <button class="close-button" @click="closeDeleteModal">
-            <i class="pi pi-times"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <p>Are you sure you want to delete this question? This action cannot be undone.</p>
-          <div class="form-actions">
-            <button class="cancel-button" @click="closeDeleteModal">Cancel</button>
-            <button class="delete-button" @click="deleteQuestion" :disabled="teacherTopicStore.isLoading">
-              {{ teacherTopicStore.isLoading ? 'Deleting...' : 'Delete' }}
-            </button>
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- Add Exercise Modal -->
-    <div v-if="showAddExerciseModal" class="modal-overlay">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2>Create New Exercise</h2>
-          <button class="close-button" @click="closeAddExerciseModal">
-            <i class="pi pi-times"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <form @submit.prevent="submitNewExercise">
-            <div class="form-group">
-              <label for="exerciseTitle">Exercise Title</label>
-              <input 
-                type="text" 
-                id="exerciseTitle" 
-                v-model="newExercise.title" 
-                required
-                placeholder="Enter exercise title"
-              />
-            </div>
-            <div class="form-group">
-              <label for="exerciseDescription">Description (Optional)</label>
-              <textarea 
-                id="exerciseDescription" 
-                v-model="newExercise.description" 
-                rows="3"
-                placeholder="Enter description"
-              ></textarea>
-            </div>
-            <div class="form-group">
-              <label for="topicSelect">Topic</label>
-              <select 
-                id="topicSelect" 
-                v-model="newExercise.topicId"
-                required
-                class="form-select"
-              >
-                <option value="" disabled>Select a topic</option>
-                <option v-for="topic in topics" :key="topic.id" :value="topic.id">
-                  {{ topic.name }}
-                </option>
-              </select>
-            </div>
-            <div class="form-actions">
-              <button type="button" class="cancel-button" @click="closeAddExerciseModal">Cancel</button>
-              <button 
-                type="submit" 
-                class="submit-button" 
-                :disabled="!newExercise.title || !newExercise.topicId"
-              >
-                Create Exercise
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+    </main>
   </div>
 </template>
 
 <script>
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useTeacherTopicStore } from '@/stores/TeacherTopic'
-import { useRouter } from 'vue-router'
 import { useTopicsStore } from '@/stores/topics'
 
 export default {
@@ -412,42 +93,9 @@ export default {
   setup() {
     const teacherTopicStore = useTeacherTopicStore()
     const topicsStore = useTopicsStore()
-    const router = useRouter()
-
-    // State variables
-    const showAddQuestionModal = ref(false)
-    const showAddExerciseModal = ref(false)
-    const showDeleteModal = ref(false)
-    const showEditModal = ref(false)
-    const questionToDelete = ref(null)
-    const editingQuestion = reactive({
-      id: '',
-      text: '',
-      type: '',
-      correctAnswer: '',
-      options: [],
-      correctOption: 0
-    })
-    
-    // Form data
-    const newQuestion = reactive({
-      text: '',
-      type: '',
-      correctAnswer: '',
-      options: ['', ''],
-      correctOption: 0
-    })
-
-    // New exercise form data
-    const newExercise = reactive({
-      title: '',
-      description: '',
-      topicId: ''
-    })
 
     // Loading state
     const loadingExercises = ref(false)
-    const loadingTopics = ref(false)
 
     // Lifecycle hooks
     onMounted(async () => {
@@ -457,7 +105,6 @@ export default {
     // Methods
     const loadInitialData = async () => {
       loadingExercises.value = true
-      loadingTopics.value = true
 
       try {
         // Load topics first
@@ -469,362 +116,26 @@ export default {
         console.error('Failed to load data:', error)
       } finally {
         loadingExercises.value = false
-        loadingTopics.value = false
       }
     }
 
-    // 获取练习统计信息
+    // Get exercise statistics
     const getExerciseStats = (exerciseId) => {
       if (!exerciseId) return { completed: 0, failed: 0 }
       return teacherTopicStore.getExerciseStats(exerciseId)
     }
 
-    // 添加问题的方法
-    const addQuestion = async (exerciseId, questionType, questionData) => {
-      if (!exerciseId) {
-        throw new Error('Exercise ID is undefined')
-      }
-      
-      try {
-        let response
-        if (questionType === 'trueFalse') {
-          response = await fetch(`http://localhost:8080/exercises/${exerciseId}/addTrueFalseQuestion`, {
-          method: 'POST',
-          headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-              'Origin': 'http://localhost:3000'
-            },
-            credentials: 'include',
-            mode: 'cors',
-            body: JSON.stringify(questionData)
-          })
-        } else if (questionType === 'shortAnswer') {
-          response = await fetch(`http://localhost:8080/exercises/${exerciseId}/addShortAnswerQuestion`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-              'Origin': 'http://localhost:3000'
-            },
-            credentials: 'include',
-            mode: 'cors',
-            body: JSON.stringify(questionData)
-          })
-        } else {
-          response = await fetch(`http://localhost:8080/exercises/${exerciseId}/addMultipleChoiceQuestion`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-              'Origin': 'http://localhost:3000'
-            },
-            credentials: 'include',
-            mode: 'cors',
-            body: JSON.stringify(questionData)
-          })
-        }
-
-        if (!response.ok) {
-          if (response.status === 401 || response.status === 403) {
-            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
-            return null
-          }
-          throw new Error(`HTTP error! status: ${response.status}`)
-        }
-
-        const result = await response.json()
-        return result
-      } catch (error) {
-        console.error('Failed to add question:', error)
-        throw error
-      }
-    }
-
-    // 删除问题的方法
-    const deleteQuestion = async () => {
-      if (!questionToDelete.value) {
-        console.error('No question selected for deletion')
-        return
-      }
-      
-      const exerciseId = teacherTopicStore.currentExerciseId
-      if (!exerciseId) {
-        console.error('No exercise selected')
-        return
-      }
-      
-      // Find the index of the question in the exercise
-      const exercise = teacherTopicStore.getExerciseById(exerciseId)
-      if (!exercise || !exercise.questions) {
-        console.error('Exercise or questions not found')
-        return
-      }
-      
-      const questionIndex = exercise.questions.findIndex(q => 
-        q.text === questionToDelete.value.text && 
-        q.type === questionToDelete.value.type
-      )
-      
-      if (questionIndex === -1) {
-        console.error('Question not found in exercise')
-        return
-      }
-      
-      try {
-        await teacherTopicStore.deleteQuestion(exerciseId, questionIndex)
-        // Refresh the exercise data
-        await teacherTopicStore.fetchExercises()
-        closeDeleteModal()
-      } catch (error) {
-        console.error('Failed to delete question:', error)
-        alert(`Failed to delete question: ${error.message}`)
-      }
-    }
-
-    // 关闭草稿模式的方法
-    const closeDraftMode = async (exerciseId) => {
-      if (!exerciseId) {
-        console.error('Exercise ID is undefined')
-        return
-      }
-      
-      try {
-        await teacherTopicStore.closeDraftMode(exerciseId)
-        // Refresh the exercise data
-        await teacherTopicStore.fetchExercises()
-      } catch (error) {
-        console.error('Failed to close draft mode:', error)
-        alert(`Failed to close draft mode: ${error.message}`)
-      }
-    }
-
-    // 交换问题顺序的方法
-    const swapQuestions = async (exerciseId, firstIndex, secondIndex) => {
-      if (!exerciseId) {
-        console.error('Exercise ID is undefined')
-        return
-      }
-      
-      if (firstIndex < 0 || secondIndex < 0) {
-        console.error('Invalid question indices')
-        return
-      }
-      
-      try {
-        await teacherTopicStore.swapQuestions(exerciseId, firstIndex, secondIndex)
-        // Refresh the exercise data
-        await teacherTopicStore.fetchExercises()
-      } catch (error) {
-        console.error('Failed to swap questions:', error)
-        alert(`Failed to swap questions: ${error.message}`)
-      }
-    }
-
-    // 添加刷新按钮的处理函数
+    // Refresh button handler
     const refreshData = async () => {
       teacherTopicStore.clearCache()
       await loadInitialData()
     }
-
-    // Modal operations
-    const openAddQuestionModal = () => {
-      // Check if there's at least one exercise
-      if (teacherTopicStore.exercises && teacherTopicStore.exercises.length > 0) {
-        // Set the current exercise ID to the first exercise by default
-        teacherTopicStore.setCurrentExerciseId(teacherTopicStore.exercises[0].id)
-        showAddQuestionModal.value = true
-      } else {
-        alert('No exercises available. Please add an exercise first.')
-      }
-    }
-
-    const closeAddQuestionModal = () => {
-      showAddQuestionModal.value = false
-      // Reset form
-      newQuestion.text = ''
-      newQuestion.type = ''
-      newQuestion.correctAnswer = ''
-      newQuestion.options = ['', '']
-      newQuestion.correctOption = 0
-    }
-
-    const confirmDelete = (question, exerciseId) => {
-      questionToDelete.value = question
-      teacherTopicStore.setCurrentExerciseId(exerciseId)
-      showDeleteModal.value = true
-    }
-
-    const closeDeleteModal = () => {
-      showDeleteModal.value = false
-      questionToDelete.value = null
-    }
-
-    const openEditQuestion = (question, exerciseId) => {
-      teacherTopicStore.setCurrentExerciseId(exerciseId)
-      
-      editingQuestion.id = question.id
-      editingQuestion.text = question.text
-      editingQuestion.type = question.type
-      
-      if (question.type === 'trueFalse') {
-        editingQuestion.correctAnswer = question.correctAnswer ? 'true' : 'false'
-        editingQuestion.options = []
-      } else if (question.type === 'shortAnswer') {
-        editingQuestion.correctAnswer = Array.isArray(question.correctAnswer) && question.correctAnswer.length > 0 
-          ? question.correctAnswer[0] 
-          : ''
-        editingQuestion.options = []
-      } else if (question.type === 'multipleChoice') {
-        editingQuestion.options = [...(question.options || [])]
-        editingQuestion.correctOption = Array.isArray(question.correctOption) && question.correctOption.length > 0
-          ? question.correctOption[0]
-          : 0
-      }
-      
-      showEditModal.value = true
-    }
-
-    const closeEditModal = () => {
-      showEditModal.value = false
-      // Reset form
-      editingQuestion.id = ''
-      editingQuestion.text = ''
-      editingQuestion.type = ''
-      editingQuestion.correctAnswer = ''
-      editingQuestion.options = []
-      editingQuestion.correctOption = 0
-    }
-
-    // Form operations
-    const addOption = () => {
-      newQuestion.options.push('')
-    }
-
-    const removeOption = (index) => {
-      newQuestion.options.splice(index, 1)
-      if (newQuestion.correctOption >= newQuestion.options.length) {
-        newQuestion.correctOption = newQuestion.options.length - 1
-      }
-    }
-
-    const submitNewQuestion = async () => {
-      if (!teacherTopicStore.currentExerciseId) {
-        alert('Please select an exercise first')
-        return
-      }
-      
-      try {
-        // Format questionData based on the question type
-        let questionData
-        
-        if (newQuestion.type === 'trueFalse') {
-          questionData = {
-            text: newQuestion.text,
-            correctAnswerValue: newQuestion.correctAnswer === 'true'
-          }
-        } else if (newQuestion.type === 'shortAnswer') {
-          questionData = {
-            text: newQuestion.text,
-            requiredKeywords: [newQuestion.correctAnswer]
-          }
-        } else if (newQuestion.type === 'multipleChoice') {
-          // Filter out empty options
-          const filteredOptions = newQuestion.options.filter(option => option.trim() !== '')
-          
-          if (filteredOptions.length < 2) {
-            alert('Please provide at least 2 options')
-            return
-          }
-          
-          if (newQuestion.correctOption >= filteredOptions.length) {
-            alert('Invalid correct option selected')
-            return
-          }
-          
-          questionData = {
-            text: newQuestion.text,
-            options: filteredOptions,
-            correctOptions: [parseInt(newQuestion.correctOption)]
-          }
-        } else {
-          alert('Please select a question type')
-          return
-        }
-        
-        const result = await addQuestion(teacherTopicStore.currentExerciseId, newQuestion.type, questionData)
-        if (result) {
-          // Refresh the exercise data
-          await teacherTopicStore.fetchExercises()
-          closeAddQuestionModal()
-        }
-      } catch (error) {
-        console.error('Failed to submit new question:', error)
-        alert(`Failed to add question: ${error.message}`)
-      }
-    }
-
-    const submitEditQuestion = async () => {
-      if (!teacherTopicStore.currentExerciseId) {
-        alert('Please select an exercise first')
-        return
-      }
-      
-      try {
-        // Format questionData based on the question type
-        let questionData
-        
-        if (editingQuestion.type === 'trueFalse') {
-          questionData = {
-            text: editingQuestion.text,
-            correctAnswerValue: editingQuestion.correctAnswer === 'true'
-          }
-        } else if (editingQuestion.type === 'shortAnswer') {
-          questionData = {
-            text: editingQuestion.text,
-            requiredKeywords: [editingQuestion.correctAnswer]
-          }
-        } else if (editingQuestion.type === 'multipleChoice') {
-          // Filter out empty options
-          const filteredOptions = editingQuestion.options.filter(option => option.trim() !== '')
-          
-          if (filteredOptions.length < 2) {
-            alert('Please provide at least 2 options')
-            return
-          }
-          
-          if (editingQuestion.correctOption >= filteredOptions.length) {
-            alert('Invalid correct option selected')
-            return
-          }
-          
-          questionData = {
-            text: editingQuestion.text,
-            options: filteredOptions,
-            correctOptions: [parseInt(editingQuestion.correctOption)]
-          }
-        } else {
-          alert('Invalid question type')
-          return
-        }
-        
-        const result = await addQuestion(teacherTopicStore.currentExerciseId, editingQuestion.type, questionData)
-        if (result) {
-          // Refresh the exercise data
-          await teacherTopicStore.fetchExercises()
-          closeEditModal()
-        }
-      } catch (error) {
-        console.error('Failed to submit edited question:', error)
-        alert(`Failed to update question: ${error.message}`)
-      }
-    }
-
-    // Format question type for display
+    
+    // Format question type display
     const formatQuestionType = (question) => {
       if (!question || !question.type) return 'Unknown'
       
-      // Check the question structure to determine its type
+      // Check question structure to determine its type
       if (question.type === 'trueFalse') {
         return 'True/False'
       } else if (question.type === 'shortAnswer') {
@@ -836,107 +147,14 @@ export default {
       }
     }
 
-    // Add exercise modal
-    const openAddExerciseModal = () => {
-      if (topics.value.length === 0) {
-        alert('Please create a topic first before adding an exercise.')
-        return
-      }
-      showAddExerciseModal.value = true
-    }
-
-    const closeAddExerciseModal = () => {
-      showAddExerciseModal.value = false
-      // Reset form
-      newExercise.title = ''
-      newExercise.description = ''
-      newExercise.topicId = ''
-    }
-
-    const submitNewExercise = async () => {
-      try {
-        const createdExercise = await createEmptyExercise(newExercise.topicId)
-        if (createdExercise) {
-          // Refresh exercise list
-          await teacherTopicStore.fetchExercises()
-          closeAddExerciseModal()
-        }
-      } catch (error) {
-        console.error('Failed to create new exercise:', error)
-        alert(`Failed to create exercise: ${error.message}`)
-      }
-    }
-
-    // Create a new empty exercise
-    const createEmptyExercise = async (topicId) => {
-      try {
-        const response = await fetch(`http://localhost:8080/topics/${topicId}/createEmptyExercise`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Origin': 'http://localhost:3000'
-          },
-          credentials: 'include',
-          mode: 'cors'
-        })
-
-        if (!response.ok) {
-          if (response.status === 401 || response.status === 403) {
-            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
-            return null
-          }
-          throw new Error(`HTTP error! status: ${response.status}`)
-        }
-
-        return await response.json()
-      } catch (error) {
-        console.error('Failed to create exercise:', error)
-        throw error
-      }
-    }
-
-    const openEditExercise = (exerciseId) => {
-      router.push(`/teacher/exercises/edit/${exerciseId}`)
-    }
-
     return {
       teacherTopicStore,
       exercises: computed(() => teacherTopicStore.exercises),
-      exerciseStats: computed(() => teacherTopicStore.exerciseStats),
       getExerciseStats,
-      showAddQuestionModal,
-      showDeleteModal,
-      showEditModal,
-      questionToDelete,
-      editingQuestion,
-      newQuestion,
-      openAddQuestionModal,
-      closeAddQuestionModal,
-      confirmDelete,
-      closeDeleteModal,
-      openEditQuestion,
-      closeEditModal,
-      submitEditQuestion,
-      submitNewQuestion,
-      deleteQuestion,
       retryFetch: loadInitialData,
       loadingExercises,
       refreshData,
-      addQuestion,
-      closeDraftMode,
-      swapQuestions,
-      addOption,
-      removeOption,
-      formatQuestionType,
-      showAddExerciseModal,
-      openAddExerciseModal,
-      closeAddExerciseModal,
-      submitNewExercise,
-      newExercise,
-      topics: computed(() => topicsStore.topics),
-      loadingTopics,
-      openEditExercise
+      formatQuestionType
     }
   }
 }
@@ -991,6 +209,7 @@ export default {
 .header-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 
 .action-button {
@@ -1009,7 +228,6 @@ export default {
 .refresh-button {
   background-color: #6c757d;
   color: white;
-  margin-right: 10px;
 }
 
 .refresh-button:hover {
@@ -1147,10 +365,48 @@ export default {
   padding: 6px 12px;
   cursor: pointer;
   transition: background-color 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .close-draft-button:hover {
   background-color: #218838;
+}
+
+.preview-button {
+  background-color: #17a2b8;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 8px;
+}
+
+.preview-button:hover {
+  background-color: #138496;
+}
+
+.stats-button {
+  background-color: #6f42c1;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stats-button:hover {
+  background-color: #5e35b1;
 }
 
 .exercise-table {
@@ -1186,6 +442,12 @@ td {
 
 tr:hover td {
   background-color: #f8f9fa;
+}
+
+.question-number {
+  font-weight: 600;
+  text-align: center;
+  width: 50px;
 }
 
 .question-content {
@@ -1300,6 +562,11 @@ tr:hover td {
   overflow-y: auto;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
   animation: slideIn 0.3s ease-out;
+}
+
+.modal-content.stats-modal,
+.modal-content.preview-modal {
+  max-width: 800px;
 }
 
 @keyframes slideIn {
@@ -1479,7 +746,8 @@ tr:hover td {
   color: #2c3e50;
 }
 
-.delete-modal .delete-button {
+.delete-modal .delete-button,
+.publish-modal .publish-button {
   background-color: #dc3545;
   color: white;
   padding: 10px 20px;
@@ -1494,11 +762,244 @@ tr:hover td {
   background-color: #c82333;
 }
 
-.delete-modal .delete-button:disabled {
-  background-color: #e4606d;
+.publish-modal .publish-button {
+  background-color: #28a745;
+}
+
+.publish-modal .publish-button:hover {
+  background-color: #218838;
+}
+
+.delete-modal .delete-button:disabled,
+.publish-modal .publish-button:disabled {
+  opacity: 0.7;
   cursor: not-allowed;
 }
 
+/* 统计样式 */
+.stats-content {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.stats-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  flex: 1;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+}
+
+.stat-card h3 {
+  font-size: 16px;
+  color: #6c757d;
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.question-stats {
+  margin-top: 20px;
+}
+
+.question-stats h3 {
+  margin-bottom: 15px;
+  color: #2c3e50;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #e0e0e0;
+  text-align: left;
+}
+
+.stats-table th {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.empty-stats {
+  text-align: center;
+  padding: 30px;
+  color: #6c757d;
+  font-style: italic;
+}
+
+/* 预览样式 */
+.preview-content {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.preview-title {
+  font-size: 24px;
+  color: #2c3e50;
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+.preview-description {
+  color: #6c757d;
+  margin-bottom: 30px;
+}
+
+.preview-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.preview-question {
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.question-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.question-number {
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.question-type-badge {
+  background-color: #0066cc;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.question-text {
+  font-size: 18px;
+  margin-bottom: 20px;
+  color: #2c3e50;
+}
+
+.question-answer-area {
+  margin-top: 15px;
+}
+
+.preview-answer-input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: border-color 0.3s;
+}
+
+.preview-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.preview-option label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 4px;
+  transition: background-color 0.3s;
+}
+
+.preview-option label:hover {
+  background-color: #e9ecef;
+}
+
+.preview-actions {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+}
+
+.preview-submit-button {
+  background-color: #0066cc;
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.preview-submit-button:hover {
+  background-color: #0055aa;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 102, 204, 0.2);
+}
+
+.preview-result {
+  margin-top: 30px;
+  padding: 20px;
+  background-color: #e9ecef;
+  border-radius: 8px;
+  animation: fadeIn 0.5s ease-out;
+}
+
+.preview-result h3 {
+  margin-top: 0;
+  color: #2c3e50;
+  margin-bottom: 15px;
+}
+
+.result-summary {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.result-summary p {
+  margin: 10px 0;
+  font-size: 16px;
+  color: #2c3e50;
+}
+
+.empty-preview {
+  text-align: center;
+  padding: 30px;
+  color: #6c757d;
+  font-style: italic;
+}
+
+.exercise-actions {
+  display: flex;
+}
+
+/* 移动设备样式适配 */
 @media (max-width: 768px) {
   .content-wrapper {
     padding: 20px;
@@ -1517,6 +1018,7 @@ tr:hover td {
   .section-title {
     font-size: 20px;
     padding: 20px;
+    flex-wrap: wrap;
   }
 
   .exercise-table {
@@ -1526,6 +1028,11 @@ tr:hover td {
   th, td {
     padding: 15px;
     font-size: 14px;
+  }
+  
+  .stats-summary {
+    flex-direction: column;
+    gap: 15px;
   }
 }
 
@@ -1545,10 +1052,6 @@ tr:hover td {
   th, td {
     padding: 12px;
     font-size: 13px;
-  }
-
-  .question-content {
-    gap: 8px;
   }
 
   .action-icon {
@@ -1571,33 +1074,50 @@ tr:hover td {
     padding: 10px;
     font-size: 14px;
   }
+  
+  .exercise-actions {
+    margin-top: 10px;
+  }
 }
 
-.exercise-actions {
+/* 加载状态的toast提示 */
+.loading-toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 16px;
+  z-index: 9999;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   display: flex;
-  gap: 8px;
   align-items: center;
+  justify-content: center;
+  min-width: 180px;
 }
 
-.edit-exercise-button {
-  background-color: #ffc107;
-  color: #2c3e50;
-  border: none;
-  border-radius: 4px;
-  padding: 6px 12px;
-  cursor: pointer;
-  transition: background-color 0.3s;
-  display: flex;
-  align-items: center;
-  gap: 5px;
+.loading-toast::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 1s linear infinite;
+  margin-right: 10px;
 }
 
-.edit-exercise-button:hover {
-  background-color: #e0a800;
-  transform: scale(1.05);
+/* 箭头按钮的加载状态 */
+.action-icon.loading {
+  opacity: 0.7;
+  pointer-events: none;
 }
 
-.edit-exercise-button i {
-  font-size: 14px;
+.action-icon.loading i {
+  animation: spin 1s linear infinite;
 }
 </style> 

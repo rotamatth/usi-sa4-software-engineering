@@ -107,11 +107,25 @@ export default {
         correctAnswerValue: true,
         requiredKeywords: []
       },
-      keywordInput: ''
+      keywordInput: '',
+      isEditing: false,
+      hasChanges: false
     };
   },
   created() {
     this.fetchExercise();
+    this.$router.beforeRouteLeave = (to, from, next) => {
+      if (this.hasChanges) {
+        const confirmed = confirm('您有未保存的更改。确定要离开吗？');
+        if (confirmed) {
+          next();
+        } else {
+          next(false);
+        }
+      } else {
+        next();
+      }
+    };
   },
   watch: {
     'newQuestion.questionType': function () {
@@ -147,13 +161,29 @@ export default {
   },
   methods: {
     goBack() {
+      localStorage.removeItem('cachedExercises');
+      localStorage.removeItem('cachedExerciseStats');
+      localStorage.removeItem('exercisesCacheTimestamp');
+      
       this.$router.push('/teacher/exercises');
     },
     saveExercise() {
-      this.$router.push('/teacher/exercises');
+      this.hasChanges = false;
+      
+      const saveToast = document.createElement('div');
+      saveToast.className = 'toast success-toast';
+      saveToast.textContent = '练习已保存';
+      document.body.appendChild(saveToast);
+      
+      setTimeout(() => {
+        document.body.removeChild(saveToast);
+        this.$router.push('/teacher/exercises');
+      }, 2000);
     },
     fetchExercise() {
       const exerciseId = this.$route.params.id;
+      this.isEditing = true;
+      
       fetch(`http://localhost:8080/exercises/${exerciseId}`, {
         credentials: 'include'
       })
@@ -171,16 +201,20 @@ export default {
             if (data) {
               console.log('Fetched exercise:', data);
               this.exercise = data;
+              this.isEditing = false;
             }
           })
           .catch(error => {
             console.error('Error fetching exercise:', error);
+            this.isEditing = false;
             if (error.message === 'Failed to fetch') {
               window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
             }
           });
     },
     removeQuestion(index) {
+      this.isEditing = true;
+      
       fetch(`http://localhost:8080/exercises/${this.exercise.id}/deleteQuestion/${index}`, {
         method: 'DELETE',
         headers: {
@@ -200,9 +234,12 @@ export default {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
         this.exercise.questions.splice(index, 1);
+        this.hasChanges = true;
+        this.isEditing = false;
       })
       .catch(error => {
         console.error('Error removing question:', error);
+        this.isEditing = false;
         if (error.message === 'Failed to fetch') {
           window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
         }
@@ -222,6 +259,8 @@ export default {
       this.draggedIndex = null;
     },
     swapQuestions(firstIndex, secondIndex) {
+      this.isEditing = true;
+      
       fetch(`http://localhost:8080/exercises/${this.exercise.id}/swapQuestions`, {
         method: 'POST',
         headers: {
@@ -237,9 +276,12 @@ export default {
             const temp = this.exercise.questions[firstIndex];
             this.exercise.questions[firstIndex] = this.exercise.questions[secondIndex];
             this.exercise.questions[secondIndex] = temp;
+            this.hasChanges = true;
+            this.isEditing = false;
           })
           .catch(error => {
             console.error('Error swapping questions:', error);
+            this.isEditing = false;
           });
     },
     getQuestionComponent(type) {
@@ -285,6 +327,8 @@ export default {
       this.newQuestion.requiredKeywords.splice(index, 1);
     },
     addQuestion() {
+      this.isEditing = true;
+      
       const newQuestion = {...this.newQuestion};
       let url = '';
       switch (newQuestion.questionType) {
@@ -330,10 +374,13 @@ export default {
                 correctAnswerValue: true,
                 requiredKeywords: []
               };
+              this.hasChanges = true;
+              this.isEditing = false;
             }
           })
           .catch(error => {
             console.error('Error adding question:', error);
+            this.isEditing = false;
             // If it's a network error, it might be due to CORS, try redirecting to login
             if (error.message === 'Failed to fetch') {
               window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
@@ -470,5 +517,32 @@ export default {
 
 .option-item button {
   margin-right: 10px;
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 10px 20px;
+  border-radius: 4px;
+  color: white;
+  font-weight: 500;
+  z-index: 1000;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  animation: fadeIn 0.3s, fadeOut 0.3s 1.7s;
+}
+
+.success-toast {
+  background-color: #28a745;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-20px); }
 }
 </style>
