@@ -272,7 +272,9 @@ export default {
     },
     submitAttempt() {
       const attempt = {
-        userid: usersStore.users[0].id,
+        // userid: usersStore.users[0].id, // doesn't work yet?
+        // TODO: Replace with current user ID dynamically
+        userid: "67f55810576cad54ac97cfe9",
         exerciseid: this.exercise.id,
         answers: this.userAnswers.map((answer, index) => {
           const question = this.exercise.questions[index];

@@ -16,7 +16,7 @@ export const useExerciseStore = defineStore('exercise', {
         },
         async submitAttempt(attempt) {
             try {
-                const res = fetch('http://localhost:8080/attempts', {
+                const res = await fetch('http://localhost:8080/attempts', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
