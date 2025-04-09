@@ -30,18 +30,6 @@ const router = createRouter({
       // meta: { requiresAuth: true, requiresTeacher: true },
     },
     {
-      path: '/users',
-      name: 'users',
-      component: () => import('../views/UserListView.vue'),
-      // meta: { requiresAuth: true },
-    },
-    {
-      path: '/register',
-      name: 'register',
-      component: () => import('../views/AddUserView.vue'),
-      // meta: { requiresAuth: true },
-    },
-    {
       path: '/login',
       name: 'login',
       component: () => import('../views/LoginView.vue'),
