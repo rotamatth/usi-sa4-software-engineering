@@ -61,9 +61,9 @@
               <td>
                 <button 
                   class="action-button"
-                  @click="goToExercise(exercise.id)"
+                  @click="goToExercise(exercise)"
                 >
-                  Start
+                  {{ exercise.isCompleted ? 'Review' : 'Start' }}
                 </button>
               </td>
             </tr>
@@ -78,22 +78,41 @@
 import { defineComponent, ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useTopicsStore } from '../stores/topics.js';
+import { useUsersStore } from '../stores/users.js';
 
 export default defineComponent({
   name: 'ExercisePage',
   setup() {
     const router = useRouter();
     const topicsStore = useTopicsStore();
+    const usersStore = useUsersStore();
     const loading = ref(true);
     const error = ref(null);
     const searchQuery = ref('');
     const selectedTopic = ref('');
+    const completedExercises = ref([]);
+    const currentUserId = ref(null);
 
     const loadExercises = async () => {
       try {
         loading.value = true;
         error.value = null;
+        
+        // Get current user information
+        const userData = await usersStore.checkLogin();
+        if (!userData) {
+          throw new Error('User not logged in');
+        }
+        currentUserId.value = userData[0].id; // Get user ID
+        
+        // Get all exercises
         await topicsStore.fetchTopics();
+        
+        // Get completed exercises
+        const response = await fetch(`http://localhost:8080/exercises/completed/${currentUserId.value}`);
+        if (response.ok) {
+          completedExercises.value = await response.json();
+        }
       } catch (err) {
         error.value = err.message || 'Failed to load exercises';
       } finally {
@@ -101,18 +120,39 @@ export default defineComponent({
       }
     };
 
-    const goToExercise = (exerciseId) => {
-      router.push(`/exercises/${exerciseId}`);
+    const goToExercise = async (exercise) => {
+      try {
+        // Check if exercise is completed
+        const isCompleted = completedExercises.value.some(
+          completedExercise => completedExercise.id === exercise.id
+        );
+
+        if (isCompleted) {
+          // Navigate directly to feedback page
+          router.push(`/exercises/${exercise.id}/${currentUserId.value}/feedback`);
+        } else {
+          // Navigate to exercise page
+          router.push(`/exercises/${exercise.id}`);
+        }
+      } catch (error) {
+        console.error('Error navigating to exercise:', error);
+      }
     };
 
     const exercises = computed(() => {
       return topicsStore.topics.flatMap(topic => 
-        topic.items.map(item => ({
-          id: item.id,
-          name: item.name,
-          topicName: topic.name,
-          status: item.completed ? 'Completed' : 'Not Started'
-        }))
+        topic.items.map(item => {
+          const isCompleted = completedExercises.value.some(
+            completedExercise => completedExercise.id === item.id
+          );
+          return {
+            id: item.id,
+            name: item.name,
+            topicName: topic.name,
+            status: isCompleted ? 'Completed' : 'Not Started',
+            isCompleted
+          };
+        })
       );
     });
 
