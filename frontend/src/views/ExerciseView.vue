@@ -1,5 +1,5 @@
 <template>
-  <div class="exercise-page-container">
+  <div class="exercise-page-container" v-if="!exercise.draft">
 
     <!-- Exercise Header - full width -->
     <div class="exercise-header">
@@ -100,6 +100,8 @@
       </div>
     </div>
   </div>
+
+  <p v-else>Exercise is a draft and cannot be solved yet, come back later.</p>
 </template>
 
 <script>
@@ -133,6 +135,7 @@ export default {
         id: null,
         title: '',
         description: '',
+        draft: false,
         questions: []
       },
 
