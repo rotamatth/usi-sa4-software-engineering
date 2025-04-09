@@ -103,9 +103,15 @@
 </template>
 
 <script>
-import MultipleChoiceQuestion from '../components/MultipleChoiceQuestion.vue'; // To be created
-import TrueFalseQuestion from '../components/TrueFalseQuestion.vue'; // To be created
-import ShortAnswerQuestion from '../components/ShortAnswerQuestion.vue'; // To be created
+import MultipleChoiceQuestion from '../components/MultipleChoiceQuestion.vue';
+import TrueFalseQuestion from '../components/TrueFalseQuestion.vue';
+import ShortAnswerQuestion from '../components/ShortAnswerQuestion.vue';
+
+import {useExerciseStore} from "@/stores/exercise.js";
+import {useUsersStore} from "@/stores/users.js";
+
+const exerciseStore = useExerciseStore();
+const usersStore = useUsersStore();
 
 export default {
   name: 'AttemptExercisePage',
@@ -258,28 +264,15 @@ export default {
         this.questionStatus[this.currentQuestionIndex] = 'bookmarked';
       }
     },
-    fetchExerciseData() {
-      fetch(`http://localhost:8080/exercises/${this.exerciseId}`)
-          .then(response => {
-            if (!response.ok) {
-              throw new Error('Network response was not ok');
-            }
-            return response.json();
-          })
-          .then(data => {
-            console.log(data);
-            this.exercise = data;
-            this.initializeQuestionStatus();
-            this.initializeUserAnswers();
-          })
-          .catch(error => {
-            console.error('Error fetching exercise:', error);
-          });
+    async fetchExerciseData() {
+      this.exercise = await exerciseStore.fetchExercise(this.exerciseId);
+      console.log(this.exercise);
+      this.initializeQuestionStatus();
+      this.initializeUserAnswers();
     },
     submitAttempt() {
       const attempt = {
-        // TODO: Replace with current user ID dynamically
-        userid: "67efc67f74bf726e042df9e3",
+        userid: usersStore.users[0].id,
         exerciseid: this.exercise.id,
         answers: this.userAnswers.map((answer, index) => {
           const question = this.exercise.questions[index];
@@ -299,21 +292,7 @@ export default {
         })
       };
 
-      fetch('http://localhost:8080/attempts', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(attempt)
-      })
-          .then(response => {
-            if (!response.ok) {
-              throw new Error('Network response was not ok');
-            }
-          })
-          .catch(error => {
-            console.error('Error submitting attempt:', error);
-          });
+      exerciseStore.submitAttempt(attempt);
 
       // TODO: Handle the response from the server
       // // For demonstration without API
