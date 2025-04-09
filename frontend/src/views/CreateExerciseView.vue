@@ -28,7 +28,7 @@
       </div>
       
       <div class="form-group">
-        <label for="newTopicName">Or Create New Topic</label>
+        <label for="newTopicName">Create New Topic</label>
         <input 
           id="newTopicName" 
           v-model="newTopicName" 
