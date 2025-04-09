@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import LandingPage from '../views/LandingPageView.vue'
 import { useUsersStore } from '@/stores/users'
 import MaterialDetailView from '../views/MaterialDetailView.vue'
+import ExerciseEditView from '../views/ExerciseEditView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -66,11 +67,11 @@ const router = createRouter({
       component: () => import('../views/ExercisesPageView.vue'),
       // meta: { requiresAuth: true },
     },
-    {
-      path: '/currentExercise',
-      name: 'currentExercise',
-      component: () => import('../views/ExerciseView.vue'),
-    },
+    // {
+    //   path: '/currentExercise',
+    //   name: 'currentExercise',
+    //   component: () => import('../views/ExerciseView.vue'),
+    // },
 
     // Current exercise which is being attempted.
     {
@@ -130,6 +131,12 @@ const router = createRouter({
       path: '/teacher/exercises/create',
       name: 'create-exercise',
       component: () => import('../views/CreateExerciseView.vue')
+    },
+    {
+      path: '/teacher/exercises/edit/:id',
+      name: 'ExerciseEdit',
+      component: ExerciseEditView,
+      meta: { requiresAuth: true }
     }
   ],
 })

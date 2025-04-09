@@ -9,15 +9,18 @@
               Material Management
             </h1>
             <div class="header-actions">
+              <button class="action-button refresh-button" @click="refreshData" title="Refresh Data">
+                <i class="pi pi-refresh"></i>
+              </button>
               <button class="action-button add-button" @click="openAddMaterialModal">
                 <i class="pi pi-plus"></i> Add Material
               </button>
             </div>
           </div>
 
-          <div v-if="materialsStore.isLoading" class="loading-container">
+          <div v-if="loadingTopics" class="loading-container">
             <div class="loading-spinner"></div>
-            <p>Loading...</p>
+            <p>Loading topics...</p>
           </div>
 
           <div v-else-if="materialsStore.hasError" class="error-container">
@@ -27,27 +30,25 @@
           </div>
 
           <div v-else class="sections-container">
-            <section class="material-section">
-              <h2 class="section-title">All Materials</h2>
+            <section v-for="topic in topicsWithMaterials" :key="topic.id" class="material-section">
+              <h2 class="section-title">{{ topic.name }}</h2>
               <div class="material-table">
                 <table>
                   <thead>
                     <tr>
                       <th>Name</th>
                       <th>Description</th>
-                      <th>Type</th>
                       <th>Content</th>
                       <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="material in materialsStore.materials" :key="material.id">
+                    <tr v-for="material in getMaterialsByTopic(topic.id)" :key="material.id">
                       <td class="material-name">
                         <i :class="getResourceIcon(material.type)"></i>
                         {{ material.title }}
                       </td>
                       <td>{{ material.description }}</td>
-                      <td>{{ getMaterialTypeName(material.type) }}</td>
                       <td>{{ material.content }}</td>
                       <td class="actions">
                         <button 
@@ -66,9 +67,9 @@
                         </button>
                       </td>
                     </tr>
-                    <tr v-if="materialsStore.materials.length === 0">
-                      <td colspan="5" class="empty-message">
-                        No materials available
+                    <tr v-if="!getMaterialsByTopic(topic.id).length">
+                      <td colspan="4" class="empty-message">
+                        No materials in this topic
                       </td>
                     </tr>
                   </tbody>
@@ -91,6 +92,24 @@
         </div>
         <div class="modal-body">
           <form @submit.prevent="submitNewMaterial">
+            <div class="form-group">
+              <label for="topic">Topic</label>
+              <select 
+                id="topic" 
+                v-model="newMaterial.topicId"
+                required
+                class="form-select"
+              >
+                <option value="" disabled>Select a topic</option>
+                <option 
+                  v-for="topic in topics" 
+                  :key="topic.id" 
+                  :value="topic.id"
+                >
+                  {{ topic.name }}
+                </option>
+              </select>
+            </div>
             <div class="form-group">
               <label for="title">Title</label>
               <input 
@@ -122,7 +141,11 @@
             </div>
             <div class="form-actions">
               <button type="button" class="cancel-button" @click="closeAddMaterialModal">Cancel</button>
-              <button type="submit" class="submit-button" :disabled="materialsStore.isLoading">
+              <button 
+                type="submit" 
+                class="submit-button" 
+                :disabled="!newMaterial.topicId || materialsStore.isLoading"
+              >
                 {{ materialsStore.isLoading ? 'Adding...' : 'Add' }}
               </button>
             </div>
@@ -207,15 +230,15 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue'
-import { useMaterialsStore } from '@/stores/materials'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { useTeacherMaterialStore } from '@/stores/teacherMaterial'
 import { useTopicsStore } from '@/stores/topics'
 import { useRouter } from 'vue-router'
 
 export default {
   name: 'TeacherMaterialPage',
   setup() {
-    const materialsStore = useMaterialsStore()
+    const materialsStore = useTeacherMaterialStore()
     const topicsStore = useTopicsStore()
     const router = useRouter()
 
@@ -236,51 +259,160 @@ export default {
     const newMaterial = reactive({
       title: '',
       description: '',
-      content: ''
+      content: '',
+      topicId: ''
     })
+
+    // 添加本地加载状态
+    const loadingTopics = ref(false)
+    const loadingMaterials = ref({})  // 用于跟踪每个主题的材料加载状态
 
     // Lifecycle hooks
     onMounted(async () => {
-      await fetchData()
+      await loadInitialData()
     })
 
     // Methods
-    const fetchData = async () => {
+    const loadInitialData = async () => {
+      loadingTopics.value = true
       try {
-        await Promise.all([
-          materialsStore.fetchMaterials(),
-          topicsStore.fetchTopics()
-        ])
-        console.log('Fetched materials:', materialsStore.materials)
+        console.log('Starting to load initial data...')
+        
+        // 检查是否有缓存的主题数据
+        const cachedTopics = localStorage.getItem('cachedTopics')
+        const cachedMaterials = localStorage.getItem('cachedMaterials')
+        const cacheTimestamp = localStorage.getItem('topicsCacheTimestamp')
+        
+        // 如果缓存存在且未过期（1小时内），使用缓存数据
+        if (cachedTopics && cachedMaterials && cacheTimestamp && 
+            (Date.now() - parseInt(cacheTimestamp)) < 3600000) {
+          console.log('Using cached data')
+          try {
+            const parsedTopics = JSON.parse(cachedTopics)
+            const parsedMaterials = JSON.parse(cachedMaterials)
+            topicsStore.topics = parsedTopics
+            topicsStore.materials = parsedMaterials
+            console.log('Successfully loaded cached data:', {
+              topicsCount: parsedTopics.length,
+              materialsCount: Object.keys(parsedMaterials).length
+            })
+            loadingTopics.value = false
+            return
+          } catch (parseError) {
+            console.error('Error parsing cached data:', parseError)
+            // 如果解析缓存失败，继续从服务器获取
+          }
+        }
+
+        console.log('Fetching fresh data from server')
+        // 如果没有缓存或缓存过期，从服务器获取数据
+        const topicsResponse = await fetch('http://localhost:8080/topics', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Origin': 'http://localhost:3000'
+          },
+          credentials: 'include',
+          mode: 'cors'
+        })
+
+        if (!topicsResponse.ok) {
+          console.error('Topics API response not ok:', {
+            status: topicsResponse.status,
+            statusText: topicsResponse.statusText
+          })
+          if (topicsResponse.status === 401 || topicsResponse.status === 403) {
+            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
+            return
+          }
+          throw new Error(`HTTP error! status: ${topicsResponse.status}`)
+        }
+
+        const topics = await topicsResponse.json()
+        console.log('Received topics from server:', topics)
+        topicsStore.topics = topics
+
+        // 并行加载所有主题的材料
+        console.log('Starting to fetch materials for topics...')
+        const materialPromises = topics.map(topic => 
+          fetch(`http://localhost:8080/topics/${topic.id}/materials`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'Origin': 'http://localhost:3000'
+            },
+            credentials: 'include',
+            mode: 'cors'
+          }).then(async response => {
+            if (!response.ok) {
+              console.error(`Error fetching materials for topic ${topic.id}:`, {
+                status: response.status,
+                statusText: response.statusText
+              })
+              if (response.status === 401 || response.status === 403) {
+                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
+                return
+              }
+              throw new Error(`HTTP error! status: ${response.status}`)
+            }
+            const materials = await response.json()
+            console.log(`Received materials for topic ${topic.id}:`, materials)
+            return { topicId: topic.id, materials }
+          })
+        )
+
+        const materialResults = await Promise.all(materialPromises)
+        materialResults.forEach(({ topicId, materials }) => {
+          topicsStore.materials[topicId] = materials
+        })
+
+        // 缓存数据
+        localStorage.setItem('cachedTopics', JSON.stringify(topics))
+        localStorage.setItem('cachedMaterials', JSON.stringify(topicsStore.materials))
+        localStorage.setItem('topicsCacheTimestamp', Date.now().toString())
+        console.log('Successfully cached new data')
+
       } catch (error) {
-        console.error('Failed to fetch data:', error)
+        console.error('Failed to load initial data:', error)
+        // 清除可能损坏的缓存
+        localStorage.removeItem('cachedTopics')
+        localStorage.removeItem('cachedMaterials')
+        localStorage.removeItem('topicsCacheTimestamp')
+      } finally {
+        loadingTopics.value = false
       }
     }
 
-    const retryFetch = () => {
-      fetchData()
+    const getMaterialsByTopic = (topicId) => {
+      // 首先尝试从store获取
+      const materials = topicsStore.getMaterialsByTopicId(topicId)
+      
+      // 如果store中没有，尝试从缓存获取
+      if (!materials || materials.length === 0) {
+        const cachedMaterials = localStorage.getItem('cachedMaterials')
+        if (cachedMaterials) {
+          const parsedMaterials = JSON.parse(cachedMaterials)
+          if (parsedMaterials[topicId]) {
+            // 更新store中的材料
+            topicsStore.materials[topicId] = parsedMaterials[topicId]
+            return parsedMaterials[topicId]
+          }
+        }
+      }
+      
+      return materials || []
     }
 
     const getResourceIcon = (type) => {
       const icons = {
-        PDF: 'pi-file-pdf',
-        Video: 'pi-video',
-        Interactive: 'pi-desktop',
-        Document: 'pi-file',
+        pdf: 'pi-file-pdf',
+        video: 'pi-video',
+        document: 'pi-file',
         default: 'pi-file'
       }
       return `pi ${icons[type] || icons.default}`
-    }
-
-    const getMaterialTypeName = (type) => {
-      const types = {
-        PDF: 'PDF Document',
-        Video: 'Video',
-        Interactive: 'Interactive Content',
-        Document: 'Document',
-        default: 'Unknown Type'
-      }
-      return types[type] || types.default
     }
 
     // Modal operations
@@ -294,6 +426,7 @@ export default {
       newMaterial.title = ''
       newMaterial.description = ''
       newMaterial.content = ''
+      newMaterial.topicId = ''
     }
 
     const confirmDelete = (material) => {
@@ -331,8 +464,7 @@ export default {
     }
 
     const submitEditMaterial = async () => {
-      console.log('Submitting edit for material:', editingMaterial)
-      if (!editingMaterial.id) {
+      if (!editingMaterial?.id) {
         console.error('No material ID found for editing')
         return
       }
@@ -342,7 +474,10 @@ export default {
           editingMaterial
         )
         showEditModal.value = false
-        await materialsStore.fetchMaterials()
+        // 重新加载所有数据以确保显示最新状态
+        await loadInitialData()
+        // 更新缓存
+        updateCache()
       } catch (error) {
         console.error('Error updating material:', error)
       }
@@ -353,37 +488,126 @@ export default {
       if (!materialToDelete.value) return;
       
       try {
-        await materialsStore.deleteMaterial(materialToDelete.value.id);
+        const topicWithMaterial = topicsStore.topics.find(topic => 
+          topic?.items && Array.isArray(topic.items) &&
+          topic.items.some(item => item?.id === materialToDelete.value?.id)
+        );
+
+        if (topicWithMaterial) {
+          await materialsStore.deleteMaterial(topicWithMaterial.id, materialToDelete.value.id);
+        } else {
+          console.error('Material not found in any topic');
+          throw new Error('Material not found in any topic');
+        }
+        
         closeDeleteModal();
-        // Refresh materials list
-        await materialsStore.fetchMaterials();
+        
+        // 重新加载所有数据以确保显示最新状态
+        await loadInitialData()
+        // 更新缓存
+        updateCache()
       } catch (error) {
         console.error('Failed to delete material:', error);
+        if (error.response) {
+          switch (error.response.status) {
+            case 401:
+            case 403:
+              router.push('/login');
+              break;
+            case 404:
+              console.error('Material or topic not found');
+              break;
+            default:
+              console.error('Server error occurred while deleting material');
+          }
+        } else {
+          console.error('Network error occurred while deleting material');
+        }
       }
-    }
+    };
 
     const submitNewMaterial = async () => {
       try {
-        await materialsStore.addMaterial(newMaterial)
+        if (!newMaterial?.topicId) {
+          console.error('No topic selected')
+          return
+        }
+
+        console.log('Creating material for topic:', newMaterial.topicId)
+        const response = await fetch(`http://localhost:8080/topics/${newMaterial.topicId}/createMaterial`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Origin': 'http://localhost:3000'
+          },
+          credentials: 'include',
+          mode: 'cors',
+          body: JSON.stringify({
+            title: newMaterial.title || '',
+            description: newMaterial.description || '',
+            content: newMaterial.content || ''
+          })
+        })
+
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 403) {
+            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
+            return
+          }
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+
+        await response.json()
         closeAddMaterialModal()
-        // Refresh materials list
-        await materialsStore.fetchMaterials()
+        
+        // 重新加载所有数据以确保显示最新状态
+        await loadInitialData()
+        // 更新缓存
+        updateCache()
       } catch (error) {
         console.error('Failed to add material:', error)
       }
     }
 
+    // 更新缓存的辅助函数
+    const updateCache = () => {
+      localStorage.setItem('cachedTopics', JSON.stringify(topicsStore.topics))
+      localStorage.setItem('cachedMaterials', JSON.stringify(topicsStore.materials))
+      localStorage.setItem('topicsCacheTimestamp', Date.now().toString())
+      console.log('Cache updated')
+    }
+
+    // 计算属性：按主题分类的材料
+    const topicsWithMaterials = computed(() => {
+      if (loadingTopics.value) {
+        return [];
+      }
+      return topicsStore.topics;
+    });
+
+    // 添加刷新按钮的处理函数
+    const refreshData = async () => {
+      // 清除缓存
+      localStorage.removeItem('cachedTopics')
+      localStorage.removeItem('cachedMaterials')
+      localStorage.removeItem('topicsCacheTimestamp')
+      // 重新加载数据
+      await loadInitialData()
+    }
+
+    // 修改模板部分
     return {
       materialsStore,
       topics: topicsStore.topics,
+      getMaterialsByTopic,
+      getResourceIcon,
       showAddMaterialModal,
       showDeleteModal,
       showEditModal,
       materialToDelete,
       editingMaterial,
       newMaterial,
-      getResourceIcon,
-      getMaterialTypeName,
       openAddMaterialModal,
       closeAddMaterialModal,
       confirmDelete,
@@ -393,7 +617,12 @@ export default {
       submitEditMaterial,
       submitNewMaterial,
       deleteMaterial,
-      retryFetch
+      retryFetch: loadInitialData,
+      topicsWithMaterials,
+      loadingTopics,
+      loadingMaterials,
+      refreshData,
+      updateCache,
     }
   }
 }
@@ -447,7 +676,7 @@ export default {
 
 .header-actions {
   display: flex;
-  gap: 15px;
+  justify-content: flex-end;
 }
 
 .action-button {
@@ -463,6 +692,22 @@ export default {
   font-size: 15px;
 }
 
+.refresh-button {
+  background-color: #6c757d;
+  color: white;
+  margin-right: 10px;
+}
+
+.refresh-button:hover {
+  background-color: #5a6268;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(108, 117, 125, 0.2);
+}
+
+.refresh-button i {
+  font-size: 16px;
+}
+
 .add-button {
   background-color: #0066cc;
   color: white;
@@ -474,34 +719,23 @@ export default {
   box-shadow: 0 4px 8px rgba(0, 102, 204, 0.2);
 }
 
-.upload-button {
-  background-color: #28a745;
-  color: white;
-}
-
-.upload-button:hover {
-  background-color: #218838;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
-}
-
 .loading-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 50px;
-  color: #6c757d;
+  padding: 20px;
+  min-height: 100px;
 }
 
 .loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid rgba(0, 102, 204, 0.1);
+  width: 30px;
+  height: 30px;
+  border: 3px solid rgba(0, 102, 204, 0.1);
   border-radius: 50%;
   border-top-color: #0066cc;
   animation: spin 1s ease-in-out infinite;
-  margin-bottom: 15px;
+  margin-bottom: 10px;
 }
 
 @keyframes spin {
@@ -562,11 +796,11 @@ export default {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
+  margin-bottom: 30px;
 }
 
-.material-section:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+.material-section:last-child {
+  margin-bottom: 0;
 }
 
 .section-title {
@@ -577,6 +811,9 @@ export default {
   border-bottom: 1px solid #e0e0e0;
   background: linear-gradient(to right, #f8f9fa, white);
   font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .material-table {
@@ -880,16 +1117,6 @@ tr:hover td {
     font-size: 28px;
   }
 
-  .header-actions {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .action-button {
-    padding: 8px 15px;
-    font-size: 14px;
-  }
-
   .section-title {
     font-size: 20px;
     padding: 20px;
@@ -916,11 +1143,6 @@ tr:hover td {
 
   .page-title {
     font-size: 24px;
-  }
-
-  .action-button {
-    padding: 8px 12px;
-    font-size: 13px;
   }
 
   th, td {
@@ -958,5 +1180,29 @@ tr:hover td {
     padding: 10px;
     font-size: 14px;
   }
+}
+
+.form-select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  font-size: 16px;
+  background-color: white;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.form-select:focus {
+  border-color: #0066cc;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+}
+
+.form-select option {
+  padding: 8px;
+}
+
+.form-select option:first-child {
+  color: #6c757d;
 }
 </style>
