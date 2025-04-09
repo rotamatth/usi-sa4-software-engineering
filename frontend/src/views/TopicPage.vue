@@ -59,6 +59,7 @@ import { defineComponent, ref, computed, onMounted, onUnmounted } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useTopicsStore } from '../stores/topics';
 import TopicCard from '../components/TopicCard.vue';
+import { useRouter } from 'vue-router';
 
 export default defineComponent({
   name: 'TopicList',
@@ -73,6 +74,9 @@ export default defineComponent({
     // Initialize topics store
     const topicsStore = useTopicsStore();
     const { topics, loading, error } = storeToRefs(topicsStore);
+
+    // Initialize router
+    const router = useRouter();
 
     // Computed properties
     const cardsToShow = computed(() => {
@@ -126,7 +130,12 @@ export default defineComponent({
           case 'start':
           case 'continue':
           case 'review':
-            await topicsStore.fetchTopicById(topicId);
+            const topic = await topicsStore.fetchTopicById(topicId);
+            if (topic) {
+              router.push(`/topics/${topicId}`);
+            } else {
+              console.error('Topic not found');
+            }
             break;
         }
       } catch (err) {
