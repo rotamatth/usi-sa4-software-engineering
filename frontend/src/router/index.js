@@ -53,14 +53,12 @@ const router = createRouter({
             // meta: { requiresAuth: true },
         },
         {
-            // TODO change later when Yujia is done with the page. List of ALL materials.
             path: '/materials',
             name: 'materials',
             component: () => import('../views/MaterialsPageView.vue'),
             // meta: { requiresAuth: true },
         },
         {
-            //TODO change later when Yujia is done with the page. List of ALL Exercises.
             path: '/exercises',
             name: 'exercises',
             component: () => import('../views/ExercisesPageView.vue'),
@@ -92,10 +90,9 @@ const router = createRouter({
             // meta: { requiresAuth: true },
         },
         {
-            // Topic page, contains materials + exercises for selected Topic.
-            path: '/materialPage',
+            path: '/topics/:topicId',
             name: 'test-materialPage',
-            component: () => import('../views/MaterialPage.vue'),
+            component: () => import('../views/SubtopicPage.vue'),
             // meta: { requiresAuth: true },
         },
         {
@@ -105,7 +102,7 @@ const router = createRouter({
             // meta: { requiresAuth: true, requiresTeacher: true },
         },
         {
-            path: '/materials/:topicId/:materialId',
+            path: '/materials/:materialId',
             name: 'MaterialDetail',
             component: () => import('../views/MaterialDetailView.vue'),
         }
