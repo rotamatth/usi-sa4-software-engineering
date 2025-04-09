@@ -92,6 +92,7 @@ export default defineComponent({
     const selectedTopic = ref('');
     const completedExercises = ref([]);
     const currentUserId = ref(null);
+    const allExercises = ref([]);
 
     const loadExercises = async () => {
       try {
@@ -105,13 +106,29 @@ export default defineComponent({
         }
         currentUserId.value = userData[0].id; // Get user ID
         
-        // Get all exercises
+        // Get all topics
         await topicsStore.fetchTopics();
         
+        // Get exercises for each topic
+        const exercisesPromises = topicsStore.topics.map(async (topic) => {
+          const response = await fetch(`http://localhost:8080/topics/${topic.id}/exercises`);
+          if (response.ok) {
+            const exercises = await response.json();
+            return exercises.map(exercise => ({
+              ...exercise,
+              topicName: topic.name
+            }));
+          }
+          return [];
+        });
+        
+        const exercisesResults = await Promise.all(exercisesPromises);
+        allExercises.value = exercisesResults.flat();
+        
         // Get completed exercises
-        const response = await fetch(`http://localhost:8080/exercises/completed/${currentUserId.value}`);
-        if (response.ok) {
-          completedExercises.value = await response.json();
+        const completedResponse = await fetch(`http://localhost:8080/exercises/completed/${currentUserId.value}`);
+        if (completedResponse.ok) {
+          completedExercises.value = await completedResponse.json();
         }
       } catch (err) {
         error.value = err.message || 'Failed to load exercises';
@@ -140,20 +157,18 @@ export default defineComponent({
     };
 
     const exercises = computed(() => {
-      return topicsStore.topics.flatMap(topic => 
-        topic.items.map(item => {
-          const isCompleted = completedExercises.value.some(
-            completedExercise => completedExercise.id === item.id
-          );
-          return {
-            id: item.id,
-            name: item.name,
-            topicName: topic.name,
-            status: isCompleted ? 'Completed' : 'Not Started',
-            isCompleted
-          };
-        })
-      );
+      return allExercises.value.map(exercise => {
+        const isCompleted = completedExercises.value.some(
+          completedExercise => completedExercise.id === exercise.id
+        );
+        return {
+          id: exercise.id,
+          name: exercise.name,
+          topicName: exercise.topicName,
+          status: isCompleted ? 'Completed' : 'Not Started',
+          isCompleted
+        };
+      });
     });
 
     const uniqueTopics = computed(() => {
