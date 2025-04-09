@@ -1,7 +1,12 @@
 <template>
   <div class="exercise-list-container">
     <div class="header-section">
-      <h1>All Exercises</h1>
+      <div class="header-content">
+        <h1>All Exercises</h1>
+        <button v-if="isTeacher" @click="createExercise" class="create-button">
+          <i class="fas fa-plus"></i> Create Exercise
+        </button>
+      </div>
     </div>
 
     <div v-if="loading" class="loading-message">
@@ -78,16 +83,26 @@
 import { defineComponent, ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useTopicsStore } from '../stores/topics.js';
+import { useAuthStore } from '../stores/auth.js';
 
 export default defineComponent({
   name: 'ExercisePage',
   setup() {
     const router = useRouter();
     const topicsStore = useTopicsStore();
+    const authStore = useAuthStore();
     const loading = ref(true);
     const error = ref(null);
     const searchQuery = ref('');
     const selectedTopic = ref('');
+
+    const isTeacher = computed(() => {
+      return authStore.user?.role === 'TEACHER';
+    });
+
+    const createExercise = () => {
+      router.push('/teacher/exercises/create');
+    };
 
     const loadExercises = async () => {
       try {
@@ -152,7 +167,9 @@ export default defineComponent({
       uniqueTopics,
       filteredExercises,
       loadExercises,
-      goToExercise
+      goToExercise,
+      isTeacher,
+      createExercise
     };
   }
 });
@@ -380,5 +397,37 @@ tr:hover {
 .retry-button:hover {
   background-color: #d00000;
   transform: translateY(-2px);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.create-button {
+  background: linear-gradient(135deg, #4361ee, #3a0ca3);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.create-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+}
+
+.create-button i {
+  font-size: 1.1rem;
 }
 </style> 

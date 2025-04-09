@@ -136,14 +136,30 @@ export default {
   methods: {
     fetchExercise() {
       const exerciseId = this.$route.params.id;
-      fetch(`http://localhost:8080/exercises/${exerciseId}`)
-          .then(response => response.json())
+      fetch(`http://localhost:8080/exercises/${exerciseId}`, {
+        credentials: 'include'
+      })
+          .then(response => {
+            if (!response.ok) {
+              if (response.status === 401 || response.status === 403) {
+                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                return;
+              }
+              throw new Error('Network response was not ok');
+            }
+            return response.json();
+          })
           .then(data => {
-            console.log('Fetched exercise:', data);
-            this.exercise = data;
+            if (data) {
+              console.log('Fetched exercise:', data);
+              this.exercise = data;
+            }
           })
           .catch(error => {
             console.error('Error fetching exercise:', error);
+            if (error.message === 'Failed to fetch') {
+              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+            }
           });
     },
     removeQuestion(index) {

@@ -36,6 +36,11 @@ export const useTopicsStore = defineStore('topics', {
                 })
                 
                 if (!res.ok) {
+                    // If authentication error, redirect to login page
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
                 
@@ -49,6 +54,10 @@ export const useTopicsStore = defineStore('topics', {
             } catch (error) {
                 console.error('Error fetching topics:', error)
                 this.error = error.message
+                // If network error, might be due to CORS issues, try redirecting to login page
+                if (error.message === 'Failed to fetch') {
+                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                }
             } finally {
                 this.loading = false
             }
@@ -71,6 +80,11 @@ export const useTopicsStore = defineStore('topics', {
                 })
                 
                 if (!res.ok) {
+                    // If authentication error, redirect to login page
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
                 
@@ -85,6 +99,10 @@ export const useTopicsStore = defineStore('topics', {
             } catch (error) {
                 console.error('Error fetching topic details:', error)
                 this.error = error.message
+                // If network error, might be due to CORS issues, try redirecting to login page
+                if (error.message === 'Failed to fetch') {
+                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                }
                 throw error
             } finally {
                 this.loading = false
@@ -111,6 +129,11 @@ export const useTopicsStore = defineStore('topics', {
                 })
                 
                 if (!res.ok) {
+                    // If authentication error, redirect to login page
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
                 
@@ -126,6 +149,10 @@ export const useTopicsStore = defineStore('topics', {
             } catch (error) {
                 console.error('Error creating topic:', error)
                 this.error = error.message
+                // If network error, might be due to CORS issues, try redirecting to login page
+                if (error.message === 'Failed to fetch') {
+                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                }
                 throw error
             } finally {
                 this.loading = false
@@ -149,6 +176,11 @@ export const useTopicsStore = defineStore('topics', {
                 })
                 
                 if (!res.ok) {
+                    // If authentication error, redirect to login page
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
                 
@@ -156,13 +188,17 @@ export const useTopicsStore = defineStore('topics', {
             } catch (error) {
                 console.error('Error fetching exercise:', error)
                 this.error = error.message
+                // If network error, might be due to CORS issues, try redirecting to login page
+                if (error.message === 'Failed to fetch') {
+                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                }
                 throw error
             } finally {
                 this.loading = false
             }
         },
 
-        // Create an empty exercise
+        // Create a new empty exercise in a topic
         async createEmptyExercise(topicId) {
             this.loading = true
             this.error = null
@@ -179,13 +215,28 @@ export const useTopicsStore = defineStore('topics', {
                 })
                 
                 if (!res.ok) {
+                    // If authentication error, redirect to login page
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
                 
-                return await res.json()
+                const newExercise = await res.json()
+                // Update local state
+                const topic = this.topics.find(t => t.id === topicId)
+                if (topic) {
+                    topic.items.push(newExercise)
+                }
+                return newExercise
             } catch (error) {
                 console.error('Error creating exercise:', error)
                 this.error = error.message
+                // If network error, might be due to CORS issues, try redirecting to login page
+                if (error.message === 'Failed to fetch') {
+                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                }
                 throw error
             } finally {
                 this.loading = false
@@ -230,6 +281,11 @@ export const useTopicsStore = defineStore('topics', {
                 })
                 
                 if (!res.ok) {
+                    // If authentication error, redirect to login page
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
                 
@@ -243,6 +299,10 @@ export const useTopicsStore = defineStore('topics', {
             } catch (error) {
                 console.error('Error fetching materials:', error)
                 this.error = error.message
+                // If network error, might be due to CORS issues, try redirecting to login page
+                if (error.message === 'Failed to fetch') {
+                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                }
                 throw error
             } finally {
                 this.loading = false
@@ -268,6 +328,10 @@ export const useTopicsStore = defineStore('topics', {
             } catch (error) {
                 console.error('Error fetching all materials:', error)
                 this.error = error.message
+                // If network error, might be due to CORS issues, try redirecting to login page
+                if (error.message === 'Failed to fetch') {
+                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                }
                 throw error
             } finally {
                 this.loading = false
