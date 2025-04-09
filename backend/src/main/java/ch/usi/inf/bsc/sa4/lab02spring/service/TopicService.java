@@ -140,10 +140,14 @@ public class TopicService {
     Optional<Topic> optTopic = this.getById(topicId);
     if (optTopic.isPresent()) {
       Topic topic = optTopic.get();
-      Material newMaterial = materialService.createMaterial(createMaterialDTO);
-      topic.addMaterial(newMaterial);
-      topicRepository.save(topic);
-      return Optional.of(newMaterial);
+      Optional<Material> newMaterial = materialService.createMaterial(createMaterialDTO);
+      if (newMaterial.isPresent()) {
+        topic.addMaterial(newMaterial.get());
+        topicRepository.save(topic);
+        return newMaterial;
+      } else {
+        return Optional.empty();
+      }
     }
     return Optional.empty();
   }
