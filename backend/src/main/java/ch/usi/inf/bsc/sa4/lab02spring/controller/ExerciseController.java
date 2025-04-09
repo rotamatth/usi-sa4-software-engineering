@@ -36,6 +36,11 @@ public class ExerciseController {
     this.attemptService = attemptService;
   }
 
+  @GetMapping
+  public List<ExerciseDTO> getAllExercises() {
+    var exercises = exerciseService.getAllExercises();
+    return exercises.stream().map(ExerciseDTO::new).toList();
+  }
   @GetMapping("/{id}")
   @Operation(summary = "Gets exercise by id", description = "Gets exercise by id.")
   public ResponseEntity<ExerciseDTO> getExercise(@PathVariable String id) {
