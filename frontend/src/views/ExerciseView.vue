@@ -299,7 +299,6 @@ export default {
 
       exerciseStore.submitAttempt(attempt);
 
-      // TODO: Handle the response from the server
       // // For demonstration without API
       // // Create a mock result object
       // const mockResult = {
