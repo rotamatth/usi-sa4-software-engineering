@@ -189,31 +189,35 @@ button {
   border: none;
   border-radius: 4px;
   font-size: 1rem;
-  cursor: pointer;
+  cursor: pointer !important;
   transition: all 0.2s;
 }
 
 button:disabled {
   opacity: 0.7;
-  cursor: not-allowed;
+  cursor: not-allowed !important;
 }
 
 .create-button {
   background-color: #3498db;
   color: white;
   flex: 1;
+  cursor: pointer !important;
 }
 
 .create-button:hover:not(:disabled) {
   background-color: #2980b9;
+  cursor: pointer !important;
 }
 
 .cancel-button {
   background-color: #e74c3c;
   color: white;
+  cursor: pointer !important;
 }
 
 .cancel-button:hover:not(:disabled) {
   background-color: #c0392b;
+  cursor: pointer !important;
 }
 </style> 

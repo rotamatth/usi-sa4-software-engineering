@@ -291,19 +291,27 @@ export default defineComponent({
   padding: 12px 24px;
   border-radius: 8px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: pointer !important;
   display: flex;
   align-items: center;
   gap: 8px;
   transition: all 0.3s ease;
   margin-left: -180px;
   white-space: nowrap;
+  position: relative;
+  z-index: 10;
 }
 
 .create-button:hover {
   background-color: #3a0ca3;
   transform: translateY(-2px);
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer !important;
+}
+
+.create-button:active {
+  transform: translateY(0);
+  cursor: pointer !important;
 }
 
 .create-button i {
