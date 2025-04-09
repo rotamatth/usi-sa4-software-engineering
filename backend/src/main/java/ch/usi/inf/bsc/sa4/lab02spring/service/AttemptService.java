@@ -40,7 +40,7 @@ public class AttemptService {
     Optional<Exercise> exerciseOpt = exerciseRepository.findById(createAttemptDTO.exerciseid());
     Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
 
-    if (exerciseOpt.isPresent() && userOpt.isPresent() && exerciseOpt.get().isDraft()) {
+    if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
       Exercise exercise = exerciseOpt.get();
       try {
         // creating the attempt might fail if the creation data is invalid for any answer within the
