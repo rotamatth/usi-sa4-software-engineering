@@ -32,7 +32,7 @@ public class StatisticService {
     Optional<User> user = userService.getById(id);
     if (user.isPresent()) {
       User userObject = user.get();
-      Statistics old_stats = userObject.getStats();
+      Statistics oldStats = userObject.getStats();
 
       // Number of total attempts
       int totalAttempts = attemptService.getByUserId(userObject.getId()).size();
@@ -41,19 +41,16 @@ public class StatisticService {
       int correctExercises = exerciseService.getCompletedExercise(userObject.getId()).size();
 
       int incorrectExercises = totalAttempts - correctExercises;
-      int totalExercisesAssigned =
-          exerciseService
-              .getAllExercises()
-              .size(); // TODO: this is a temporary solution, we need to get the exercises assigned
+      int totalExercisesAssigned = exerciseService.getAllExercises().size();
       // to the user
 
       double completionRate =
           totalExercisesAssigned > 0
-              ? (double) (correctExercises / totalExercisesAssigned * 100)
+              ? ((double) correctExercises / totalExercisesAssigned * 100)
               : 0.0f;
 
       userObject.updateStats(
-          old_stats.newStats(
+          oldStats.newStats(
               totalAttempts,
               correctExercises,
               incorrectExercises,
