@@ -1,7 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -112,8 +111,8 @@ public class TopicController {
   @Operation(
       summary = "Returns list of all materials of a specified topic.",
       description = "Returns list of all materials of a specified topic. No DTO.")
-  public List<Material> getMaterialsFromTopic(@PathVariable String topicId) {
-    return this.topicService.getAllMaterials(topicId);
+  public List<MaterialDTO> getMaterialsFromTopic(@PathVariable String topicId) {
+    return this.topicService.getAllMaterials(topicId).stream().map(MaterialDTO::new).toList();
   }
 
   /**
@@ -130,9 +129,10 @@ public class TopicController {
       summary = "Creates a specified material inside of the specified topic.",
       description =
           "Creates a specified material inside of the specified topic and throws if the topic does not exist.")
-  public ResponseEntity<Material> createMaterial(
+  public ResponseEntity<MaterialDTO> createMaterial(
       @PathVariable String topicId, @RequestBody CreateMaterialDTO createMaterialDTO) {
-    return ResponseEntity.of(this.topicService.createMaterial(topicId, createMaterialDTO));
+    return ResponseEntity.of(
+        this.topicService.createMaterial(topicId, createMaterialDTO).map(MaterialDTO::new));
   }
 
   /**
