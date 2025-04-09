@@ -7,6 +7,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -43,12 +44,17 @@ public class MaterialService {
    * @param createMaterialDTO the data to create a new material
    * @return the newly created material
    */
-  public Material createMaterial(CreateMaterialDTO createMaterialDTO) {
-    String title = createMaterialDTO.title();
-    String description = createMaterialDTO.description();
-    String content = createMaterialDTO.content();
-    Material newMaterial = new Material(title, description, content);
-    return this.materialRepository.save(newMaterial);
+  public Optional<Material> createMaterial(CreateMaterialDTO createMaterialDTO) {
+    try {
+      String title = createMaterialDTO.title();
+      String description = createMaterialDTO.description();
+      String content = createMaterialDTO.content();
+      Material newMaterial = new Material(title, description, content);
+      return Optional.of(this.materialRepository.save(newMaterial));
+    } catch(Exception e) {
+      return Optional.empty();
+    }
+
   }
 
   /**
