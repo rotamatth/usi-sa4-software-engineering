@@ -1,6 +1,13 @@
 <template>
   <div class="exercise-edit-container" v-if="exercise && exercise.questions">
-    <h1>Questions (drag to reorder)</h1>
+    <div class="navigation-bar">
+      <button type="button" class="nav-button back-button" @click="goBack">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <h1>Edit Exercise</h1>
+    </div>
+    
+    <h2>Questions (drag to reorder)</h2>
     <div
         v-for="(question, index) in exercise.questions"
         :key="index"
@@ -68,6 +75,11 @@
 
       <button type="button" class="nav-button" @click="addQuestion">Add Question</button>
     </div>
+    
+    <div class="action-buttons">
+      <button type="button" class="nav-button cancel-button" @click="goBack">Cancel</button>
+      <button type="button" class="nav-button save-button" @click="saveExercise">Save</button>
+    </div>
   </div>
 </template>
 
@@ -134,6 +146,12 @@ export default {
     }
   },
   methods: {
+    goBack() {
+      this.$router.push('/teacher/exercises');
+    },
+    saveExercise() {
+      this.$router.push('/teacher/exercises');
+    },
     fetchExercise() {
       const exerciseId = this.$route.params.id;
       fetch(`http://localhost:8080/exercises/${exerciseId}`, {
@@ -273,27 +291,39 @@ export default {
         headers: {
           'Content-Type': 'application/json'
         },
+        credentials: 'include',
         body: JSON.stringify(newQuestion)
       })
           .then(response => {
             if (!response.ok) {
+              // Check if it's an authentication error
+              if (response.status === 401 || response.status === 403) {
+                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                return;
+              }
               throw new Error('Network response was not ok');
             }
             return response.json();
           })
           .then(body => {
-            this.exercise.questions.push(body.questions[body.questions.length - 1]);
-            this.newQuestion = {
-              questionType: 'MULTIPLE_CHOICE',
-              text: '',
-              options: [],
-              correctOptions: [],
-              correctAnswerValue: true,
-              requiredKeywords: []
-            };
+            if (body) {
+              this.exercise.questions.push(body.questions[body.questions.length - 1]);
+              this.newQuestion = {
+                questionType: 'MULTIPLE_CHOICE',
+                text: '',
+                options: [],
+                correctOptions: [],
+                correctAnswerValue: true,
+                requiredKeywords: []
+              };
+            }
           })
           .catch(error => {
             console.error('Error adding question:', error);
+            // If it's a network error, it might be due to CORS, try redirecting to login
+            if (error.message === 'Failed to fetch') {
+              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+            }
           });
     }
   }
@@ -308,6 +338,53 @@ export default {
   border: 1px solid #ccc;
   border-radius: 8px;
   overflow-y: auto;
+}
+
+.navigation-bar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.navigation-bar h1 {
+  margin: 0;
+  flex-grow: 1;
+  text-align: center;
+  font-size: 1.8rem;
+  color: #333;
+}
+
+.back-button {
+  background-color: #6c757d;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.back-button i {
+  font-size: 0.9rem;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.cancel-button {
+  background-color: #6c757d;
+  color: white;
+}
+
+.save-button {
+  background-color: #28a745;
+  color: white;
 }
 
 .question-item {

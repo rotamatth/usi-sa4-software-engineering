@@ -28,10 +28,21 @@
         </select>
       </div>
       
+      <div class="form-group">
+        <label for="newTopicName">Or Create New Topic</label>
+        <input 
+          id="newTopicName" 
+          v-model="newTopicName" 
+          type="text" 
+          placeholder="Enter new topic name"
+          :disabled="loading || exerciseData.topicId"
+        />
+      </div>
+      
       <div class="form-actions">
         <button 
           type="submit" 
-          :disabled="loading || !exerciseData.topicId"
+          :disabled="loading || (!exerciseData.topicId && !newTopicName)"
           class="create-button"
         >
           {{ loading ? 'Creating...' : 'Create Exercise' }}
@@ -60,6 +71,7 @@ const topicsStore = useTopicsStore()
 const loading = ref(false)
 const error = ref(null)
 const topics = ref([])
+const newTopicName = ref('')
 
 const exerciseData = ref({
   topicId: ''
@@ -80,20 +92,57 @@ const loadTopics = async () => {
 }
 
 const createExercise = async () => {
-  if (!exerciseData.value.topicId) {
-    error.value = 'Please select a topic'
+  if (!exerciseData.value.topicId && !newTopicName.value) {
+    error.value = 'Please select a topic or create a new one'
     return
   }
 
   try {
     loading.value = true
     error.value = null
+    
+    let topicId = exerciseData.value.topicId
+    
+    // 如果没有选择现有主题，则创建新主题
+    if (!topicId && newTopicName.value) {
+      console.log('Creating new topic:', newTopicName.value)
+      const newTopic = await topicsStore.createTopic({ name: newTopicName.value })
+      
+      if (!newTopic || !newTopic.id) {
+        console.error('Failed to create topic: No topic returned')
+        error.value = 'Failed to create topic: No topic returned from server'
+        return
+      }
+      
+      console.log('Created new topic with ID:', newTopic.id)
+      topicId = newTopic.id
+    }
 
-    const newExercise = await topicsStore.createEmptyExercise(exerciseData.value.topicId)
+    console.log('Creating exercise for topic:', topicId)
+    const newExercise = await topicsStore.createEmptyExercise(topicId)
+    console.log('Received exercise from store:', newExercise)
+    
+    if (!newExercise) {
+      console.error('Failed to create exercise: No exercise returned')
+      error.value = 'Failed to create exercise: No exercise returned from server'
+      return
+    }
+    
+    if (!newExercise.id) {
+      console.error('Failed to create exercise: No ID returned', newExercise)
+      error.value = 'Failed to create exercise: No ID returned from server'
+      return
+    }
+    
+    console.log('Created new exercise with ID:', newExercise.id)
     router.push(`/teacher/exercises/${newExercise.id}/edit`)
   } catch (err) {
     console.error('Error creating exercise:', err)
-    error.value = err.message
+    error.value = err.message || 'Failed to create exercise'
+    if (err.response?.status === 401 || err.response?.status === 403) {
+      window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
+      return
+    }
   } finally {
     loading.value = false
   }
@@ -163,7 +212,7 @@ label {
   font-weight: 500;
 }
 
-select {
+select, input {
   width: 100%;
   padding: 0.75rem;
   border: 1px solid #ddd;
@@ -173,7 +222,7 @@ select {
   background-color: white;
 }
 
-select:disabled {
+select:disabled, input:disabled {
   background-color: #f5f5f5;
   cursor: not-allowed;
 }

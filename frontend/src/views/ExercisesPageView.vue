@@ -1,12 +1,7 @@
 <template>
   <div class="exercise-list-container">
     <div class="header-section">
-      <div class="header-content">
-        <h1>All Exercises</h1>
-        <button v-if="isTeacher" @click="createExercise" class="create-button">
-          <i class="fas fa-plus"></i> Create Exercise
-        </button>
-      </div>
+      <h1>All Exercises</h1>
     </div>
 
     <div v-if="loading" class="loading-message">
@@ -66,9 +61,9 @@
               <td>
                 <button 
                   class="action-button"
-                  @click="goToExercise(exercise.id)"
+                  @click="goToExercise(exercise)"
                 >
-                  Start
+                  {{ exercise.isCompleted ? 'Review' : 'Start' }}
                 </button>
               </td>
             </tr>
@@ -83,32 +78,58 @@
 import { defineComponent, ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useTopicsStore } from '../stores/topics.js';
-import { useAuthStore } from '../stores/auth.js';
+import { useUsersStore } from '../stores/users.js';
 
 export default defineComponent({
   name: 'ExercisePage',
   setup() {
     const router = useRouter();
     const topicsStore = useTopicsStore();
-    const authStore = useAuthStore();
+    const usersStore = useUsersStore();
     const loading = ref(true);
     const error = ref(null);
     const searchQuery = ref('');
     const selectedTopic = ref('');
-
-    const isTeacher = computed(() => {
-      return authStore.user?.role === 'TEACHER';
-    });
-
-    const createExercise = () => {
-      router.push('/teacher/exercises/create');
-    };
+    const completedExercises = ref([]);
+    const currentUserId = ref(null);
+    const allExercises = ref([]);
 
     const loadExercises = async () => {
       try {
         loading.value = true;
         error.value = null;
+        
+        // Get current user information
+        const userData = await usersStore.checkLogin();
+        if (!userData) {
+          throw new Error('User not logged in');
+        }
+        currentUserId.value = userData[0].id; // Get user ID
+        
+        // Get all topics
         await topicsStore.fetchTopics();
+        
+        // Get exercises for each topic
+        const exercisesPromises = topicsStore.topics.map(async (topic) => {
+          const response = await fetch(`http://localhost:8080/topics/${topic.id}/exercises`);
+          if (response.ok) {
+            const exercises = await response.json();
+            return exercises.map(exercise => ({
+              ...exercise,
+              topicName: topic.name
+            }));
+          }
+          return [];
+        });
+        
+        const exercisesResults = await Promise.all(exercisesPromises);
+        allExercises.value = exercisesResults.flat();
+        
+        // Get completed exercises
+        const completedResponse = await fetch(`http://localhost:8080/exercises/completed/${currentUserId.value}`);
+        if (completedResponse.ok) {
+          completedExercises.value = await completedResponse.json();
+        }
       } catch (err) {
         error.value = err.message || 'Failed to load exercises';
       } finally {
@@ -116,19 +137,38 @@ export default defineComponent({
       }
     };
 
-    const goToExercise = (exerciseId) => {
-      router.push(`/exercises/${exerciseId}`);
+    const goToExercise = async (exercise) => {
+      try {
+        // Check if exercise is completed
+        const isCompleted = completedExercises.value.some(
+          completedExercise => completedExercise.id === exercise.id
+        );
+
+        if (isCompleted) {
+          // Navigate directly to feedback page
+          router.push(`/exercises/${exercise.id}/${currentUserId.value}/feedback`);
+        } else {
+          // Navigate to exercise page
+          router.push(`/exercises/${exercise.id}`);
+        }
+      } catch (error) {
+        console.error('Error navigating to exercise:', error);
+      }
     };
 
     const exercises = computed(() => {
-      return topicsStore.topics.flatMap(topic => 
-        topic.items.map(item => ({
-          id: item.id,
-          name: item.name,
-          topicName: topic.name,
-          status: item.completed ? 'Completed' : 'Not Started'
-        }))
-      );
+      return allExercises.value.map(exercise => {
+        const isCompleted = completedExercises.value.some(
+          completedExercise => completedExercise.id === exercise.id
+        );
+        return {
+          id: exercise.id,
+          name: exercise.name,
+          topicName: exercise.topicName,
+          status: isCompleted ? 'Completed' : 'Not Started',
+          isCompleted
+        };
+      });
     });
 
     const uniqueTopics = computed(() => {
@@ -167,9 +207,7 @@ export default defineComponent({
       uniqueTopics,
       filteredExercises,
       loadExercises,
-      goToExercise,
-      isTeacher,
-      createExercise
+      goToExercise
     };
   }
 });
@@ -397,37 +435,5 @@ tr:hover {
 .retry-button:hover {
   background-color: #d00000;
   transform: translateY(-2px);
-}
-
-.header-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.create-button {
-  background: linear-gradient(135deg, #4361ee, #3a0ca3);
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.create-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
-}
-
-.create-button i {
-  font-size: 1.1rem;
 }
 </style> 
