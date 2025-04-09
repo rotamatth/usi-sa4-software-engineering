@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LandingPage from '../views/LandingPageView.vue'
 import { useUsersStore } from '@/stores/users'
-import MaterialDetailView from '../views/MaterialDetailView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -87,9 +86,15 @@ const router = createRouter({
     },
     {
       // Topic page, contains materials + exercises for selected Topic.
-      path: '/materialPage',
-      name: 'test-materialPage',
-      component: () => import('../views/MaterialPage.vue'),
+      path: '/topics/:topicId',
+      name: 'subtopicPage',
+      component: () => import('../views/SubtopicPage.vue'),
+      // meta: { requiresAuth: true },
+    },
+    {
+      path: '/topics/:topicId',
+      name: 'subtopics',
+      component: () => import('../views/SubtopicPage.vue'),
       // meta: { requiresAuth: true },
     },
     {
@@ -99,7 +104,7 @@ const router = createRouter({
       // meta: { requiresAuth: true, requiresTeacher: true },
     },
     {
-      path: '/materials/:topicId/:materialId',
+      path: '/materials/:materialId',
       name: 'MaterialDetail',
       component: () => import('../views/MaterialDetailView.vue'),
     }
