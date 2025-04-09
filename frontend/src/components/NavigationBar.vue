@@ -14,6 +14,11 @@ export default {
 
 <template>
   <header class="header" :class="{ 'landing-header': isLandingPage }">
+    <div class="logo-container">
+      <RouterLink to="/topics" class="logo-link">
+        <img src="@/assets/whitelogo.png" alt="SEWorld Logo" class="logo-image" />
+      </RouterLink>
+    </div>
     <div class="nav-container">
       <!-- Link to LIST of ALL Topics -->
       <RouterLink to="/topics" class="nav-link">Home</RouterLink>
@@ -32,20 +37,43 @@ export default {
 <style scoped>
 .header {
   display: flex;
-  justify-content: center;
   align-items: center;
   padding: 15px 20px;
   position: relative;
   background-color: transparent;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: 10px;
+}
+
+.logo-link {
+  text-decoration: none;
+}
+
+.logo-image {
+  height: 60px;
+  width: auto;
+  animation: slideIn 1s ease;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(-20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
 }
 
 .nav-container {
   display: flex;
   justify-content: center;
   gap: 40px;
+  flex-grow: 1;
+  margin: 0 auto;
 }
-
-
 
 .nav-link {
   text-decoration: none;
@@ -76,8 +104,6 @@ export default {
 }
 
 .profile-icon {
-  position: absolute;
-  right: 20px;
   width: 40px;
   height: 40px;
   background-color: #e9ecef;
@@ -85,5 +111,7 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
+  position: absolute;
+  right: 20px;
 }
 </style>
