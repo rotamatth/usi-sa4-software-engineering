@@ -1,7 +1,8 @@
 <template>
-  <div class="exercise-edit-container" v-if="exercise && exercise.questions">
+  <div class="exercise-edit-container" v-if="exercise && exercise.draft">
     <h1>Questions (drag to reorder)</h1>
     <div
+        v-if="exercise.questions.length > 0"
         v-for="(question, index) in exercise.questions"
         :key="index"
         class="question-item"
@@ -18,6 +19,7 @@
         <component :is="getQuestionComponent(question.questionType)" :question="question"></component>
       </div>
     </div>
+    <p v-else>No question yet, add some questions first.</p>
 
     <h2>Add New Question</h2>
     <div class="new-question-form">
@@ -69,12 +71,17 @@
       <button type="button" class="nav-button" @click="addQuestion">Add Question</button>
     </div>
   </div>
+  <p v-else>Exercise cannot be edited.</p>
 </template>
 
 <script>
 import MultipleChoiceQuestionPreview from '../components/MultipleChoiceQuestionPreview.vue';
 import TrueFalseQuestionPreview from '../components/TrueFalseQuestionPreview.vue';
 import ShortAnswerQuestionPreview from '../components/ShortAnswerQuestionPreview.vue';
+
+import {useExerciseStore} from "@/stores/exercise.js";
+
+const exerciseStore = useExerciseStore();
 
 export default {
   name: "ExerciseEditView",
@@ -85,7 +92,10 @@ export default {
   },
   data() {
     return {
-      exercise: null,
+      exercise: {
+        draft: false,
+        questions: []
+      },
       draggedIndex: null,
       newQuestion: {
         questionType: 'MULTIPLE_CHOICE',
@@ -134,31 +144,12 @@ export default {
     }
   },
   methods: {
-    fetchExercise() {
+    async fetchExercise() {
       const exerciseId = this.$route.params.id;
-      fetch(`http://localhost:8080/exercises/${exerciseId}`)
-          .then(response => response.json())
-          .then(data => {
-            console.log('Fetched exercise:', data);
-            this.exercise = data;
-          })
-          .catch(error => {
-            console.error('Error fetching exercise:', error);
-          });
+      this.exercise = await exerciseStore.fetchExercise(exerciseId);
     },
     removeQuestion(index) {
-      fetch(`http://localhost:8080/exercises/${this.exercise.id}/deleteQuestion/${index}`, {
-        method: 'DELETE'
-      })
-          .then(response => {
-            if (!response.ok) {
-              throw new Error('Network response was not ok');
-            }
-            this.exercise.questions.splice(index, 1);
-          })
-          .catch(error => {
-            console.error('Error removing question:', error);
-          });
+      exerciseStore.removeQuestion(index, this.exercise);
     },
     onDragStart(event, index) {
       this.draggedIndex = index;
@@ -174,25 +165,7 @@ export default {
       this.draggedIndex = null;
     },
     swapQuestions(firstIndex, secondIndex) {
-      fetch(`http://localhost:8080/exercises/${this.exercise.id}/swapQuestions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({first: firstIndex, second: secondIndex})
-      })
-          .then(response => {
-            if (!response.ok) {
-              throw new Error('Network response was not ok');
-            }
-            // Swap the questions in the local array
-            const temp = this.exercise.questions[firstIndex];
-            this.exercise.questions[firstIndex] = this.exercise.questions[secondIndex];
-            this.exercise.questions[secondIndex] = temp;
-          })
-          .catch(error => {
-            console.error('Error swapping questions:', error);
-          });
+      exerciseStore.swapQuestions(firstIndex, secondIndex, this.exercise);
     },
     getQuestionComponent(type) {
       switch (type) {
@@ -237,48 +210,16 @@ export default {
       this.newQuestion.requiredKeywords.splice(index, 1);
     },
     addQuestion() {
-      const newQuestion = {...this.newQuestion};
-      let url = '';
-      switch (newQuestion.questionType) {
-        case 'MULTIPLE_CHOICE':
-          newQuestion.correctOptions = newQuestion.correctOptions.map(index => parseInt(index));
-          url = `http://localhost:8080/exercises/${this.exercise.id}/addMultipleChoiceQuestion`;
-          break;
-        case 'TRUE_FALSE':
-          url = `http://localhost:8080/exercises/${this.exercise.id}/addTrueFalseQuestion`;
-          break;
-        case 'SHORT_ANSWER':
-          url = `http://localhost:8080/exercises/${this.exercise.id}/addShortAnswerQuestion`;
-          break;
-      }
-
-      fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(newQuestion)
-      })
-          .then(response => {
-            if (!response.ok) {
-              throw new Error('Network response was not ok');
-            }
-            return response.json();
-          })
-          .then(body => {
-            this.exercise.questions.push(body.questions[body.questions.length - 1]);
-            this.newQuestion = {
-              questionType: 'MULTIPLE_CHOICE',
-              text: '',
-              options: [],
-              correctOptions: [],
-              correctAnswerValue: true,
-              requiredKeywords: []
-            };
-          })
-          .catch(error => {
-            console.error('Error adding question:', error);
-          });
+      exerciseStore.addQuestion(this.newQuestion, this.exercise);
+      // reset the new question form
+      this.newQuestion = {
+        questionType: 'MULTIPLE_CHOICE',
+        text: '',
+        options: [],
+        correctOptions: [],
+        correctAnswerValue: true,
+        requiredKeywords: []
+      };
     }
   }
 };
