@@ -1,0 +1,81 @@
+package ch.usi.inf.bsc.sa4.lab02spring.model;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class ExerciseTests {
+
+    private Exercise exercise;
+    private List<Question> questions;
+
+    @BeforeEach
+    void setUp() {
+        questions = new ArrayList<>();
+        questions.add(new TrueFalseQuestion("Is Java a programming language?", true));
+        Set<String> correctAnswers = new HashSet<>();
+        correctAnswers.add("Paris");
+        questions.add(new ShortQuestion("What is the capital of France?", correctAnswers));
+        exercise = new Exercise("Test Exercise", "Test Description", "test-icon", questions);
+    }
+
+    @Test
+    void testConstructor() {
+        assertNotNull(exercise);
+        assertEquals("Test Exercise", exercise.getTitle());
+        assertEquals("Test Description", exercise.getDescription());
+        assertEquals("test-icon", exercise.getIcon());
+        assertEquals(2, exercise.numOfQuestions());
+        assertTrue(exercise.isDraft());
+    }
+
+    @Test
+    void testEmptyConstructor() {
+        Exercise emptyExercise = new Exercise();
+        assertNotNull(emptyExercise);
+        assertEquals("New exercise", emptyExercise.getTitle());
+        assertEquals("", emptyExercise.getDescription());
+        assertEquals("", emptyExercise.getIcon());
+        assertEquals(0, emptyExercise.numOfQuestions());
+        assertTrue(emptyExercise.isDraft());
+    }
+
+    @Test
+    void testCloseDraftMode() {
+        assertTrue(exercise.isDraft());
+        exercise.closeDraftMode();
+        assertFalse(exercise.isDraft());
+    }
+
+    @Test
+    void testSwapQuestions() {
+        Question firstQuestion = exercise.getQuestions().get(0);
+        Question secondQuestion = exercise.getQuestions().get(1);
+
+        exercise.swapQuestions(0, 1);
+
+        assertEquals(secondQuestion, exercise.getQuestions().get(0));
+        assertEquals(firstQuestion, exercise.getQuestions().get(1));
+    }
+
+    @Test
+    void testDeleteQuestion() {
+        assertEquals(2, exercise.numOfQuestions());
+        exercise.deleteQuestion(0);
+        assertEquals(1, exercise.numOfQuestions());
+        assertTrue(exercise.getQuestions().get(0) instanceof ShortQuestion);
+    }
+
+    @Test
+    void testIsValidQuestionIndex() {
+        assertTrue(exercise.isValidQuestionIndex(0));
+        assertTrue(exercise.isValidQuestionIndex(1));
+        assertFalse(exercise.isValidQuestionIndex(-1));
+        assertFalse(exercise.isValidQuestionIndex(2));
+    }
+}

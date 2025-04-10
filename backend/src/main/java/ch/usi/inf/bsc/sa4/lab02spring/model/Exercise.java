@@ -10,10 +10,12 @@ public class Exercise extends Item {
 
   private List<Question> questions;
   private boolean draft;
+  private String topicid;
 
   @PersistenceConstructor
   public Exercise(
       String id,
+      String topicid,
       String title,
       String description,
       String icon,
@@ -42,6 +44,7 @@ public class Exercise extends Item {
   public Exercise() {
     super("New exercise", "", "");
     this.questions = new ArrayList<>();
+    this.topicid = null;
     this.draft = true;
   }
 
