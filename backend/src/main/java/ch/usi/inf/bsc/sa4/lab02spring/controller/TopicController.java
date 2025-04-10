@@ -134,7 +134,7 @@ public class TopicController {
     return ResponseEntity.of(
         this.topicService.createMaterial(topicId, createMaterialDTO).map(MaterialDTO::new));
   }
-
+  // Trigger to fetch changes
   /**
    * Deletes the specified material and it's Refs. Done here because of the refs, can be changed
    * later to be in material controller if needed, would need a ref deleting function to be
