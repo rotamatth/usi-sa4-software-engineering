@@ -78,7 +78,7 @@ export default defineComponent({
           await topicsStore.createEmptyExercise(props.topic.id);
         }
         emit('topic-action', action, props.topic.id);
-        router.push(`/topics/${props.topic.id}`);
+        // router.push(`/topics/${props.topic.id}`); the logic of automatically jumping to the topic page after processing the topic operation
       } catch (error) {
         console.error('Error handling topic action:', error);
       }

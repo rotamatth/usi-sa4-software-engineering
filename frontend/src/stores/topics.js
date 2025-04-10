@@ -24,7 +24,7 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch('http://localhost:8080/topics', {
+                const res = await fetch('http://localhost:8080/topics', {credentials: 'include'}, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -42,7 +42,7 @@ export const useTopicsStore = defineStore('topics', {
                 const data = await res.json()
                 this.topics = data.map(topic => ({
                     ...topic,
-                    completion: this.calculateCompletion(topic.items),
+                    // completion: this.calculateCompletion(topic.items),
                     locked: false,
                     imageUrl: this.getTopicImage(topic.name)
                 }))
@@ -60,24 +60,15 @@ export const useTopicsStore = defineStore('topics', {
             this.error = null
             try {
                 const res = await fetch(`http://localhost:8080/topics/${id}`, {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
-                    },
-                    credentials: 'include',
-                    mode: 'cors'
+                    credentials: 'include'
                 })
-                
                 if (!res.ok) {
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
-                
                 const data = await res.json()
                 this.currentTopic = {
                     ...data,
-                    completion: this.calculateCompletion(data.items),
+                    // completion: this.calculateCompletion(data.items),
                     locked: false,
                     imageUrl: this.getTopicImage(data.name)
                 }
@@ -117,7 +108,7 @@ export const useTopicsStore = defineStore('topics', {
                 const data = await res.json()
                 const newTopic = {
                     ...data,
-                    completion: 0,
+                    // completion: 0,
                     locked: this.topics.length > 0,
                     imageUrl: this.getTopicImage(data.name)
                 }
@@ -137,7 +128,7 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/${itemIndex}`, {
+                const res = await fetch(`http://localhost:8080/topics/${topicId}/${itemIndex}`, {credentials: 'include'}, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -193,11 +184,16 @@ export const useTopicsStore = defineStore('topics', {
         },
 
         // Calculate completion percentage based on items
-        calculateCompletion(items = []) {
-            if (!items.length) return 0
-            const completedItems = items.filter(item => item.completed).length
-            return Math.round((completedItems / items.length) * 100)
-        },
+        // calculateCompletion(items = []) {
+        //     if (!items || !items.length) return 0;
+  
+        //     // Only count the completion of exercise
+        //     const exercises = items.filter(item => item.type === 'exercise');
+        //     if (!exercises.length) return 0;
+            
+        //     const completedExercises = exercises.filter(e => e.completed).length;
+        //     return Math.round((completedExercises / exercises.length) * 100);
+        // },
 
         // Get topic image based on topic name
         getTopicImage(topicName) {
@@ -218,7 +214,7 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/materials`, {
+                const res = await fetch(`http://localhost:8080/topics/${topicId}/materials`, {credentials: 'include'}, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
