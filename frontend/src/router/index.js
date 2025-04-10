@@ -72,44 +72,47 @@ const router = createRouter({
         //   component: () => import('../views/ExerciseView.vue'),
         // },
 
-        // Current exercise which is being attempted.
-        {
-            path: '/exercise/:id',
-            name: 'Exercise',
-            component: () => import('../views/ExerciseView.vue'),
-            // meta: { requiresAuth: true },
-        },
-        {
+    // Current exercise which is being attempted.
+    {
+      path: '/exercise/:id',
+      name: 'Exercise',
+      component: () => import('../views/ExerciseView.vue'),
+      // meta: { requiresAuth: true },
+    },
+
+    {
             path: '/exerciseEdit/:id',
             name: 'ExerciseEdit',
             component: () => import('../views/ExerciseEditView.vue'),
             // meta: { requiresAuth: true },
-        },
-        {
-            path: '/exercise-feedback/:attemptId',
-            name: 'ExerciseFeedback',
-            component: () => import('../views/ExerciseFeedbackView.vue'),
-            // meta: { requiresAuth: true },
-        },
-        {
-            // Topic page, contains materials + exercises for selected Topic.
-            path: '/materialPage',
-            name: 'test-materialPage',
-            component: () => import('../views/MaterialPage.vue'),
-            // meta: { requiresAuth: true },
-        },
-        {
-            path: '/teacherMaterials',
-            name: 'teacherMaterials',
-            component: () => import('../views/TeacherMaterialPage.vue'),
-            // meta: { requiresAuth: true, requiresTeacher: true },
-        },
-        {
-            path: '/materials/:topicId/:materialId',
-            name: 'MaterialDetail',
-            component: () => import('../views/MaterialDetailView.vue'),
-        }
-    ],
+    },
+
+    {
+      path: '/exercise-feedback/:attemptId',
+      name: 'ExerciseFeedback',
+      component: () => import('../views/ExerciseFeedbackView.vue'),
+      // meta: { requiresAuth: true },
+    },
+    {
+      // Topic page, contains materials + exercises for selected Topic.
+      path: '/materialPage',
+      name: 'test-materialPage',
+      component: () => import('../views/MaterialPage.vue'),
+      // meta: { requiresAuth: true },
+    },
+    {
+      path: '/teacherMaterials',
+      name: 'teacherMaterials',
+      component: () => import('../views/TeacherMaterialPage.vue'),
+      // meta: { requiresAuth: true, requiresTeacher: true },
+    },
+    {
+      path: '/materials/:materialId',
+      name: 'MaterialDetail',
+      component: () => import('../views/MaterialDetailView.vue'),
+      props: true
+    }
+  ],
 })
 
 

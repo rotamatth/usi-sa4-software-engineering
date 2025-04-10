@@ -31,7 +31,7 @@
                       <td class="actions">
                         <button 
                           class="view-button"
-                          @click="viewMaterial(material, topic.id)"
+                          @click="viewMaterial(material)"
                         >
                           <i class="pi pi-eye"></i>
                         </button>
@@ -78,11 +78,10 @@ export default {
       return `pi ${icons[icon] || icons.default}`
     }
 
-    const viewMaterial = (material, topicId) => {
+    const viewMaterial = (material) => {
       router.push({
         name: 'MaterialDetail',
         params: {
-          topicId: topicId,
           materialId: material.id
         }
       })
