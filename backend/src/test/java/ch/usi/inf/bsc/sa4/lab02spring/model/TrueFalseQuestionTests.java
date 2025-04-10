@@ -4,7 +4,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("In the TrueFalseQuestion class")
 class TrueFalseQuestionTests {
@@ -30,7 +30,7 @@ class TrueFalseQuestionTests {
 
         boolean result = question.checkAnswer(correctAnswer);
 
-        assertEquals(true, result);
+        assertTrue(result);
     }
 
     @Test
@@ -41,7 +41,7 @@ class TrueFalseQuestionTests {
 
         boolean result = question.checkAnswer(incorrectAnswer);
 
-        assertEquals(false, result);
+        assertFalse(result);
     }
 
 }
