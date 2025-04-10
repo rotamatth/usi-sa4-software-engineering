@@ -7,12 +7,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+@DisplayName("Exercise Model Tests")
 class ExerciseTests {
 
     @Nested
+    @DisplayName("Constructor Tests")
     class ConstructorTests {
         private Exercise exercise;
         private List<Question> questions;
@@ -28,6 +31,7 @@ class ExerciseTests {
         }
 
         @Test
+        @DisplayName("Should create exercise with provided parameters")
         void testConstructor() {
             assertNotNull(exercise);
             assertEquals("Test Exercise", exercise.getTitle());
@@ -38,6 +42,7 @@ class ExerciseTests {
         }
 
         @Test
+        @DisplayName("Should create empty exercise with default values")
         void testEmptyConstructor() {
             Exercise emptyExercise = new Exercise();
             assertNotNull(emptyExercise);
@@ -50,6 +55,7 @@ class ExerciseTests {
     }
 
     @Nested
+    @DisplayName("Attempt correction and validation tests")
     class AttemptTests {
         private Exercise exercise;
         private List<Question> questions;
@@ -65,6 +71,7 @@ class ExerciseTests {
         }
 
         @Test
+        @DisplayName("Should validate and check correct attempt")
         void testCheckAttempt() {
             List<Answer> answers = new ArrayList<>();
             answers.add(new TrueFalseAnswer(true));
@@ -76,6 +83,7 @@ class ExerciseTests {
         }
 
         @Test
+        @DisplayName("Should validate but reject incorrect attempt")
         void testInvalidAttempt() {
             List<Answer> answers = new ArrayList<>();
             answers.add(new TrueFalseAnswer(false));
@@ -88,6 +96,7 @@ class ExerciseTests {
     }
 
     @Nested
+    @DisplayName("Question Management Tests")
     class QuestionManagementTests {
         private Exercise exercise;
         private List<Question> questions;
@@ -103,6 +112,7 @@ class ExerciseTests {
         }
 
         @Test
+        @DisplayName("Should close draft mode")
         void testCloseDraftMode() {
             assertTrue(exercise.isDraft());
             exercise.closeDraftMode();
@@ -110,6 +120,7 @@ class ExerciseTests {
         }
 
         @Test
+        @DisplayName("Should swap questions at valid indices")
         void testSwapQuestions() {
             Question firstQuestion = exercise.getQuestions().get(0);
             Question secondQuestion = exercise.getQuestions().get(1);
@@ -121,6 +132,7 @@ class ExerciseTests {
         }
 
         @Test
+        @DisplayName("Should delete question at valid index")
         void testDeleteQuestion() {
             assertEquals(2, exercise.numOfQuestions());
             exercise.deleteQuestion(0);
@@ -129,6 +141,7 @@ class ExerciseTests {
         }
 
         @Test
+        @DisplayName("Should validate question index")
         void testIsValidQuestionIndex() {
             assertTrue(exercise.isValidQuestionIndex(0));
             assertTrue(exercise.isValidQuestionIndex(1));
