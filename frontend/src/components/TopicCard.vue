@@ -73,10 +73,6 @@ export default defineComponent({
 
     const handleAction = async (action) => {
       try {
-        if (action === 'start') {
-          // create new exercise
-          await topicsStore.createEmptyExercise(props.topic.id);
-        }
         emit('topic-action', action, props.topic.id);
         router.push(`/topics/${props.topic.id}`);
       } catch (error) {

@@ -138,22 +138,21 @@ export default {
       });
     };
 
-    const handleAuthRedirect = (response) => {
-      if (response.status === 401 || response.status === 403) {
-        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-        return true;
-      }
-      return false;
-    };
-
     const fetchStats = async () => {
       try {
         // Fetch exercise attempt data
-        const attemptsResponse = await fetch(`/api/exercises/${exerciseId}/stats`, {
+        const attemptsResponse = await fetch(`http://localhost:8080/exercises/${exerciseId}/stats`, {
           credentials: 'include'
         });
         
-        if (handleAuthRedirect(attemptsResponse)) return;
+        if (!attemptsResponse.ok) {
+          // If authentication error, redirect to login page
+          if (attemptsResponse.status === 401 || attemptsResponse.status === 403) {
+            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+            return;
+          }
+          throw new Error('Failed to fetch statistics data');
+        }
         
         const attempts = await attemptsResponse.json();
         

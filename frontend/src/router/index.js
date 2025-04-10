@@ -117,9 +117,9 @@ const router = createRouter({
     },
     {
       path: '/teacher/exercises/:id/edit',
-      name: 'ExerciseEdit',
-      component: () => import('../views/ExerciseEditView.vue'),
-      props: true
+      name: 'TeacherExerciseEdit',
+      component: ExerciseEditView,
+      // meta: { requiresAuth: true }
     },
     {
       path: '/teacher/exercises/:id/stats',
@@ -131,12 +131,6 @@ const router = createRouter({
       path: '/teacher/exercises/create',
       name: 'create-exercise',
       component: () => import('../views/CreateExerciseView.vue')
-    },
-    {
-      path: '/teacher/exercises/edit/:id',
-      name: 'ExerciseEdit',
-      component: ExerciseEditView,
-      meta: { requiresAuth: true }
     }
   ],
 })

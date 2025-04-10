@@ -1,13 +1,21 @@
 <template>
   <div class="exercise-edit-container" v-if="exercise && exercise.questions">
-    <div class="navigation-bar">
-      <button type="button" class="nav-button back-button" @click="goBack">
-        <i class="fas fa-arrow-left"></i> Back
-      </button>
-      <h1>Edit Exercise</h1>
+    <div class="header-actions">
+      <h1>Questions (drag to reorder)</h1>
+      <div class="action-buttons">
+        <button type="button" class="save-button" @click="saveExercise">
+          Save
+        </button>
+        <button type="button" class="cancel-button" @click="cancelEdit">
+          Cancel
+        </button>
+      </div>
     </div>
-    
-    <h2>Questions (drag to reorder)</h2>
+
+    <div v-if="saveSuccess" class="success-message">
+      Exercise saved successfully!
+    </div>
+
     <div
         v-for="(question, index) in exercise.questions"
         :key="index"
@@ -75,11 +83,6 @@
 
       <button type="button" class="nav-button" @click="addQuestion">Add Question</button>
     </div>
-    
-    <div class="action-buttons">
-      <button type="button" class="nav-button cancel-button" @click="goBack">Cancel</button>
-      <button type="button" class="nav-button save-button" @click="saveExercise">Save</button>
-    </div>
   </div>
 </template>
 
@@ -108,24 +111,12 @@ export default {
         requiredKeywords: []
       },
       keywordInput: '',
-      isEditing: false,
-      hasChanges: false
+      savedState: null,
+      saveSuccess: false
     };
   },
   created() {
     this.fetchExercise();
-    this.$router.beforeRouteLeave = (to, from, next) => {
-      if (this.hasChanges) {
-        const confirmed = confirm('您有未保存的更改。确定要离开吗？');
-        if (confirmed) {
-          next();
-        } else {
-          next(false);
-        }
-      } else {
-        next();
-      }
-    };
   },
   watch: {
     'newQuestion.questionType': function () {
@@ -160,61 +151,50 @@ export default {
     }
   },
   methods: {
-    goBack() {
-      localStorage.removeItem('cachedExercises');
-      localStorage.removeItem('cachedExerciseStats');
-      localStorage.removeItem('exercisesCacheTimestamp');
-      
-      this.$router.push('/teacher/exercises');
-    },
-    saveExercise() {
-      this.hasChanges = false;
-      
-      const saveToast = document.createElement('div');
-      saveToast.className = 'toast success-toast';
-      saveToast.textContent = '练习已保存';
-      document.body.appendChild(saveToast);
-      
-      setTimeout(() => {
-        document.body.removeChild(saveToast);
-        this.$router.push('/teacher/exercises');
-      }, 2000);
-    },
     fetchExercise() {
       const exerciseId = this.$route.params.id;
-      this.isEditing = true;
+      console.log('Get exercise details, ID:', exerciseId);
       
       fetch(`http://localhost:8080/exercises/${exerciseId}`, {
-        credentials: 'include'
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Origin': 'http://localhost:3000'
+        },
+        credentials: 'include',
+        mode: 'cors'
       })
-          .then(response => {
-            if (!response.ok) {
-              if (response.status === 401 || response.status === 403) {
-                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-                return;
-              }
-              throw new Error('Network response was not ok');
-            }
-            return response.json();
-          })
-          .then(data => {
-            if (data) {
-              console.log('Fetched exercise:', data);
-              this.exercise = data;
-              this.isEditing = false;
-            }
-          })
-          .catch(error => {
-            console.error('Error fetching exercise:', error);
-            this.isEditing = false;
-            if (error.message === 'Failed to fetch') {
-              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-            }
-          });
+      .then(response => {
+        console.log('Get exercise response status:', response.status);
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 403) {
+            console.warn('Authentication failed, redirecting to login page');
+            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+            return;
+          }
+          throw new Error(`Failed to get exercise, status code: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        if (data) {
+          console.log('Successfully get exercise:', data);
+          this.exercise = data;
+          // Store initial state for cancel functionality
+          this.savedState = JSON.stringify(data);
+        }
+      })
+      .catch(error => {
+        console.error('Failed to get exercise:', error);
+        if (error.message === 'Failed to fetch') {
+          console.warn('Network error');
+          window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+        }
+      });
     },
     removeQuestion(index) {
-      this.isEditing = true;
-      
+      console.log('Delete question, index:', index);
       fetch(`http://localhost:8080/exercises/${this.exercise.id}/deleteQuestion/${index}`, {
         method: 'DELETE',
         headers: {
@@ -225,25 +205,28 @@ export default {
         credentials: 'include',
         mode: 'cors'
       })
-      .then(response => {
-        if (!response.ok) {
-          if (response.status === 401 || response.status === 403) {
-            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-            return;
-          }
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        this.exercise.questions.splice(index, 1);
-        this.hasChanges = true;
-        this.isEditing = false;
-      })
-      .catch(error => {
-        console.error('Error removing question:', error);
-        this.isEditing = false;
-        if (error.message === 'Failed to fetch') {
-          window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-        }
-      });
+          .then(response => {
+            console.log('Delete response status:', response.status);
+            if (!response.ok) {
+              // Authentication failed
+              if (response.status === 401 || response.status === 403) {
+                console.warn('Authentication failed, redirecting to login page');
+                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                return;
+              }
+              throw new Error(`Failed to delete, status code: ${response.status}`);
+            }
+            this.exercise.questions.splice(index, 1);
+            console.log('Question deleted successfully');
+          })
+          .catch(error => {
+            console.error('Failed to delete question:', error);
+            // Handle network error
+            if (error.message === 'Failed to fetch') {
+              console.warn('Network error');
+              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+            }
+          });
     },
     onDragStart(event, index) {
       this.draggedIndex = index;
@@ -259,29 +242,42 @@ export default {
       this.draggedIndex = null;
     },
     swapQuestions(firstIndex, secondIndex) {
-      this.isEditing = true;
-      
+      console.log('Swap questions, indices:', firstIndex, secondIndex);
       fetch(`http://localhost:8080/exercises/${this.exercise.id}/swapQuestions`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Origin': 'http://localhost:3000'
         },
+        credentials: 'include',
+        mode: 'cors',
         body: JSON.stringify({first: firstIndex, second: secondIndex})
       })
           .then(response => {
+            console.log('Swap response status:', response.status);
             if (!response.ok) {
-              throw new Error('Network response was not ok');
+              // Authentication failed
+              if (response.status === 401 || response.status === 403) {
+                console.warn('Authentication failed, redirecting to login page');
+                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                return;
+              }
+              throw new Error(`Failed to swap, status code: ${response.status}`);
             }
-            // Swap the questions in the local array
+            // Swap questions in local array
             const temp = this.exercise.questions[firstIndex];
             this.exercise.questions[firstIndex] = this.exercise.questions[secondIndex];
             this.exercise.questions[secondIndex] = temp;
-            this.hasChanges = true;
-            this.isEditing = false;
+            console.log('Question swapped successfully');
           })
           .catch(error => {
-            console.error('Error swapping questions:', error);
-            this.isEditing = false;
+            console.error('Failed to swap questions:', error);
+            // Handle network error
+            if (error.message === 'Failed to fetch') {
+              console.warn('Network error');
+              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+            }
           });
     },
     getQuestionComponent(type) {
@@ -327,8 +323,6 @@ export default {
       this.newQuestion.requiredKeywords.splice(index, 1);
     },
     addQuestion() {
-      this.isEditing = true;
-      
       const newQuestion = {...this.newQuestion};
       let url = '';
       switch (newQuestion.questionType) {
@@ -344,27 +338,36 @@ export default {
           break;
       }
 
+      console.log('Send request to:', url);
+      console.log('Request data:', newQuestion);
+
       fetch(url, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Origin': 'http://localhost:3000'
         },
         credentials: 'include',
+        mode: 'cors',
         body: JSON.stringify(newQuestion)
       })
           .then(response => {
+            console.log('Receive response:', response.status);
             if (!response.ok) {
-              // Check if it's an authentication error
+              // Authentication failed
               if (response.status === 401 || response.status === 403) {
+                console.warn('Authentication failed, redirecting to login page');
                 window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
                 return;
               }
-              throw new Error('Network response was not ok');
+              throw new Error(`Request failed, status code: ${response.status}`);
             }
             return response.json();
           })
           .then(body => {
             if (body) {
+              console.log('Successfully added question, response data:', body);
               this.exercise.questions.push(body.questions[body.questions.length - 1]);
               this.newQuestion = {
                 questionType: 'MULTIPLE_CHOICE',
@@ -374,18 +377,45 @@ export default {
                 correctAnswerValue: true,
                 requiredKeywords: []
               };
-              this.hasChanges = true;
-              this.isEditing = false;
             }
           })
           .catch(error => {
-            console.error('Error adding question:', error);
-            this.isEditing = false;
-            // If it's a network error, it might be due to CORS, try redirecting to login
+            console.error('Failed to add question:', error);
+            // Handle network error
             if (error.message === 'Failed to fetch') {
+              console.warn('Network error');
               window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
             }
           });
+    },
+    saveExercise() {
+      // The function to save the exercise is actually implemented through the various API calls
+      // Here we display a success message and record the current state as a recovery point
+      this.saveSuccess = true;
+      this.savedState = JSON.stringify(this.exercise);
+      
+      // 3 seconds later, the success message will be hidden automatically
+      setTimeout(() => {
+        this.saveSuccess = false;
+      }, 3000);
+      
+      // 3 seconds later, the success message will be hidden automatically
+      // Return to the exercise list page
+      this.$router.push('/teacher/exercises');
+    },
+    cancelEdit() {
+      // If there is a saved state, try to restore it, otherwise return to the previous page
+      if (this.savedState) {
+        try {
+          this.exercise = JSON.parse(this.savedState);
+        } catch (error) {
+          console.error('Failed to restore saved state:', error);
+        }
+      }
+      
+      // 3 seconds later, the success message will be hidden automatically
+      // Return to the exercise list page
+      this.$router.push('/teacher/exercises');
     }
   }
 };
@@ -401,51 +431,52 @@ export default {
   overflow-y: auto;
 }
 
-.navigation-bar {
+.header-actions {
   display: flex;
+  justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #eee;
-}
-
-.navigation-bar h1 {
-  margin: 0;
-  flex-grow: 1;
-  text-align: center;
-  font-size: 1.8rem;
-  color: #333;
-}
-
-.back-button {
-  background-color: #6c757d;
-  color: white;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.back-button i {
-  font-size: 0.9rem;
 }
 
 .action-buttons {
   display: flex;
-  justify-content: flex-end;
   gap: 10px;
-  margin-top: 30px;
-  padding-top: 20px;
-  border-top: 1px solid #eee;
 }
 
-.cancel-button {
-  background-color: #6c757d;
-  color: white;
+.save-button, .cancel-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  font-weight: 500;
+  cursor: pointer;
+  min-width: 100px;
 }
 
 .save-button {
-  background-color: #28a745;
+  background-color: #4CAF50;
   color: white;
+}
+
+.save-button:hover {
+  background-color: #45a049;
+}
+
+.cancel-button {
+  background-color: #f44336;
+  color: white;
+}
+
+.cancel-button:hover {
+  background-color: #da3c30;
+}
+
+.success-message {
+  background-color: #dff0d8;
+  color: #3c763d;
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  text-align: center;
 }
 
 .question-item {
@@ -517,32 +548,5 @@ export default {
 
 .option-item button {
   margin-right: 10px;
-}
-
-.toast {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  padding: 10px 20px;
-  border-radius: 4px;
-  color: white;
-  font-weight: 500;
-  z-index: 1000;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  animation: fadeIn 0.3s, fadeOut 0.3s 1.7s;
-}
-
-.success-toast {
-  background-color: #28a745;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeOut {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(-20px); }
 }
 </style>
