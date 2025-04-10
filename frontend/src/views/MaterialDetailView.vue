@@ -80,19 +80,25 @@ export default {
     onMounted(async () => {
       loading.value = true
       try {
-        const topicId = route.params.topicId
         const materialId = route.params.materialId
         
-        // Ensure materials are loaded
-        if (!topicsStore.materials[topicId]) {
-          await topicsStore.fetchMaterialsByTopicId(topicId)
+        // Fetch material details from the backend
+        const response = await fetch(`http://localhost:8080/materials/${materialId}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Origin': 'http://localhost:3000'
+          },
+          credentials: 'include',
+          mode: 'cors'
+        })
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
         }
-        
-        material.value = topicsStore.materials[topicId]?.find(m => m.id === materialId)
-        
-        if (!material.value) {
-          throw new Error('Material not found')
-        }
+
+        material.value = await response.json()
       } catch (err) {
         error.value = err.message
         console.error('Error loading material:', err)

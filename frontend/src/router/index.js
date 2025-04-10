@@ -70,14 +70,15 @@ const router = createRouter({
         //   component: () => import('../views/ExerciseView.vue'),
         // },
 
-        // Current exercise which is being attempted.
-        {
-            path: '/exercise/:id',
-            name: 'Exercise',
-            component: () => import('../views/ExerciseView.vue'),
-            // meta: { requiresAuth: true },
-        },
-        {
+    // Current exercise which is being attempted.
+    {
+      path: '/exercise/:id',
+      name: 'Exercise',
+      component: () => import('../views/ExerciseView.vue'),
+      // meta: { requiresAuth: true },
+    },
+
+    {
             path: '/exerciseEdit/:id',
             name: 'ExerciseEdit',
             component: () => import('../views/ExerciseEditView.vue'),
@@ -101,6 +102,13 @@ const router = createRouter({
             component: () => import('../views/TeacherMaterialPage.vue'),
             // meta: { requiresAuth: true, requiresTeacher: true },
         },
+        {
+            // Topic page, contains materials + exercises for selected Topic.
+            path: '/materialPage',
+            name: 'test-materialPage',
+            component: () => import('../views/MaterialPage.vue'),
+            // meta: { requiresAuth: true },
+          },
         {
             path: '/materials/:materialId',
             name: 'MaterialDetail',
