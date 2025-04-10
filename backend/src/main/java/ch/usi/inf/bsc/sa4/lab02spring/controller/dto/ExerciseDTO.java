@@ -18,5 +18,8 @@ public class ExerciseDTO extends ItemDTO {
   public List<Question> getQuestions() {
     return questions;
   }
-  public boolean getDraft() {return draft;}
+
+  public boolean getDraft() {
+    return draft;
+  }
 }
