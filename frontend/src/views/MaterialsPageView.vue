@@ -31,7 +31,7 @@
                       <td class="actions">
                         <button 
                           class="view-button"
-                          @click="viewMaterial(material, topic.id)"
+                          @click="viewMaterial(material)"
                         >
                           <i class="pi pi-eye"></i>
                         </button>
@@ -50,7 +50,7 @@
 
 <script>
 import { useTopicsStore } from '@/stores/topics'
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 export default {
@@ -58,14 +58,25 @@ export default {
   setup() {
     const topicsStore = useTopicsStore()
     const router = useRouter()
+    const materialsByTopic = ref({})
 
     onMounted(async () => {
       await topicsStore.fetchTopics()
-      await topicsStore.fetchAllMaterials()
+      // Fetch materials for each topic
+      const materialsPromises = topicsStore.topics.map(async (topic) => {
+        const response = await fetch(`http://localhost:8080/topics/${topic.id}/materials`, {credentials: 'include'})
+        if (response.ok) {
+          const materials = await response.json()
+          materialsByTopic.value[topic.id] = materials
+          console.log("Topics:", topicsStore.topics)
+          console.log("Materials by topic:", topicsStore.materials)
+        }
+      })
+      await Promise.all(materialsPromises)
     })
 
     const getMaterialsByTopic = (topicId) => {
-      return topicsStore.getMaterialsByTopicId(topicId)
+      return materialsByTopic.value[topicId] || []
     }
 
     const getResourceIcon = (icon) => {
@@ -78,11 +89,10 @@ export default {
       return `pi ${icons[icon] || icons.default}`
     }
 
-    const viewMaterial = (material, topicId) => {
+    const viewMaterial = (material) => {
       router.push({
         name: 'MaterialDetail',
         params: {
-          topicId: topicId,
           materialId: material.id
         }
       })

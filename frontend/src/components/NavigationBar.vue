@@ -21,7 +21,7 @@ export default {
     </div>
     <div class="nav-container">
       <!-- Link to LIST of ALL Topics -->
-      <RouterLink to="/topics" class="nav-link">Home</RouterLink>
+      <RouterLink to="/topics" class="nav-link">Topics</RouterLink>
       <!-- Link to LIST of ALL materials -->
       <RouterLink to="/materials" class="nav-link">Materials</RouterLink>
       <!-- link to LIST of ALL exercises -->

@@ -141,7 +141,7 @@ export default {
     const handleGetStarted = async () => {
       const user = await usersStore.checkLogin?.()
       if (user) {
-        router.push('/home')
+        router.push('/topics')
       } else {
         router.push('/login')
       }
