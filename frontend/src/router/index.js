@@ -72,7 +72,7 @@ const router = createRouter({
 
     // Current exercise which is being attempted.
     {
-      path: '/exercise/:id',
+      path: '/exercises/:id',
       name: 'Exercise',
       component: () => import('../views/ExerciseView.vue'),
       // meta: { requiresAuth: true },
@@ -102,13 +102,7 @@ const router = createRouter({
             component: () => import('../views/TeacherMaterialPage.vue'),
             // meta: { requiresAuth: true, requiresTeacher: true },
         },
-        {
-            // Topic page, contains materials + exercises for selected Topic.
-            path: '/materialPage',
-            name: 'test-materialPage',
-            component: () => import('../views/MaterialsPageView.vue'),
-            // meta: { requiresAuth: true },
-          },
+
         {
             path: '/materials/:materialId',
             name: 'MaterialDetail',
