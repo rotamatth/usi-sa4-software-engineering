@@ -32,33 +32,34 @@
       <div class="content-left">
         <div class="section-card">
           <div class="card-header">
-            <h3>My Courses</h3>
-            <RouterLink to="/courses" class="view-all">Manage All</RouterLink>
+            <h3>My Topics</h3>
+            <RouterLink to="/topics" class="view-all">Manage All</RouterLink>
           </div>
           <div class="courses-list">
             <div v-for="(course, index) in courses" :key="index" class="course-item">
               <div class="course-info">
                 <h4>{{ course.name }}</h4>
-                <div class="course-meta">
+                <!-- <div class="course-meta">
                   <span><i class="pi pi-users"></i> {{ course.students }} Students</span>
                   <span><i class="pi pi-calendar"></i> {{ course.lastUpdated }}</span>
-                </div>
+                </div> -->
               </div>
               <div class="course-actions">
-                <RouterLink :to="`/courses/${course.id}`" class="action-btn view-btn">
+                <RouterLink :to="`/topics/${course.id}`" class="action-btn view-btn">
                   <i class="pi pi-eye"></i> View
                 </RouterLink>
-                <RouterLink :to="`/courses/${course.id}/edit`" class="action-btn edit-btn">
+                <!-- TODO: Add the right  -->
+                <RouterLink :to="`/topics/${course.id}/edit`" class="action-btn edit-btn">
                   <i class="pi pi-pencil"></i> Edit
                 </RouterLink>
               </div>
             </div>
           </div>
-          <div class="add-new-container">
+          <!-- <div class="add-new-container">
             <RouterLink to="/courses/new" class="add-new-btn">
               <i class="pi pi-plus"></i> Create New Course
             </RouterLink>
-          </div>
+          </div> -->
         </div>
 
         <!-- Student Performance Overview -->
@@ -204,8 +205,10 @@
 import { RouterLink } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
 import { useUsersStore } from '@/stores/users'
+import { useTopicsStore } from '@/stores/topics'
 
 const usersStore = useUsersStore()
+const topicsStore = useTopicsStore()
 
 export default {
   name: "TeacherDashboardView",
@@ -216,8 +219,11 @@ export default {
     // User information
      const user = ref(null)
      onMounted(async () => {
+      //fetch user
       await usersStore.fetchUsers()
       user.value = usersStore.users[0]
+      //fetch topics
+      await topicsStore.fetchTopics()
     })
     const userName = computed(() => user.value?.name || 'Loading...')
     const userEmail = computed(() => user.value?.email || 'Loading...')
@@ -228,27 +234,9 @@ export default {
     const totalStudents = ref(87);
     const pendingReviews = ref(12);
     
-    // Course data
-    const courses = ref([
-      { 
-        id: 1, 
-        name: 'Programming Fundamentals', 
-        students: 42,
-        lastUpdated: '2 days ago'
-      },
-      { 
-        id: 2, 
-        name: 'Java Programming', 
-        students: 28,
-        lastUpdated: 'Yesterday'
-      },
-      { 
-        id: 3, 
-        name: 'React Frontend Development', 
-        students: 17,
-        lastUpdated: 'Today'
-      }
-    ]);
+    // Topic data
+    const courses = computed(() => {return topicsStore.topics.slice(0, 4);
+})
     
     // Performance data
     const performanceData = ref([
