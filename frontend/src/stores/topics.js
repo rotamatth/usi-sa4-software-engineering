@@ -6,7 +6,7 @@ export const useTopicsStore = defineStore('topics', {
         currentTopic: null,
         loading: false,
         error: null,
-        materials: {}
+        materials: {} // Cache for materials by topic
     }),
     
     getters: {
@@ -19,11 +19,12 @@ export const useTopicsStore = defineStore('topics', {
     },
 
     actions: {
+        // Fetch all topics
         async fetchTopics() {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch('http://localhost:8080/topics', {
+                const res = await fetch('http://localhost:8080/topics', {credentials: 'include'}, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -33,54 +34,41 @@ export const useTopicsStore = defineStore('topics', {
                     credentials: 'include',
                     mode: 'cors'
                 })
-
+                
                 if (!res.ok) {
-                    if (res.status === 401 || res.status === 403) {
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
-                        return
-                    }
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
-
+                
                 const data = await res.json()
-                this.topics = data
-                return data
+                this.topics = data.map(topic => ({
+                    ...topic,
+                    // completion: this.calculateCompletion(topic.items),
+                    locked: false,
+                    imageUrl: this.getTopicImage(topic.name)
+                }))
             } catch (error) {
                 console.error('Error fetching topics:', error)
                 this.error = error.message
-                throw error
             } finally {
                 this.loading = false
             }
         },
 
+        // Fetch a single topic by ID
         async fetchTopicById(id) {
             this.loading = true
             this.error = null
             try {
                 const res = await fetch(`http://localhost:8080/topics/${id}`, {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
-                    },
-                    credentials: 'include',
-                    mode: 'cors'
+                    credentials: 'include'
                 })
-                
                 if (!res.ok) {
-                    if (res.status === 401 || res.status === 403) {
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-                        return;
-                    }
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
-                
                 const data = await res.json()
                 this.currentTopic = {
                     ...data,
-                    completion: this.calculateCompletion(data.items),
+                    // completion: this.calculateCompletion(data.items),
                     locked: false,
                     imageUrl: this.getTopicImage(data.name)
                 }
@@ -88,20 +76,59 @@ export const useTopicsStore = defineStore('topics', {
             } catch (error) {
                 console.error('Error fetching topic details:', error)
                 this.error = error.message
-                if (error.message === 'Failed to fetch') {
-                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-                }
                 throw error
             } finally {
                 this.loading = false
             }
         },
 
-        async fetchMaterialsByTopicId(topicId) {
+        // Create a new topic
+        async createTopic(topicData) {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/materials`, {
+                const res = await fetch('http://localhost:8080/topics', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors',
+                    body: JSON.stringify({
+                        name: topicData.name
+                    })
+                })
+                
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`)
+                }
+                
+                const data = await res.json()
+                const newTopic = {
+                    ...data,
+                    // completion: 0,
+                    locked: this.topics.length > 0,
+                    imageUrl: this.getTopicImage(data.name)
+                }
+                this.topics.push(newTopic)
+                return newTopic
+            } catch (error) {
+                console.error('Error creating topic:', error)
+                this.error = error.message
+                throw error
+            } finally {
+                this.loading = false
+            }
+        },
+
+        // Get exercise from a topic
+        async getTopicExercise(topicId, itemIndex) {
+            this.loading = true
+            this.error = null
+            try {
+                const res = await fetch(`http://localhost:8080/topics/${topicId}/${itemIndex}`, {credentials: 'include'}, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -113,18 +140,12 @@ export const useTopicsStore = defineStore('topics', {
                 })
                 
                 if (!res.ok) {
-                    if (res.status === 401 || res.status === 403) {
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
-                        return
-                    }
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
                 
-                const data = await res.json()
-                this.materials[topicId] = data
-                return data
+                return await res.json()
             } catch (error) {
-                console.error('Error fetching materials:', error)
+                console.error('Error fetching exercise:', error)
                 this.error = error.message
                 throw error
             } finally {
@@ -132,25 +153,30 @@ export const useTopicsStore = defineStore('topics', {
             }
         },
 
-        async fetchAllMaterials() {
+        // Create an empty exercise
+        async createEmptyExercise(topicId) {
             this.loading = true
             this.error = null
             try {
-                if (this.topics.length === 0) {
-                    await this.fetchTopics()
+                const res = await fetch(`http://localhost:8080/topics/${topicId}/createEmptyExercise`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                })
+                
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`)
                 }
                 
-                const promises = this.topics.map(topic => 
-                    this.fetchMaterialsByTopicId(topic.id)
-                )
-                
-                await Promise.all(promises)
+                return await res.json()
             } catch (error) {
-                console.error('Error fetching all materials:', error)
+                console.error('Error creating exercise:', error)
                 this.error = error.message
-                if (error.message === 'Failed to fetch') {
-                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-                }
                 throw error
             } finally {
                 this.loading = false
@@ -158,11 +184,16 @@ export const useTopicsStore = defineStore('topics', {
         },
 
         // Calculate completion percentage based on items
-        calculateCompletion(items = []) {
-            if (!items.length) return 0
-            const completedItems = items.filter(item => item.completed).length
-            return Math.round((completedItems / items.length) * 100)
-        },
+        // calculateCompletion(items = []) {
+        //     if (!items || !items.length) return 0;
+  
+        //     // Only count the completion of exercise
+        //     const exercises = items.filter(item => item.type === 'exercise');
+        //     if (!exercises.length) return 0;
+            
+        //     const completedExercises = exercises.filter(e => e.completed).length;
+        //     return Math.round((completedExercises / exercises.length) * 100);
+        // },
 
         // Get topic image based on topic name
         getTopicImage(topicName) {
@@ -176,6 +207,67 @@ export const useTopicsStore = defineStore('topics', {
                 'Project Practice': 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80'
             }
             return imageMap[topicName] || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80'
+        },
+
+        // Fetch materials for a specific topic
+        async fetchMaterialsByTopicId(topicId) {
+            this.loading = true
+            this.error = null
+            try {
+                const res = await fetch(`http://localhost:8080/topics/${topicId}/materials`, {credentials: 'include'}, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                })
+                
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`)
+                }
+                
+                const data = await res.json()
+                // Update cache
+                this.materials = {
+                    ...this.materials,
+                    [topicId]: data
+                }
+                return data
+            } catch (error) {
+                console.error('Error fetching materials:', error)
+                this.error = error.message
+                throw error
+            } finally {
+                this.loading = false
+            }
+        },
+
+        // Fetch materials for all topics
+        async fetchAllMaterials() {
+            this.loading = true
+            this.error = null
+            try {
+                // Ensure topics are loaded
+                if (this.topics.length === 0) {
+                    await this.fetchTopics()
+                }
+                
+                // Fetch materials for all topics in parallel
+                const promises = this.topics.map(topic => 
+                    this.fetchMaterialsByTopicId(topic.id)
+                )
+                
+                await Promise.all(promises)
+            } catch (error) {
+                console.error('Error fetching all materials:', error)
+                this.error = error.message
+                throw error
+            } finally {
+                this.loading = false
+            }
         }
     }
 })
