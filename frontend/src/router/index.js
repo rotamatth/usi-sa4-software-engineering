@@ -53,14 +53,12 @@ const router = createRouter({
             // meta: { requiresAuth: true },
         },
         {
-            // TODO change later when Yujia is done with the page. List of ALL materials.
             path: '/materials',
             name: 'materials',
             component: () => import('../views/MaterialsPageView.vue'),
             // meta: { requiresAuth: true },
         },
         {
-            //TODO change later when Yujia is done with the page. List of ALL Exercises.
             path: '/exercises',
             name: 'exercises',
             component: () => import('../views/ExercisesPageView.vue'),
@@ -74,7 +72,7 @@ const router = createRouter({
 
     // Current exercise which is being attempted.
     {
-      path: '/exercise/:id',
+      path: '/exercises/:id',
       name: 'Exercise',
       component: () => import('../views/ExerciseView.vue'),
       // meta: { requiresAuth: true },
@@ -85,34 +83,32 @@ const router = createRouter({
             name: 'ExerciseEdit',
             component: () => import('../views/ExerciseEditView.vue'),
             // meta: { requiresAuth: true },
-    },
+        },
+        {
+            path: '/exercise-feedback/:attemptId',
+            name: 'ExerciseFeedback',
+            component: () => import('../views/ExerciseFeedbackView.vue'),
+            // meta: { requiresAuth: true },
+        },
+        {
+            path: '/topics/:topicId',
+            name: 'test-materialPage',
+            component: () => import('../views/SubtopicPage.vue'),
+            // meta: { requiresAuth: true },
+        },
+        {
+            path: '/teacherMaterials',
+            name: 'teacherMaterials',
+            component: () => import('../views/TeacherMaterialPage.vue'),
+            // meta: { requiresAuth: true, requiresTeacher: true },
+        },
 
-    {
-      path: '/exercise-feedback/:attemptId',
-      name: 'ExerciseFeedback',
-      component: () => import('../views/ExerciseFeedbackView.vue'),
-      // meta: { requiresAuth: true },
-    },
-    {
-      // Topic page, contains materials + exercises for selected Topic.
-      path: '/materialPage',
-      name: 'test-materialPage',
-      component: () => import('../views/MaterialPage.vue'),
-      // meta: { requiresAuth: true },
-    },
-    {
-      path: '/teacherMaterials',
-      name: 'teacherMaterials',
-      component: () => import('../views/TeacherMaterialPage.vue'),
-      // meta: { requiresAuth: true, requiresTeacher: true },
-    },
-    {
-      path: '/materials/:materialId',
-      name: 'MaterialDetail',
-      component: () => import('../views/MaterialDetailView.vue'),
-      props: true
-    }
-  ],
+        {
+            path: '/materials/:materialId',
+            name: 'MaterialDetail',
+            component: () => import('../views/MaterialDetailView.vue'),
+        }
+    ],
 })
 
 

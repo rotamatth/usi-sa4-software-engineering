@@ -111,7 +111,7 @@ export default defineComponent({
         
         // Get exercises for each topic
         const exercisesPromises = topicsStore.topics.map(async (topic) => {
-          const response = await fetch(`http://localhost:8080/topics/${topic.id}/exercises`);
+          const response = await fetch(`http://localhost:8080/topics/${topic.id}/exercises`, {credentials: 'include'});
           if (response.ok) {
             const exercises = await response.json();
             return exercises.map(exercise => ({
