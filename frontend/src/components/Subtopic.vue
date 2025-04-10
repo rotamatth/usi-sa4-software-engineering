@@ -1,25 +1,51 @@
 <template>
   <div class="subtopic-wrapper">
-    <div class="subtopic-card" @click="$emit('click')">
+    <div class="subtopic-card">
+      <!-- Draft status badge -->
+      <div v-if="type === 'exercise' && draft" class="draft-badge">
+        <i class="pi pi-pencil"></i> Draft
+      </div>
+      
       <h3 class="subtopic-title">{{ title }}</h3>
       
+      <!-- Description section -->
+      <div class="subtopic-description">
+        {{ description }}
+      </div>
+      
+      <!-- Type and content preview -->
       <div class="content-section">
         <div class="subtopic-type">
-          <i class="pi pi-tag"></i>
-          <span>{{ type }}</span>
+          <i :class="typeIcon"></i>
+          <span>{{ typeLabel }}</span>
         </div>
         
-        <div class="subtopic-category">
-          <i class="pi pi-folder"></i>
-          <span>{{ category }}</span>
+        <!-- Material content preview -->
+        <div v-if="type === 'material'" class="content-preview">
+          {{ truncatedContent }}
         </div>
       </div>
       
-      <div class="subtopic-progress">
+      <!-- Progress bar -->
+      <div class="subtopic-progress" v-if="type === 'exercise'">
         <div class="progress-bar">
           <div class="progress-fill" :style="{ width: `${progress}%` }"></div>
         </div>
-        <span class="progress-text">{{ progress }}% completed</span>
+        <span class="progress-text">
+          {{ progressStatus }}
+        </span>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="action-button-container">
+        <button 
+          class="action-button"
+          :class="{ 'disabled-button': draft }"
+          @click="handleClick"
+          :disabled="draft"
+        >
+          {{ buttonText }}
+        </button>
       </div>
     </div>
   </div>
@@ -29,35 +55,153 @@
 export default {
   name: 'Subtopic',
   props: {
+    id: {
+      type: String,
+      required: true
+    },
     title: {
       type: String,
       required: true
     },
     type: {
       type: String,
+      validator: value => ['material', 'exercise'].includes(value),
       required: true
     },
-    category: {
+    description: {
       type: String,
-      required: true
+      default: ''
     },
     progress: {
       type: Number,
-      default: 0
+      default: 0,
+      validator: value => value >= 0 && value <= 100
+    },
+    draft: {
+      type: Boolean,
+      default: false
+    },
+    content: {
+      type: String,
+      default: ''
+    }
+  },
+  computed: {
+    // Display type label
+    typeLabel() {
+      return this.type === 'material' ? 'Learning Material' : 'Practice Exercise'
+    },
+    // Type-specific icon
+    typeIcon() {
+      return this.type === 'material' ? 'pi pi-file-pdf' : 'pi pi-question-circle'
+    },
+    // Progress status text
+    progressStatus() {
+      if (this.type !== 'exercise') return ''
+      return this.progress === 100 ? 'Completed' : `${this.progress}% Progress`
+    },
+    // Dynamic button text
+    buttonText() {
+      if (this.draft) return 'Draft (Unavailable)'
+      return this.type === 'material' 
+        ? 'View Content' 
+        : this.progress === 100 
+          ? 'Review Feedback' 
+          : 'Start Practice'
+    },
+    // Truncated content preview
+    truncatedContent() {
+      if (this.type !== 'material') return ''
+      return this.content.length > 100 
+        ? this.content.substring(0, 97) + '...' 
+        : this.content
+    }
+  },
+  methods: {
+    handleClick() {
+      if (!this.draft) {
+        this.$emit('click', { 
+          id: this.id, 
+          type: this.type,
+          draft: this.draft
+        })
+      }
     }
   }
 }
 </script>
 
 <style scoped>
-.subtopic-wrapper {
-  box-sizing: border-box;
-  padding: 10px; /* Add padding to increase space around cards */
-  margin-bottom: 30px; /* Increase bottom margin to ensure enough space between cards */
+/* Draft badge styling */
+.draft-badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: #ffd700;
+  color: #856404;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.subtopic-description {
+  color: #6c757d;
+  font-size: 14px;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.content-preview {
+  background: #f8f9fa;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #495057;
+  line-height: 1.4;
+}
+
+.disabled-button {
+  background-color: #e9ecef !important;
+  color: #6c757d !important;
+  cursor: not-allowed !important;
 }
 
 .subtopic-card {
-  padding: 28px; /* Increase internal padding */
+  position: relative;
+  overflow: visible;
+}
+
+.action-button {
+  padding: 8px 16px;
+  background-color: #0066cc;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.action-button:hover:not(.disabled-button) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
+}
+
+/* Existing styles remain unchanged */
+.subtopic-wrapper {
+  box-sizing: border-box;
+  padding: 10px;
+  margin-bottom: 30px;
+}
+
+.subtopic-card {
+  padding: 28px;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   transition: transform 0.2s, box-shadow 0.2s;
@@ -65,25 +209,13 @@ export default {
   height: 100%;
   display: flex;
   flex-direction: column;
-  cursor: pointer;
   position: relative;
-  overflow: visible; /* Changed to visible to allow content overflow */
+  overflow: visible;
 }
 
 .subtopic-card:hover {
   transform: translateY(-8px);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
-}
-
-.subtopic-card:before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 6px;
-  height: 100%;
-  background-color: #0066cc; /* Add left decoration bar */
-  opacity: 0.8;
 }
 
 .subtopic-title {
@@ -92,58 +224,47 @@ export default {
   font-weight: 600;
   color: #2c3e50;
   line-height: 1.3;
-  word-break: break-word; /* Add automatic word wrapping */
+  word-break: break-word;
 }
 
 .content-section {
   margin-bottom: 24px;
-  flex: 1; /* Let content area occupy remaining space */
+  flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start; /* Align content to the top */
-}
-
-.subtopic-type,
-.subtopic-category {
-  margin-bottom: 16px; /* Increase spacing between type and category */
-  color: #6c757d;
-  display: flex;
-  align-items: center;
-  gap: 12px; /* Increase spacing between icon and text */
-  font-size: 15px; /* Increase font size */
-  padding: 6px 0; /* Add top and bottom padding */
-}
-
-.subtopic-type i,
-.subtopic-category i {
-  color: #0066cc; /* Icon color */
-  font-size: 16px; /* Icon size */
+  justify-content: flex-start;
 }
 
 .subtopic-progress {
   margin-top: auto;
-  padding-top: 24px; /* Increase spacing above progress bar */
-  border-top: 1px solid #f0f0f0; /* Add top separator line */
+  padding-top: 24px;
+  border-top: 1px solid #f0f0f0;
 }
 
 .progress-bar {
-  height: 8px; /* Increase progress bar height */
+  height: 8px;
   background-color: #e9ecef;
   border-radius: 4px;
   overflow: hidden;
-  margin-bottom: 12px; /* Increase spacing between progress bar and text */
+  margin-bottom: 12px;
 }
 
 .progress-fill {
   height: 100%;
   background-color: #0066cc;
   border-radius: 4px;
-  transition: width 0.5s ease; /* Increase transition time */
+  transition: width 0.5s ease;
 }
 
 .progress-text {
-  font-size: 14px; /* Increase font size */
+  font-size: 14px;
   color: #6c757d;
-  font-weight: 500; /* Increase font weight */
+  font-weight: 500;
+}
+
+.action-button-container {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
 }
 </style>
