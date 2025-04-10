@@ -1,6 +1,12 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
