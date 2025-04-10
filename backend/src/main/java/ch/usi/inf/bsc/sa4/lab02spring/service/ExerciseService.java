@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -281,16 +280,15 @@ public class ExerciseService {
     }
   }
 
-    /**
-     * Changes the title of the exercise with the given id and persists the change in the DB. If the
-     * exercise does not exist or exercise is not a draft, nothing happens.
-     *
-     * @param id the id of the exercise to change the name for.
-     * @param title the new title for the exercise.
-     * @return an optional containing the modified exercise if it exists, an
-     *     empty optional otherwise.
-     * @spec.modifies the exercise with the given id in the system
-     */
+  /**
+   * Changes the title of the exercise with the given id and persists the change in the DB. If the
+   * exercise does not exist or exercise is not a draft, nothing happens.
+   *
+   * @param id the id of the exercise to change the name for.
+   * @param title the new title for the exercise.
+   * @return an optional containing the modified exercise if it exists, an empty optional otherwise.
+   * @spec.modifies the exercise with the given id in the system
+   */
   public Optional<Exercise> changeTitle(String id, String title) {
     Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
 
@@ -303,16 +301,15 @@ public class ExerciseService {
     }
   }
 
-    /**
-     * Changes the description of the exercise with the given id and persists the change in the DB. If
-     * the exercise does not exist or exercise is not a draft, nothing happens.
-     *
-     * @param id the id of the exercise to change the description for.
-     * @param description the new description for the exercise.
-     * @return an optional containing the modified exercise if it exists, an
-     *     empty optional otherwise.
-     * @spec.modifies the exercise with the given id in the system
-     */
+  /**
+   * Changes the description of the exercise with the given id and persists the change in the DB. If
+   * the exercise does not exist or exercise is not a draft, nothing happens.
+   *
+   * @param id the id of the exercise to change the description for.
+   * @param description the new description for the exercise.
+   * @return an optional containing the modified exercise if it exists, an empty optional otherwise.
+   * @spec.modifies the exercise with the given id in the system
+   */
   public Optional<Exercise> changeDescription(String id, String description) {
     Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
 

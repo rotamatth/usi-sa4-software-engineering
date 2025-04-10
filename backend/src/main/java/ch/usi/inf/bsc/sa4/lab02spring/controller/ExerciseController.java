@@ -194,11 +194,11 @@ public class ExerciseController {
    * @param title the new title for the exercise
    * @return the exercise with the title changed, if it exists
    */
-    @PostMapping("/{id}/changeTitle")
-    public ResponseEntity<ExerciseDTO> changeName(
-        @PathVariable String id, @RequestParam String title) {
-        return ResponseEntity.of(exerciseService.changeTitle(id, title).map(ExerciseDTO::new));
-    }
+  @PostMapping("/{id}/changeTitle")
+  public ResponseEntity<ExerciseDTO> changeName(
+      @PathVariable String id, @RequestParam String title) {
+    return ResponseEntity.of(exerciseService.changeTitle(id, title).map(ExerciseDTO::new));
+  }
 
   /**
    * Change the description of the exercise.
@@ -207,9 +207,10 @@ public class ExerciseController {
    * @param description the new description for the exercise
    * @return the exercise with the description changed, if it exists
    */
-    @PostMapping("/{id}/changeDescription")
-    public ResponseEntity<ExerciseDTO> changeDescription(
-        @PathVariable String id, @RequestParam String description) {
-        return ResponseEntity.of(exerciseService.changeDescription(id, description).map(ExerciseDTO::new));
-    }
+  @PostMapping("/{id}/changeDescription")
+  public ResponseEntity<ExerciseDTO> changeDescription(
+      @PathVariable String id, @RequestParam String description) {
+    return ResponseEntity.of(
+        exerciseService.changeDescription(id, description).map(ExerciseDTO::new));
+  }
 }

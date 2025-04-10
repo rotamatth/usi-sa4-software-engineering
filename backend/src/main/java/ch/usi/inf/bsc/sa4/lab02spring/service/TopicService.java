@@ -158,8 +158,8 @@ public class TopicService {
   }
 
   /**
-   * If a topic and material/exercise of provided ids exist and the material/exercise is in the topic, deletes the given material/exercise and its DBRef from
-   * the topic.
+   * If a topic and material/exercise of provided ids exist and the material/exercise is in the
+   * topic, deletes the given material/exercise and its DBRef from the topic.
    *
    * @param topicId the topic id in which the material/exercise exists
    * @param itemId the id of the material/exercise to be deleted
@@ -176,13 +176,19 @@ public class TopicService {
 
     if (optMaterial.isPresent()) {
       Material material = optMaterial.get();
-      boolean removed = topic.getItems().removeIf(item -> item instanceof Material && item.getId().equals(material.getId()));
+      boolean removed =
+          topic
+              .getItems()
+              .removeIf(item -> item instanceof Material && item.getId().equals(material.getId()));
       if (!removed) return ResponseEntity.notFound().build();
       topicRepository.save(topic);
       this.materialService.deleteMaterial(material.getId());
     } else {
       Exercise exercise = optExercise.get();
-      boolean removed = topic.getItems().removeIf(item -> item instanceof Exercise && item.getId().equals(exercise.getId()));
+      boolean removed =
+          topic
+              .getItems()
+              .removeIf(item -> item instanceof Exercise && item.getId().equals(exercise.getId()));
       if (!removed) return ResponseEntity.notFound().build();
       topicRepository.save(topic);
       this.exerciseService.deleteExercise(exercise.getId());
