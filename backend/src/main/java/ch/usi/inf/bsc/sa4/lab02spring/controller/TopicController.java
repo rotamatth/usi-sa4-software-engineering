@@ -148,23 +148,20 @@ public class TopicController {
         this.topicService.createMaterial(topicId, createMaterialDTO).map(MaterialDTO::new));
   }
 
-  // Trigger to fetch changes
   /**
-   * Deletes the specified material and it's Refs. Done here because of the refs, can be changed
-   * later to be in material controller if needed, would need a ref deleting function to be
-   * created/researched from mongo repository.
+   * Deletes a specified material or exercise.
    *
-   * @param topicId id of the topic where the material is refed
-   * @param materialId id of the material to be deleted
+   * @param topicId id of the topic where the material or exercise is located
+   * @param itemId id of the material or exercise to be deleted
    * @return 200 if deleted, else if not successful
    */
-  @DeleteMapping("/{topicId}/{materialId}")
+  @DeleteMapping("/{topicId}/{itemId}")
   @Operation(
-      summary = "Deletes the specified material and it's Refs.",
-      description = "Deletes the specified material and it's Refs.")
-  public ResponseEntity<String> deleteMaterial(
-      @PathVariable String topicId, @PathVariable String materialId) {
-    return this.topicService.deleteMaterial(topicId, materialId);
+      summary = "Deletes the specified material or exercise.",
+      description = "Deletes the specified material or exercise.")
+  public ResponseEntity<String> deleteItem(
+      @PathVariable String topicId, @PathVariable String itemId) {
+    return this.topicService.deleteItem(topicId, itemId);
   }
 
   /**

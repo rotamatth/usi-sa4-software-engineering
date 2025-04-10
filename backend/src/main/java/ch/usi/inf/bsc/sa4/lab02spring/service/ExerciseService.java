@@ -324,4 +324,13 @@ public class ExerciseService {
       return Optional.empty();
     }
   }
+
+  /**
+   * Deletes exercise from the database.
+   *
+   * @param id of the exercise to be deleted
+   */
+  public void deleteExercise(String id) {
+    this.exerciseRepository.deleteById(id);
+  }
 }

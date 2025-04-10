@@ -158,31 +158,35 @@ public class TopicService {
   }
 
   /**
-   * If a topic and material of provided ids exists, deletes the given material and its DBRefs from
-   * the topic. Handling of DBRefs can be discussed later on.
+   * If a topic and material/exercise of provided ids exist and the material/exercise is in the topic, deletes the given material/exercise and its DBRef from
+   * the topic.
    *
-   * @param topicId the topic id in which the material exists
-   * @param materialId the material id of the material to be deleted
+   * @param topicId the topic id in which the material/exercise exists
+   * @param itemId the id of the material/exercise to be deleted
    * @return 200 for OK if deleted, else if not successful
    */
-  public ResponseEntity<String> deleteMaterial(String topicId, String materialId) {
+  public ResponseEntity<String> deleteItem(String topicId, String itemId) {
     Optional<Topic> optTopic = this.getById(topicId);
     if (optTopic.isEmpty()) return ResponseEntity.notFound().build();
-
-    Optional<Material> optMaterial = this.materialService.getMaterial(materialId);
-    if (optMaterial.isEmpty()) return ResponseEntity.notFound().build();
-
     Topic topic = optTopic.get();
-    Material material = optMaterial.get();
 
-    boolean removed =
-        topic
-            .getItems()
-            .removeIf(item -> item instanceof Material && item.getId().equals(materialId));
-    if (removed) {
+    Optional<Material> optMaterial = this.materialService.getMaterial(itemId);
+    Optional<Exercise> optExercise = this.exerciseService.getExercise(itemId);
+    if (optMaterial.isEmpty() && optExercise.isEmpty()) return ResponseEntity.notFound().build();
+
+    if (optMaterial.isPresent()) {
+      Material material = optMaterial.get();
+      boolean removed = topic.getItems().removeIf(item -> item instanceof Material && item.getId().equals(material.getId()));
+      if (!removed) return ResponseEntity.notFound().build();
       topicRepository.save(topic);
+      this.materialService.deleteMaterial(material.getId());
+    } else {
+      Exercise exercise = optExercise.get();
+      boolean removed = topic.getItems().removeIf(item -> item instanceof Exercise && item.getId().equals(exercise.getId()));
+      if (!removed) return ResponseEntity.notFound().build();
+      topicRepository.save(topic);
+      this.exerciseService.deleteExercise(exercise.getId());
     }
-    materialService.deleteMaterial(materialId);
 
     return ResponseEntity.ok().build();
   }
