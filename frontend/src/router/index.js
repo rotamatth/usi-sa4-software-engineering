@@ -79,6 +79,14 @@ const router = createRouter({
       component: () => import('../views/ExerciseView.vue'),
       // meta: { requiresAuth: true },
     },
+
+    {
+            path: '/exerciseEdit/:id',
+            name: 'ExerciseEdit',
+            component: () => import('../views/ExerciseEditView.vue'),
+            // meta: { requiresAuth: true },
+    },
+
     {
       path: '/exercise-feedback/:attemptId',
       name: 'ExerciseFeedback',
