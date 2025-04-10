@@ -265,7 +265,7 @@ export default {
 
     // 添加本地加载状态
     const loadingTopics = ref(false)
-    const loadingMaterials = ref({})  // 用于跟踪每个主题的材料加载状态
+    const loadingMaterials = ref({})  // Track loading status for materials of each topic
 
     // Lifecycle hooks
     onMounted(async () => {
@@ -278,12 +278,12 @@ export default {
       try {
         console.log('Starting to load initial data...')
         
-        // 检查是否有缓存的主题数据
+        // Check if there's cached topics data
         const cachedTopics = localStorage.getItem('cachedTopics')
         const cachedMaterials = localStorage.getItem('cachedMaterials')
         const cacheTimestamp = localStorage.getItem('topicsCacheTimestamp')
         
-        // 如果缓存存在且未过期（1小时内），使用缓存数据
+        // If cache exists and is not expired (within 1 hour), use cached data
         if (cachedTopics && cachedMaterials && cacheTimestamp && 
             (Date.now() - parseInt(cacheTimestamp)) < 3600000) {
           console.log('Using cached data')
@@ -300,12 +300,12 @@ export default {
             return
           } catch (parseError) {
             console.error('Error parsing cached data:', parseError)
-            // 如果解析缓存失败，继续从服务器获取
+            // If parsing cache fails, continue to fetch from server
           }
         }
 
         console.log('Fetching fresh data from server')
-        // 如果没有缓存或缓存过期，从服务器获取数据
+        // If there's no cache or cache is expired, fetch data from server
         const topicsResponse = await fetch('http://localhost:8080/topics', {
           method: 'GET',
           headers: {
@@ -333,7 +333,7 @@ export default {
         console.log('Received topics from server:', topics)
         topicsStore.topics = topics
 
-        // 并行加载所有主题的材料
+        // Fetch materials for all topics in parallel
         console.log('Starting to fetch materials for topics...')
         const materialPromises = topics.map(topic => 
           fetch(`http://localhost:8080/topics/${topic.id}/materials`, {
@@ -368,7 +368,7 @@ export default {
           topicsStore.materials[topicId] = materials
         })
 
-        // 缓存数据
+        // Cache data
         localStorage.setItem('cachedTopics', JSON.stringify(topics))
         localStorage.setItem('cachedMaterials', JSON.stringify(topicsStore.materials))
         localStorage.setItem('topicsCacheTimestamp', Date.now().toString())
@@ -376,7 +376,7 @@ export default {
 
       } catch (error) {
         console.error('Failed to load initial data:', error)
-        // 清除可能损坏的缓存
+        // Clear possibly corrupted cache
         localStorage.removeItem('cachedTopics')
         localStorage.removeItem('cachedMaterials')
         localStorage.removeItem('topicsCacheTimestamp')
@@ -386,16 +386,16 @@ export default {
     }
 
     const getMaterialsByTopic = (topicId) => {
-      // 首先尝试从store获取
+      // First try to get from store
       const materials = topicsStore.getMaterialsByTopicId(topicId)
       
-      // 如果store中没有，尝试从缓存获取
+      // If not in store, try to get from cache
       if (!materials || materials.length === 0) {
         const cachedMaterials = localStorage.getItem('cachedMaterials')
         if (cachedMaterials) {
           const parsedMaterials = JSON.parse(cachedMaterials)
           if (parsedMaterials[topicId]) {
-            // 更新store中的材料
+            // Update materials in store
             topicsStore.materials[topicId] = parsedMaterials[topicId]
             return parsedMaterials[topicId]
           }
@@ -430,13 +430,44 @@ export default {
     }
 
     const confirmDelete = (material) => {
-      materialToDelete.value = material
-      showDeleteModal.value = true
+      console.log('Preparing to delete material:', material);
+      materialToDelete.value = material;
+      showDeleteModal.value = true;
     }
 
     const closeDeleteModal = () => {
-      showDeleteModal.value = false
-      materialToDelete.value = null
+      showDeleteModal.value = false;
+      materialToDelete.value = null;
+    }
+
+    // Remove deleted material from view
+    const removeDeletedMaterialFromView = (materialId, topicId) => {
+      console.log(`Removing material from view: topic=${topicId}, material=${materialId}`);
+      
+      // If there's cached materials, remove from cache
+      const cachedMaterials = localStorage.getItem('cachedMaterials');
+      if (cachedMaterials) {
+        try {
+          const materialsObj = JSON.parse(cachedMaterials);
+          if (materialsObj[topicId]) {
+            materialsObj[topicId] = materialsObj[topicId].filter(
+              m => m.id !== materialId && m._id !== materialId
+            );
+            localStorage.setItem('cachedMaterials', JSON.stringify(materialsObj));
+            console.log('Material removed from cache');
+          }
+        } catch (e) {
+          console.error('Error updating cache:', e);
+        }
+      }
+      
+      // Remove from store
+      if (topicsStore.materials[topicId]) {
+        topicsStore.materials[topicId] = topicsStore.materials[topicId].filter(
+          m => m.id !== materialId && m._id !== materialId
+        );
+        console.log('Material removed from store');
+      }
     }
 
     const openEditMaterial = (material) => {
@@ -474,9 +505,9 @@ export default {
           editingMaterial
         )
         showEditModal.value = false
-        // 重新加载所有数据以确保显示最新状态
+        // Reload all data to ensure latest state is displayed
         await loadInitialData()
-        // 更新缓存
+        // Update cache
         updateCache()
       } catch (error) {
         console.error('Error updating material:', error)
@@ -488,41 +519,257 @@ export default {
       if (!materialToDelete.value) return;
       
       try {
-        const topicWithMaterial = topicsStore.topics.find(topic => 
-          topic?.items && Array.isArray(topic.items) &&
-          topic.items.some(item => item?.id === materialToDelete.value?.id)
-        );
-
-        if (topicWithMaterial) {
-          await materialsStore.deleteMaterial(topicWithMaterial.id, materialToDelete.value.id);
-        } else {
-          console.error('Material not found in any topic');
-          throw new Error('Material not found in any topic');
+        // Get material ID and topic ID
+        let materialId = materialToDelete.value.id || materialToDelete.value._id;
+        
+        console.log('Preparing to delete material:', materialToDelete.value);
+        console.log('Material ID:', materialId);
+        
+        if (!materialId) {
+          console.error('Material ID is empty or undefined');
+          throw new Error('Invalid material ID');
         }
         
-        closeDeleteModal();
+        // Check ID format
+        console.log('Material ID format check:', {
+          id: materialId,
+          length: materialId?.length,
+          isValidObjectId: /^[0-9a-fA-F]{24}$/.test(materialId)
+        });
         
-        // 重新加载所有数据以确保显示最新状态
-        await loadInitialData()
-        // 更新缓存
-        updateCache()
-      } catch (error) {
-        console.error('Failed to delete material:', error);
-        if (error.response) {
-          switch (error.response.status) {
-            case 401:
-            case 403:
-              router.push('/login');
-              break;
-            case 404:
-              console.error('Material or topic not found');
-              break;
-            default:
-              console.error('Server error occurred while deleting material');
+        // Get topicId directly from the material
+        let topicId = materialToDelete.value.topicId;
+        
+        // If no topicId on the material object, try to find it
+        if (!topicId) {
+          console.log('No topicId on material object, searching in cache or topics');
+          
+          // First check in cache
+          const cachedMaterials = localStorage.getItem('cachedMaterials');
+          if (cachedMaterials) {
+            const materialsObj = JSON.parse(cachedMaterials);
+            console.log('Cached materials data:', materialsObj);
+            
+            for (const [tId, materials] of Object.entries(materialsObj)) {
+              if (materials.some(m => {
+                const match = m.id === materialId || m._id === materialId;
+                if (match) console.log(`Found match in cache: topic=${tId}, materialId=${m.id || m._id}`);
+                return match;
+              })) {
+                topicId = tId;
+                console.log(`Found material's topic in cache: ${topicId}`);
+                break;
+              }
+            }
+          }
+          
+          // If not found in cache, search in all topics
+          if (!topicId) {
+            console.log('Material not found in cache, searching in topic list...');
+            
+            for (const topic of topicsStore.topics) {
+              // Check topic's materials array
+              const materials = topicsStore.getMaterialsByTopicId(topic.id);
+              console.log(`Checking materials for topic ${topic.id}:`, materials);
+              
+              if (materials && materials.some(m => {
+                const match = m.id === materialId || m._id === materialId;
+                if (match) console.log(`Found material in topic ${topic.id} with ID=${m.id || m._id}`);
+                return match;
+              })) {
+                topicId = topic.id;
+                console.log(`Found material in topic ${topicId}`);
+                break;
+              }
+              
+              // Check topic's items array
+              if (topic.items && Array.isArray(topic.items)) {
+                console.log(`Checking items array for topic ${topic.id}:`, topic.items);
+                if (topic.items.some(item => {
+                  const match = item.id === materialId || item._id === materialId;
+                  if (match) console.log(`Found material in topic ${topic.id} items with ID=${item.id || item._id}`);
+                  return match;
+                })) {
+                  topicId = topic.id;
+                  console.log(`Found material in topic ${topicId} items array`);
+                  break;
+                }
+              }
+            }
           }
         } else {
-          console.error('Network error occurred while deleting material');
+          console.log(`Found topicId directly on material object: ${topicId}`);
         }
+
+        if (!topicId) {
+          console.error('Could not find the topic for this material, please ensure material is properly associated with a topic');
+          throw new Error('Material\'s topic does not exist');
+        }
+
+        // Check topic ID format
+        console.log('Topic ID format check:', {
+          id: topicId,
+          length: topicId?.length,
+          isValidObjectId: /^[0-9a-fA-F]{24}$/.test(topicId)
+        });
+        
+        // Try alternative IDs
+        const alternateTopicId = materialToDelete.value.topicId || topicId;
+        // MongoDB's ObjectId might be stored in _id field
+        const alternateMaterialId = materialToDelete.value._id || materialId;
+        
+        console.log('Trying alternative IDs - Topic:', alternateTopicId, 'Material:', alternateMaterialId);
+        
+        // Final check before making the request
+        if (!topicId.match(/^[0-9a-fA-F]{24}$/)) {
+          console.warn('Topic ID format might be incorrect, checking other formats:', materialToDelete.value);
+        }
+        
+        if (!materialId.match(/^[0-9a-fA-F]{24}$/)) {
+          console.warn('Material ID format might be incorrect, checking other formats:', materialToDelete.value);
+        }
+
+        // Use TopicController's delete endpoint
+        const deleteUrl = `http://localhost:8080/topics/${topicId}/${materialId}`;
+        console.log(`Complete delete URL: ${deleteUrl}`);
+        console.log(`Attempting to delete - Topic ID(${topicId.length} chars): ${topicId}, Material ID(${materialId.length} chars): ${materialId}`);
+        console.log('Complete material object:', materialToDelete.value);
+
+        // Try different delete methods - using complete URL
+        try {
+          // Use our most accurate IDs to construct the URL
+          const bestDeleteUrl = `http://localhost:8080/topics/${topicId}/${materialId}`;
+          console.log(`Sending delete request with most accurate IDs: ${bestDeleteUrl}`);
+          
+          const response = await fetch(bestDeleteUrl, {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'Origin': 'http://localhost:3000'
+            },
+            credentials: 'include',
+            mode: 'cors'
+          });
+
+          // Handle response
+          if (!response.ok) {
+            let errorText = '';
+            try {
+              errorText = await response.text();
+            } catch (e) {
+              errorText = 'Could not get error details';
+            }
+            
+            console.error(`Delete failed: Status code ${response.status}, Error: ${errorText}`);
+            
+            if (response.status === 401 || response.status === 403) {
+              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+              return;
+            }
+            
+            // If 404 error, could be a path issue, try alternative API formats or IDs
+            if (response.status === 404) {
+              console.log('Received 404 error, trying alternative API paths...');
+              
+              // Try using alternative ID combinations
+              console.log('Trying alternative ID combinations...');
+              const altUrls = [
+                `http://localhost:8080/topics/${topicId}/${alternateMaterialId}`,
+                `http://localhost:8080/topics/${alternateTopicId}/${materialId}`,
+                `http://localhost:8080/topics/${alternateTopicId}/${alternateMaterialId}`
+              ];
+              
+              for (let i = 0; i < altUrls.length; i++) {
+                console.log(`Trying alternative URL ${i+1}: ${altUrls[i]}`);
+                
+                const altResponse = await fetch(altUrls[i], {
+                  method: 'DELETE',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'Origin': 'http://localhost:3000'
+                  },
+                  credentials: 'include',
+                  mode: 'cors'
+                });
+                
+                if (altResponse.ok) {
+                  console.log(`Alternative URL ${i+1} successfully deleted material`);
+                  removeDeletedMaterialFromView(materialId, topicId);
+                  closeDeleteModal();
+                  await loadInitialData();
+                  updateCache();
+                  return;
+                }
+                
+                console.log(`Alternative URL ${i+1} failed: ${altResponse.status}`);
+              }
+              
+              // If alternative ID combinations still fail, try different API format
+              // Try alternative path 2: /topics/{topicId}/materials/{materialId}
+              const altResponse2 = await fetch(`http://localhost:8080/topics/${topicId}/materials/${materialId}`, {
+                method: 'DELETE',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json',
+                  'Origin': 'http://localhost:3000'
+                },
+                credentials: 'include',
+                mode: 'cors'
+              });
+              
+              if (altResponse2.ok) {
+                console.log('Alternative path 2 successfully deleted material');
+                removeDeletedMaterialFromView(materialId, topicId);
+                closeDeleteModal();
+                await loadInitialData();
+                updateCache();
+                return;
+              }
+              
+              console.log(`Alternative path 2 failed: ${altResponse2.status}`);
+              
+              // Finally, try directly checking material existence to help debug
+              console.log('Trying to check material existence to help debug...');
+              const checkMaterialUrl = `http://localhost:8080/materials/${materialId}`;
+              const checkResponse = await fetch(checkMaterialUrl, {
+                method: 'GET',
+                headers: {
+                  'Accept': 'application/json',
+                  'Origin': 'http://localhost:3000'
+                },
+                credentials: 'include',
+                mode: 'cors'
+              });
+              
+              console.log(`Material check result: ${checkResponse.status}`);
+              if (checkResponse.ok) {
+                const materialData = await checkResponse.json();
+                console.log('Material exists but cannot be deleted:', materialData);
+              }
+            }
+            
+            throw new Error(`Delete failed: ${response.status}`);
+          }
+
+          console.log('Delete successful');
+          // Remove deleted material from view
+          removeDeletedMaterialFromView(materialId, topicId);
+          closeDeleteModal();
+          // Reload all data to ensure latest state is displayed
+          await loadInitialData();
+          // Update cache
+          updateCache();
+        } catch (error) {
+          console.error('Failed to delete material:', error);
+          // Show user-friendly error message
+          alert(`Delete failed: ${error.message}`);
+        }
+      } catch (error) {
+        console.error('Failed to delete material:', error);
+        // Show user-friendly error message
+        alert(`Delete failed: ${error.message}`);
       }
     };
 
@@ -561,16 +808,16 @@ export default {
         await response.json()
         closeAddMaterialModal()
         
-        // 重新加载所有数据以确保显示最新状态
+        // Reload all data to ensure latest state is displayed
         await loadInitialData()
-        // 更新缓存
+        // Update cache
         updateCache()
       } catch (error) {
         console.error('Failed to add material:', error)
       }
     }
 
-    // 更新缓存的辅助函数
+    // Update cache helper function
     const updateCache = () => {
       localStorage.setItem('cachedTopics', JSON.stringify(topicsStore.topics))
       localStorage.setItem('cachedMaterials', JSON.stringify(topicsStore.materials))
@@ -578,7 +825,7 @@ export default {
       console.log('Cache updated')
     }
 
-    // 计算属性：按主题分类的材料
+    // Computed property: materials organized by topic
     const topicsWithMaterials = computed(() => {
       if (loadingTopics.value) {
         return [];
@@ -586,17 +833,17 @@ export default {
       return topicsStore.topics;
     });
 
-    // 添加刷新按钮的处理函数
+    // Add refresh button processing function
     const refreshData = async () => {
-      // 清除缓存
+      // Clear cache
       localStorage.removeItem('cachedTopics')
       localStorage.removeItem('cachedMaterials')
       localStorage.removeItem('topicsCacheTimestamp')
-      // 重新加载数据
+      // Reload data
       await loadInitialData()
     }
 
-    // 修改模板部分
+    // Modify template part
     return {
       materialsStore,
       topics: topicsStore.topics,
@@ -617,6 +864,7 @@ export default {
       submitEditMaterial,
       submitNewMaterial,
       deleteMaterial,
+      removeDeletedMaterialFromView,
       retryFetch: loadInitialData,
       topicsWithMaterials,
       loadingTopics,
@@ -925,7 +1173,7 @@ tr:hover td {
   padding: 30px !important;
 }
 
-/* 模态框样式 */
+/* Modal styles */
 .modal-overlay {
   position: fixed;
   top: 0;

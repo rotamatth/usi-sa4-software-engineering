@@ -177,10 +177,10 @@ export const useTeacherMaterialStore = defineStore('teacherMaterial', {
             }
         },
 
-        async deleteMaterial(id) {
+        async deleteMaterial(topicId, materialId) {
             this.loading = true
             try {
-                const res = await fetch(`http://localhost:8080/materials/${id}`, {
+                const res = await fetch(`http://localhost:8080/topics/${topicId}/${materialId}`, {
                     method: 'DELETE',
                     mode: 'cors',
                     credentials: 'include',
@@ -191,13 +191,21 @@ export const useTeacherMaterialStore = defineStore('teacherMaterial', {
                 })
                 
                 if (!res.ok) {
-                    throw new Error('Failed to delete material')
+                    console.error(`删除失败: 状态码 ${res.status}`)
+                    try {
+                        const errorText = await res.text()
+                        console.error('错误响应内容:', errorText)
+                    } catch (e) {
+                        console.error('无法读取错误响应内容')
+                    }
+                    throw new Error(`Failed to delete material: ${res.status}`)
                 }
                 
-                this.materials = this.materials.filter(m => m.id !== id)
+                this.materials = this.materials.filter(m => m.id !== materialId)
+                return true
             } catch (error) {
                 console.error('Error deleting material:', error)
-                this.error = 'Failed to delete material'
+                this.error = `Failed to delete material: ${error.message}`
                 throw error
             } finally {
                 this.loading = false
