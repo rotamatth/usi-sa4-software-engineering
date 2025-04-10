@@ -106,7 +106,7 @@ const router = createRouter({
             // Topic page, contains materials + exercises for selected Topic.
             path: '/materialPage',
             name: 'test-materialPage',
-            component: () => import('../views/MaterialPageView.vue'),
+            component: () => import('../views/MaterialsPageView.vue'),
             // meta: { requiresAuth: true },
           },
         {
