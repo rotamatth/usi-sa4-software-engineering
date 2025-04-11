@@ -36,6 +36,7 @@ class ExerciseControllerTest {
     // Arrange
     String exerciseId = "test-id";
     Exercise exercise = new Exercise("test-title", "test-description");
+    ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(exerciseService.getExercise(exerciseId)).thenReturn(Optional.of(exercise));
 
     // Act
@@ -43,7 +44,11 @@ class ExerciseControllerTest {
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
-    assertEquals(exercise, response.getBody());
+    assertNotNull(response.getBody());
+    assertEquals(exercise.getTitle(), response.getBody().getTitle());
+    assertEquals(exercise.getDescription(), response.getBody().getDescription());
+    assertEquals(exercise.getQuestions(), response.getBody().getQuestions());
+    assertEquals(exercise.isDraft(), response.getBody().getDraft());
   }
 
   @Test
@@ -91,6 +96,7 @@ class ExerciseControllerTest {
     String exerciseId = "test-id";
     CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true);
     Exercise exercise = new Exercise("test-title", "test-description");
+    ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(exerciseService.addTrueFalseQuestion(exerciseId, dto)).thenReturn(Optional.of(exercise));
 
     // Act
@@ -99,7 +105,11 @@ class ExerciseControllerTest {
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
-    assertEquals(exercise, response.getBody());
+    assertNotNull(response.getBody());
+    assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
+    assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
+    assertEquals(expectedDTO.getQuestions(), response.getBody().getQuestions());
+    assertEquals(expectedDTO.getDraft(), response.getBody().getDraft());
   }
 
   @Test
@@ -108,6 +118,7 @@ class ExerciseControllerTest {
     // Arrange
     String exerciseId = "test-id";
     Exercise exercise = new Exercise("test-title", "test-description");
+    ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(exerciseService.closeDraftMode(exerciseId)).thenReturn(Optional.of(exercise));
 
     // Act
@@ -115,6 +126,10 @@ class ExerciseControllerTest {
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
-    assertEquals(exercise, response.getBody());
+    assertNotNull(response.getBody());
+    assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
+    assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
+    assertEquals(expectedDTO.getQuestions(), response.getBody().getQuestions());
+    assertEquals(expectedDTO.getDraft(), response.getBody().getDraft());
   }
 }

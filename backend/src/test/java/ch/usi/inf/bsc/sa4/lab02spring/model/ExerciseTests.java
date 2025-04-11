@@ -46,8 +46,8 @@ class ExerciseTests {
     void testEmptyConstructor() {
       Exercise emptyExercise = new Exercise("test-title", "test-description");
       assertNotNull(emptyExercise);
-      assertEquals("New exercise", emptyExercise.getTitle());
-      assertEquals("", emptyExercise.getDescription());
+      assertEquals("test-title", emptyExercise.getTitle());
+      assertEquals("test-description", emptyExercise.getDescription());
       assertEquals("", emptyExercise.getIcon());
       assertEquals(0, emptyExercise.numOfQuestions());
       assertTrue(emptyExercise.isDraft());
