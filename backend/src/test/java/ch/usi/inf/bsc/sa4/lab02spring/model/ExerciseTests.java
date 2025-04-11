@@ -44,7 +44,7 @@ class ExerciseTests {
     @Test
     @DisplayName("Should create empty exercise with default values")
     void testEmptyConstructor() {
-      Exercise emptyExercise = new Exercise();
+      Exercise emptyExercise = new Exercise("test-title", "test-description");
       assertNotNull(emptyExercise);
       assertEquals("New exercise", emptyExercise.getTitle());
       assertEquals("", emptyExercise.getDescription());

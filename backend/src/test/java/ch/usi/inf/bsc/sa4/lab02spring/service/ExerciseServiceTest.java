@@ -34,7 +34,7 @@ class ExerciseServiceTest {
   void testgetExerciseExist() {
     // Arrange
     String exerciseId = "test-id";
-    Exercise exercise = new Exercise();
+    Exercise exercise = new Exercise("test-title", "test-description");
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
 
     // Act
@@ -65,7 +65,7 @@ class ExerciseServiceTest {
     // Arrange
     String exerciseId = "test-id";
     String userId = "user-id";
-    Exercise exercise = new Exercise();
+    Exercise exercise = new Exercise("test-title", "test-description");
     Attempt attempt = new Attempt(userId, exerciseId, new ArrayList<>());
     attempt.setSuccessful(true);
     attempt.setFeedback("Good job!");
@@ -87,7 +87,7 @@ class ExerciseServiceTest {
   void testaddTrueFalseQuestion() {
     // Arrange
     String exerciseId = "test-id";
-    Exercise exercise = new Exercise();
+    Exercise exercise = new Exercise("test-title", "test-description");
     CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true);
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
@@ -107,7 +107,7 @@ class ExerciseServiceTest {
   void testcloseDraftMode() {
     // Arrange
     String exerciseId = "test-id";
-    Exercise exercise = new Exercise();
+    Exercise exercise = new Exercise("test-title", "test-description");
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);

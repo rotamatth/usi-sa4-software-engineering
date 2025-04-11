@@ -35,11 +35,11 @@ class ExerciseControllerTest {
   void testgetExerciseExist() {
     // Arrange
     String exerciseId = "test-id";
-    Exercise exercise = new Exercise();
+    Exercise exercise = new Exercise("test-title", "test-description");
     when(exerciseService.getExercise(exerciseId)).thenReturn(Optional.of(exercise));
 
     // Act
-    ResponseEntity<Exercise> response = exerciseController.getExercise(exerciseId);
+    ResponseEntity<ExerciseDTO> response = exerciseController.getExercise(exerciseId);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
@@ -54,7 +54,7 @@ class ExerciseControllerTest {
     when(exerciseService.getExercise(exerciseId)).thenReturn(Optional.empty());
 
     // Act
-    ResponseEntity<Exercise> response = exerciseController.getExercise(exerciseId);
+    ResponseEntity<ExerciseDTO> response = exerciseController.getExercise(exerciseId);
 
     // Assert
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
@@ -68,7 +68,7 @@ class ExerciseControllerTest {
     String exerciseId = "test-id";
     String userId = "user-id";
     Map<String, Object> expectedResult = new HashMap<>();
-    Exercise exercise = new Exercise();
+    Exercise exercise = new Exercise("test-title", "test-description");
     expectedResult.put("exercise", Optional.of(exercise));
     expectedResult.put("feedback", "Good job!");
 
@@ -90,11 +90,12 @@ class ExerciseControllerTest {
     // Arrange
     String exerciseId = "test-id";
     CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true);
-    Exercise exercise = new Exercise();
+    Exercise exercise = new Exercise("test-title", "test-description");
     when(exerciseService.addTrueFalseQuestion(exerciseId, dto)).thenReturn(Optional.of(exercise));
 
     // Act
-    ResponseEntity<Exercise> response = exerciseController.createTrueFalseQuestion(exerciseId, dto);
+    ResponseEntity<ExerciseDTO> response =
+        exerciseController.createTrueFalseQuestion(exerciseId, dto);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
@@ -106,11 +107,11 @@ class ExerciseControllerTest {
   void testcloseDraftMode() {
     // Arrange
     String exerciseId = "test-id";
-    Exercise exercise = new Exercise();
+    Exercise exercise = new Exercise("test-title", "test-description");
     when(exerciseService.closeDraftMode(exerciseId)).thenReturn(Optional.of(exercise));
 
     // Act
-    ResponseEntity<Exercise> response = exerciseController.closeDraftMode(exerciseId);
+    ResponseEntity<ExerciseDTO> response = exerciseController.closeDraftMode(exerciseId);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
