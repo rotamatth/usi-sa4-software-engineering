@@ -6,61 +6,61 @@ import ExerciseEditView from '../views/ExerciseEditView.vue'
 
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      name: 'landing',
-      component: LandingPage,
-    },
-    {
-      path: '/teacher-dashboard',
-      name: 'teacher-dashboard',
-      component: () => import('../views/TeacherDashboardView.vue'),
-      // meta: { requiresAuth: true, requiresTeacher: true }
-    },
-    {
-      path: '/topics',
-      name: 'topics',
-      component: () => import('../views/TopicPage.vue'),
-      // meta: { requiresAuth: true }
-    },
-    {
-      path: '/TeacherTopics',
-      name: 'TeacherTopics',
-      component: () => import('../views/TopicPageEnhanced.vue'),
-      // meta: { requiresAuth: true, requiresTeacher: true },
-    },
-    {
-      path: '/login',
-      name: 'login',
-      component: () => import('../views/LoginView.vue'),
-    },
-    {
-      path: '/profile',
-      name: 'profile',
-      component: () => import('../views/UserProfileView.vue'),
-      // meta: { requiresAuth: true },
-    },
-    {
-      path: '/materials',
-      name: 'materials',
-      component: () => import('../views/MaterialsPageView.vue'),
-      // meta: { requiresAuth: true },
-    },
-    {
-      path: '/exercises',
-      name: 'exercises',
-      component: () => import('../views/ExercisesPageView.vue'),
-      // meta: { requiresAuth: true },
-    },
-    // {
-    //   path: '/currentExercise',
-    //   name: 'currentExercise',
-    //   component: () => import('../views/ExerciseView.vue'),
-    // },
-
-    // Current exercise which is being attempted.
+    history: createWebHistory(import.meta.env.BASE_URL),
+    routes: [
+      {
+        path: '/',
+        name: 'landing',
+        component: LandingPage,
+      },
+      {
+        path: '/teacher-dashboard',
+        name: 'teacher-dashboard',
+        component: () => import('../views/TeacherDashboardView.vue'),
+        // meta: { requiresAuth: true, requiresTeacher: true }
+      },
+      {
+        path: '/topics',
+        name: 'topics',
+        component: () => import('../views/TopicPage.vue'),
+        // meta: { requiresAuth: true }
+      },
+      {
+        path: '/TeacherTopics',
+        name: 'TeacherTopics',
+        component: () => import('../views/TopicPageEnhanced.vue'),
+        // meta: { requiresAuth: true, requiresTeacher: true },
+      },
+      {
+        path: '/login',
+        name: 'login',
+        component: () => import('../views/LoginView.vue'),
+      },
+      {
+        path: '/profile',
+        name: 'profile',
+        component: () => import('../views/UserProfileView.vue'),
+        // meta: { requiresAuth: true },
+      },
+      {
+        path: '/materials',
+        name: 'materials',
+        component: () => import('../views/MaterialsPageView.vue'),
+        // meta: { requiresAuth: true },
+      },
+      {
+        path: '/exercises',
+        name: 'exercises',
+        component: () => import('../views/ExercisesPageView.vue'),
+        // meta: { requiresAuth: true },
+      },
+      // {
+      //   path: '/currentExercise',
+      //   name: 'currentExercise',
+      //   component: () => import('../views/ExerciseView.vue'),
+      // },
+  
+      // Current exercise which is being attempted.
     {
       path: '/exercise/:id',
       name: 'Exercise',
