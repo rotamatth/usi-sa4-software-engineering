@@ -29,9 +29,10 @@ public class TopicService {
       TopicRepository topicRepository,
       ExerciseRepository exerciseRepository,
       MaterialRepository materialRepository,
-      AttemptRepository attemptRepository) {
+      AttemptRepository attemptRepository,
+      UserService userService) {
     this.topicRepository = topicRepository;
-    this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository);
+    this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository, userService);
     this.materialService = new MaterialService(materialRepository);
   }
 

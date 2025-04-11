@@ -108,4 +108,16 @@ public class AttemptService {
   public List<Attempt> getAllAttempts() {
     return this.attemptRepository.findAll();
   }
+
+  /**
+   * Deletes all attempts of a given exercise.
+   *
+   * @param exerciseId the id of the exercise
+   */
+  public void deleteAttemptsOfExercise(String exerciseId) {
+    List<Attempt> attempts = attemptRepository.findByExerciseidContaining(exerciseId);
+    for (Attempt attempt : attempts) {
+      attemptRepository.delete(attempt);
+    }
+  }
 }

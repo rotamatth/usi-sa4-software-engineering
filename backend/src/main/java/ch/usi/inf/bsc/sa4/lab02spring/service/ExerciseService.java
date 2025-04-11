@@ -25,12 +25,16 @@ public class ExerciseService {
 
   private ExerciseRepository exerciseRepository;
   private AttemptRepository attemptRepository;
+  private AttemptService attemptService;
 
   @Autowired
   public ExerciseService(
-      ExerciseRepository exerciseRepository, AttemptRepository attemptRepository) {
+      ExerciseRepository exerciseRepository,
+      AttemptRepository attemptRepository,
+      UserService userService) {
     this.exerciseRepository = exerciseRepository;
     this.attemptRepository = attemptRepository;
+    this.attemptService = new AttemptService(attemptRepository, exerciseRepository, userService);
   }
 
   /**
@@ -323,11 +327,12 @@ public class ExerciseService {
   }
 
   /**
-   * Deletes exercise from the database.
+   * Deletes exercise and all its associated attempts from the database.
    *
    * @param id of the exercise to be deleted
    */
   public void deleteExercise(String id) {
     this.exerciseRepository.deleteById(id);
+    this.attemptService.deleteAttemptsOfExercise(id);
   }
 }
