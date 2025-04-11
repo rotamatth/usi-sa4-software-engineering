@@ -12,16 +12,16 @@
       </div>
       <div class="quick-stats">
         <div class="stat-card">
-          <h3>Active Courses</h3>
-          <p class="stat-value">{{ activeCourses }}</p>
+          <h3>Active Topics</h3>
+          <p class="stat-value">{{ topicsCount }}</p>
         </div>
         <div class="stat-card">
           <h3>Total Students</h3>
-          <p class="stat-value">{{ totalStudents }}</p>
+          <p class="stat-value">{{ studentCount }}</p>
         </div>
         <div class="stat-card">
-          <h3>Pending Reviews</h3>
-          <p class="stat-value">{{ pendingReviews }}</p>
+          <h3>Total Teachers</h3>
+          <p class="stat-value">{{ teacherCount }}</p>
         </div>
       </div>
     </div>
@@ -33,7 +33,7 @@
         <div class="section-card">
           <div class="card-header">
             <h3>My Topics</h3>
-            <RouterLink to="/topics" class="view-all">Manage All</RouterLink>
+            <RouterLink to="/TeacherTopics" class="view-all">Manage All</RouterLink>
           </div>
           <div class="courses-list">
             <div v-for="(course, index) in courses" :key="index" class="course-item">
@@ -210,6 +210,7 @@ import { useTopicsStore } from '@/stores/topics'
 const usersStore = useUsersStore()
 const topicsStore = useTopicsStore()
 
+
 export default {
   name: "TeacherDashboardView",
   components: {
@@ -224,16 +225,21 @@ export default {
       user.value = usersStore.users[0]
       //fetch topics
       await topicsStore.fetchTopics()
+      //fetch the number of teachers and students
+      const { studentCount: students, teacherCount: teachers } = await usersStore.fetchAllUsers()
+        studentCount.value = students
+        teacherCount.value = teachers
     })
+
     const userName = computed(() => user.value?.name || 'Loading...')
     const userEmail = computed(() => user.value?.email || 'Loading...')
     const userType = computed(() => user.value?.userType || 'Loading...')
     
     // Statistics data
-    const activeCourses = ref(3);
-    const totalStudents = ref(87);
-    const pendingReviews = ref(12);
-    
+    const topicsCount = computed(() => topicsStore.topicsCount);
+    const studentCount = ref(0);
+    const teacherCount = ref(0);
+
     // Topic data
     const courses = computed(() => {return topicsStore.topics.slice(0, 4);
 })
@@ -332,9 +338,9 @@ export default {
       userName,
       userEmail,
       userType,
-      activeCourses,
-      totalStudents,
-      pendingReviews,
+      topicsCount,
+      studentCount,
+      teacherCount,
       courses,
       performanceData,
       upcomingDeadlines,
