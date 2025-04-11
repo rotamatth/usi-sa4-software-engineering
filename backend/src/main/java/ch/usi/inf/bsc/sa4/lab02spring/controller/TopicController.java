@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
@@ -148,23 +149,20 @@ public class TopicController {
         this.topicService.createMaterial(topicId, createMaterialDTO).map(MaterialDTO::new));
   }
 
-  // Trigger to fetch changes
   /**
-   * Deletes the specified material and it's Refs. Done here because of the refs, can be changed
-   * later to be in material controller if needed, would need a ref deleting function to be
-   * created/researched from mongo repository.
+   * Deletes a specified material or exercise.
    *
-   * @param topicId id of the topic where the material is refed
-   * @param materialId id of the material to be deleted
+   * @param topicId id of the topic where the material or exercise is located
+   * @param itemId id of the material or exercise to be deleted
    * @return 200 if deleted, else if not successful
    */
-  @DeleteMapping("/{topicId}/{materialId}")
+  @DeleteMapping("/{topicId}/{itemId}")
   @Operation(
-      summary = "Deletes the specified material and it's Refs.",
-      description = "Deletes the specified material and it's Refs.")
-  public ResponseEntity<String> deleteMaterial(
-      @PathVariable String topicId, @PathVariable String materialId) {
-    return this.topicService.deleteMaterial(topicId, materialId);
+      summary = "Deletes the specified material or exercise.",
+      description = "Deletes the specified material or exercise.")
+  public ResponseEntity<String> deleteItem(
+      @PathVariable String topicId, @PathVariable String itemId) {
+    return this.topicService.deleteItem(topicId, itemId);
   }
 
   /**
@@ -185,15 +183,18 @@ public class TopicController {
    * Adds a new empty exercise to a topic.
    *
    * @param topicId a path variable containing the topic's id.
+   * @param createExerciseDTO the information needed to create an exercise.
    * @spec.modifies the list of items of the topic with the given id.
    * @return a 200 OK with the newly created exercise DTO, if the topic exists. A 404 NOT FOUND
    *     otherwise.
    */
   @PostMapping("/{topicId}/createEmptyExercise")
   @Operation(
-      summary = " TEST - Adds a new empty exercise to a topic",
+      summary = " Adds a new empty exercise to a topic.",
       description = "Adds a new empty exercise to a topic.")
-  public ResponseEntity<ExerciseDTO> createEmptyExercise(@PathVariable String topicId) {
-    return ResponseEntity.of(this.topicService.createEmptyExercise(topicId).map(ExerciseDTO::new));
+  public ResponseEntity<ExerciseDTO> createEmptyExercise(
+      @PathVariable String topicId, @RequestBody CreateExerciseDTO createExerciseDTO) {
+    return ResponseEntity.of(
+        this.topicService.createEmptyExercise(topicId, createExerciseDTO).map(ExerciseDTO::new));
   }
 }
