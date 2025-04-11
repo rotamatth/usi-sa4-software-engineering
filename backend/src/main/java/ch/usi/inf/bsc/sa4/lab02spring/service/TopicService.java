@@ -1,7 +1,9 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
-import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
@@ -24,9 +26,10 @@ public class TopicService {
       TopicRepository topicRepository,
       ExerciseRepository exerciseRepository,
       MaterialRepository materialRepository,
-      AttemptRepository attemptRepository) {
+      AttemptRepository attemptRepository,
+      UserService userService) {
     this.topicRepository = topicRepository;
-    this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository);
+    this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository, userService);
     this.materialService = new MaterialService(materialRepository);
   }
 
@@ -116,13 +119,14 @@ public class TopicService {
   /**
    * If a topic of provided id exists, creates a new empty exercise within that topic.
    *
-   * @spec.requires <code>topicId != null</code>
+   * @spec.requires <code>topicId != null</code> and <code>createExerciseDTO != null</code>
    */
-  public Optional<Exercise> createEmptyExercise(String topicId) {
+  public Optional<Exercise> createEmptyExercise(
+      String topicId, CreateExerciseDTO createExerciseDTO) {
     Optional<Topic> optTopic = this.getById(topicId);
     if (optTopic.isPresent()) {
       Topic topic = optTopic.get();
-      Exercise newExercise = exerciseService.createEmptyExercise();
+      Exercise newExercise = exerciseService.createEmptyExercise(createExerciseDTO);
       topic.addExercise(newExercise);
       topicRepository.save(topic);
       return Optional.of(newExercise);
@@ -153,31 +157,41 @@ public class TopicService {
   }
 
   /**
-   * If a topic and material of provided ids exists, deletes the given material and its DBRefs from
-   * the topic. Handling of DBRefs can be discussed later on.
+   * If a topic and material/exercise of provided ids exist and the material/exercise is in the
+   * topic, deletes the given material/exercise and its DBRef from the topic.
    *
-   * @param topicId the topic id in which the material exists
-   * @param materialId the material id of the material to be deleted
+   * @param topicId the topic id in which the material/exercise exists
+   * @param itemId the id of the material/exercise to be deleted
    * @return 200 for OK if deleted, else if not successful
    */
-  public ResponseEntity<String> deleteMaterial(String topicId, String materialId) {
+  public ResponseEntity<String> deleteItem(String topicId, String itemId) {
     Optional<Topic> optTopic = this.getById(topicId);
     if (optTopic.isEmpty()) return ResponseEntity.notFound().build();
-
-    Optional<Material> optMaterial = this.materialService.getMaterial(materialId);
-    if (optMaterial.isEmpty()) return ResponseEntity.notFound().build();
-
     Topic topic = optTopic.get();
-    Material material = optMaterial.get();
 
-    boolean removed =
-        topic
-            .getItems()
-            .removeIf(item -> item instanceof Material && item.getId().equals(materialId));
-    if (removed) {
+    Optional<Material> optMaterial = this.materialService.getMaterial(itemId);
+    Optional<Exercise> optExercise = this.exerciseService.getExercise(itemId);
+    if (optMaterial.isEmpty() && optExercise.isEmpty()) return ResponseEntity.notFound().build();
+
+    if (optMaterial.isPresent()) {
+      Material material = optMaterial.get();
+      boolean removed =
+          topic
+              .getItems()
+              .removeIf(item -> item instanceof Material && item.getId().equals(material.getId()));
+      if (!removed) return ResponseEntity.notFound().build();
       topicRepository.save(topic);
+      this.materialService.deleteMaterial(material.getId());
+    } else {
+      Exercise exercise = optExercise.get();
+      boolean removed =
+          topic
+              .getItems()
+              .removeIf(item -> item instanceof Exercise && item.getId().equals(exercise.getId()));
+      if (!removed) return ResponseEntity.notFound().build();
+      topicRepository.save(topic);
+      this.exerciseService.deleteExercise(exercise.getId());
     }
-    materialService.deleteMaterial(materialId);
 
     return ResponseEntity.ok().build();
   }

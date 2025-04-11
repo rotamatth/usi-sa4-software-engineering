@@ -1,12 +1,23 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ShortQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,12 +26,16 @@ public class ExerciseService {
 
   private ExerciseRepository exerciseRepository;
   private AttemptRepository attemptRepository;
+  private AttemptService attemptService;
 
   @Autowired
   public ExerciseService(
-      ExerciseRepository exerciseRepository, AttemptRepository attemptRepository) {
+      ExerciseRepository exerciseRepository,
+      AttemptRepository attemptRepository,
+      UserService userService) {
     this.exerciseRepository = exerciseRepository;
     this.attemptRepository = attemptRepository;
+    this.attemptService = new AttemptService(attemptRepository, exerciseRepository, userService);
   }
 
   /**
@@ -44,34 +59,17 @@ public class ExerciseService {
     if (exerciseOpt.isPresent() && !attemptlst.isEmpty()) {
       for (Attempt attempt : attemptlst) {
         if (attempt.getExerciseid().equals(id)) {
-          if (attempt.getSuccessful()) {
-            result.put("exercise", exerciseOpt);
-            result.put("feedback", attempt.getFeedback());
-            return result;
-          }
+          result.put("exercise", exerciseOpt);
+          result.put("feedback", attempt.getFeedback());
         }
       }
-    }
+    } else {
 
-    result.put("exercise", Optional.empty());
-    feedback = "Exercise not found or not completed successfully";
-    result.put("feedback", feedback);
+      result.put("exercise", Optional.empty());
+      feedback = "Exercise not found or not completed successfully";
+      result.put("feedback", feedback);
+    }
     return result;
-  }
-
-  public Optional<Exercise> getSpecificExercise(String id, String userid) {
-    Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
-    List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userid);
-    if (exerciseOpt.isPresent() && !attemptlst.isEmpty()) {
-      for (Attempt attempt : attemptlst) {
-        if (attempt.getExerciseid().equals(id)) {
-          if (attempt.getSuccessful()) {
-            return exerciseOpt;
-          }
-        }
-      }
-    }
-    return Optional.empty();
   }
 
   /**
@@ -114,8 +112,8 @@ public class ExerciseService {
    * @return the newly created exercise.
    * @spec.modifies the exercise collection in the system by adding a new exercise
    */
-  public Exercise createEmptyExercise() {
-    Exercise newExercise = new Exercise();
+  public Exercise createEmptyExercise(CreateExerciseDTO createExerciseDTO) {
+    Exercise newExercise = new Exercise(createExerciseDTO.title(), createExerciseDTO.description());
     newExercise = exerciseRepository.save(newExercise);
     return newExercise;
   }
@@ -285,5 +283,57 @@ public class ExerciseService {
     } else {
       return Optional.empty();
     }
+  }
+
+  /**
+   * Changes the title of the exercise with the given id and persists the change in the DB. If the
+   * exercise does not exist or exercise is not a draft, nothing happens.
+   *
+   * @param id the id of the exercise to change the name for.
+   * @param title the new title for the exercise.
+   * @return an optional containing the modified exercise if it exists, an empty optional otherwise.
+   * @spec.modifies the exercise with the given id in the system
+   */
+  public Optional<Exercise> changeTitle(String id, String title) {
+    Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
+
+    if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
+      Exercise exercise = exerciseOpt.get();
+      exercise.setTitle(title);
+      return Optional.of(this.exerciseRepository.save(exercise));
+    } else {
+      return Optional.empty();
+    }
+  }
+
+  /**
+   * Changes the description of the exercise with the given id and persists the change in the DB. If
+   * the exercise does not exist or exercise is not a draft, nothing happens.
+   *
+   * @param id the id of the exercise to change the description for.
+   * @param description the new description for the exercise.
+   * @return an optional containing the modified exercise if it exists, an empty optional otherwise.
+   * @spec.modifies the exercise with the given id in the system
+   */
+  public Optional<Exercise> changeDescription(String id, String description) {
+    Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
+
+    if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
+      Exercise exercise = exerciseOpt.get();
+      exercise.setDescription(description);
+      return Optional.of(this.exerciseRepository.save(exercise));
+    } else {
+      return Optional.empty();
+    }
+  }
+
+  /**
+   * Deletes exercise and all its associated attempts from the database.
+   *
+   * @param id of the exercise to be deleted
+   */
+  public void deleteExercise(String id) {
+    this.exerciseRepository.deleteById(id);
+    this.attemptService.deleteAttemptsOfExercise(id);
   }
 }
