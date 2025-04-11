@@ -153,4 +153,15 @@ class ExerciseTests {
       assertFalse(exercise.isValidQuestionIndex(2));
     }
   }
+
+  @Test
+  @DisplayName("Should update exercise title and description")
+  void testUpdateExerciseDetails() {
+    Exercise exercise = new Exercise("Original Title", "Original Description");
+    exercise.setTitle("Updated Title");
+    exercise.setDescription("Updated Description");
+
+    assertEquals("Updated Title", exercise.getTitle());
+    assertEquals("Updated Description", exercise.getDescription());
+  }
 }
