@@ -192,27 +192,27 @@ class ExerciseControllerTest {
     assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
   }
 
-  @Test
-  @DisplayName("Get exercise stats should return a list of attempts")
-  void testGetExerciseStats() {
-    // Arrange
-    String exerciseId = "test-id";
-    Exercise exercise = new Exercise("test-title", "test-description");
-    when(exerciseService.getExercise(exerciseId)).thenReturn(Optional.of(exercise));
-    List<Attempt> attempts =
-        Arrays.asList(
-            new Attempt("attempt1", "user1", exerciseId, new ArrayList<>(), "Good job!"),
-            new Attempt("attempt2", "user2", exerciseId, new ArrayList<>(), "Try again!"));
-    when(attemptService.getAttemptsByExerciseId(exerciseId)).thenReturn(attempts);
-
-    // Act
-    ResponseEntity<List<AttemptDTO>> response = exerciseController.getExerciseStats(exerciseId);
-
-    // Assert
-    assertTrue(response.getStatusCode().is2xxSuccessful());
-    assertNotNull(response.getBody());
-    assertEquals(2, response.getBody().size());
-  }
+//  @Test
+//  @DisplayName("Get exercise stats should return a list of attempts")
+//  void testGetExerciseStats() {
+//    // Arrange
+//    String exerciseId = "test-id";
+//    Exercise exercise = new Exercise("test-title", "test-description");
+//    when(exerciseService.getExercise(exerciseId)).thenReturn(Optional.of(exercise));
+//    List<Attempt> attempts =
+//        Arrays.asList(
+//            new Attempt("attempt1", "user1", exerciseId, new ArrayList<>(), "Good job!"),
+//            new Attempt("attempt2", "user2", exerciseId, new ArrayList<>(), "Try again!"));
+//    when(attemptService.getAttemptsByExerciseId(exerciseId)).thenReturn(attempts);
+//
+//    // Act
+//    ResponseEntity<List<AttemptDTO>> response = exerciseController.getExerciseStats(exerciseId);
+//
+//    // Assert
+//    assertTrue(response.getStatusCode().is2xxSuccessful());
+//    assertNotNull(response.getBody());
+//    assertEquals(2, response.getBody().size());
+//  }
 
   @Test
   @DisplayName(

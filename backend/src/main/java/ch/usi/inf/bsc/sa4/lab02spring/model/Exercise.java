@@ -64,14 +64,18 @@ public class Exercise extends Item {
     if (numOfQuestions() != studentAttempt.numOfAnswers()) {
       return false;
     }
+
+    List<Boolean> checkedAnswers = studentAttempt.getCheckedAnswers();
+
     for (int i = 0; i < numOfQuestions(); i++) {
       Question question = questions.get(i);
       Answer answer = studentAttempt.getAnswers().get(i);
-      if (!question.checkAnswer(answer)) {
-        return false;
-      }
+      checkedAnswers.add(question.isValidAnswer(answer));
     }
-    return true;
+
+    studentAttempt.setCheckedAnswers(checkedAnswers);
+
+    return checkedAnswers.stream().allMatch(b -> b);
   }
 
   /**
