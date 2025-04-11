@@ -56,4 +56,6 @@ public abstract class Item {
   public void setIcon(String icon) {
     this.icon = icon;
   }
+
+  public void setId(String id) {  this.id = id; }
 }
