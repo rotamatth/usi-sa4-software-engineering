@@ -120,4 +120,187 @@ class ExerciseServiceTest {
     assertEquals(exercise, result.get());
     verify(exerciseRepository).save(any(Exercise.class));
   }
+
+  @Test
+  @DisplayName("Should return completed exercises for user")
+  void testGetCompletedExercise() {
+    // Arrange
+    String userId = "user-id";
+    Exercise exercise1 =
+        new Exercise(
+            "exercise1-id", null, "test-title1", "test-description1", "", new ArrayList<>(), false);
+    Exercise exercise2 =
+        new Exercise(
+            "exercise2-id", null, "test-title2", "test-description2", "", new ArrayList<>(), false);
+    Attempt attempt1 = new Attempt(userId, exercise1.getId(), new ArrayList<>());
+    attempt1.setSuccessful(true);
+
+    when(exerciseRepository.findAll()).thenReturn(List.of(exercise1, exercise2));
+    when(attemptRepository.findByUseridContaining(userId)).thenReturn(List.of(attempt1));
+
+    // Act
+    List<Exercise> result = exerciseService.getCompletedExercise(userId);
+
+    // Assert
+    assertEquals(1, result.size());
+    assertEquals(exercise1, result.get(0));
+  }
+
+  @Test
+  @DisplayName("Should create empty exercise")
+  void testCreateEmptyExercise() {
+    // Arrange
+    CreateExerciseDTO dto = new CreateExerciseDTO("test-title", "test-description");
+    Exercise expectedExercise = new Exercise("test-title", "test-description");
+
+    when(exerciseRepository.save(any(Exercise.class))).thenReturn(expectedExercise);
+
+    // Act
+    Exercise result = exerciseService.createEmptyExercise(dto);
+
+    // Assert
+    assertEquals(expectedExercise, result);
+    verify(exerciseRepository).save(any(Exercise.class));
+  }
+
+  @Test
+  @DisplayName("Should add short answer question to draft exercise")
+  void testAddShortAnswerQuestion() {
+    // Arrange
+    String exerciseId = "test-id";
+    Exercise exercise = new Exercise("test-title", "test-description");
+    Set<String> keywords = Set.of("keyword1", "keyword2");
+    CreateShortAnswerQuestionDTO dto = new CreateShortAnswerQuestionDTO("Test question", keywords);
+
+    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
+    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
+
+    // Act
+    Optional<Exercise> result = exerciseService.addShortAnswerQuestion(exerciseId, dto);
+
+    // Assert
+    assertTrue(result.isPresent());
+    assertEquals(exercise, result.get());
+    verify(exerciseRepository).save(any(Exercise.class));
+  }
+
+  @Test
+  @DisplayName("Should add multiple choice question to draft exercise")
+  void testAddMultipleChoiceQuestion() {
+    // Arrange
+    String exerciseId = "test-id";
+    Exercise exercise = new Exercise("test-title", "test-description");
+    List<String> options = List.of("option1", "option2", "option3");
+    Set<Integer> correctOptions = Set.of(0, 2);
+    CreateMultipleChoiceQuestionDTO dto =
+        new CreateMultipleChoiceQuestionDTO("Test question", options, correctOptions);
+
+    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
+    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
+
+    // Act
+    Optional<Exercise> result = exerciseService.addMultipleChoiceQuestion(exerciseId, dto);
+
+    // Assert
+    assertTrue(result.isPresent());
+    assertEquals(exercise, result.get());
+    verify(exerciseRepository).save(any(Exercise.class));
+  }
+
+  @Test
+  @DisplayName("Should swap questions in draft exercise")
+  void testSwapQuestions() {
+    // Arrange
+    String exerciseId = "test-id";
+    Exercise exercise = new Exercise("test-title", "test-description");
+    TrueFalseQuestion question1 = new TrueFalseQuestion("Q1", true);
+    TrueFalseQuestion question2 = new TrueFalseQuestion("Q2", false);
+    exercise.getQuestions().add(question1);
+    exercise.getQuestions().add(question2);
+
+    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
+    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
+
+    // Act
+    Optional<Exercise> result = exerciseService.swapQuestions(exerciseId, 0, 1);
+
+    // Assert
+    assertTrue(result.isPresent());
+    assertEquals(exercise, result.get());
+    verify(exerciseRepository).save(any(Exercise.class));
+  }
+
+  @Test
+  @DisplayName("Should delete question from draft exercise")
+  void testDeleteQuestion() {
+    // Arrange
+    String exerciseId = "test-id";
+    Exercise exercise = new Exercise("test-title", "test-description");
+    TrueFalseQuestion question = new TrueFalseQuestion("Q1", true);
+    exercise.getQuestions().add(question);
+
+    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
+    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
+
+    // Act
+    Optional<Exercise> result = exerciseService.deleteQuestion(exerciseId, 0);
+
+    // Assert
+    assertTrue(result.isPresent());
+    assertEquals(exercise, result.get());
+    verify(exerciseRepository).save(any(Exercise.class));
+  }
+
+  @Test
+  @DisplayName("Should change title of exercise")
+  void testChangeTitle() {
+    // Arrange
+    String exerciseId = "test-id";
+    Exercise exercise = new Exercise("old-title", "test-description");
+    String newTitle = "new-title";
+
+    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
+    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
+
+    // Act
+    Optional<Exercise> result = exerciseService.changeTitle(exerciseId, newTitle);
+
+    // Assert
+    assertTrue(result.isPresent());
+    assertEquals(exercise, result.get());
+    verify(exerciseRepository).save(any(Exercise.class));
+  }
+
+  @Test
+  @DisplayName("Should change description of exercise")
+  void testChangeDescription() {
+    // Arrange
+    String exerciseId = "test-id";
+    Exercise exercise = new Exercise("test-title", "old-description");
+    String newDescription = "new-description";
+
+    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
+    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
+
+    // Act
+    Optional<Exercise> result = exerciseService.changeDescription(exerciseId, newDescription);
+
+    // Assert
+    assertTrue(result.isPresent());
+    assertEquals(exercise, result.get());
+    verify(exerciseRepository).save(any(Exercise.class));
+  }
+
+  @Test
+  @DisplayName("Should delete exercise")
+  void testDeleteExercise() {
+    // Arrange
+    String exerciseId = "test-id";
+
+    // Act
+    exerciseService.deleteExercise(exerciseId);
+
+    // Assert
+    verify(exerciseRepository).deleteById(exerciseId);
+  }
 }
