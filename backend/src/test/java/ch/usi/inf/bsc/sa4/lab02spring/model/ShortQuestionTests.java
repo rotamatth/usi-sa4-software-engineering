@@ -14,12 +14,12 @@ class ShortQuestionTests {
   @DisplayName("the constructor creates valid objects storing expected values")
   void testConstructor() {
     String text = "Tell us something about the capital of France";
-    Set<String> correctAnswerValue = Set.of("Paris", "architecture", "culture");
+    Set<String> requiredKeywords = Set.of("Paris", "architecture", "culture");
 
-    ShortQuestion question = new ShortQuestion(text, correctAnswerValue);
+    ShortQuestion question = new ShortQuestion(text, requiredKeywords);
 
     assertEquals(text, question.getText());
-    assertEquals(correctAnswerValue, question.getCorrectAnswerValue());
+    assertEquals(Set.of("paris", "architecture", "culture"), question.getCorrectAnswerValue());
     assertEquals(QuestionType.SHORT_ANSWER, question.getQuestionType());
   }
 
