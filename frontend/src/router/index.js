@@ -91,7 +91,7 @@ const router = createRouter({
             // meta: { requiresAuth: true, requiresTeacher: true },
         },
         {
-            path: '/materials/:topicId/:materialId',
+            path: '/materials/:materialId',
             name: 'MaterialDetail',
             component: () => import('../views/MaterialDetailView.vue'),
         },
