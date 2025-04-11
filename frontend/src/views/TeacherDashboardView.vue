@@ -49,9 +49,9 @@
                   <i class="pi pi-eye"></i> View
                 </RouterLink>
                 <!-- TODO: Add the right  -->
-                <RouterLink :to="`/topics/${course.id}/edit`" class="action-btn edit-btn">
+                <!-- <RouterLink :to="`/topics/${course.id}/edit`" class="action-btn edit-btn">
                   <i class="pi pi-pencil"></i> Edit
-                </RouterLink>
+                </RouterLink> -->
               </div>
             </div>
           </div>
