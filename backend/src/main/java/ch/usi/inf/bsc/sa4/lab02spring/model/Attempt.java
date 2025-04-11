@@ -14,17 +14,26 @@ public class Attempt {
   private String exerciseid;
   private List<Answer> answers;
   private String feedback;
+  private List<Boolean> checkedAnswers;
   private boolean successful;
 
   // Search an attempt
   @PersistenceConstructor
   public Attempt(
-      String attemptid, String userid, String exerciseid, List<Answer> answers, String feedback) {
+      String attemptid,
+      String userid,
+      String exerciseid,
+      List<Answer> answers,
+      boolean successful,
+      String feedback,
+      List<Boolean> checkedAnswers) {
     this.attemptid = attemptid;
     this.userid = userid;
     this.exerciseid = exerciseid;
     this.answers = answers;
     this.feedback = feedback;
+    this.successful = successful;
+    this.checkedAnswers = checkedAnswers;
   }
 
   // Create a new attempt
@@ -36,6 +45,8 @@ public class Attempt {
       this.answers.add(AnswerFactory.createAnswer(answerDTO));
     }
     this.feedback = "";
+    this.successful = false;
+    this.checkedAnswers = new ArrayList<>();
   }
 
   public String getAttemptid() {
@@ -68,6 +79,14 @@ public class Attempt {
 
   public void setFeedback(String feedback) {
     this.feedback = feedback;
+  }
+
+  public List<Boolean> getCheckedAnswers() {
+    return this.checkedAnswers;
+  }
+
+  public void setCheckedAnswers(List<Boolean> checkedAnswers) {
+    this.checkedAnswers = checkedAnswers;
   }
 
   /**

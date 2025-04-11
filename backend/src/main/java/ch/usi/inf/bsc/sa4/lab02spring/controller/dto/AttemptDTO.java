@@ -9,7 +9,8 @@ public record AttemptDTO(
     String exerciseid,
     List<AnswerDTO> answers,
     boolean successful,
-    String feedback) {
+    String feedback,
+    List<Boolean> checkedAnswers) {
 
   public AttemptDTO(Attempt attempt) {
     this(
@@ -18,6 +19,7 @@ public record AttemptDTO(
         attempt.getExerciseid(),
         attempt.getAnswersDTOs(),
         attempt.getSuccessful(),
-        attempt.getFeedback());
+        attempt.getFeedback(),
+        attempt.getCheckedAnswers());
   }
 }

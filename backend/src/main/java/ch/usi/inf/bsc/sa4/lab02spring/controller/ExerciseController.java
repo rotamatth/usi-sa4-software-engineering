@@ -70,6 +70,22 @@ public class ExerciseController {
     }
   }
 
+  @Operation(
+      summary = "Gets attempts by uid and eid",
+      description =
+          "Gets all the attempts of one user on a specific exercise. Returns a list of attempts "
+              + "if any, otherwise 404.")
+  @GetMapping("/{eid}/{uid}/attempts")
+  public ResponseEntity<List<AttemptDTO>> getAttemptsSpecific(
+      @PathVariable String eid, @PathVariable String uid) {
+    var attempts = this.attemptService.getAttemptsByUserIdAndExerciseId(eid, uid);
+    if (attempts.isEmpty()) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    }
+
+    return ResponseEntity.ok(attempts.stream().map(AttemptDTO::new).toList());
+  }
+
   /**
    * all completed exercises by specific user
    *
