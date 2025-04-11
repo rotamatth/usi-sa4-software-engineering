@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
@@ -111,8 +112,8 @@ public class ExerciseService {
    * @return the newly created exercise.
    * @spec.modifies the exercise collection in the system by adding a new exercise
    */
-  public Exercise createEmptyExercise() {
-    Exercise newExercise = new Exercise();
+  public Exercise createEmptyExercise(CreateExerciseDTO createExerciseDTO) {
+    Exercise newExercise = new Exercise(createExerciseDTO.title(), createExerciseDTO.description());
     newExercise = exerciseRepository.save(newExercise);
     return newExercise;
   }

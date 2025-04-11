@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
@@ -182,15 +183,18 @@ public class TopicController {
    * Adds a new empty exercise to a topic.
    *
    * @param topicId a path variable containing the topic's id.
+   * @param createExerciseDTO the information needed to create an exercise.
    * @spec.modifies the list of items of the topic with the given id.
    * @return a 200 OK with the newly created exercise DTO, if the topic exists. A 404 NOT FOUND
    *     otherwise.
    */
   @PostMapping("/{topicId}/createEmptyExercise")
   @Operation(
-      summary = " TEST - Adds a new empty exercise to a topic",
+      summary = " Adds a new empty exercise to a topic.",
       description = "Adds a new empty exercise to a topic.")
-  public ResponseEntity<ExerciseDTO> createEmptyExercise(@PathVariable String topicId) {
-    return ResponseEntity.of(this.topicService.createEmptyExercise(topicId).map(ExerciseDTO::new));
+  public ResponseEntity<ExerciseDTO> createEmptyExercise(
+      @PathVariable String topicId, @RequestBody CreateExerciseDTO createExerciseDTO) {
+    return ResponseEntity.of(
+        this.topicService.createEmptyExercise(topicId, createExerciseDTO).map(ExerciseDTO::new));
   }
 }

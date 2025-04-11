@@ -39,8 +39,8 @@ public class Exercise extends Item {
   }
 
   /** Constructor for a new empty exercise */
-  public Exercise() {
-    super("New exercise", "", "");
+  public Exercise(String title, String description) {
+    super(title, description, "");
     this.questions = new ArrayList<>();
     this.draft = true;
   }

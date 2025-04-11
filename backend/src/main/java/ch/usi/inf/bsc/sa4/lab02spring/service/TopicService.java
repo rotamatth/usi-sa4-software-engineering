@@ -1,9 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
@@ -122,13 +119,14 @@ public class TopicService {
   /**
    * If a topic of provided id exists, creates a new empty exercise within that topic.
    *
-   * @spec.requires <code>topicId != null</code>
+   * @spec.requires <code>topicId != null</code> and <code>createExerciseDTO != null</code>
    */
-  public Optional<Exercise> createEmptyExercise(String topicId) {
+  public Optional<Exercise> createEmptyExercise(
+      String topicId, CreateExerciseDTO createExerciseDTO) {
     Optional<Topic> optTopic = this.getById(topicId);
     if (optTopic.isPresent()) {
       Topic topic = optTopic.get();
-      Exercise newExercise = exerciseService.createEmptyExercise();
+      Exercise newExercise = exerciseService.createEmptyExercise(createExerciseDTO);
       topic.addExercise(newExercise);
       topicRepository.save(topic);
       return Optional.of(newExercise);
