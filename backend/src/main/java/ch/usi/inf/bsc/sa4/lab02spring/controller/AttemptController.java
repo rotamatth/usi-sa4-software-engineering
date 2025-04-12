@@ -2,10 +2,13 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AttemptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
+import ch.usi.inf.bsc.sa4.lab02spring.service.StatisticService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -25,10 +28,12 @@ import org.springframework.web.bind.annotation.RestController;
     description = "Everything that has to do with getting, creating and changing attempts")
 public class AttemptController {
   private AttemptService attemptService;
+  private StatisticService statisticService;
 
   @Autowired
-  public AttemptController(AttemptService attemptService) {
+  public AttemptController(AttemptService attemptService, StatisticService statisticService) {
     this.attemptService = attemptService;
+    this.statisticService = statisticService;
   }
 
   /**
@@ -73,6 +78,16 @@ public class AttemptController {
   @PostMapping
   @Operation(summary = "Adds a new attempt", description = "Adds a new attempt.")
   public ResponseEntity<AttemptDTO> createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
-    return ResponseEntity.of(attemptService.createAttempt(createAttemptDTO).map(AttemptDTO::new));
+
+    Optional<Attempt> attempt = attemptService.createAttempt(createAttemptDTO);
+
+    if (attempt.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    } else {
+      Attempt actualAttempt = attempt.get();
+      var uid = actualAttempt.getUserid();
+      this.statisticService.updateStatistics(uid);
+      return ResponseEntity.of(attempt.map(AttemptDTO::new));
+    }
   }
 }
