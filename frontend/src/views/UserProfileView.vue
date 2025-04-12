@@ -15,8 +15,8 @@ export default {
   },
   setup() {
     // User information
-     const user = ref(null)
-     onMounted(async () => {
+    const user = ref(null)
+    onMounted(async () => {
       //fetch user
       await usersStore.fetchUsers()
       user.value = usersStore.users[0]
@@ -26,92 +26,93 @@ export default {
     const userName = computed(() => user.value?.name || 'Loading...')
     const userEmail = computed(() => user.value?.email || 'Loading...')
     const userType = computed(() => user.value?.userType || 'Loading...')
-    
+
     // Statistics data
     const overallProgress = ref(74);
     const completedExercises = ref(12);
     const averageScore = ref(92);
-    
-    // Topic data
-    const courses = computed(() => {return topicsStore.topics.slice(0, 4);
-})
 
-    
+    // Topic data
+    const courses = computed(() => {
+      return topicsStore.topics.slice(0, 4);
+    })
+
+
     // Achievement data
     const achievedStars = ref(5);
     const totalStars = ref(8);
-    
+
     const badges = ref([
-      { 
-        name: 'Programming Novice', 
-        description: 'Complete your first programming task', 
-        icon: '🏆', 
-        achieved: true 
+      {
+        name: 'Programming Novice',
+        description: 'Complete your first programming task',
+        icon: '🏆',
+        achieved: true
       },
-      { 
-        name: 'Code Master', 
-        description: 'Complete programming exercises for 7 consecutive days', 
-        icon: '🥇', 
-        achieved: true 
+      {
+        name: 'Code Master',
+        description: 'Complete programming exercises for 7 consecutive days',
+        icon: '🥇',
+        achieved: true
       },
-      { 
-        name: 'Full Stack Developer', 
-        description: 'Complete both frontend and backend courses', 
-        icon: '🌟', 
-        achieved: false 
+      {
+        name: 'Full Stack Developer',
+        description: 'Complete both frontend and backend courses',
+        icon: '🌟',
+        achieved: false
       }
     ]);
-    
+
     // Recent activities
     const recentActivities = ref([
-      { 
-        type: 'course', 
-        title: 'Completed Course Module', 
-        description: 'Programming Fundamentals - Variables and Data Types', 
-        time: 'Today 14:30' 
+      {
+        type: 'course',
+        title: 'Completed Course Module',
+        description: 'Programming Fundamentals - Variables and Data Types',
+        time: 'Today 14:30'
       },
-      { 
-        type: 'exercise', 
-        title: 'Submitted Exercise', 
-        description: 'Java Programming - Object-Oriented Programming Exercise', 
-        time: 'Yesterday 16:45' 
+      {
+        type: 'exercise',
+        title: 'Submitted Exercise',
+        description: 'Java Programming - Object-Oriented Programming Exercise',
+        time: 'Yesterday 16:45'
       },
-      { 
-        type: 'achievement', 
-        title: 'Earned Achievement', 
-        description: 'Code Master - Complete programming exercises for 7 consecutive days', 
-        time: '3 days ago' 
+      {
+        type: 'achievement',
+        title: 'Earned Achievement',
+        description: 'Code Master - Complete programming exercises for 7 consecutive days',
+        time: '3 days ago'
       }
     ]);
-    
+
     // Recent exercises
     const recentExercises = ref([
       { name: 'Advanced Data Structures', score: '95%', date: '2023-10-15', status: 'Completed' },
       { name: 'Algorithm Analysis', score: '88%', date: '2023-10-12', status: 'Completed' },
       { name: 'Database Design', score: '92%', date: '2023-10-10', status: 'Completed' }
     ]);
-    
+
     // Circle progress calculation
     const circumference = computed(() => 2 * Math.PI * 54);
     const dashOffset = computed(() => {
       return circumference.value * (1 - overallProgress.value / 100);
     });
-    
+
     // Activity icons
     const getActivityIcon = (type) => {
-      switch(type) {
+      switch (type) {
         case 'course': return 'pi pi-book';
         case 'exercise': return 'pi pi-pencil';
         case 'achievement': return 'pi pi-trophy';
         default: return 'pi pi-info-circle';
       }
     };
-    
+
     onMounted(() => {
       // Logic for fetching data from API can be added here
       console.log('Dashboard mounted');
     });
-    
+
     return {
       userName,
       userEmail,
@@ -138,11 +139,16 @@ export default {
     <!-- Personal Information Overview -->
     <div class="dashboard-header">
       <div class="user-info">
-        <img class="user-avatar" src="https://www.freshpoint.com/wp-content/uploads/2019/04/freshpoint-produce-101-banana-peel.jpg" alt="Avatar" />
+        <img class="user-avatar"
+          src="https://www.freshpoint.com/wp-content/uploads/2019/04/freshpoint-produce-101-banana-peel.jpg"
+          alt="Avatar" />
         <div class="user-details">
           <h2 class="user-name">{{ userName }}</h2>
           <p class="user-email">{{ userEmail }}</p>
-          <span class="user-role">{{userType}}</span>
+          <span class="user-role">{{ userType }}</span>
+          <RouterLink to="/users" class="all-users-link">
+            View All Users
+          </RouterLink>
         </div>
       </div>
       <div class="quick-stats">
@@ -197,12 +203,8 @@ export default {
             <div class="stars-section">
               <div class="stars-label">Stars Earned</div>
               <div class="stars-container">
-                <span 
-                  v-for="n in totalStars" 
-                  :key="n" 
-                  class="star"
-                  :class="{ 'star-achieved': n <= achievedStars }"
-                >★</span>
+                <span v-for="n in totalStars" :key="n" class="star"
+                  :class="{ 'star-achieved': n <= achievedStars }">★</span>
               </div>
             </div>
             <div class="badges">
@@ -227,26 +229,9 @@ export default {
           </div>
           <div class="circle-progress-container">
             <svg class="circle-progress" width="120" height="120" viewBox="0 0 120 120">
-              <circle
-                class="circle-bg"
-                cx="60"
-                cy="60"
-                r="54"
-                stroke="#e6e6e6"
-                stroke-width="8"
-                fill="none"
-              />
-              <circle
-                class="circle-progress-bar"
-                cx="60"
-                cy="60"
-                r="54"
-                stroke="#0b59d6"
-                stroke-width="8"
-                fill="none"
-                :stroke-dasharray="circumference"
-                :stroke-dashoffset="dashOffset"
-              />
+              <circle class="circle-bg" cx="60" cy="60" r="54" stroke="#e6e6e6" stroke-width="8" fill="none" />
+              <circle class="circle-progress-bar" cx="60" cy="60" r="54" stroke="#0b59d6" stroke-width="8" fill="none"
+                :stroke-dasharray="circumference" :stroke-dashoffset="dashOffset" />
             </svg>
             <div class="percentage">{{ overallProgress }}%</div>
           </div>
@@ -321,7 +306,7 @@ export default {
   background: white;
   padding: 20px;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   margin-bottom: 24px;
 }
 
@@ -413,7 +398,7 @@ export default {
   background: white;
   padding: 20px;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .card-header {
@@ -647,7 +632,8 @@ export default {
   font-size: 14px;
 }
 
-.exercises-table th, .exercises-table td {
+.exercises-table th,
+.exercises-table td {
   padding: 12px 8px;
   border-bottom: 1px solid #e2e8f0;
   text-align: left;
@@ -674,18 +660,34 @@ export default {
   color: #4b5563;
 }
 
+.all-users-link {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 12px;
+  background-color: #3b82f6;
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.all-users-link:hover {
+  background-color: #2563eb;
+}
+
 @media (max-width: 1024px) {
   .dashboard-header {
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .quick-stats {
     margin-top: 16px;
     width: 100%;
     justify-content: space-between;
   }
-  
+
   .dashboard-content {
     flex-direction: column;
   }
@@ -695,7 +697,7 @@ export default {
   .quick-stats {
     flex-wrap: wrap;
   }
-  
+
   .stat-card {
     flex: 1;
     min-width: 100px;
