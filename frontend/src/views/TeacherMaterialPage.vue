@@ -53,14 +53,14 @@
                       <td class="actions">
                         <button 
                           class="action-icon edit-button"
-                          @click="openEditMaterial(material)"
+                          @click="openEditMaterial(material, topic.id)"
                           title="Edit"
                         >
                           <i class="pi pi-pencil"></i>
                         </button>
                         <button 
                           class="action-icon delete-button"
-                          @click="confirmDelete(material)"
+                          @click="confirmDelete(material, topic.id)"
                           title="Delete"
                         >
                           <i class="pi pi-trash"></i>
@@ -102,7 +102,7 @@
               >
                 <option value="" disabled>Select a topic</option>
                 <option 
-                  v-for="topic in topics" 
+                  v-for="topic in topicsStore.topics" 
                   :key="topic.id" 
                   :value="topic.id"
                 >
@@ -150,6 +150,38 @@
               </button>
             </div>
           </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div v-if="showDeleteModal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Confirm Delete</h2>
+          <button class="close-button" @click="closeDeleteModal">
+            <i class="pi pi-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="delete-warning">
+            <i class="pi pi-exclamation-triangle warning-icon"></i>
+            <p class="delete-message">Are you sure you want to delete this material? <span class="delete-emphasis">This action cannot be undone!</span></p>
+          </div>
+          <div class="form-group material-info" v-if="materialToDelete">
+            <label>Title</label>
+            <div class="info-value">{{ materialToDelete.title }}</div>
+          </div>
+          <div class="form-group material-info" v-if="materialToDelete">
+            <label>Description</label>
+            <div class="info-value">{{ materialToDelete.description || 'No description' }}</div>
+          </div>
+          <div class="form-actions">
+            <button class="cancel-button" @click="closeDeleteModal">Cancel</button>
+            <button class="submit-button delete-confirm-button" @click="deleteExistingMaterial">
+              Delete
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -205,35 +237,14 @@
         </div>
       </div>
     </div>
-
-    <!-- Delete Confirmation Modal -->
-    <div v-if="showDeleteModal" class="modal-overlay">
-      <div class="modal-content delete-modal">
-        <div class="modal-header">
-          <h2>Confirm Delete</h2>
-          <button class="close-button" @click="closeDeleteModal">
-            <i class="pi pi-times"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <p>Are you sure you want to delete "{{ materialToDelete?.title }}"? This action cannot be undone.</p>
-          <div class="form-actions">
-            <button class="cancel-button" @click="closeDeleteModal">Cancel</button>
-            <button class="delete-button" @click="deleteMaterial" :disabled="materialsStore.isLoading">
-              {{ materialsStore.isLoading ? 'Deleting...' : 'Delete' }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
 <script>
 import { ref, reactive, onMounted, computed } from 'vue'
-import { useTeacherMaterialStore } from '@/stores/teacherMaterial'
-import { useTopicsStore } from '@/stores/topics'
 import { useRouter } from 'vue-router'
+import { useTeacherMaterialStore } from '../stores/teacherMaterial'
+import { useTopicsStore } from '../stores/topics'
 
 export default {
   name: 'TeacherMaterialPage',
@@ -263,7 +274,7 @@ export default {
       topicId: ''
     })
 
-    // 添加本地加载状态
+    // Add local loading state
     const loadingTopics = ref(false)
     const loadingMaterials = ref({})  // Track loading status for materials of each topic
 
@@ -275,108 +286,53 @@ export default {
     // Methods
     const loadInitialData = async () => {
       loadingTopics.value = true
+
       try {
-        console.log('Starting to load initial data...')
-        
-        // Check if there's cached topics data
+        // Try to load from cache
         const cachedTopics = localStorage.getItem('cachedTopics')
-        const cachedMaterials = localStorage.getItem('cachedMaterials')
         const cacheTimestamp = localStorage.getItem('topicsCacheTimestamp')
-        
-        // If cache exists and is not expired (within 1 hour), use cached data
-        if (cachedTopics && cachedMaterials && cacheTimestamp && 
-            (Date.now() - parseInt(cacheTimestamp)) < 3600000) {
-          console.log('Using cached data')
-          try {
-            const parsedTopics = JSON.parse(cachedTopics)
-            const parsedMaterials = JSON.parse(cachedMaterials)
-            topicsStore.topics = parsedTopics
-            topicsStore.materials = parsedMaterials
-            console.log('Successfully loaded cached data:', {
-              topicsCount: parsedTopics.length,
-              materialsCount: Object.keys(parsedMaterials).length
-            })
-            loadingTopics.value = false
-            return
-          } catch (parseError) {
-            console.error('Error parsing cached data:', parseError)
-            // If parsing cache fails, continue to fetch from server
+        const now = Date.now()
+        const cacheMaxAge = 30 * 60 * 1000 // 30 minutes cache validity period
+
+        // If cache exists and has not expired
+        if (cachedTopics && cacheTimestamp && (now - parseInt(cacheTimestamp)) < cacheMaxAge) {
+          console.log('Loading topics from cache')
+          const parsedTopics = JSON.parse(cachedTopics)
+          topicsStore.topics = parsedTopics
+
+          // Load materials from cache
+          const cachedMaterials = localStorage.getItem('cachedMaterials')
+          if (cachedMaterials) {
+            topicsStore.materials = JSON.parse(cachedMaterials)
           }
+
+          console.log('Successfully loaded from cache')
+          return
         }
 
-        console.log('Fetching fresh data from server')
-        // If there's no cache or cache is expired, fetch data from server
-        const topicsResponse = await fetch('http://localhost:8080/topics', {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Origin': 'http://localhost:3000'
-          },
-          credentials: 'include',
-          mode: 'cors'
-        })
+        console.log('Cache expired or not found, fetching fresh data')
 
-        if (!topicsResponse.ok) {
-          console.error('Topics API response not ok:', {
-            status: topicsResponse.status,
-            statusText: topicsResponse.statusText
-          })
-          if (topicsResponse.status === 401 || topicsResponse.status === 403) {
-            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
-            return
-          }
-          throw new Error(`HTTP error! status: ${topicsResponse.status}`)
+        // Get topic data
+        await topicsStore.fetchTopics()
+        const topics = topicsStore.topics
+
+        if (!topics || topics.length === 0) {
+          console.log('No topics found')
+          return
         }
 
-        const topics = await topicsResponse.json()
-        console.log('Received topics from server:', topics)
-        topicsStore.topics = topics
-
-        // Fetch materials for all topics in parallel
-        console.log('Starting to fetch materials for topics...')
-        const materialPromises = topics.map(topic => 
-          fetch(`http://localhost:8080/topics/${topic.id}/materials`, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-              'Origin': 'http://localhost:3000'
-            },
-            credentials: 'include',
-            mode: 'cors'
-          }).then(async response => {
-            if (!response.ok) {
-              console.error(`Error fetching materials for topic ${topic.id}:`, {
-                status: response.status,
-                statusText: response.statusText
-              })
-              if (response.status === 401 || response.status === 403) {
-                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
-                return
-              }
-              throw new Error(`HTTP error! status: ${response.status}`)
-            }
-            const materials = await response.json()
-            console.log(`Received materials for topic ${topic.id}:`, materials)
-            return { topicId: topic.id, materials }
-          })
-        )
-
-        const materialResults = await Promise.all(materialPromises)
-        materialResults.forEach(({ topicId, materials }) => {
-          topicsStore.materials[topicId] = materials
-        })
+        // Use the new method to get materials by topic
+        await materialsStore.fetchAllMaterialsByTopics(topics)
 
         // Cache data
         localStorage.setItem('cachedTopics', JSON.stringify(topics))
-        localStorage.setItem('cachedMaterials', JSON.stringify(topicsStore.materials))
+        localStorage.setItem('cachedMaterials', JSON.stringify(materialsStore.materialsByTopic))
         localStorage.setItem('topicsCacheTimestamp', Date.now().toString())
         console.log('Successfully cached new data')
 
       } catch (error) {
         console.error('Failed to load initial data:', error)
-        // Clear possibly corrupted cache
+        // Clear potentially corrupted cache
         localStorage.removeItem('cachedTopics')
         localStorage.removeItem('cachedMaterials')
         localStorage.removeItem('topicsCacheTimestamp')
@@ -387,22 +343,15 @@ export default {
 
     const getMaterialsByTopic = (topicId) => {
       // First try to get from store
-      const materials = topicsStore.getMaterialsByTopicId(topicId)
+      const materials = materialsStore.getMaterialsByTopicId(topicId)
       
-      // If not in store, try to get from cache
-      if (!materials || materials.length === 0) {
-        const cachedMaterials = localStorage.getItem('cachedMaterials')
-        if (cachedMaterials) {
-          const parsedMaterials = JSON.parse(cachedMaterials)
-          if (parsedMaterials[topicId]) {
-            // Update materials in store
-            topicsStore.materials[topicId] = parsedMaterials[topicId]
-            return parsedMaterials[topicId]
-          }
+      // Make sure each material has topicId
+      return materials.map(material => {
+        if (!material.topicId) {
+          return {...material, topicId};
         }
-      }
-      
-      return materials || []
+        return material;
+      });
     }
 
     const getResourceIcon = (type) => {
@@ -429,8 +378,13 @@ export default {
       newMaterial.topicId = ''
     }
 
-    const confirmDelete = (material) => {
-      console.log('Preparing to delete material:', material);
+    const confirmDelete = (material, topicId) => {
+      // Make sure the material object has topicId property
+      if (!material.topicId && topicId) {
+        material.topicId = topicId;
+      }
+      
+      console.log('Preparing to delete material:', material, 'Topic ID:', topicId);
       materialToDelete.value = material;
       showDeleteModal.value = true;
     }
@@ -444,45 +398,31 @@ export default {
     const removeDeletedMaterialFromView = (materialId, topicId) => {
       console.log(`Removing material from view: topic=${topicId}, material=${materialId}`);
       
-      // If there's cached materials, remove from cache
-      const cachedMaterials = localStorage.getItem('cachedMaterials');
-      if (cachedMaterials) {
-        try {
-          const materialsObj = JSON.parse(cachedMaterials);
-          if (materialsObj[topicId]) {
-            materialsObj[topicId] = materialsObj[topicId].filter(
-              m => m.id !== materialId && m._id !== materialId
-            );
-            localStorage.setItem('cachedMaterials', JSON.stringify(materialsObj));
-            console.log('Material removed from cache');
-          }
-        } catch (e) {
-          console.error('Error updating cache:', e);
-        }
-      }
-      
-      // Remove from store
-      if (topicsStore.materials[topicId]) {
-        topicsStore.materials[topicId] = topicsStore.materials[topicId].filter(
+      // Remove from local cache
+      if (materialsStore.materialsByTopic[topicId]) {
+        materialsStore.materialsByTopic[topicId] = materialsStore.materialsByTopic[topicId].filter(
           m => m.id !== materialId && m._id !== materialId
         );
-        console.log('Material removed from store');
+        console.log('Material removed from local cache');
       }
     }
 
-    const openEditMaterial = (material) => {
-      console.log('Opening edit modal for material:', material)
-      if (!material || (!material.id && !material._id)) {
-        console.error('Invalid material object:', material)
-        return
+    const openEditMaterial = (material, topicId) => {
+      // Make sure the material object has topicId property
+      if (!material.topicId && topicId) {
+        material.topicId = topicId;
       }
-      editingMaterial.id = material.id || material._id
-      editingMaterial.title = material.title || ''
-      editingMaterial.description = material.description || ''
-      editingMaterial.content = material.content || ''
-      editingMaterial.type = material.type || 'Document'
-      console.log('Set editing material:', editingMaterial)
-      showEditModal.value = true
+      
+      // Set edit data
+      editingMaterial.id = material.id || material._id;
+      editingMaterial.title = material.title;
+      editingMaterial.description = material.description;
+      editingMaterial.content = material.content;
+      editingMaterial.type = material.type || 'Document';
+      editingMaterial.topicId = material.topicId;
+      
+      // Open edit dialog
+      showEditModal.value = true;
     }
 
     const closeEditModal = () => {
@@ -495,22 +435,30 @@ export default {
     }
 
     const submitEditMaterial = async () => {
-      if (!editingMaterial?.id) {
-        console.error('No material ID found for editing')
+      if (!editingMaterial.id) {
+        console.error('Material ID for editing not found')
         return
       }
+      
+      if (!editingMaterial.topicId) {
+        console.error('Topic ID for the material not found')
+        return
+      }
+      
       try {
         await materialsStore.updateMaterial(
           editingMaterial.id,
           editingMaterial
         )
-        showEditModal.value = false
-        // Reload all data to ensure latest state is displayed
-        await loadInitialData()
-        // Update cache
-        updateCache()
+        
+        // Close modal
+        closeEditModal()
+        
+        // Refresh page data
+        refreshData()
       } catch (error) {
-        console.error('Error updating material:', error)
+        console.error('Failed to update material:', error)
+        alert(`Failed to update material: ${error.message}`)
       }
     }
 
@@ -774,46 +722,30 @@ export default {
     };
 
     const submitNewMaterial = async () => {
+      if (!newMaterial.title || !newMaterial.content || !newMaterial.topicId) {
+        console.error('Required fields are incomplete')
+        return
+      }
+
       try {
-        if (!newMaterial?.topicId) {
-          console.error('No topic selected')
-          return
-        }
-
-        console.log('Creating material for topic:', newMaterial.topicId)
-        const response = await fetch(`http://localhost:8080/topics/${newMaterial.topicId}/createMaterial`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Origin': 'http://localhost:3000'
-          },
-          credentials: 'include',
-          mode: 'cors',
-          body: JSON.stringify({
-            title: newMaterial.title || '',
-            description: newMaterial.description || '',
-            content: newMaterial.content || ''
-          })
-        })
-
-        if (!response.ok) {
-          if (response.status === 401 || response.status === 403) {
-            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
-            return
-          }
-          throw new Error(`HTTP error! status: ${response.status}`)
-        }
-
-        await response.json()
-        closeAddMaterialModal()
+        console.log(`Preparing to add new material to topic ${newMaterial.topicId}:`, newMaterial);
         
-        // Reload all data to ensure latest state is displayed
-        await loadInitialData()
-        // Update cache
-        updateCache()
+        // Add new material
+        const addedMaterial = await materialsStore.addMaterial(newMaterial);
+        
+        console.log('Material added successfully, returned material object:', addedMaterial);
+        
+        // Close modal and reset form
+        closeAddMaterialModal();
+        
+        // Immediately refresh data to show the newly added material
+        await refreshData();
+        
+        console.log('New material addition completed, refreshed topic list:', topicsStore.topics);
       } catch (error) {
-        console.error('Failed to add material:', error)
+        console.error('Failed to add material:', error);
+        // Show error message
+        alert(`Failed to add material: ${error.message}`);
       }
     }
 
@@ -827,50 +759,105 @@ export default {
 
     // Computed property: materials organized by topic
     const topicsWithMaterials = computed(() => {
-      if (loadingTopics.value) {
-        return [];
-      }
-      return topicsStore.topics;
-    });
+      return topicsStore.topics || []
+    })
 
-    // Add refresh button processing function
+    // Update refresh data method to ensure topic data is retrieved
     const refreshData = async () => {
-      // Clear cache
-      localStorage.removeItem('cachedTopics')
-      localStorage.removeItem('cachedMaterials')
-      localStorage.removeItem('topicsCacheTimestamp')
-      // Reload data
-      await loadInitialData()
+      try {
+        console.log('Starting to refresh data...');
+        
+        // Clear cache
+        localStorage.removeItem('cachedTopics');
+        localStorage.removeItem('cachedMaterials');
+        localStorage.removeItem('topicsCacheTimestamp');
+        
+        // Reload topic data - call API directly instead of using local cache
+        console.log('Refreshing topic data...');
+        await topicsStore.fetchTopics();
+        
+        // Get materials for each topic
+        for (const topic of topicsStore.topics) {
+          console.log(`Fetching materials for topic ${topic.id}...`);
+          await materialsStore.fetchMaterialsByTopicId(topic.id);
+        }
+        
+        console.log('Data refresh completed! Current topic list:', topicsStore.topics);
+        console.log('Topic materials:', materialsStore.materialsByTopic);
+      } catch (error) {
+        console.error('Failed to refresh data:', error);
+      }
+    }
+
+    const deleteExistingMaterial = async () => {
+      if (!materialToDelete.value) return;
+      
+      const materialId = materialToDelete.value.id || materialToDelete.value._id;
+      const topicId = materialToDelete.value.topicId;
+      
+      if (!topicId) {
+        console.error('Unable to determine the topic of the material, please ensure the material is correctly associated with a topic');
+        closeDeleteModal();
+        return;
+      }
+      
+      try {
+        console.log(`Starting to delete material: topicId=${topicId}, materialId=${materialId}`);
+        
+        // Call delete API
+        await materialsStore.deleteMaterial(topicId, materialId);
+        
+        console.log('Material deleted successfully, updating view');
+        
+        // Remove deleted material from view
+        removeDeletedMaterialFromView(materialId, topicId);
+        
+        // Close delete confirmation dialog
+        closeDeleteModal();
+      } catch (error) {
+        console.error('Failed to delete material:', error);
+        // Show error message
+      }
+    }
+
+    // Retry fetching data
+    const retryFetch = async () => {
+      try {
+        await loadInitialData();
+      } catch (error) {
+        console.error('Failed to retry fetching data:', error);
+      }
     }
 
     // Modify template part
     return {
       materialsStore,
-      topics: topicsStore.topics,
-      getMaterialsByTopic,
-      getResourceIcon,
+      topicsStore,
       showAddMaterialModal,
       showDeleteModal,
       showEditModal,
-      materialToDelete,
-      editingMaterial,
       newMaterial,
+      editingMaterial,
+      loadingTopics,
+      loadingMaterials,
+      materialToDelete,
+      topicsWithMaterials,
+      
+      // methods
       openAddMaterialModal,
       closeAddMaterialModal,
+      submitNewMaterial,
+      getMaterialsByTopic,
+      getResourceIcon,
       confirmDelete,
       closeDeleteModal,
+      deleteExistingMaterial,
       openEditMaterial,
       closeEditModal,
       submitEditMaterial,
-      submitNewMaterial,
-      deleteMaterial,
       removeDeletedMaterialFromView,
-      retryFetch: loadInitialData,
-      topicsWithMaterials,
-      loadingTopics,
-      loadingMaterials,
       refreshData,
-      updateCache,
+      retryFetch
     }
   }
 }
@@ -1197,6 +1184,7 @@ tr:hover td {
   overflow-y: auto;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
   animation: slideIn 0.3s ease-out;
+  padding: 0;
 }
 
 @keyframes slideIn {
@@ -1261,6 +1249,8 @@ tr:hover td {
   border-radius: 8px;
   font-size: 16px;
   transition: border-color 0.3s;
+  margin: 0;
+  box-sizing: border-box;
 }
 
 .form-group input:focus,
@@ -1320,34 +1310,20 @@ tr:hover td {
   cursor: not-allowed;
 }
 
-.delete-modal .modal-body {
-  text-align: center;
-}
-
-.delete-modal p {
-  margin-bottom: 30px;
-  font-size: 18px;
-  color: #2c3e50;
-}
-
-.delete-modal .delete-button {
+.delete-confirm-button {
   background-color: #dc3545;
-  color: white;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.3s;
 }
 
-.delete-modal .delete-button:hover {
+.delete-confirm-button:hover {
   background-color: #c82333;
 }
 
-.delete-modal .delete-button:disabled {
-  background-color: #e4606d;
-  cursor: not-allowed;
+.info-value {
+  padding: 12px;
+  background-color: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  color: #2c3e50;
 }
 
 @media (max-width: 768px) {
@@ -1452,5 +1428,33 @@ tr:hover td {
 
 .form-select option:first-child {
   color: #6c757d;
+}
+
+.delete-warning {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 15px;
+  background-color: rgba(220, 53, 69, 0.1);
+  border-left: 4px solid #dc3545;
+  border-radius: 8px;
+}
+
+.warning-icon {
+  font-size: 24px;
+  color: #dc3545;
+  margin-right: 15px;
+}
+
+.delete-message {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.delete-emphasis {
+  font-weight: 700;
+  color: #dc3545;
 }
 </style>

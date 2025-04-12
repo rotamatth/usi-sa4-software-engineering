@@ -45,25 +45,30 @@
           <tbody>
             <tr v-for="exercise in filteredExercises" :key="exercise.id">
               <td>
-                <router-link 
-                  :to="`/exercises/${exercise.id}`" 
+                <!-- <router-link 
+                  :to="`/exercise/${exercise.id}`" 
                   class="exercise-link"
-                >
-                  {{ exercise.name }}
-                </router-link>
+                > -->
+                  {{ exercise.title }}
+                <!-- </router-link> -->
               </td>
               <td>{{ exercise.topicName }}</td>
               <td>
                 <span :class="['status-badge', exercise.status.toLowerCase()]">
                   {{ exercise.status }}
                 </span>
+                <span v-if="exercise.draft" class="status-badge draft">
+                  Draft
+                </span>
               </td>
               <td>
                 <button 
                   class="action-button"
                   @click="goToExercise(exercise)"
+                  :class="{ 'disabled-button': exercise.draft }"
+                  :disabled="exercise.draft"
                 >
-                  {{ exercise.isCompleted ? 'Review' : 'Start' }}
+                  {{ exercise.isCompleted ? 'Review' : (exercise.draft ? 'Unavailable' : 'Start') }}
                 </button>
               </td>
             </tr>
@@ -137,24 +142,34 @@ export default defineComponent({
       }
     };
 
-    const goToExercise = async (exercise) => {
-      try {
-        // Check if exercise is completed
-        const isCompleted = completedExercises.value.some(
-          completedExercise => completedExercise.id === exercise.id
-        );
+    // const goToExercise = async (exercise) => {
+    //   try {
+    //     // Check if exercise is completed
+    //     const isCompleted = completedExercises.value.some(
+    //       completedExercise => completedExercise.id === exercise.id
+    //     );
 
-        if (isCompleted) {
-          // Navigate directly to feedback page
-          router.push(`/exercises/${exercise.id}/${currentUserId.value}/feedback`);
-        } else {
-          // Navigate to exercise page
-          router.push(`/exercises/${exercise.id}`);
-        }
-      } catch (error) {
-        console.error('Error navigating to exercise:', error);
-      }
-    };
+    //     if (isCompleted) {
+    //       // Navigate directly to feedback page
+    //       router.push(`/exercises/${exercise.id}/${currentUserId.value}/feedback`);
+    //     } else {
+    //       // Navigate to exercise page
+    //       router.push(`/exercises/${exercise.id}`);
+    //     }
+    //   } catch (error) {
+    //     console.error('Error navigating to exercise:', error);
+    //   }
+    // };
+
+
+const goToExercise = async (exercise) => {
+  try {
+    // Instead of checking for completion, always navigate to the attempts page
+    router.push(`/exercises/${exercise.id}/attempts`);
+  } catch (error) {
+    console.error('Error navigating to exercise:', error);
+  }
+};
 
     const exercises = computed(() => {
       return allExercises.value.map(exercise => {
@@ -163,10 +178,11 @@ export default defineComponent({
         );
         return {
           id: exercise.id,
-          name: exercise.name,
+          title: exercise.title,
           topicName: exercise.topicName,
-          status: isCompleted ? 'Completed' : 'Not Started',
-          isCompleted
+          status: isCompleted ? 'Completed' : 'Incomplete',
+          isCompleted,
+          draft: exercise.draft
         };
       });
     });
@@ -181,7 +197,7 @@ export default defineComponent({
       if (searchQuery.value) {
         const query = searchQuery.value.toLowerCase();
         result = result.filter(exercise => 
-          exercise.name.toLowerCase().includes(query) ||
+          exercise.title.toLowerCase().includes(query) ||
           exercise.topicName.toLowerCase().includes(query)
         );
       }
@@ -369,6 +385,12 @@ tr:hover {
   color: #495057;
 }
 
+.status-badge.draft {
+  background-color: #f8d7da;
+  color: #842029;
+  margin-left: 5px;
+}
+
 .action-button {
   background-color: #4361ee;
   color: white;
@@ -383,6 +405,17 @@ tr:hover {
 .action-button:hover {
   background-color: #3a0ca3;
   transform: translateY(-1px);
+}
+
+.disabled-button {
+  background-color: #adb5bd;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.disabled-button:hover {
+  background-color: #adb5bd;
+  transform: none !important;
 }
 
 .loading-message {

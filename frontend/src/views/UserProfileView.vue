@@ -15,8 +15,8 @@ export default {
   },
   setup() {
     // User information
-     const user = ref(null)
-     onMounted(async () => {
+    const user = ref(null)
+    onMounted(async () => {
       //fetch user
       await usersStore.fetchUsers()
       await usersStore.fetchUserStats()
@@ -28,7 +28,7 @@ export default {
     const userName = computed(() => user.value?.name || 'Loading...')
     const userEmail = computed(() => user.value?.email || 'Loading...')
     const userType = computed(() => user.value?.userType || 'Loading...')
-    
+
     // Statistics data
     const overallProgress = computed(() => {
     return Math.round((usersStore.userStats?.completionRate || 0) * 100)
@@ -124,7 +124,7 @@ export default {
       // Logic for fetching data from API can be added here
       console.log('Dashboard mounted');
     });
-    
+
     return {
       userName,
       userEmail,
@@ -154,11 +154,16 @@ export default {
     <!-- Personal Information Overview -->
     <div class="dashboard-header">
       <div class="user-info">
-        <img class="user-avatar" src="https://www.freshpoint.com/wp-content/uploads/2019/04/freshpoint-produce-101-banana-peel.jpg" alt="Avatar" />
+        <img class="user-avatar"
+          src="https://www.freshpoint.com/wp-content/uploads/2019/04/freshpoint-produce-101-banana-peel.jpg"
+          alt="Avatar" />
         <div class="user-details">
           <h2 class="user-name">{{ userName }}</h2>
           <p class="user-email">{{ userEmail }}</p>
-          <span class="user-role">{{userType}}</span>
+          <span class="user-role">{{ userType }}</span>
+          <RouterLink to="/users" class="all-users-link">
+            View All Users
+          </RouterLink>
         </div>
       </div>
       <div class="quick-stats">
@@ -218,12 +223,8 @@ export default {
             <div class="stars-section">
               <div class="stars-label"></div>
               <div class="stars-container">
-                <span 
-                  v-for="n in totalStars" 
-                  :key="n" 
-                  class="star"
-                  :class="{ 'star-achieved': n <= achievedStars }"
-                >★</span>
+                <span v-for="n in totalStars" :key="n" class="star"
+                  :class="{ 'star-achieved': n <= achievedStars }">★</span>
               </div>
             </div>
             <div class="badges">
@@ -248,26 +249,9 @@ export default {
           </div>
           <div class="circle-progress-container">
             <svg class="circle-progress" width="120" height="120" viewBox="0 0 120 120">
-              <circle
-                class="circle-bg"
-                cx="60"
-                cy="60"
-                r="54"
-                stroke="#e6e6e6"
-                stroke-width="8"
-                fill="none"
-              />
-              <circle
-                class="circle-progress-bar"
-                cx="60"
-                cy="60"
-                r="54"
-                stroke="#0b59d6"
-                stroke-width="8"
-                fill="none"
-                :stroke-dasharray="circumference"
-                :stroke-dashoffset="dashOffset"
-              />
+              <circle class="circle-bg" cx="60" cy="60" r="54" stroke="#e6e6e6" stroke-width="8" fill="none" />
+              <circle class="circle-progress-bar" cx="60" cy="60" r="54" stroke="#0b59d6" stroke-width="8" fill="none"
+                :stroke-dasharray="circumference" :stroke-dashoffset="dashOffset" />
             </svg>
             <div class="percentage">{{ overallProgress }}%</div>
           </div>
@@ -343,7 +327,7 @@ export default {
   background: white;
   padding: 20px;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   margin-bottom: 24px;
 }
 
@@ -435,7 +419,7 @@ export default {
   background: white;
   padding: 20px;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .card-header {
@@ -669,7 +653,8 @@ export default {
   font-size: 14px;
 }
 
-.exercises-table th, .exercises-table td {
+.exercises-table th,
+.exercises-table td {
   padding: 12px 8px;
   border-bottom: 1px solid #e2e8f0;
   text-align: left;
@@ -696,18 +681,34 @@ export default {
   color: #4b5563;
 }
 
+.all-users-link {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 12px;
+  background-color: #3b82f6;
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.all-users-link:hover {
+  background-color: #2563eb;
+}
+
 @media (max-width: 1024px) {
   .dashboard-header {
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .quick-stats {
     margin-top: 16px;
     width: 100%;
     justify-content: space-between;
   }
-  
+
   .dashboard-content {
     flex-direction: column;
   }
@@ -717,7 +718,7 @@ export default {
   .quick-stats {
     flex-wrap: wrap;
   }
-  
+
   .stat-card {
     flex: 1;
     min-width: 100px;

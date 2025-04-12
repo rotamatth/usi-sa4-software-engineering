@@ -13,6 +13,12 @@ const router = createRouter({
             component: LandingPage,
         },
         {
+            path: '/users',
+            name: 'users',
+            component: () => import('../views/AllUsersView.vue'),
+            meta: { requiresAuth: true } // Only requires authentication
+        },
+        {
             path: '/teacher-dashboard',
             name: 'teacher-dashboard',
             component: () => import('../views/TeacherDashboardView.vue'),
@@ -61,7 +67,7 @@ const router = createRouter({
 
         // Current exercise which is being attempted.
         {
-            path: '/exercises/:id',
+            path: '/exercise/:id',
             name: 'Exercise',
             component: () => import('../views/ExerciseView.vue'),
             // meta: { requiresAuth: true },
@@ -72,6 +78,12 @@ const router = createRouter({
             component: () => import('../views/ExerciseEditView.vue'),
             // meta: { requiresAuth: true },
         },
+        {
+            path: '/exercises/:id/attempts',
+            name: 'ExerciseAttempts',
+            component: () => import('../views/AttemptListView.vue'),
+            // meta: { requiresAuth: true },
+          },
         {
             path: '/exercise-feedback/:attemptId',
             name: 'ExerciseFeedback',

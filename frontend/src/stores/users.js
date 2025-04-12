@@ -3,45 +3,91 @@ import { defineStore } from 'pinia'
 export const useUsersStore = defineStore('users', {
     state: () => ({
         users: [],
-        userStats: null // store user's stats
+        userStats: null, // store user's stats
+
+        allUsers: [], // New state for all users
+        loading: false,
+        error: null
     }),
 
     actions: {
         // fetch all users list
         async fetchAllUsers() {
+            this.loading = true;
+            this.error = null;
             try {
                 const res = await fetch('http://localhost:8080/users/all', {
-                    credentials: 'include',
-                })
-                if (!res.ok) throw new Error('Failed to fetch users')
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    credentials: 'include'
+                });
+                
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return { studentCount: 0, teacherCount: 0, allUsers: [] };
+                    }
+                    throw new Error(`Failed to fetch users: ${res.status} ${res.statusText}`);
+                }
 
-                const data = await res.json()
-                this.users = data
+                const data = await res.json();
+                console.log('All users data received:', data);
+                this.allUsers = data; // Store all users in the new state
 
                 // count all student and teacher number
-                const studentCount = data.filter(user => user.userType === 'STUDENT').length
-                const teacherCount = data.filter(user => user.userType === 'TEACHER').length
+                const studentCount = data.filter(user => (
+                    user.userType === 'STUDENT' || 
+                    user.userType === 'student'
+                )).length;
+                
+                const teacherCount = data.filter(user => (
+                    user.userType === 'TEACHER' || 
+                    user.userType === 'teacher'
+                )).length;
 
-                return { studentCount, teacherCount }
+
+                return { studentCount, teacherCount, allUsers: data };
             } catch (error) {
-                console.error('Fetch users error:', error)
+                console.error('Fetch users error:', error);
+                this.error = error.message || 'Failed to fetch users';
+                throw error; // Rethrow to allow component to handle it
+            } finally {
+                this.loading = false;
             }
         },
 
-        // fetch the logged in user
+        
+        //fetch the log in user
+>>>>>>> src/stores/users.js
         async fetchUsers() {
+            this.loading = true;
+            this.error = null;
             try {
                 const res = await fetch('http://localhost:8080/users/login', {
                     credentials: 'include',
                 })
-                if (!res.ok) throw new Error('Failed to fetch users')
-                this.users = await res.json()
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('Failed to fetch users');
+                }
+                this.users = await res.json();
             } catch (error) {
-                console.error('Fetch users error:', error)
+                console.error('Fetch users error:', error);
+                this.error = error.message || 'Failed to fetch logged in user';
+            } finally {
+                this.loading = false;
             }
         },
 
         async postUser(user) {
+            this.loading = true;
+            this.error = null;
             try {
                 await fetch('http://localhost:8080/users/login', {
                     method: 'POST',
@@ -50,20 +96,31 @@ export const useUsersStore = defineStore('users', {
                     credentials: 'include'
                 })
             } catch (error) {
-                console.error('Post user error:', error)
+                console.error('Post user error:', error);
+                this.error = error.message || 'Failed to post user';
+            } finally {
+                this.loading = false;
             }
         },
 
         // check if user has login
         async checkLogin() {
+            this.loading = true;
+            this.error = null;
             try {
                 const res = await fetch('http://localhost:8080/users/login', {
                     credentials: 'include',
                 });
-                if (!res.ok) throw new Error('Not logged in');
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        return null;
+                    }
+                    throw new Error('Not logged in');
+                }
                 const data = await res.json();
                 return data;
             } catch (error) {
+<<<<<<< src/stores/users.js
                 return null;
             }
         },
@@ -79,6 +136,38 @@ export const useUsersStore = defineStore('users', {
                 this.userStats = data
             } catch (error) {
                 console.error('Error fetching user stats:', error)
+=======
+                this.error = error.message || 'Failed to check login status';
+                return null; 
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        // Get a single user by ID
+        async getUserById(userId) {
+            this.loading = true;
+            this.error = null;
+            try {
+                const res = await fetch(`http://localhost:8080/users/${userId}`, {
+                    credentials: 'include',
+                });
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return null;
+                    }
+                    throw new Error(`Failed to fetch user with ID: ${userId}`);
+                }
+                const userData = await res.json();
+                return userData;
+            } catch (error) {
+                console.error('Fetch user by ID error:', error);
+                this.error = error.message || `Failed to fetch user with ID: ${userId}`;
+                return null;
+            } finally {
+                this.loading = false;
+>>>>>>> src/stores/users.js
             }
         }
     }
