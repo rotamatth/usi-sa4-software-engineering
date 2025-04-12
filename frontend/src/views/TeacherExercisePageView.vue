@@ -3,12 +3,67 @@
       <div class="header-section">
         <h1>Exercise Management</h1>
         <button 
-          @click="createNewExercise" 
+          @click="openCreateExerciseModal" 
           class="create-button"
           style="cursor: pointer !important; pointer-events: auto !important; min-height: 45px; z-index: 100;"
         >
           Create Exercise
         </button>
+      </div>
+  
+      <!-- Create Exercise Modal -->
+      <div v-if="showCreateModal" class="modal-backdrop">
+        <div class="modal-content">
+          <h2>Create New Exercise</h2>
+          
+          <div class="form-group">
+            <label for="title">Title</label>
+            <input 
+              type="text" 
+              id="title" 
+              v-model="newExercise.title" 
+              placeholder="Enter exercise title" 
+              class="form-input"
+            />
+          </div>
+          
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea 
+              id="description" 
+              v-model="newExercise.description" 
+              placeholder="Enter exercise description" 
+              class="form-textarea"
+              rows="4"
+            ></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="topic">Topic</label>
+            <select 
+              id="topic" 
+              v-model="newExercise.topicId" 
+              class="form-select"
+            >
+              <option value="" disabled>Select a topic</option>
+              <option v-for="topic in topicsStore.topics" :key="topic.id" :value="topic.id">
+                {{ topic.name }}
+              </option>
+            </select>
+          </div>
+          
+          <div class="modal-actions">
+            <button @click="closeCreateModal" class="cancel-button">Cancel</button>
+            <button 
+              @click="createNewExercise" 
+              class="confirm-button"
+              :disabled="!isFormValid || isCreating"
+            >
+              <span v-if="isCreating">Creating...</span>
+              <span v-else>Create Exercise</span>
+            </button>
+          </div>
+        </div>
       </div>
   
       <div v-if="loading" class="loading-message">
@@ -114,6 +169,69 @@
       const error = ref(null);
       const searchQuery = ref('');
       const selectedTopic = ref('');
+      const showCreateModal = ref(false);
+      const isCreating = ref(false);
+      const newExercise = ref({
+        title: '',
+        description: '',
+        topicId: ''
+      });
+  
+      const isFormValid = computed(() => {
+        return newExercise.value.title.trim() !== '' && 
+               newExercise.value.description.trim() !== '' && 
+               newExercise.value.topicId !== '';
+      });
+  
+      const openCreateExerciseModal = () => {
+        if (topicsStore.topics.length === 0) {
+          error.value = 'No available topics, please create a topic first';
+          return;
+        }
+        
+        // Set default topic if available
+        if (topicsStore.topics.length > 0 && !newExercise.value.topicId) {
+          newExercise.value.topicId = topicsStore.topics[0].id;
+        }
+        
+        showCreateModal.value = true;
+      };
+      
+      const closeCreateModal = () => {
+        showCreateModal.value = false;
+        // Reset form
+        newExercise.value = {
+          title: '',
+          description: '',
+          topicId: topicsStore.topics.length > 0 ? topicsStore.topics[0].id : ''
+        };
+      };
+      
+      const createNewExercise = async () => {
+        if (!isFormValid.value) return;
+        
+        try {
+          isCreating.value = true;
+          
+          // Use the store method to create the exercise with the title and description
+          const result = await topicsStore.createEmptyExercise(
+            newExercise.value.topicId, 
+            newExercise.value.title,
+            newExercise.value.description
+          );
+          
+          if (result) {
+            closeCreateModal();
+            await loadExercises(); // Refresh the list
+            router.push(`/teacher/exercises/${result.id}/edit`);
+          }
+        } catch (err) {
+          console.error('Failed to create exercise:', err);
+          error.value = err.message || 'Failed to create exercise';
+        } finally {
+          isCreating.value = false;
+        }
+      };
   
       const loadExercises = async () => {
         try {
@@ -136,16 +254,6 @@
         } finally {
           loading.value = false;
         }
-      };
-  
-      const createNewExercise = () => {
-        if (topicsStore.topics.length === 0) {
-          error.value = 'No available topics, please create a topic first';
-          return;
-        }
-        
-        // Open the dialog or navigate directly to the create page
-        router.push('/teacher/exercises/create');
       };
   
       const editExercise = (exerciseId) => {
@@ -270,11 +378,18 @@
         uniqueTopics,
         filteredExercises,
         loadExercises,
-        createNewExercise,
         editExercise,
         viewStats,
         publishExercise,
-        showError
+        showError,
+        topicsStore,
+        showCreateModal,
+        newExercise,
+        isCreating,
+        isFormValid,
+        openCreateExerciseModal,
+        closeCreateModal,
+        createNewExercise
       };
     }
   });
@@ -584,6 +699,142 @@
     to {
       transform: translateX(0);
       opacity: 1;
+    }
+  }
+  
+  /* Modal styles */
+  .modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  
+  .modal-content {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    width: 90%;
+    max-width: 500px;
+    padding: 30px;
+    animation: fadeIn 0.3s ease-out;
+  }
+  
+  .modal-content h2 {
+    margin-top: 0;
+    margin-bottom: 24px;
+    color: #2b2d42;
+    font-size: 1.8rem;
+    text-align: center;
+    position: relative;
+  }
+  
+  .modal-content h2::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #4361ee, #3a0ca3);
+    border-radius: 3px;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #495057;
+  }
+  
+  .form-input,
+  .form-textarea,
+  .form-select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+    display: block;
+    max-width: 100%;
+    min-width: 100%;
+  }
+  
+  .form-input:focus,
+  .form-textarea:focus,
+  .form-select:focus {
+    outline: none;
+    border-color: #4361ee;
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+  }
+  
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  
+  .cancel-button {
+    padding: 10px 20px;
+    border: 2px solid #e9ecef;
+    background-color: white;
+    color: #6c757d;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .cancel-button:hover {
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+  }
+  
+  .confirm-button {
+    padding: 10px 20px;
+    border: none;
+    background-color: #4361ee;
+    color: white;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .confirm-button:hover:not(:disabled) {
+    background-color: #3a0ca3;
+    transform: translateY(-2px);
+  }
+  
+  .confirm-button:disabled {
+    background-color: #a5b4fc;
+    cursor: not-allowed;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
   </style> 

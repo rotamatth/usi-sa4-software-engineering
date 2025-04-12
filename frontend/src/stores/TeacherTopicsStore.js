@@ -199,7 +199,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
         },
 
         // Create a new empty exercise in a topic
-        async createEmptyExercise(topicId) {
+        async createEmptyExercise(topicId, title, description) {
             console.log('Starting to create empty exercise, topic ID:', topicId)
             this.loading = true
             this.error = null
@@ -213,7 +213,11 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                         'Origin': 'http://localhost:3000'
                     },
                     credentials: 'include',
-                    mode: 'cors'
+                    mode: 'cors',
+                    body: JSON.stringify({
+                        title: title,
+                        description: description
+                    })
                 })
                 
                 console.log('Server response status:', res.status)
