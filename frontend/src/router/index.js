@@ -61,7 +61,7 @@ const router = createRouter({
 
         // Current exercise which is being attempted.
         {
-            path: '/exercise/:id',
+            path: '/exercises/:id',
             name: 'Exercise',
             component: () => import('../views/ExerciseView.vue'),
             // meta: { requiresAuth: true },
