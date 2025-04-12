@@ -4,11 +4,12 @@ export const useTopicsStore = defineStore('topics', {
     state: () => ({
         topics: [],
         currentTopic: null,
+        topicsCount: 0,
         loading: false,
         error: null,
         materials: {} // Cache for materials by topic
     }),
-    
+
     getters: {
         getTopicById: (state) => (id) => {
             return state.topics.find(topic => topic.id === id)
@@ -24,7 +25,7 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch('http://localhost:8080/topics', {credentials: 'include'}, {
+                const res = await fetch('http://localhost:8080/topics', { credentials: 'include' }, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -34,11 +35,11 @@ export const useTopicsStore = defineStore('topics', {
                     credentials: 'include',
                     mode: 'cors'
                 })
-                
+
                 if (!res.ok) {
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
-                
+
                 const data = await res.json()
                 this.topics = data.map(topic => ({
                     ...topic,
@@ -46,9 +47,13 @@ export const useTopicsStore = defineStore('topics', {
                     locked: false,
                     imageUrl: this.getTopicImage(topic.name)
                 }))
-            } catch (error) {
-                console.error('Error fetching topics:', error)
-                this.error = error.message
+
+                // count all topics number
+                this.topicsCount = data.length
+            }
+            catch (err) {
+                console.error('Error fetching topics:', err)
+                this.error = err.message
             } finally {
                 this.loading = false
             }
@@ -100,11 +105,11 @@ export const useTopicsStore = defineStore('topics', {
                         name: topicData.name
                     })
                 })
-                
+
                 if (!res.ok) {
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
-                
+
                 const data = await res.json()
                 const newTopic = {
                     ...data,
@@ -128,7 +133,7 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/${itemIndex}`, {credentials: 'include'}, {
+                const res = await fetch(`http://localhost:8080/topics/${topicId}/${itemIndex}`, { credentials: 'include' }, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -138,11 +143,11 @@ export const useTopicsStore = defineStore('topics', {
                     credentials: 'include',
                     mode: 'cors'
                 })
-                
+
                 if (!res.ok) {
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
-                
+
                 return await res.json()
             } catch (error) {
                 console.error('Error fetching exercise:', error)
@@ -168,11 +173,11 @@ export const useTopicsStore = defineStore('topics', {
                     credentials: 'include',
                     mode: 'cors'
                 })
-                
+
                 if (!res.ok) {
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
-                
+
                 return await res.json()
             } catch (error) {
                 console.error('Error creating exercise:', error)
@@ -186,11 +191,11 @@ export const useTopicsStore = defineStore('topics', {
         // Calculate completion percentage based on items
         // calculateCompletion(items = []) {
         //     if (!items || !items.length) return 0;
-  
+
         //     // Only count the completion of exercise
         //     const exercises = items.filter(item => item.type === 'exercise');
         //     if (!exercises.length) return 0;
-            
+
         //     const completedExercises = exercises.filter(e => e.completed).length;
         //     return Math.round((completedExercises / exercises.length) * 100);
         // },
@@ -214,7 +219,7 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/materials`, {credentials: 'include'}, {
+                const res = await fetch(`http://localhost:8080/topics/${topicId}/materials`, { credentials: 'include' }, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -224,11 +229,11 @@ export const useTopicsStore = defineStore('topics', {
                     credentials: 'include',
                     mode: 'cors'
                 })
-                
+
                 if (!res.ok) {
                     throw new Error(`HTTP error! status: ${res.status}`)
                 }
-                
+
                 const data = await res.json()
                 // Update cache
                 this.materials = {
@@ -254,12 +259,12 @@ export const useTopicsStore = defineStore('topics', {
                 if (this.topics.length === 0) {
                     await this.fetchTopics()
                 }
-                
+
                 // Fetch materials for all topics in parallel
-                const promises = this.topics.map(topic => 
+                const promises = this.topics.map(topic =>
                     this.fetchMaterialsByTopicId(topic.id)
                 )
-                
+
                 await Promise.all(promises)
             } catch (error) {
                 console.error('Error fetching all materials:', error)

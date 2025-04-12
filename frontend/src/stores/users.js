@@ -5,6 +5,28 @@ export const useUsersStore = defineStore('users', {
         users: [],
     }),
     actions: {
+        //fetch all users list
+        async fetchAllUsers() {
+            try {
+                const res = await fetch('http://localhost:8080/users/all', {
+                    credentials: 'include',
+                })
+                if (!res.ok) throw new Error('Failed to fetch users')
+
+                const data = await res.json()
+                this.users = data
+
+                // count all student and teacher number
+                const studentCount = data.filter(user => user.userType === 'STUDENT').length
+                const teacherCount = data.filter(user => user.userType === 'TEACHER').length
+
+
+                return { studentCount, teacherCount }
+            } catch (error) {
+                console.error('Fetch users error:', error)
+            }
+        },
+        //fetch the log in user
         async fetchUsers() {
             try {
                 const res = await fetch('http://localhost:8080/users/login', {
