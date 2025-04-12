@@ -3,9 +3,11 @@ import { defineStore } from 'pinia'
 export const useUsersStore = defineStore('users', {
     state: () => ({
         users: [],
+        userStats: null // store user's stats
     }),
+
     actions: {
-        //fetch all users list
+        // fetch all users list
         async fetchAllUsers() {
             try {
                 const res = await fetch('http://localhost:8080/users/all', {
@@ -20,17 +22,17 @@ export const useUsersStore = defineStore('users', {
                 const studentCount = data.filter(user => user.userType === 'STUDENT').length
                 const teacherCount = data.filter(user => user.userType === 'TEACHER').length
 
-
                 return { studentCount, teacherCount }
             } catch (error) {
                 console.error('Fetch users error:', error)
             }
         },
-        //fetch the log in user
+
+        // fetch the logged in user
         async fetchUsers() {
             try {
                 const res = await fetch('http://localhost:8080/users/login', {
-                    credentials: 'include', 
+                    credentials: 'include',
                 })
                 if (!res.ok) throw new Error('Failed to fetch users')
                 this.users = await res.json()
@@ -45,14 +47,14 @@ export const useUsersStore = defineStore('users', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(user),
-                    credentials: 'include' 
+                    credentials: 'include'
                 })
             } catch (error) {
                 console.error('Post user error:', error)
             }
         },
 
-        //Check if user has login
+        // check if user has login
         async checkLogin() {
             try {
                 const res = await fetch('http://localhost:8080/users/login', {
@@ -62,9 +64,22 @@ export const useUsersStore = defineStore('users', {
                 const data = await res.json();
                 return data;
             } catch (error) {
-                return null; 
+                return null;
+            }
+        },
+
+        // fetch user's stat
+        async fetchUserStats() {
+            try {
+                const res = await fetch('http://localhost:8080/users/stats', {
+                    credentials: 'include',
+                })
+                if (!res.ok) throw new Error('Failed to fetch user stats')
+                const data = await res.json()
+                this.userStats = data
+            } catch (error) {
+                console.error('Error fetching user stats:', error)
             }
         }
-
     }
 })
