@@ -1,5 +1,6 @@
 import {defineStore} from 'pinia'
-import {createRouter as $router} from "vue-router/dist/vue-router.esm-browser.js";
+//import {createRouter as $router} from "vue-router/dist/vue-router.esm-browser.js";
+import router from '../router/index' // Import your router instance
 
 export const useExerciseStore = defineStore('exercise', {
     actions: {
@@ -29,7 +30,8 @@ export const useExerciseStore = defineStore('exercise', {
                 if (!res.ok) throw new Error('Network response was not ok');
                 const returnAttempt = await res.json();
                 console.log(attempt);
-                $router.push({name: `/exercise-feedback/${returnAttempt.id}`});
+                //$router.push({name: `/exercise-feedback/${returnAttempt.id}`});
+                router.push(`/exercise-feedback/${returnAttempt.id}`); // Use router correctly
             } catch (error) {
                 console.error('Error submitting attempt:', error);
             }
