@@ -15,7 +15,7 @@ const router = createRouter({
         {
             path: '/users',
             name: 'users',
-            component: () => import('../views/AllUsersVIew.vue'),
+            component: () => import('../views/AllUsersView.vue'),
             meta: { requiresAuth: true } // Only requires authentication
         },
         {
