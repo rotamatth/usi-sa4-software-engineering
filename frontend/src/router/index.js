@@ -13,6 +13,12 @@ const router = createRouter({
             component: LandingPage,
         },
         {
+            path: '/users',
+            name: 'users',
+            component: () => import('../views/AllUsersView.vue'),
+            meta: { requiresAuth: true } // Only requires authentication
+        },
+        {
             path: '/teacher-dashboard',
             name: 'teacher-dashboard',
             component: () => import('../views/TeacherDashboardView.vue'),
