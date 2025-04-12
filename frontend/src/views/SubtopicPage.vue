@@ -28,6 +28,9 @@
               :type="item.type"
               :category="item.category"
               :progress="item.progress"
+              :draft="item.draft"
+              :description="item.description"
+              :content="item.content"
               @click="selectSubtopic(item)"
             />
           </div>
@@ -151,6 +154,11 @@ export default {
     console.log('items', items.value)
 
     const handleItemSelection = (item) => {
+      // if the exercise is a draft, do not execute the jump
+      if (item.type === 'exercise' && item.draft) {
+        return;
+      }
+      
       const basePath = `/${item.type}/${item.id}`
       
       if (item.type === 'exercise') {
