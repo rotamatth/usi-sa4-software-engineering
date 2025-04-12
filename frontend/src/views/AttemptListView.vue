@@ -252,7 +252,7 @@ export default {
         };
 
         const startNewAttempt = () => {
-            router.push(`/exercises/${exerciseId.value}`);
+            router.push(`/exercise/${exerciseId.value}`);
         };
 
         const viewFeedback = (attempt) => {
