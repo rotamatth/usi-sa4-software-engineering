@@ -149,7 +149,7 @@ export default defineComponent({
           router.push(`/exercises/${exercise.id}/${currentUserId.value}/feedback`);
         } else {
           // Navigate to exercise page
-          router.push(`/exercises/${exercise.id}`);
+          router.push(`/exercise/${exercise.id}`);
         }
       } catch (error) {
         console.error('Error navigating to exercise:', error);

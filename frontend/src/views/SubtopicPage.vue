@@ -151,7 +151,7 @@ export default {
     console.log('items', items.value)
 
     const handleItemSelection = (item) => {
-      const basePath = `/${item.type}s/${item.id}`
+      const basePath = `/${item.type}/${item.id}`
       
       if (item.type === 'exercise') {
         const suffix = item.progress === 100 ? `/${currentUserId.value}/feedback` : ''
