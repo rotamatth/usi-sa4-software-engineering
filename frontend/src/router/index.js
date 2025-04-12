@@ -2,6 +2,7 @@ import {createRouter, createWebHistory} from 'vue-router'
 import LandingPage from '../views/LandingPageView.vue'
 import {useUsersStore} from '@/stores/users'
 import MaterialDetailView from '../views/MaterialDetailView.vue'
+import ExerciseEditView from '../views/ExerciseEditView.vue'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -58,16 +59,15 @@ const router = createRouter({
         //   component: () => import('../views/ExerciseView.vue'),
         // },
 
-    // Current exercise which is being attempted.
-    {
-      path: '/exercises/:id',
-      name: 'Exercise',
-      component: () => import('../views/ExerciseView.vue'),
-      // meta: { requiresAuth: true },
-    },
-
-    {
-            path: '/exerciseEdit/:id',
+        // Current exercise which is being attempted.
+        {
+            path: '/exercise/:id',
+            name: 'Exercise',
+            component: () => import('../views/ExerciseView.vue'),
+            // meta: { requiresAuth: true },
+        },
+        {
+            path: '/exercise/:id/edit',
             name: 'ExerciseEdit',
             component: () => import('../views/ExerciseEditView.vue'),
             // meta: { requiresAuth: true },
@@ -90,11 +90,32 @@ const router = createRouter({
             component: () => import('../views/TeacherMaterialPage.vue'),
             // meta: { requiresAuth: true, requiresTeacher: true },
         },
-
         {
             path: '/materials/:materialId',
             name: 'MaterialDetail',
             component: () => import('../views/MaterialDetailView.vue'),
+        },
+        {
+            path: '/teacher/exercises',
+            name: 'teacherExercises',
+            component: () => import('../views/TeacherExercisePageView.vue')
+        },
+        {
+            path: '/teacher/exercises/:id/edit',
+            name: 'TeacherExerciseEdit',
+            component: ExerciseEditView,
+            // meta: { requiresAuth: true }
+        },
+        {
+            path: '/teacher/exercises/:id/stats',
+            name: 'ExerciseStats',
+            component: () => import('../views/ExerciseStatsView.vue'),
+            props: true
+        },
+        {
+            path: '/teacher/exercises/create',
+            name: 'create-exercise',
+            component: () => import('../views/CreateExerciseView.vue')
         }
     ],
 })

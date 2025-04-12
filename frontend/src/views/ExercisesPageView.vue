@@ -126,7 +126,7 @@ export default defineComponent({
         allExercises.value = exercisesResults.flat();
         
         // Get completed exercises
-        const completedResponse = await fetch(`http://localhost:8080/exercises/completed/${currentUserId.value}`);
+        const completedResponse = await fetch(`http://localhost:8080/exercises/completed/${currentUserId.value}`, {credentials: 'include'});
         if (completedResponse.ok) {
           completedExercises.value = await completedResponse.json();
         }
