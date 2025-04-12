@@ -169,7 +169,7 @@ export default {
       <div class="quick-stats">
         <div class="stat-card">
           <h3>Total attempts</h3>
-          <p class="stat-value">{{ total }}%</p>
+          <p class="stat-value">{{ total }}</p>
         </div>
         <div class="stat-card">
           <h3>Correct Exercises</h3>
@@ -177,11 +177,11 @@ export default {
         </div>
         <div class="stat-card">
           <h3>Incorrect Exercise</h3>
-          <p class="stat-value">{{ incorrect }}%</p>
+          <p class="stat-value">{{ incorrect }}</p>
         </div>
         <div class="stat-card">
           <h3>Total Assigned Exercise</h3>
-          <p class="stat-value">{{ totalExercisesAssigned }}%</p>
+          <p class="stat-value">{{ totalExercisesAssigned }}</p>
         </div>
       </div>
     </div>
