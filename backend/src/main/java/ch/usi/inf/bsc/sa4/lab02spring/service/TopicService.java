@@ -1,16 +1,12 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -20,6 +16,7 @@ public class TopicService {
   private final TopicRepository topicRepository;
   private final ExerciseService exerciseService;
   private final MaterialService materialService;
+  private final AttemptRepository attemptRepository;
 
   @Autowired
   public TopicService(
@@ -31,6 +28,7 @@ public class TopicService {
     this.topicRepository = topicRepository;
     this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository, userService);
     this.materialService = new MaterialService(materialRepository);
+    this.attemptRepository = attemptRepository;
   }
 
   /**
@@ -126,7 +124,7 @@ public class TopicService {
     Optional<Topic> optTopic = this.getById(topicId);
     if (optTopic.isPresent()) {
       Topic topic = optTopic.get();
-      Exercise newExercise = exerciseService.createEmptyExercise(createExerciseDTO);
+      Exercise newExercise = exerciseService.createEmptyExercise(topicId, createExerciseDTO);
       topic.addExercise(newExercise);
       topicRepository.save(topic);
       return Optional.of(newExercise);
@@ -154,6 +152,26 @@ public class TopicService {
       }
     }
     return Optional.empty();
+  }
+
+  public Map<String, Integer> getCompletionStage(String topicId, String userId) {
+    Map<String, Integer> completionStage = new HashMap<>();
+    int pass = 0;
+    int total = 0;
+    List<ExerciseDTO> exerciseDTOs = this.getAllExercises(topicId);
+    List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userId);
+    for (ExerciseDTO exercisedto : exerciseDTOs) {
+      total++;
+      for (Attempt attempt : attemptlst) {
+        if (attempt.getExerciseid().equals(exercisedto.getId()) && attempt.getSuccessful()) {
+          pass++;
+          break;
+        }
+      }
+    }
+    completionStage.put("pass", pass);
+    completionStage.put("total", total);
+    return completionStage;
   }
 
   /**

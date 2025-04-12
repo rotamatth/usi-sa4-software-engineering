@@ -169,13 +169,14 @@ class ExerciseServiceTest {
   @DisplayName("Should create empty exercise")
   void testCreateEmptyExercise() {
     // Arrange
+    String topicId = "test-id";
     CreateExerciseDTO dto = new CreateExerciseDTO("test-title", "test-description");
     Exercise expectedExercise = new Exercise("test-title", "test-description");
 
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(expectedExercise);
 
     // Act
-    Exercise result = exerciseService.createEmptyExercise(dto);
+    Exercise result = exerciseService.createEmptyExercise(topicId, dto);
 
     // Assert
     assertEquals(expectedExercise, result);

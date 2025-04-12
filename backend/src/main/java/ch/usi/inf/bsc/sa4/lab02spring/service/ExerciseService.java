@@ -112,8 +112,9 @@ public class ExerciseService {
    * @return the newly created exercise.
    * @spec.modifies the exercise collection in the system by adding a new exercise
    */
-  public Exercise createEmptyExercise(CreateExerciseDTO createExerciseDTO) {
+  public Exercise createEmptyExercise(String topicid, CreateExerciseDTO createExerciseDTO) {
     Exercise newExercise = new Exercise(createExerciseDTO.title(), createExerciseDTO.description());
+    newExercise.setTopicid(topicid);
     newExercise = exerciseRepository.save(newExercise);
     return newExercise;
   }

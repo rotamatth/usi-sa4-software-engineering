@@ -24,6 +24,7 @@ public class Exercise extends Item {
     super(id, title, description, icon);
     this.questions = questions;
     this.draft = draft;
+    this.topicid = topicid;
   }
 
   /**
@@ -44,8 +45,15 @@ public class Exercise extends Item {
   public Exercise(String title, String description) {
     super(title, description, "");
     this.questions = new ArrayList<>();
-    this.topicid = null;
     this.draft = true;
+  }
+
+  public String getTopicid() {
+    return topicid;
+  }
+
+  public void setTopicid(String topicid) {
+    this.topicid = topicid;
   }
 
   public List<Question> getQuestions() {
