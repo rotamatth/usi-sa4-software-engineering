@@ -163,22 +163,22 @@ public class TopicService {
   public Map<String, Integer> getCompletionStage(String topicId, String userId) {
     Map<String, Integer> completionStage = new HashMap<>();
     int pass = 0;
-    Optional<Topic> optTopic = this.topicRepository.findById(topicId);
-    Optional<User> optUser = this.userRepository.findById(userId);
+    int total = 0;
     List<ExerciseDTO> exerciseDTOs = this.getAllExercises(topicId);
     List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userId);
     for (ExerciseDTO exercisedto : exerciseDTOs) {
+      total++;
       for (Attempt attempt : attemptlst) {
         if (attempt.getExerciseid().equals(exercisedto.getId())) {
           if (attempt.getSuccessful() == true) {
             pass++;
           }
+          break;
         }
-        break;
       }
     }
     completionStage.put("pass", pass);
-    completionStage.put("total", exerciseDTOs.size());
+    completionStage.put("total", total);
     return completionStage;
   }
   /**
