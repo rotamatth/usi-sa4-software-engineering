@@ -58,6 +58,7 @@
 import { defineComponent, ref, computed, onMounted, onUnmounted } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useTopicsStore } from '../stores/topics';
+import { useUsersStore } from '../stores/users';
 import TopicCard from '../components/TopicCard.vue';
 import { useRouter } from 'vue-router';
 
@@ -70,9 +71,11 @@ export default defineComponent({
     const scrollContainer = ref(null);
     const windowWidth = ref(window.innerWidth);
     const scrollPosition = ref(0);
+    const currentUserId = ref(null);
     
     // Initialize topics store
     const topicsStore = useTopicsStore();
+    const usersStore = useUsersStore();
     const { topics, loading, error } = storeToRefs(topicsStore);
 
     // Initialize router
@@ -143,10 +146,57 @@ export default defineComponent({
       }
     };
 
+    // get user info
+    const fetchUserInfo = async () => {
+      try {
+        const userData = await usersStore.checkLogin();
+        if (userData && userData.length > 0) {
+          currentUserId.value = userData[0].id;
+          return userData[0].id;
+        }
+      } catch (error) {
+        console.error('Error fetching user info:', error);
+      }
+      return null;
+    };
+
+    // get the completion of the topics
+    const fetchTopicsCompletionStage = async (userId) => {
+      try {
+        if (!userId) return;
+        
+        const completionPromises = topics.value.map(async (topic) => {
+          try {
+            const completionData = await topicsStore.fetchTopicCompletionStage(topic.id, userId);
+            if (completionData) {
+              const passCount = completionData.pass || 0;
+              const totalCount = completionData.total || 0;
+              const completion = totalCount > 0 ? Math.round((passCount / totalCount) * 100) : 0;
+              
+              // update the completion of the topic
+              topic.completion = completion;
+              // save the original data, for display use
+              topic.completionData = completionData;
+            }
+          } catch (error) {
+            console.error(`Error fetching completion for topic ${topic.id}:`, error);
+          }
+        });
+        
+        await Promise.all(completionPromises);
+      } catch (error) {
+        console.error('Error fetching topics completion:', error);
+      }
+    };
+
     // Lifecycle hooks
-    onMounted(() => {
+    onMounted(async () => {
       window.addEventListener('resize', handleResize);
-      topicsStore.fetchTopics();
+      await topicsStore.fetchTopics();
+      const userId = await fetchUserInfo();
+      if (userId) {
+        await fetchTopicsCompletionStage(userId);
+      }
     });
 
     onUnmounted(() => {
@@ -165,7 +215,8 @@ export default defineComponent({
       scrollLeft,
       goToPage,
       retryLoading,
-      handleTopicAction
+      handleTopicAction,
+      currentUserId
     };
   }
 });
@@ -267,7 +318,6 @@ export default defineComponent({
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
 }
 
-/* 美化箭头按钮 */
 .arrow-button {
   background-color: rgba(255, 255, 255, 0.95);
   border: none;
@@ -287,7 +337,7 @@ export default defineComponent({
   color: #2b2d42;
 }
 
-/* 添加禁用状态样式 */
+/* add the disabled state style */
 .arrow-button.disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -319,7 +369,7 @@ export default defineComponent({
   right: 25px;
 }
 
-/* 美化分页点 */
+/* beautify the pagination dots */
 .pagination-dots {
   display: flex;
   justify-content: center;
@@ -345,7 +395,7 @@ export default defineComponent({
   background-color: #adb5bd;
 }
 
-/* 美化加载和错误信息 */
+/* beautify the loading and error message */
 .loading-message {
   display: flex;
   flex-direction: column;

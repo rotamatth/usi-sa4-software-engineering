@@ -273,6 +273,29 @@ export const useTopicsStore = defineStore('topics', {
             } finally {
                 this.loading = false
             }
+        },
+
+        // get the completion stage of a topic
+        async fetchTopicCompletionStage(topicId, userId) {
+            this.loading = true
+            this.error = null
+            try {
+                const res = await fetch(`http://localhost:8080/topics/${topicId}/${userId}/completionStage`, { 
+                    credentials: 'include'
+                })
+
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`)
+                }
+
+                return await res.json()
+            } catch (error) {
+                console.error('Error fetching topic completion stage:', error)
+                this.error = error.message
+                throw error
+            } finally {
+                this.loading = false
+            }
         }
     }
 })

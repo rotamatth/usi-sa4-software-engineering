@@ -14,16 +14,19 @@
       <h3>{{ topic.name }}</h3>
       <p>{{ topic.description || `Learn about ${topic.name}` }}</p>
 
-      <div v-if="topic.completion > 0" class="progress-container">
+      <div class="progress-container" v-if="hasExercises">
         <svg class="progress-circle" width="80" height="80" viewBox="0 0 100 100">
           <circle class="progress-circle-bg" cx="50" cy="50" r="45" stroke="white" stroke-width="10" fill="none" />
           <circle class="progress-circle-fg" cx="50" cy="50" r="45" stroke="#4cc9f0" stroke-width="10" fill="none" :stroke-dasharray="circumference" :stroke-dashoffset="dashOffset" />
         </svg>
-        <span class="progress-percentage">{{ topic.completion }}%</span>
+        <span class="progress-percentage">{{ topic.completion || 0 }}%</span>
+        <div class="progress-detail">
+          {{ completedExercises }}/{{ totalExercises }} exercises completed
+        </div>
       </div>
 
       <button
-        v-if="!topic.locked && topic.completion === 0"
+        v-if="!topic.locked && !hasExercises"
         class="start-button"
         @click="handleAction('start')"
       >
@@ -37,7 +40,7 @@
         Review
       </button>
       <button 
-        v-else-if="!topic.locked" 
+        v-else-if="!topic.locked && hasExercises" 
         class="continue-button" 
         @click="handleAction('continue')"
       >
@@ -51,7 +54,7 @@
 </template>
 
 <script>
-import { defineComponent } from 'vue';
+import { defineComponent, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useTopicsStore } from '../stores/topics';
 
@@ -71,6 +74,29 @@ export default defineComponent({
     const router = useRouter();
     const topicsStore = useTopicsStore();
 
+    // calculate the completion of the topic
+    const hasExercises = computed(() => {
+      // check if the topic has completion information or has exercises
+      return props.topic.completion > 0 || 
+             (props.topic.completionData && props.topic.completionData.total > 0);
+    });
+
+    const totalExercises = computed(() => {
+      return props.topic.completionData ? props.topic.completionData.total : 0;
+    });
+
+    const completedExercises = computed(() => {
+      return props.topic.completionData ? props.topic.completionData.pass : 0;
+    });
+
+    const circumference = computed(() => {
+      return 2 * Math.PI * 45;
+    });
+    
+    const dashOffset = computed(() => {
+      return circumference.value * (1 - (props.topic.completion || 0) / 100);
+    });
+
     const handleAction = async (action) => {
       try {
         if (action === 'start') {
@@ -86,15 +112,12 @@ export default defineComponent({
 
     return {
       handleAction,
+      hasExercises,
+      totalExercises,
+      completedExercises,
+      circumference,
+      dashOffset
     };
-  },
-  computed: {
-    circumference() {
-      return 2 * Math.PI * 45;
-    },
-    dashOffset() {
-      return this.circumference * (1 - (this.topic.completion || 0) / 100);
-    }
   },
 });
 </script>
@@ -282,5 +305,15 @@ button:hover {
   color: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(5px);
+}
+
+.progress-detail {
+  position: absolute;
+  top: 105%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
 }
 </style>
