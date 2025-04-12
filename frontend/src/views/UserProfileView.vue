@@ -19,6 +19,7 @@ export default {
      onMounted(async () => {
       //fetch user
       await usersStore.fetchUsers()
+      await usersStore.fetchUserStats()
       user.value = usersStore.users[0]
       //fetch topics
       await topicsStore.fetchTopics()
@@ -28,68 +29,76 @@ export default {
     const userType = computed(() => user.value?.userType || 'Loading...')
     
     // Statistics data
-    const overallProgress = ref(74);
-    const completedExercises = ref(12);
-    const averageScore = ref(92);
+    const overallProgress = computed(() => {
+    return Math.round((usersStore.userStats?.completionRate || 0) * 100)
+})
+    const completedExercises = computed(() => usersStore.userStats?.correct || 0)
+
+    const averageScore = computed(() => {
+    const correct = usersStore.userStats?.correct || 0
+  const total = usersStore.userStats?.total || 1
+  return Math.round((correct / total) * 100)
+})
+
     
     // Topic data
     const courses = computed(() => {return topicsStore.topics.slice(0, 4);
 })
 
     
-    // Achievement data
-    const achievedStars = ref(5);
-    const totalStars = ref(8);
+    // // Achievement data
+    // const achievedStars = ref(5);
+    // const totalStars = ref(8);
     
-    const badges = ref([
-      { 
-        name: 'Programming Novice', 
-        description: 'Complete your first programming task', 
-        icon: '🏆', 
-        achieved: true 
-      },
-      { 
-        name: 'Code Master', 
-        description: 'Complete programming exercises for 7 consecutive days', 
-        icon: '🥇', 
-        achieved: true 
-      },
-      { 
-        name: 'Full Stack Developer', 
-        description: 'Complete both frontend and backend courses', 
-        icon: '🌟', 
-        achieved: false 
-      }
-    ]);
+    // const badges = ref([
+    //   { 
+    //     name: 'Programming Novice', 
+    //     description: 'Complete your first programming task', 
+    //     icon: '🏆', 
+    //     achieved: true 
+    //   },
+    //   { 
+    //     name: 'Code Master', 
+    //     description: 'Complete programming exercises for 7 consecutive days', 
+    //     icon: '🥇', 
+    //     achieved: true 
+    //   },
+    //   { 
+    //     name: 'Full Stack Developer', 
+    //     description: 'Complete both frontend and backend courses', 
+    //     icon: '🌟', 
+    //     achieved: false 
+    //   }
+    // ]);
     
     // Recent activities
-    const recentActivities = ref([
-      { 
-        type: 'course', 
-        title: 'Completed Course Module', 
-        description: 'Programming Fundamentals - Variables and Data Types', 
-        time: 'Today 14:30' 
-      },
-      { 
-        type: 'exercise', 
-        title: 'Submitted Exercise', 
-        description: 'Java Programming - Object-Oriented Programming Exercise', 
-        time: 'Yesterday 16:45' 
-      },
-      { 
-        type: 'achievement', 
-        title: 'Earned Achievement', 
-        description: 'Code Master - Complete programming exercises for 7 consecutive days', 
-        time: '3 days ago' 
-      }
-    ]);
+    // const recentActivities = ref([
+    //   { 
+    //     type: 'course', 
+    //     title: 'Completed Course Module', 
+    //     description: 'Programming Fundamentals - Variables and Data Types', 
+    //     time: 'Today 14:30' 
+    //   },
+    //   { 
+    //     type: 'exercise', 
+    //     title: 'Submitted Exercise', 
+    //     description: 'Java Programming - Object-Oriented Programming Exercise', 
+    //     time: 'Yesterday 16:45' 
+    //   },
+    //   { 
+    //     type: 'achievement', 
+    //     title: 'Earned Achievement', 
+    //     description: 'Code Master - Complete programming exercises for 7 consecutive days', 
+    //     time: '3 days ago' 
+    //   }
+    // ]);
     
-    // Recent exercises
-    const recentExercises = ref([
-      { name: 'Advanced Data Structures', score: '95%', date: '2023-10-15', status: 'Completed' },
-      { name: 'Algorithm Analysis', score: '88%', date: '2023-10-12', status: 'Completed' },
-      { name: 'Database Design', score: '92%', date: '2023-10-10', status: 'Completed' }
-    ]);
+    // // Recent exercises
+    // const recentExercises = ref([
+    //   { name: 'Advanced Data Structures', score: '95%', date: '2023-10-15', status: 'Completed' },
+    //   { name: 'Algorithm Analysis', score: '88%', date: '2023-10-12', status: 'Completed' },
+    //   { name: 'Database Design', score: '92%', date: '2023-10-10', status: 'Completed' }
+    // ]);
     
     // Circle progress calculation
     const circumference = computed(() => 2 * Math.PI * 54);
@@ -97,15 +106,15 @@ export default {
       return circumference.value * (1 - overallProgress.value / 100);
     });
     
-    // Activity icons
-    const getActivityIcon = (type) => {
-      switch(type) {
-        case 'course': return 'pi pi-book';
-        case 'exercise': return 'pi pi-pencil';
-        case 'achievement': return 'pi pi-trophy';
-        default: return 'pi pi-info-circle';
-      }
-    };
+    // // Activity icons
+    // const getActivityIcon = (type) => {
+    //   switch(type) {
+    //     case 'course': return 'pi pi-book';
+    //     case 'exercise': return 'pi pi-pencil';
+    //     case 'achievement': return 'pi pi-trophy';
+    //     default: return 'pi pi-info-circle';
+    //   }
+    // };
     
     onMounted(() => {
       // Logic for fetching data from API can be added here
@@ -120,14 +129,14 @@ export default {
       completedExercises,
       averageScore,
       courses,
-      achievedStars,
-      totalStars,
-      badges,
-      recentActivities,
-      recentExercises,
+      // achievedStars,
+      // totalStars,
+      // badges,
+      // recentActivities,
+      // recentExercises,
       circumference,
       dashOffset,
-      getActivityIcon
+      // getActivityIcon
     };
   }
 };
@@ -189,13 +198,14 @@ export default {
         </div>
 
         <!-- Achievements and Badges -->
-        <div class="section-card">
-          <div class="card-header">
+
+        <!-- <div class="section-card"> -->
+          <!-- <div class="card-header">
             <h3>Achievements</h3>
           </div>
           <div class="achievements">
             <div class="stars-section">
-              <div class="stars-label">Stars Earned</div>
+              <div class="stars-label"></div>
               <div class="stars-container">
                 <span 
                   v-for="n in totalStars" 
@@ -214,8 +224,8 @@ export default {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          </div> -->
+        <!-- </div> -->
       </div>
 
       <!-- Right Side: Recent Activities and Quick Access -->
@@ -253,12 +263,12 @@ export default {
         </div>
 
         <!-- Recent Activities -->
-        <div class="section-card">
-          <div class="card-header">
+        <!-- <div class="section-card"> -->
+          <!-- <div class="card-header">
             <h3>Recent Activities</h3>
             <button class="view-all">View All</button>
-          </div>
-          <div class="activities">
+          </div> -->
+          <!-- <div class="activities">
             <div v-for="(activity, index) in recentActivities" :key="index" class="activity-item">
               <div class="activity-icon" :class="activity.type">
                 <i :class="getActivityIcon(activity.type)"></i>
@@ -269,16 +279,16 @@ export default {
                 <span class="activity-time">{{ activity.time }}</span>
               </div>
             </div>
-          </div>
-        </div>
+          </div> -->
+        <!-- </div> -->
 
         <!-- Recent Exercises -->
-        <div class="section-card">
-          <div class="card-header">
+        <!-- <div class="section-card"> -->
+          <!-- <div class="card-header">
             <h3>Recent Exercises</h3>
             <button class="view-all">View All</button>
-          </div>
-          <table class="exercises-table">
+          </div> -->
+          <!-- <table class="exercises-table">
             <thead>
               <tr>
                 <th>Exercise</th>
@@ -295,8 +305,8 @@ export default {
                 <td><span class="status" :class="exercise.status.toLowerCase()">{{ exercise.status }}</span></td>
               </tr>
             </tbody>
-          </table>
-        </div>
+          </table> -->
+        <!-- </div> -->
       </div>
     </div>
   </main>
