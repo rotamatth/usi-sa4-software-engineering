@@ -180,7 +180,7 @@ const goToExercise = async (exercise) => {
           id: exercise.id,
           title: exercise.title,
           topicName: exercise.topicName,
-          status: isCompleted ? 'Completed' : 'Not Started',
+          status: isCompleted ? 'Completed' : 'Incomplete',
           isCompleted,
           draft: exercise.draft
         };
