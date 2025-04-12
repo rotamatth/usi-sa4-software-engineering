@@ -45,25 +45,30 @@
           <tbody>
             <tr v-for="exercise in filteredExercises" :key="exercise.id">
               <td>
-                <router-link 
-                  :to="`/exercises/${exercise.id}`" 
+                <!-- <router-link 
+                  :to="`/exercise/${exercise.id}`" 
                   class="exercise-link"
-                >
-                  {{ exercise.name }}
-                </router-link>
+                > -->
+                  {{ exercise.title }}
+                <!-- </router-link> -->
               </td>
               <td>{{ exercise.topicName }}</td>
               <td>
                 <span :class="['status-badge', exercise.status.toLowerCase()]">
                   {{ exercise.status }}
                 </span>
+                <span v-if="exercise.draft" class="status-badge draft">
+                  Draft
+                </span>
               </td>
               <td>
                 <button 
                   class="action-button"
                   @click="goToExercise(exercise)"
+                  :class="{ 'disabled-button': exercise.draft }"
+                  :disabled="exercise.draft"
                 >
-                  {{ exercise.isCompleted ? 'Review' : 'Start' }}
+                  {{ exercise.isCompleted ? 'Review' : (exercise.draft ? 'Unavailable' : 'Start') }}
                 </button>
               </td>
             </tr>
@@ -163,10 +168,11 @@ export default defineComponent({
         );
         return {
           id: exercise.id,
-          name: exercise.name,
+          title: exercise.title,
           topicName: exercise.topicName,
           status: isCompleted ? 'Completed' : 'Not Started',
-          isCompleted
+          isCompleted,
+          draft: exercise.draft
         };
       });
     });
@@ -181,7 +187,7 @@ export default defineComponent({
       if (searchQuery.value) {
         const query = searchQuery.value.toLowerCase();
         result = result.filter(exercise => 
-          exercise.name.toLowerCase().includes(query) ||
+          exercise.title.toLowerCase().includes(query) ||
           exercise.topicName.toLowerCase().includes(query)
         );
       }
@@ -369,6 +375,12 @@ tr:hover {
   color: #495057;
 }
 
+.status-badge.draft {
+  background-color: #f8d7da;
+  color: #842029;
+  margin-left: 5px;
+}
+
 .action-button {
   background-color: #4361ee;
   color: white;
@@ -383,6 +395,17 @@ tr:hover {
 .action-button:hover {
   background-color: #3a0ca3;
   transform: translateY(-1px);
+}
+
+.disabled-button {
+  background-color: #adb5bd;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.disabled-button:hover {
+  background-color: #adb5bd;
+  transform: none !important;
 }
 
 .loading-message {
