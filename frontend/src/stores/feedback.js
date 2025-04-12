@@ -28,17 +28,48 @@ export const useFeedbackStore = defineStore('feedback', {
         async fetchFeedback(attemptId) {
             this.loading = true
             this.error = null
+            
+            console.log('Fetching feedback for attempt ID:', attemptId)
+            console.log('API endpoint:', `http://localhost:8080/attempts/${attemptId}`)
+            
             try {
-                const res = await fetch(`http://localhost:8080/attempts/${attemptId}`, {
+                if (!attemptId) {
+                    throw new Error('Missing attempt ID')
+                }
+                
+                // Try to handle both potential ID formats
+                const cleanId = attemptId.trim()
+                console.log('Using cleaned attempt ID:', cleanId)
+                
+                const res = await fetch(`http://localhost:8080/attempts/${cleanId}`, {
                     method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
                     credentials: 'include',
+                    mode: 'cors'
                 })
+                
+                console.log('Response status:', res.status)
 
                 if (!res.ok) {
-                    throw new Error(`Failed to fetch feedback: ${res.status}`)
+                    // Try to get more error details
+                    let errorMessage = `Failed to fetch feedback: ${res.status}`
+                    try {
+                        const errorText = await res.text()
+                        console.error('Error response content:', errorText)
+                        errorMessage += ` - ${errorText}`
+                    } catch (textErr) {
+                        console.error('Could not read error response:', textErr)
+                    }
+                    
+                    throw new Error(errorMessage)
                 }
 
                 const data = await res.json()
+                console.log('Feedback data received:', data)
                 this.feedbackData = data
 
                 // Add isCorrect to every question data
@@ -47,11 +78,46 @@ export const useFeedbackStore = defineStore('feedback', {
                     ...item,
                     isCorrect: checked[index] === true
                 }))
+                
+                // Store the attempt ID in localStorage as a backup
+                localStorage.setItem('currentAttemptId', cleanId)
+                
+                return data
             } catch (error) {
                 console.error('Error fetching feedback:', error)
                 this.error = error.message
+                
+                // Try fallback to localStorage if we have this data cached
+                const cachedData = localStorage.getItem('lastFeedbackData')
+                if (cachedData) {
+                    try {
+                        const parsedData = JSON.parse(cachedData)
+                        console.log('Using cached feedback data:', parsedData)
+                        
+                        this.feedbackData = parsedData
+                        const checked = parsedData.checkedAnswers || []
+                        this.feedback = parsedData.answers.map((item, index) => ({
+                            ...item,
+                            isCorrect: checked[index] === true
+                        }))
+                        
+                        return parsedData
+                    } catch (cacheErr) {
+                        console.error('Error parsing cached data:', cacheErr)
+                    }
+                }
+                
+                throw error
             } finally {
                 this.loading = false
+            }
+        },
+        
+        // Helper method to store feedback data in case we need it later
+        storeFeedbackData(data) {
+            if (data) {
+                localStorage.setItem('lastFeedbackData', JSON.stringify(data))
+                console.log('Stored feedback data in localStorage')
             }
         }
     }

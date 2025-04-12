@@ -17,7 +17,7 @@ export const useExerciseStore = defineStore('exercise', {
             }
         },
         async submitAttempt(attempt) {
-            console.log(attempt);
+            console.log('Submitting attempt:', attempt);
             try {
                 const res = await fetch('http://localhost:8080/attempts', {
                     method: 'POST',
@@ -27,13 +27,24 @@ export const useExerciseStore = defineStore('exercise', {
                     credentials: 'include',
                     body: JSON.stringify(attempt)
                 });
+                
                 if (!res.ok) throw new Error('Network response was not ok');
+                
                 const returnAttempt = await res.json();
-                console.log(attempt);
-                //$router.push({name: `/exercise-feedback/${returnAttempt.id}`});
-                router.push(`/exercise-feedback/${returnAttempt.id}`); // Use router correctly
+                console.log('Attempt submission successful, received:', returnAttempt);
+                
+                // Make sure we have a valid attempt ID before redirecting
+                if (returnAttempt && returnAttempt.id) {
+                    console.log('Redirecting to feedback with attempt ID:', returnAttempt.id);
+                    // Return the attempt so the component can use it
+                    return returnAttempt;
+                } else {
+                    console.error('No valid attempt ID returned from the server');
+                    throw new Error('No valid attempt ID returned');
+                }
             } catch (error) {
                 console.error('Error submitting attempt:', error);
+                throw error; // Rethrow so the component can handle it
             }
         },
         async swapQuestions(firstIndex, secondIndex, exercise) {
