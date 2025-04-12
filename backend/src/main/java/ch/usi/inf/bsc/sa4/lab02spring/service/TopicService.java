@@ -2,14 +2,11 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.*;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
-
 import java.util.*;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -19,7 +16,6 @@ public class TopicService {
   private final TopicRepository topicRepository;
   private final ExerciseService exerciseService;
   private final MaterialService materialService;
-  private final UserRepository userRepository;
   private final AttemptRepository attemptRepository;
 
   @Autowired
@@ -28,15 +24,12 @@ public class TopicService {
       ExerciseRepository exerciseRepository,
       MaterialRepository materialRepository,
       AttemptRepository attemptRepository,
-      UserRepository userRepository,
       UserService userService) {
     this.topicRepository = topicRepository;
-    this.userRepository = userRepository;
     this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository, userService);
     this.materialService = new MaterialService(materialRepository);
     this.attemptRepository = attemptRepository;
   }
-
 
   /**
    * Returns all existing topics.
@@ -126,7 +119,8 @@ public class TopicService {
    *
    * @spec.requires <code>topicId != null</code> and <code>createExerciseDTO != null</code>
    */
-  public Optional<Exercise> createEmptyExercise(String topicId, CreateExerciseDTO createExerciseDTO) {
+  public Optional<Exercise> createEmptyExercise(
+      String topicId, CreateExerciseDTO createExerciseDTO) {
     Optional<Topic> optTopic = this.getById(topicId);
     if (optTopic.isPresent()) {
       Topic topic = optTopic.get();
@@ -169,10 +163,8 @@ public class TopicService {
     for (ExerciseDTO exercisedto : exerciseDTOs) {
       total++;
       for (Attempt attempt : attemptlst) {
-        if (attempt.getExerciseid().equals(exercisedto.getId())) {
-          if (attempt.getSuccessful() == true) {
-            pass++;
-          }
+        if (attempt.getExerciseid().equals(exercisedto.getId()) && attempt.getSuccessful()) {
+          pass++;
           break;
         }
       }
@@ -181,6 +173,7 @@ public class TopicService {
     completionStage.put("total", total);
     return completionStage;
   }
+
   /**
    * If a topic and material/exercise of provided ids exist and the material/exercise is in the
    * topic, deletes the given material/exercise and its DBRef from the topic.

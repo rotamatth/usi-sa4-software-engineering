@@ -13,7 +13,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.Map;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -182,7 +181,8 @@ public class TopicController {
   }
 
   @GetMapping("/{topicId}/{userId}/completionStage")
-  public ResponseEntity<Map<String, Integer>> getCompletionStage(@PathVariable String topicId, @PathVariable String userId) {
+  public ResponseEntity<Map<String, Integer>> getCompletionStage(
+      @PathVariable String topicId, @PathVariable String userId) {
     Map<String, Integer> completionStage = topicService.getCompletionStage(topicId, userId);
     return ResponseEntity.ok(completionStage);
   }

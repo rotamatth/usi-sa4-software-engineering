@@ -48,12 +48,13 @@ public class Exercise extends Item {
     this.draft = true;
   }
 
-
   public String getTopicid() {
     return topicid;
   }
 
-  public void setTopicid(String topicid) {this.topicid = topicid;}
+  public void setTopicid(String topicid) {
+    this.topicid = topicid;
+  }
 
   public List<Question> getQuestions() {
     return questions;
