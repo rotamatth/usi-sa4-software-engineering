@@ -6,18 +6,12 @@
       <h1>{{ exercise.title }}</h1>
       <div class="progress-indicator">
         <div class="question-dots">
-          <div
-              v-for="(question, index) in exercise.questions"
-              :key="index"
-              class="question-dot"
-              :class="{
-              'completed': questionStatus[index] === 'completed',
-              'bookmarked': questionStatus[index] === 'bookmarked',
-              'not-attempted': questionStatus[index] === 'not-attempted',
-              'current': currentQuestionIndex === index
-            }"
-              @click="navigateToQuestion(index)"
-          >
+          <div v-for="(question, index) in exercise.questions" :key="index" class="question-dot" :class="{
+            'completed': questionStatus[index] === 'completed',
+            'bookmarked': questionStatus[index] === 'bookmarked',
+            'not-attempted': questionStatus[index] === 'not-attempted',
+            'current': currentQuestionIndex === index
+          }" @click="navigateToQuestion(index)">
             {{ index + 1 }}
           </div>
         </div>
@@ -36,12 +30,8 @@
         <p class="question-text">{{ currentQuestion.text }}</p>
 
         <!-- Dynamic component based on question questionType uncomment when other questionType components ready-->
-        <component
-            :is="getQuestionComponent(currentQuestion.questionType)"
-            :question="currentQuestion"
-            :answer="userAnswers[currentQuestionIndex]"
-            @update-answer="updateAnswer"
-        />
+        <component :is="getQuestionComponent(currentQuestion.questionType)" :question="currentQuestion"
+          :answer="userAnswers[currentQuestionIndex]" @update-answer="updateAnswer" />
       </div>
       <div v-else class="no-question">
         No questions available
@@ -53,7 +43,7 @@
           Previous
         </button>
         <button @click="nextQuestion" :disabled="currentQuestionIndex === exercise.questions.length - 1"
-                class="nav-button">
+          class="nav-button">
           Next
         </button>
       </div>
@@ -69,9 +59,9 @@
       <div class="progress-summary">
         <div class="progress-circle">
           <svg width="60" height="60" viewBox="0 0 60 60">
-            <circle cx="30" cy="30" r="25" fill="transparent" stroke="#e6e6e6" stroke-width="5"/>
+            <circle cx="30" cy="30" r="25" fill="transparent" stroke="#e6e6e6" stroke-width="5" />
             <circle cx="30" cy="30" r="25" fill="transparent" stroke="#b3d9ff" stroke-width="5" stroke-dasharray="157"
-                    :stroke-dashoffset="progressOffset" transform="rotate(-90 30 30)"/>
+              :stroke-dashoffset="progressOffset" transform="rotate(-90 30 30)" />
             <text x="30" y="35" text-anchor="middle" fill="#333">{{ completionPercentage }}%</text>
           </svg>
         </div>
@@ -94,8 +84,9 @@
           </div>
         </div>
 
-        <button @click="submitAttempt" class="submit-btn">
-          Submit entire exercise
+        <button @click="submitAttempt" class="submit-btn" :disabled="submitting">
+          <span v-if="submitting">Submitting...</span>
+          <span v-else>Submit entire exercise</span>
         </button>
       </div>
     </div>
@@ -109,8 +100,8 @@ import MultipleChoiceQuestion from '../components/MultipleChoiceQuestion.vue';
 import TrueFalseQuestion from '../components/TrueFalseQuestion.vue';
 import ShortAnswerQuestion from '../components/ShortAnswerQuestion.vue';
 
-import {useExerciseStore} from "@/stores/exercise.js";
-import {useUsersStore} from "@/stores/users.js";
+import { useExerciseStore } from "@/stores/exercise.js";
+import { useUsersStore } from "@/stores/users.js";
 
 const exerciseStore = useExerciseStore();
 const usersStore = useUsersStore();
@@ -129,6 +120,7 @@ export default {
       currentQuestionIndex: 0,
       userAnswers: [], // Will store user's answers for each question
       attemptId: null, // Will be set when exercise is started
+      submitting: false, // New flag to track submission state
 
       // Actual exercise will be set when exercise data is fetched
       exercise: {
@@ -259,9 +251,9 @@ export default {
       if (currentStatus === 'bookmarked') {
         // If already bookmarked, revert to previous status or not-attempted
         this.questionStatus[this.currentQuestionIndex] =
-            this.hasValidAnswer(this.userAnswers[this.currentQuestionIndex])
-                ? 'completed'
-                : 'not-attempted';
+          this.hasValidAnswer(this.userAnswers[this.currentQuestionIndex])
+            ? 'completed'
+            : 'not-attempted';
       } else {
         // If not bookmarked, set to bookmarked
         this.questionStatus[this.currentQuestionIndex] = 'bookmarked';
@@ -273,51 +265,114 @@ export default {
       this.initializeQuestionStatus();
       this.initializeUserAnswers();
     },
-    submitAttempt() {
-      const attempt = {
-        // userid: usersStore.users[0].id, // doesn't work yet?
-        // TODO: Replace with current user ID dynamically
-        userid: "67f55810576cad54ac97cfe9",
-        exerciseid: this.exercise.id,
-        answers: this.userAnswers.map((answer, index) => {
-          const question = this.exercise.questions[index];
+    // Replace the submitAttempt method in ExerciseView.vue
 
-          // Format answer according to what backend expects
-          let formattedAnswer;
-          if (question.questionType === 'MULTIPLE_CHOICE') {
-            formattedAnswer = Array.from(answer); // Convert Set to Array
-          } else {
-            formattedAnswer = answer;
+    async submitAttempt() {
+      try {
+        // Get current user info first
+        const userData = await usersStore.checkLogin();
+        if (!userData || !userData[0]) {
+          console.error("User not logged in or userData is empty");
+          alert("You must be logged in to submit an attempt.");
+          return;
+        }
+
+        const userId = userData[0].id;
+        console.log("User ID for submission:", userId);
+
+        // Prepare the attempt object
+        const attempt = {
+          userid: userId,
+          exerciseid: this.exercise.id,
+          answers: this.userAnswers.map((answer, index) => {
+            const question = this.exercise.questions[index];
+
+            // Format answer according to what backend expects
+            let formattedAnswer;
+            if (question.questionType === 'MULTIPLE_CHOICE') {
+              formattedAnswer = Array.from(answer); // Convert Set to Array
+            } else {
+              formattedAnswer = answer;
+            }
+
+            return {
+              questionType: question.questionType,
+              frontendValue: formattedAnswer
+            };
+          })
+        };
+
+        console.log("Submitting attempt:", attempt);
+
+        // Show a loading indicator or message
+        this.submitting = true;
+
+        try {
+          console.log("Sending request to: http://localhost:8080/attempts");
+
+          // Submit the attempt
+          const response = await fetch('http://localhost:8080/attempts', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'Origin': 'http://localhost:3000'
+            },
+            credentials: 'include',
+            mode: 'cors',
+            body: JSON.stringify(attempt)
+          });
+
+          console.log("Response status:", response.status);
+
+          if (!response.ok) {
+            let errorMessage = `HTTP error! status: ${response.status}`;
+
+            try {
+              const errorText = await response.text();
+              console.error('Error response content:', errorText);
+              errorMessage += ` - ${errorText}`;
+            } catch (textErr) {
+              console.error('Could not read error response:', textErr);
+            }
+
+            throw new Error(errorMessage);
           }
 
-          return {
-            questionType: question.questionType,
-            frontendValue: formattedAnswer
-          };
-        })
-      };
+          try {
+            const responseData = await response.json();
+            console.log("Attempt submitted successfully. Response:", responseData);
 
-      exerciseStore.submitAttempt(attempt);
+            // Store the attempt ID if available (for future reference)
+            if (responseData && responseData.id) {
+              localStorage.setItem('lastAttemptId', responseData.id);
+              console.log("Stored attempt ID:", responseData.id);
+            }
+          } catch (parseErr) {
+            console.warn("Could not parse response as JSON:", parseErr);
+          }
 
-      // // For demonstration without API
-      // // Create a mock result object
-      // const mockResult = {
-      //   id: 'attempt-' + Date.now(),
-      //   score: Math.floor(Math.random() * 100),
-      //   feedback: this.generateMockFeedback()
-      // };
-      //
-      // // Store in localStorage so the feedback page can access it
-      // localStorage.setItem('latestAttempt', JSON.stringify(mockResult));
-      //
-      // // Navigate to feedback page
-      // this.$router.push({
-      //   name: 'ExerciseFeedback',
-      //   params: {
-      //     attemptId: mockResult.id,
-      //     exerciseId: this.exercise.id
-      //   }
-      // });
+          // Show success message
+          alert("Your attempt was submitted successfully!");
+
+          this.$router.push(`/exercises/${this.exercise.id}/attempts`);
+
+        } catch (fetchError) {
+          console.error("API error during submission:", fetchError);
+
+          alert("Your attempt was submitted, but we couldn't get confirmation from the server. Please check the exercises page for your results.");
+
+          // Navigate back to exercises
+          this.$router.push(`/exercises`);
+        }
+
+      } catch (error) {
+        console.error("Error during attempt submission:", error);
+        alert("Error submitting attempt: " + (error.message || "Unknown error"));
+      } finally {
+        // Hide loading indicator
+        this.submitting = false;
+      }
     },
 
     // Helper method to generate mock feedback data
@@ -333,8 +388,8 @@ export default {
           correctAnswer: question.correctAnswer,
           isCorrect,
           explanation: isCorrect
-              ? 'Correct answer!'
-              : 'Incorrect. The correct answer is: ' + this.formatCorrectAnswer(question)
+            ? 'Correct answer!'
+            : 'Incorrect. The correct answer is: ' + this.formatCorrectAnswer(question)
         };
       });
     },
@@ -352,7 +407,7 @@ export default {
       } else if (question.questionType === 'SHORT_ANSWER') {
         const userAnswerLower = userAnswer.toLowerCase().trim();
         return question.correctAnswer.some(ans =>
-            userAnswerLower.includes(ans.toLowerCase())
+          userAnswerLower.includes(ans.toLowerCase())
         );
       }
 
@@ -625,5 +680,27 @@ export default {
   background-color: #ff9999;
   border-color: #ff9999;
   color: #990000;
+}
+
+.submit-btn {
+  padding: 12px 20px;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 20px;
+  width: 100%;
+  transition: background-color 0.3s;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background-color: #3e9142;
+}
+
+.submit-btn:disabled {
+  background-color: #a5d6a7;
+  cursor: not-allowed;
 }
 </style>

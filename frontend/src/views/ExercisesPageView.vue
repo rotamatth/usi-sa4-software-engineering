@@ -137,24 +137,34 @@ export default defineComponent({
       }
     };
 
-    const goToExercise = async (exercise) => {
-      try {
-        // Check if exercise is completed
-        const isCompleted = completedExercises.value.some(
-          completedExercise => completedExercise.id === exercise.id
-        );
+    // const goToExercise = async (exercise) => {
+    //   try {
+    //     // Check if exercise is completed
+    //     const isCompleted = completedExercises.value.some(
+    //       completedExercise => completedExercise.id === exercise.id
+    //     );
 
-        if (isCompleted) {
-          // Navigate directly to feedback page
-          router.push(`/exercises/${exercise.id}/${currentUserId.value}/feedback`);
-        } else {
-          // Navigate to exercise page
-          router.push(`/exercise/${exercise.id}`);
-        }
-      } catch (error) {
-        console.error('Error navigating to exercise:', error);
-      }
-    };
+    //     if (isCompleted) {
+    //       // Navigate directly to feedback page
+    //       router.push(`/exercises/${exercise.id}/${currentUserId.value}/feedback`);
+    //     } else {
+    //       // Navigate to exercise page
+    //       router.push(`/exercises/${exercise.id}`);
+    //     }
+    //   } catch (error) {
+    //     console.error('Error navigating to exercise:', error);
+    //   }
+    // };
+
+
+const goToExercise = async (exercise) => {
+  try {
+    // Instead of checking for completion, always navigate to the attempts page
+    router.push(`/exercises/${exercise.id}/attempts`);
+  } catch (error) {
+    console.error('Error navigating to exercise:', error);
+  }
+};
 
     const exercises = computed(() => {
       return allExercises.value.map(exercise => {
