@@ -65,12 +65,16 @@ public class Exercise extends Item {
       return false;
     }
 
-    List<Boolean> checkedAnswers = studentAttempt.getCheckedAnswers();
+    // Having a new list of booleans that starts empty ensures that the checkedAnswers list is
+    // always of the same size as the number of answers
+    // Threre will never be a case of duplicating the size of the list. Furthermore, the method
+    // checkAttempt is called once and only once from one place, so it can't be the case any ways
+    List<Boolean> checkedAnswers = new ArrayList<>();
 
     for (int i = 0; i < numOfQuestions(); i++) {
       Question question = questions.get(i);
       Answer answer = studentAttempt.getAnswers().get(i);
-      checkedAnswers.add(question.isValidAnswer(answer));
+      checkedAnswers.add(question.checkAnswer(answer));
     }
 
     studentAttempt.setCheckedAnswers(checkedAnswers);
