@@ -20,6 +20,7 @@ export default {
       //fetch user
       await usersStore.fetchUsers()
       await usersStore.fetchUserStats()
+      // console.log("1",usersStore.userStats)
       user.value = usersStore.users[0]
       //fetch topics
       await topicsStore.fetchTopics()
@@ -32,12 +33,15 @@ export default {
     const overallProgress = computed(() => {
     return Math.round((usersStore.userStats?.completionRate || 0) * 100)
 })
-    const completedExercises = computed(() => usersStore.userStats?.correct || 0)
+    const total = computed(() => usersStore.userStats?.total || 0)
+    const correct = computed(() => usersStore.userStats?.correct || 0)
+    const incorrect = computed(() => usersStore.userStats?.incorrect || 0)
+    const totalExercisesAssigned = computed(() => usersStore.userStats?.totalExercisesAssigned || 0)
 
     const averageScore = computed(() => {
     const correct = usersStore.userStats?.correct || 0
-  const total = usersStore.userStats?.total || 1
-  return Math.round((correct / total) * 100)
+    const total = usersStore.userStats?.total || 0
+    return Math.round((correct / total) * 0)
 })
 
     
@@ -126,7 +130,10 @@ export default {
       userEmail,
       userType,
       overallProgress,
-      completedExercises,
+      total,
+      correct,
+      incorrect,
+      totalExercisesAssigned,
       averageScore,
       courses,
       // achievedStars,
@@ -156,16 +163,20 @@ export default {
       </div>
       <div class="quick-stats">
         <div class="stat-card">
-          <h3>Overall Progress</h3>
-          <p class="stat-value">{{ overallProgress }}%</p>
+          <h3>Total attempts</h3>
+          <p class="stat-value">{{ total }}%</p>
         </div>
         <div class="stat-card">
-          <h3>Completed Exercises</h3>
-          <p class="stat-value">{{ completedExercises }}</p>
+          <h3>Correct Exercises</h3>
+          <p class="stat-value">{{ correct }}</p>
         </div>
         <div class="stat-card">
-          <h3>Average Score</h3>
-          <p class="stat-value">{{ averageScore }}%</p>
+          <h3>Incorrect Exercise</h3>
+          <p class="stat-value">{{ incorrect }}%</p>
+        </div>
+        <div class="stat-card">
+          <h3>Total Assigned Exercise</h3>
+          <p class="stat-value">{{ totalExercisesAssigned }}%</p>
         </div>
       </div>
     </div>
