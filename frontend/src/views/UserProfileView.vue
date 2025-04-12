@@ -31,7 +31,7 @@ export default {
 
     // Statistics data
     const overallProgress = computed(() => {
-    return Math.round((usersStore.userStats?.completionRate || 0) * 100)
+    return usersStore.userStats?.completionRate || 0
 })
     const total = computed(() => usersStore.userStats?.total || 0)
     const correct = computed(() => usersStore.userStats?.correct || 0)
