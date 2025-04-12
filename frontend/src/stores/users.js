@@ -61,7 +61,7 @@ export const useUsersStore = defineStore('users', {
 
         
         //fetch the log in user
->>>>>>> src/stores/users.js
+
         async fetchUsers() {
             this.loading = true;
             this.error = null;
@@ -120,7 +120,6 @@ export const useUsersStore = defineStore('users', {
                 const data = await res.json();
                 return data;
             } catch (error) {
-<<<<<<< src/stores/users.js
                 return null;
             }
         },
@@ -136,7 +135,6 @@ export const useUsersStore = defineStore('users', {
                 this.userStats = data
             } catch (error) {
                 console.error('Error fetching user stats:', error)
-=======
                 this.error = error.message || 'Failed to check login status';
                 return null; 
             } finally {
@@ -167,7 +165,6 @@ export const useUsersStore = defineStore('users', {
                 return null;
             } finally {
                 this.loading = false;
->>>>>>> src/stores/users.js
             }
         }
     }
