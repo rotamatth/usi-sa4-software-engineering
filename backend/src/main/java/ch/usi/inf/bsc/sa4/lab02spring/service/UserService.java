@@ -121,6 +121,4 @@ public class UserService {
   public Optional<Statistics> getUserStats(String userEmail) {
     return userRepository.findByEmail(userEmail).map(User::getStats);
   }
-
-  //asking for REBASE OF THE LATEST SRC CODE
 }
