@@ -198,6 +198,44 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
             }
         },
 
+        async fetchCompletedExercises(userId) {
+            this.loading = true
+            this.error = null
+            try {
+                const res = await fetch(`http://localhost:8080/exercises/completed/${userId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                })
+                
+                if (!res.ok) {
+                    // If authentication error, redirect to login page
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return [];
+                    }
+                    throw new Error(`HTTP error! status: ${res.status}`)
+                }
+                
+                return await res.json()
+            } catch (error) {
+                console.error('Error fetching completed exercises:', error)
+                this.error = error.message
+                // If network error, might be due to CORS issues, try redirecting to login page
+                if (error.message === 'Failed to fetch') {
+                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                }
+                return []
+            } finally {
+                this.loading = false
+            }
+        },
+
         // Create a new empty exercise in a topic
         async createEmptyExercise(topicId) {
             console.log('Starting to create empty exercise, topic ID:', topicId)
