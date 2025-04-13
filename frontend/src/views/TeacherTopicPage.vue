@@ -1,22 +1,22 @@
 <template>
   <div class="topic-list-container">
     <div class="header-section">
-      <h1>教学主题管理</h1>
-      <p class="subtitle">管理学习主题和内容</p>
+      <h1>Teaching Topic Management</h1>
+      <p class="subtitle">Manage learning topics and content</p>
       
       <button @click="showAddTopicModal = true" class="add-topic-button">
-        <i class="pi pi-plus"></i> 添加新主题
+        <i class="pi pi-plus"></i> Add New Topic
       </button>
     </div>
     
     <div v-if="loading" class="loading-message">
       <div class="loading-spinner"></div>
-      <p>加载中...</p>
+      <p>Loading...</p>
     </div>
     
     <div v-else-if="error" class="error-message">
       <p>{{ error }}</p>
-      <button @click="retryLoading" class="retry-button">重试</button>
+      <button @click="retryLoading" class="retry-button">Retry</button>
     </div>
     
     <div v-else class="topics-section">
@@ -59,24 +59,24 @@
     <!-- Add Topic Modal -->
     <div v-if="showAddTopicModal" class="modal-overlay">
       <div class="modal-content">
-        <h2>添加新主题</h2>
+        <h2>Add New Topic</h2>
         <div class="form-group">
-          <label for="topicName">主题名称</label>
+          <label for="topicName">Topic Name</label>
           <input 
             type="text" 
             id="topicName" 
             v-model="newTopicName" 
-            placeholder="输入主题名称"
+            placeholder="Enter topic name"
             @keyup.enter="addTopic"
           />
         </div>
         <div class="modal-actions">
-          <button class="cancel-button" @click="showAddTopicModal = false">取消</button>
+          <button class="cancel-button" @click="showAddTopicModal = false">Cancel</button>
           <button 
             class="confirm-button" 
             @click="addTopic" 
             :disabled="!newTopicName.trim()"
-          >创建</button>
+          >Create</button>
         </div>
       </div>
     </div>

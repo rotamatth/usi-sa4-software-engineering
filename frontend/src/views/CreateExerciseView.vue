@@ -134,7 +134,7 @@
         }
       )
       console.log('Exercise created, new exercise:', newExercise)
-      router.push(`/teacher/exercises/${newExercise.id}/edit`)
+      router.push(`/teacher/exercises/${newExercise.id}/edit?source=exercises`)
     } catch (err) {
       console.error('Failed to create exercise:', err)
       error.value = err.message || 'Failed to create exercise, please try again'
@@ -215,6 +215,13 @@
     font-size: 1rem;
     color: #2c3e50;
     background-color: white;
+    box-sizing: border-box;
+    -webkit-appearance: none;  
+    -moz-appearance: none;     
+    appearance: none;          
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath fill='%232c3e50' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
   }
   
   select:disabled {
@@ -230,6 +237,7 @@
     font-size: 1rem;
     color: #2c3e50;
     background-color: white;
+    box-sizing: border-box;
   }
   
   textarea {

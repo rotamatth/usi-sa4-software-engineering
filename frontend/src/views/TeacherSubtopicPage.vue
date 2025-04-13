@@ -8,26 +8,26 @@
                 <i class="pi pi-book"></i> {{ topicTitle }}
               </h1>
               <div class="header-actions">
-                <button class="action-button refresh-button" @click="loadResources" title="刷新">
+                <button class="action-button refresh-button" @click="loadResources" title="Refresh">
                   <i class="pi pi-refresh"></i>
                 </button>
                 <button class="action-button add-button" @click="openAddMaterialModal">
-                  <i class="pi pi-plus"></i> 添加学习材料
+                  <i class="pi pi-plus"></i> Add Material
                 </button>
                 <button class="action-button add-exercise-button" @click="openAddExerciseModal">
-                  <i class="pi pi-plus"></i> 添加练习
+                  <i class="pi pi-plus"></i> Add Exercise
                 </button>
               </div>
             </div>
   
             <div v-if="loading" class="loading-message">
               <div class="loading-spinner"></div>
-              <p>加载中...</p>
+              <p>Loading...</p>
             </div>
   
             <div v-else-if="error" class="error-message">
               <p>{{ error }}</p>
-              <button @click="loadResources" class="retry-button">重试</button>
+              <button @click="loadResources" class="retry-button">Retry</button>
             </div>
   
             <div v-else class="subtopics-list">
@@ -48,17 +48,17 @@
             
             <div v-if="!loading && !error && items.length === 0" class="no-results">
               <i class="pi pi-search"></i>
-              <p>此主题下暂无内容，请添加学习材料或练习</p>
+              <p>No content in this topic yet. Please add materials or exercises.</p>
             </div>
           </div>
         </div>
       </main>
 
-      <!-- 添加学习材料模态框 -->
+      <!-- Add Material Modal -->
       <div v-if="showAddMaterialModal" class="modal-overlay">
         <div class="modal-content">
           <div class="modal-header">
-            <h2>添加学习材料</h2>
+            <h2>Add Material</h2>
             <button class="close-button" @click="closeAddMaterialModal">
               <i class="pi pi-times"></i>
             </button>
@@ -66,42 +66,42 @@
           <div class="modal-body">
             <form @submit.prevent="submitNewMaterial">
               <div class="form-group">
-                <label for="title">标题</label>
+                <label for="title">Title</label>
                 <input 
                   id="title" 
                   v-model="newMaterial.title" 
                   type="text" 
                   required
-                  placeholder="输入材料标题"
+                  placeholder="Enter material title"
                 >
               </div>
               <div class="form-group">
-                <label for="description">描述</label>
+                <label for="description">Description</label>
                 <textarea 
                   id="description" 
                   v-model="newMaterial.description" 
                   rows="3"
-                  placeholder="输入材料描述"
+                  placeholder="Enter material description"
                 ></textarea>
               </div>
               <div class="form-group">
-                <label for="content">内容</label>
+                <label for="content">Content</label>
                 <input 
                   id="content" 
                   v-model="newMaterial.content" 
                   type="text" 
                   required
-                  placeholder="输入材料内容或URL"
+                  placeholder="Enter material content or URL"
                 >
               </div>
               <div class="form-actions">
-                <button type="button" class="cancel-button" @click="closeAddMaterialModal">取消</button>
+                <button type="button" class="cancel-button" @click="closeAddMaterialModal">Cancel</button>
                 <button 
                   type="submit" 
                   class="submit-button" 
                   :disabled="!newMaterial.title || !newMaterial.content || loading"
                 >
-                  {{ loading ? '添加中...' : '添加' }}
+                  {{ loading ? 'Adding...' : 'Add' }}
                 </button>
               </div>
             </form>
@@ -109,49 +109,54 @@
         </div>
       </div>
 
-      <!-- 添加练习模态框 -->
+      <!-- Add Exercise Modal -->
       <div v-if="showAddExerciseModal" class="modal-overlay">
         <div class="modal-content">
           <div class="modal-header">
-            <h2>添加练习</h2>
+            <h2>Add Exercise</h2>
             <button class="close-button" @click="closeAddExerciseModal">
               <i class="pi pi-times"></i>
             </button>
           </div>
           <div class="modal-body">
-            <form @submit.prevent="submitNewExercise">
+            <form @submit.prevent="createNewExercise">
               <div class="form-group">
-                <label for="exercise-title">标题</label>
+                <label for="exercise-title">Exercise Title</label>
                 <input 
                   id="exercise-title" 
                   v-model="newExercise.title" 
                   type="text" 
                   required
-                  placeholder="输入练习标题"
+                  placeholder="Enter exercise title"
                 >
               </div>
               <div class="form-group">
-                <label for="exercise-description">描述</label>
+                <label for="exercise-description">Exercise Description</label>
                 <textarea 
                   id="exercise-description" 
                   v-model="newExercise.description" 
                   rows="3"
-                  placeholder="输入练习描述"
+                  placeholder="Enter exercise description"
                 ></textarea>
               </div>
               <div class="form-actions">
-                <button type="button" class="cancel-button" @click="closeAddExerciseModal">取消</button>
+                <button type="button" class="cancel-button" @click="closeAddExerciseModal">Cancel</button>
                 <button 
                   type="submit" 
                   class="submit-button" 
                   :disabled="!newExercise.title || loading"
                 >
-                  {{ loading ? '添加中...' : '添加' }}
+                  {{ loading ? 'Creating...' : 'Create and Edit' }}
                 </button>
               </div>
             </form>
           </div>
         </div>
+      </div>
+
+      <!-- Error Toast -->
+      <div v-if="error" class="error-toast">
+        {{ error }}
       </div>
     </div>
   </template>
@@ -182,11 +187,11 @@
       const error = ref(null)
       const currentUserId = ref(null)
       
-      // 模态框状态
+      // Modal states
       const showAddMaterialModal = ref(false)
       const showAddExerciseModal = ref(false)
       
-      // 表单数据
+      // Form data
       const newMaterial = reactive({
         title: '',
         description: '',
@@ -282,21 +287,21 @@
         }
       }
       
-      // 打开添加材料模态框
+      // Open add material modal
       const openAddMaterialModal = () => {
         showAddMaterialModal.value = true
       }
       
-      // 关闭添加材料模态框
+      // Close add material modal
       const closeAddMaterialModal = () => {
         showAddMaterialModal.value = false
-        // 重置表单
+        // Reset form
         newMaterial.title = ''
         newMaterial.description = ''
         newMaterial.content = ''
       }
       
-      // 提交新材料
+      // Submit new material
       const submitNewMaterial = async () => {
         if (!newMaterial.title || !newMaterial.content) {
           return
@@ -305,7 +310,7 @@
         try {
           loading.value = true
           
-          // 使用 TeacherMaterialStore 添加材料
+          // Use TeacherMaterialStore to add material
           await materialsStore.addMaterial({
             title: newMaterial.title,
             description: newMaterial.description,
@@ -313,63 +318,87 @@
             topicId: topicId
           })
           
-          // 关闭模态框
+          // Close modal
           closeAddMaterialModal()
           
-          // 重新加载数据
+          // Reload data
           await loadResources()
           
         } catch (err) {
-          console.error('添加材料失败:', err)
-          error.value = `添加材料失败: ${err.message}`
+          console.error('Failed to add material:', err)
+          error.value = `Failed to add material: ${err.message}`
         } finally {
           loading.value = false
         }
       }
       
-      // 打开添加练习模态框
+      // Add exercise method - show dialog
       const openAddExerciseModal = () => {
+        // Show add exercise modal
         showAddExerciseModal.value = true
       }
       
-      // 关闭添加练习模态框
+      // Close add exercise modal
       const closeAddExerciseModal = () => {
         showAddExerciseModal.value = false
-        // 重置表单
+        // Reset form
         newExercise.title = ''
         newExercise.description = ''
       }
       
-      // 提交新练习
-      const submitNewExercise = async () => {
+      // Create new exercise and navigate
+      const createNewExercise = async () => {
         if (!newExercise.title) {
           return
         }
         
         try {
           loading.value = true
+          error.value = null
           
-          // 创建空练习，根据API文档需要传递title、description和draft
-          const createdExercise = await topicsStore.createEmptyExercise(topicId, {
-            title: newExercise.title,
-            description: newExercise.description,
-            draft: true  // 根据API文档，draft字段默认设为true
+          // Create an empty exercise with user input title and description
+          const response = await fetch(`http://localhost:8080/topics/${topicId}/createEmptyExercise`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            credentials: 'include',
+            body: JSON.stringify({
+              title: newExercise.title,
+              description: newExercise.description,
+              draft: true
+            })
           })
           
-          // 如果成功创建了练习，导航到练习编辑页面
+          if (!response.ok) {
+            // Handle authentication error
+            if (response.status === 401 || response.status === 403) {
+              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
+              return
+            }
+            throw new Error('Failed to create exercise')
+          }
+          
+          const createdExercise = await response.json()
+          
+          // Navigate directly to exercise edit page
           if (createdExercise && createdExercise.id) {
-            // 关闭模态框
-            closeAddExerciseModal()
-            
-            // 导航到练习编辑页面
-            router.push(`/teacher/exercises/${createdExercise.id}/edit`)
+            router.push(`/teacher/exercises/${createdExercise.id}/edit?source=subtopic`)
           } else {
-            throw new Error('创建练习失败，未返回练习ID')
+            throw new Error('Failed to create exercise, no exercise ID returned')
           }
           
         } catch (err) {
-          console.error('添加练习失败:', err)
-          error.value = `添加练习失败: ${err.message}`
+          console.error('Failed to create exercise:', err)
+          
+          // Show error message
+          error.value = `Failed to create exercise: ${err.message}`
+          setTimeout(() => {
+            error.value = null
+          }, 3000)
+          
+        } finally {
           loading.value = false
         }
       }
@@ -382,13 +411,13 @@
         loading, 
         error,
         topicId,
-        // 模态框状态
+        // Modal states
         showAddMaterialModal,
         showAddExerciseModal,
-        // 表单数据
+        // Form data
         newMaterial,
         newExercise,
-        // 方法
+        // Methods
         loadResources,
         selectSubtopic: handleItemSelection,
         openAddMaterialModal,
@@ -396,7 +425,7 @@
         submitNewMaterial,
         openAddExerciseModal,
         closeAddExerciseModal,
-        submitNewExercise
+        createNewExercise
       }
     }
   };
@@ -637,7 +666,7 @@
     opacity: 0.5;
   }
   
-  /* 模态框样式 */
+  /* Modal Styles */
   .modal-overlay {
     position: fixed;
     top: 0;
@@ -773,6 +802,20 @@
   
   .submit-button:hover {
     background-color: #0055aa;
+  }
+  
+  /* Error Toast */
+  .error-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 15px 25px;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    z-index: 1000;
+    animation: slideIn 0.3s ease-out;
   }
   
   @media (max-width: 768px) {
