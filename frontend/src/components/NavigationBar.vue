@@ -1,12 +1,17 @@
 <script>
 import { RouterLink } from "vue-router";
+import { useUsersStore } from '@/stores/users';
 
 export default {
-  name: "Header",
+  name: 'Header',
   components: { RouterLink },
   computed: {
     isLandingPage() {
       return this.$route.path === '/landing';
+    },
+    currentUserType() {
+      const store = useUsersStore()
+      return store.users[0]?.userType?.toUpperCase() || null
     }
   }
 }
@@ -15,20 +20,33 @@ export default {
 <template>
   <header class="header" :class="{ 'landing-header': isLandingPage }">
     <div class="logo-container">
-      <RouterLink to="/topics" class="logo-link">
+      <RouterLink :to="currentUserType === 'TEACHER' ? '/TeacherTopics' : '/topics'" class="logo-link">
         <img src="@/assets/whitelogo.png" alt="SEWorld Logo" class="logo-image" />
       </RouterLink>
     </div>
     <div class="nav-container">
       <!-- Link to LIST of ALL Topics -->
-      <RouterLink to="/topics" class="nav-link">Topics</RouterLink>
+      <RouterLink
+        :to="currentUserType === 'TEACHER' ? '/TeacherTopics' : '/topics'"
+        class="nav-link"
+      >Topics</RouterLink>
       <!-- Link to LIST of ALL materials -->
-      <RouterLink to="/materials" class="nav-link">Materials</RouterLink>
+      <RouterLink
+        :to="currentUserType === 'TEACHER' ? '/teacherMaterials' : '/materials'"
+        class="nav-link"
+      >Materials</RouterLink>
       <!-- link to LIST of ALL exercises -->
-      <RouterLink to="/exercises" class="nav-link">Exercises</RouterLink>  
+      <RouterLink
+        :to="currentUserType === 'TEACHER' ? '/teacher/exercises' : '/exercises'"
+        class="nav-link"
+      >Exercises</RouterLink>  
       
     </div>
-    <RouterLink to="/profile" class="profile-icon" :class="{ 'landing-profile': isLandingPage }">
+    <RouterLink
+  :to="currentUserType === 'TEACHER' ? '/teacher-dashboard' : '/profile'"
+  class="profile-icon"
+  :class="{ 'landing-profile': isLandingPage }"
+>
       <i class="pi pi-user"></i>
     </RouterLink>
   </header>
