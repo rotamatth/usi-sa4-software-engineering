@@ -159,7 +159,7 @@ export const useTopicsStore = defineStore('topics', {
         },
 
         // Create an empty exercise
-        async createEmptyExercise(topicId) {
+        async createEmptyExercise(topicId, exerciseData) {
             this.loading = true
             this.error = null
             try {
@@ -171,7 +171,8 @@ export const useTopicsStore = defineStore('topics', {
                         'Origin': 'http://localhost:3000'
                     },
                     credentials: 'include',
-                    mode: 'cors'
+                    mode: 'cors',
+                    body: JSON.stringify(exerciseData)
                 })
 
                 if (!res.ok) {
