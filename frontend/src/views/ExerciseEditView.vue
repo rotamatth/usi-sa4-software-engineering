@@ -112,11 +112,16 @@ export default {
       },
       keywordInput: '',
       savedState: null,
-      saveSuccess: false
+      saveSuccess: false,
+      source: 'default'
     };
   },
   created() {
     this.fetchExercise();
+    const queryParams = new URLSearchParams(window.location.search);
+    if (queryParams.has('source')) {
+      this.source = queryParams.get('source');
+    }
   },
   watch: {
     'newQuestion.questionType': function () {
@@ -399,9 +404,19 @@ export default {
         this.saveSuccess = false;
       }, 3000);
       
-      // 3 seconds later, the success message will be hidden automatically
-      // Return to the exercise list page
-      this.$router.push('/teacher/exercises');
+      // Determine the return path based on the source page
+      if (this.source === 'subtopic') {
+        // If coming from a subtopic page, return to the corresponding topic page
+        if (this.exercise && this.exercise.topicid) {
+          this.$router.push(`/teacherTopics/${this.exercise.topicid}`);
+        } else {
+          // If the topic ID cannot be determined, return to the default page
+          this.$router.push('/teacher/exercises');
+        }
+      } else {
+        // By default, return to the exercise list page
+        this.$router.push('/teacher/exercises');
+      }
     },
     cancelEdit() {
       // If there is a saved state, try to restore it, otherwise return to the previous page
@@ -413,9 +428,19 @@ export default {
         }
       }
       
-      // 3 seconds later, the success message will be hidden automatically
-      // Return to the exercise list page
-      this.$router.push('/teacher/exercises');
+      // Determine the return path based on the source page
+      if (this.source === 'subtopic') {
+        // If coming from a subtopic page, return to the corresponding topic page
+        if (this.exercise && this.exercise.topicid) {
+          this.$router.push(`/teacherTopics/${this.exercise.topicid}`);
+        } else {
+          // If the topic ID cannot be determined, return to the default page
+          this.$router.push('/teacher/exercises');
+        }
+      } else {
+        // By default, return to the exercise list page
+        this.$router.push('/teacher/exercises');
+      }
     }
   }
 };

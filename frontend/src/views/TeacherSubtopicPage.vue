@@ -1,0 +1,849 @@
+<template>
+    <div class="topic-page">
+      <main class="main-content">
+        <div class="content-wrapper">
+          <div class="subtopics-container">
+            <div class="header-section">
+              <h1 class="topic-title">
+                <i class="pi pi-book"></i> {{ topicTitle }}
+              </h1>
+              <div class="header-actions">
+                <button class="action-button refresh-button" @click="loadResources" title="Refresh">
+                  <i class="pi pi-refresh"></i>
+                </button>
+                <button class="action-button add-button" @click="openAddMaterialModal">
+                  <i class="pi pi-plus"></i> Add Material
+                </button>
+                <button class="action-button add-exercise-button" @click="openAddExerciseModal">
+                  <i class="pi pi-plus"></i> Add Exercise
+                </button>
+              </div>
+            </div>
+  
+            <div v-if="loading" class="loading-message">
+              <div class="loading-spinner"></div>
+              <p>Loading...</p>
+            </div>
+  
+            <div v-else-if="error" class="error-message">
+              <p>{{ error }}</p>
+              <button @click="loadResources" class="retry-button">Retry</button>
+            </div>
+  
+            <div v-else class="subtopics-list">
+              <Subtopic
+                v-for="item in items"
+                :key="item.id"
+                :id="item.id"
+                :title="item.title"
+                :type="item.type"
+                :category="item.category"
+                :progress="item.progress"
+                :draft="item.draft"
+                :description="item.description"
+                :content="item.content"
+                @click="selectSubtopic(item)"
+              />
+            </div>
+            
+            <div v-if="!loading && !error && items.length === 0" class="no-results">
+              <i class="pi pi-search"></i>
+              <p>No content in this topic yet. Please add materials or exercises.</p>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Add Material Modal -->
+      <div v-if="showAddMaterialModal" class="modal-overlay">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2>Add Material</h2>
+            <button class="close-button" @click="closeAddMaterialModal">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <form @submit.prevent="submitNewMaterial">
+              <div class="form-group">
+                <label for="title">Title</label>
+                <input 
+                  id="title" 
+                  v-model="newMaterial.title" 
+                  type="text" 
+                  required
+                  placeholder="Enter material title"
+                >
+              </div>
+              <div class="form-group">
+                <label for="description">Description</label>
+                <textarea 
+                  id="description" 
+                  v-model="newMaterial.description" 
+                  rows="3"
+                  placeholder="Enter material description"
+                ></textarea>
+              </div>
+              <div class="form-group">
+                <label for="content">Content</label>
+                <input 
+                  id="content" 
+                  v-model="newMaterial.content" 
+                  type="text" 
+                  required
+                  placeholder="Enter material content or URL"
+                >
+              </div>
+              <div class="form-actions">
+                <button type="button" class="cancel-button" @click="closeAddMaterialModal">Cancel</button>
+                <button 
+                  type="submit" 
+                  class="submit-button" 
+                  :disabled="!newMaterial.title || !newMaterial.content || loading"
+                >
+                  {{ loading ? 'Adding...' : 'Add' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Exercise Modal -->
+      <div v-if="showAddExerciseModal" class="modal-overlay">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2>Add Exercise</h2>
+            <button class="close-button" @click="closeAddExerciseModal">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <form @submit.prevent="createNewExercise">
+              <div class="form-group">
+                <label for="exercise-title">Exercise Title</label>
+                <input 
+                  id="exercise-title" 
+                  v-model="newExercise.title" 
+                  type="text" 
+                  required
+                  placeholder="Enter exercise title"
+                >
+              </div>
+              <div class="form-group">
+                <label for="exercise-description">Exercise Description</label>
+                <textarea 
+                  id="exercise-description" 
+                  v-model="newExercise.description" 
+                  rows="3"
+                  placeholder="Enter exercise description"
+                ></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="cancel-button" @click="closeAddExerciseModal">Cancel</button>
+                <button 
+                  type="submit" 
+                  class="submit-button" 
+                  :disabled="!newExercise.title || loading"
+                >
+                  {{ loading ? 'Creating...' : 'Create and Edit' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Toast -->
+      <div v-if="error" class="error-toast">
+        {{ error }}
+      </div>
+    </div>
+  </template>
+  
+  <script>
+  import NavigationBar from '../components/NavigationBar.vue';
+  import Subtopic from '../components/Subtopic.vue';
+  import { useTopicsStore } from '@/stores/topics'
+  import { useTeacherMaterialStore } from '@/stores/teacherMaterial'
+  import { useUsersStore } from '@/stores/users'
+  import { onMounted, ref, reactive, computed } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
+  
+  export default {
+    components: {
+      NavigationBar,
+      Subtopic
+    },
+    setup() {
+      const route = useRoute()
+      const router = useRouter()
+      const topicId = route.params.topicId
+      const topicsStore = useTopicsStore()
+      const materialsStore = useTeacherMaterialStore()
+      const topicTitle = ref('')
+      const items = ref([])
+      const loading = ref(true)
+      const error = ref(null)
+      const currentUserId = ref(null)
+      
+      // Modal states
+      const showAddMaterialModal = ref(false)
+      const showAddExerciseModal = ref(false)
+      
+      // Form data
+      const newMaterial = reactive({
+        title: '',
+        description: '',
+        content: ''
+      })
+      
+      const newExercise = reactive({
+        title: '',
+        description: ''
+      })
+  
+      const loadResources = async () => {
+        try {
+          loading.value = true
+          error.value = null
+  
+          // 1. Fetch current user ID
+          const userRes = await fetch('http://localhost:8080/users/login', { 
+            credentials: 'include' 
+          })
+          if (!userRes.ok) throw new Error('Failed to fetch user data')
+          const [userData] = await userRes.json()
+          currentUserId.value = userData.id
+  
+          // 2. Parallel fetching of topic metadata, materials, and exercises
+          const [topicRes, materialsRes, exercisesRes] = await Promise.all([
+            fetch(`http://localhost:8080/topics/${topicId}`, { credentials: 'include' }),
+            fetch(`http://localhost:8080/topics/${topicId}/materials`, { credentials: 'include' }),
+            fetch(`http://localhost:8080/topics/${topicId}/exercises`, { credentials: 'include' })
+          ])
+  
+          // 3. Handle topic metadata
+          if (!topicRes.ok) throw new Error('Failed to load topic details')
+          const topicData = await topicRes.json()
+          topicTitle.value = topicData.name
+  
+          // 4. Process materials response
+          const materials = materialsRes.ok 
+            ? await materialsRes.json()
+            : []
+  
+          // 5. Process exercises response
+          const rawExercises = exercisesRes.ok 
+            ? await exercisesRes.json()
+            : []
+  
+          // 6. Fetch completed exercises
+          const completedRes = await fetch(
+            `http://localhost:8080/exercises/completed/${currentUserId.value}`,
+            { credentials: 'include' }
+          )
+          const completedExercises = completedRes.ok 
+            ? await completedRes.json()
+            : []
+  
+          // 7. Transform and merge data
+          items.value = [
+            ...materials.map(material => ({
+              id: material.id,
+              title: material.title,
+              description: material.description,
+              type: 'material',
+              progress: 0,
+              content: material.content
+            })),
+            ...rawExercises.map(exercise => ({
+              id: exercise.id,
+              title: exercise.title,
+              description: exercise.description,
+              type: 'exercise',
+              progress: completedExercises.some(ce => ce.id === exercise.id) ? 100 : 0
+            }))
+          ]
+  
+        } catch (err) {
+          error.value = `加载失败: ${err.message}`
+          console.error('Data loading error:', err)
+        } finally {
+          loading.value = false
+        }
+      }
+  
+      const handleItemSelection = (item) => {
+        // if the exercise is a draft, do not execute the jump
+        if (item.type === 'exercise' && item.draft) {
+          return;
+        }
+        
+        if (item.type === 'exercise') {
+          router.push(`/teacher/exercises/${item.id}/edit`);
+        } else if (item.type === 'material') {
+          router.push(`/materials/${item.id}`);
+        }
+      }
+      
+      // Open add material modal
+      const openAddMaterialModal = () => {
+        showAddMaterialModal.value = true
+      }
+      
+      // Close add material modal
+      const closeAddMaterialModal = () => {
+        showAddMaterialModal.value = false
+        // Reset form
+        newMaterial.title = ''
+        newMaterial.description = ''
+        newMaterial.content = ''
+      }
+      
+      // Submit new material
+      const submitNewMaterial = async () => {
+        if (!newMaterial.title || !newMaterial.content) {
+          return
+        }
+        
+        try {
+          loading.value = true
+          
+          // Use TeacherMaterialStore to add material
+          await materialsStore.addMaterial({
+            title: newMaterial.title,
+            description: newMaterial.description,
+            content: newMaterial.content,
+            topicId: topicId
+          })
+          
+          // Close modal
+          closeAddMaterialModal()
+          
+          // Reload data
+          await loadResources()
+          
+        } catch (err) {
+          console.error('Failed to add material:', err)
+          error.value = `Failed to add material: ${err.message}`
+        } finally {
+          loading.value = false
+        }
+      }
+      
+      // Add exercise method - show dialog
+      const openAddExerciseModal = () => {
+        // Show add exercise modal
+        showAddExerciseModal.value = true
+      }
+      
+      // Close add exercise modal
+      const closeAddExerciseModal = () => {
+        showAddExerciseModal.value = false
+        // Reset form
+        newExercise.title = ''
+        newExercise.description = ''
+      }
+      
+      // Create new exercise and navigate
+      const createNewExercise = async () => {
+        if (!newExercise.title) {
+          return
+        }
+        
+        try {
+          loading.value = true
+          error.value = null
+          
+          // Create an empty exercise with user input title and description
+          const response = await fetch(`http://localhost:8080/topics/${topicId}/createEmptyExercise`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            credentials: 'include',
+            body: JSON.stringify({
+              title: newExercise.title,
+              description: newExercise.description,
+              draft: true
+            })
+          })
+          
+          if (!response.ok) {
+            // Handle authentication error
+            if (response.status === 401 || response.status === 403) {
+              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
+              return
+            }
+            throw new Error('Failed to create exercise')
+          }
+          
+          const createdExercise = await response.json()
+          
+          // Navigate directly to exercise edit page
+          if (createdExercise && createdExercise.id) {
+            router.push(`/teacher/exercises/${createdExercise.id}/edit?source=subtopic`)
+          } else {
+            throw new Error('Failed to create exercise, no exercise ID returned')
+          }
+          
+        } catch (err) {
+          console.error('Failed to create exercise:', err)
+          
+          // Show error message
+          error.value = `Failed to create exercise: ${err.message}`
+          setTimeout(() => {
+            error.value = null
+          }, 3000)
+          
+        } finally {
+          loading.value = false
+        }
+      }
+  
+      onMounted(loadResources)
+  
+      return { 
+        topicTitle, 
+        items, 
+        loading, 
+        error,
+        topicId,
+        // Modal states
+        showAddMaterialModal,
+        showAddExerciseModal,
+        // Form data
+        newMaterial,
+        newExercise,
+        // Methods
+        loadResources,
+        selectSubtopic: handleItemSelection,
+        openAddMaterialModal,
+        closeAddMaterialModal,
+        submitNewMaterial,
+        openAddExerciseModal,
+        closeAddExerciseModal,
+        createNewExercise
+      }
+    }
+  };
+  </script>
+  
+  <style scoped>
+  
+  .topic-page {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f8f9fa;
+    background-image: linear-gradient(to bottom right, #f8f9fa, #e9ecef);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+  }
+  
+  .main-content {
+    flex: 1;
+    height: calc(100vh - 80px);
+    overflow-y: auto;
+    position: relative;
+    padding: 20px 0;
+  }
+  
+  .content-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 40px;
+  }
+  
+  .header-section {
+    margin-bottom: 40px;
+    text-align: center;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .topic-title {
+    font-size: 36px;
+    margin-bottom: 25px;
+    color: #2c3e50;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    position: relative;
+    display: inline-block;
+    padding-bottom: 15px;
+  }
+  
+  .topic-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 4px;
+    background: linear-gradient(to right, #0066cc, #0099ff);
+    border-radius: 2px;
+  }
+  
+  .header-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 10px;
+  }
+  
+  .action-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 15px;
+  }
+  
+  .refresh-button {
+    background-color: #6c757d;
+    color: white;
+  }
+  
+  .refresh-button:hover {
+    background-color: #5a6268;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(108, 117, 125, 0.2);
+  }
+  
+  .add-button {
+    background-color: #0066cc;
+    color: white;
+  }
+  
+  .add-button:hover {
+    background-color: #0055aa;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 102, 204, 0.2);
+  }
+  
+  .add-exercise-button {
+    background-color: #28a745;
+    color: white;
+  }
+  
+  .add-exercise-button:hover {
+    background-color: #218838;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+  }
+  
+  .subtopics-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    margin-bottom: 50px;
+    padding: 10px;
+    animation: fadeIn 0.5s ease-out;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  :deep(.subtopic-wrapper) {
+    width: calc(33.333% - 30px);
+    box-sizing: border-box;
+  }
+  
+  :deep(.subtopic-card) {
+    padding: 28px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background-color: white;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  :deep(.subtopic-card:hover) {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+  }
+  
+  :deep(.subtopic-title) {
+    font-size: 18px;
+    margin-bottom: 12px;
+    font-weight: 600;
+    color: #2c3e50;
+  }
+  
+  :deep(.subtopic-type),
+  :deep(.subtopic-category) {
+    margin-bottom: 10px;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  :deep(.subtopic-progress) {
+    margin-top: 15px;
+  }
+  
+  .loading-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    margin: 30px auto;
+    max-width: 600px;
+  }
+  
+  .loading-spinner {
+    width: 60px;
+    height: 60px;
+    border: 5px solid rgba(0, 102, 204, 0.1);
+    border-radius: 50%;
+    border-top-color: #4361ee;
+    animation: spin 1s linear infinite;
+    margin-bottom: 30px;
+  }
+  
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  
+  .error-message {
+    background-color: rgba(255, 99, 71, 0.1);
+    color: #e63946;
+    padding: 30px;
+    border-radius: 12px;
+    margin: 30px auto;
+    max-width: 600px;
+    border: 1px solid rgba(230, 57, 70, 0.2);
+  }
+  
+  .retry-button {
+    background-color: #e63946;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    margin-top: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  
+  .retry-button:hover {
+    background-color: #d00000;
+    transform: translateY(-2px);
+  }
+  
+  .no-results {
+    text-align: center;
+    padding: 40px 0;
+    color: #6c757d;
+    animation: fadeIn 0.5s ease-out;
+  }
+  
+  .no-results i {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+  }
+  
+  /* Modal Styles */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease-out;
+  }
+  
+  .modal-content {
+    background-color: white;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    animation: slideIn 0.3s ease-out;
+    padding: 0;
+  }
+  
+  @keyframes slideIn {
+    from {
+      transform: translateY(-20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 30px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  
+  .modal-header h2 {
+    margin: 0;
+    font-size: 24px;
+    color: #2c3e50;
+  }
+  
+  .close-button {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #6c757d;
+    cursor: pointer;
+    transition: color 0.3s;
+  }
+  
+  .close-button:hover {
+    color: #dc3545;
+  }
+  
+  .modal-body {
+    padding: 30px;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #2c3e50;
+  }
+  
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: #0066cc;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+  }
+  
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 30px;
+  }
+  
+  .cancel-button {
+    padding: 10px 20px;
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  
+  .cancel-button:hover {
+    background-color: #5a6268;
+  }
+  
+  .submit-button {
+    padding: 10px 20px;
+    background-color: #0066cc;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  
+  .submit-button:hover {
+    background-color: #0055aa;
+  }
+  
+  /* Error Toast */
+  .error-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 15px 25px;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    z-index: 1000;
+    animation: slideIn 0.3s ease-out;
+  }
+  
+  @media (max-width: 768px) {
+    .content-wrapper {
+      padding: 20px;
+    }
+    
+    .subtopics-list {
+      gap: 25px;
+    }
+    
+    .topic-title {
+      font-size: 24px;
+    }
+    
+    .header-actions {
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .action-button {
+      width: 100%;
+      justify-content: center;
+    }
+    
+    .modal-content {
+      width: 95%;
+      max-width: none;
+    }
+  }
+  </style>
