@@ -18,12 +18,16 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * REST controller for managing learning materials.
+ */
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/materials")
 @Tag(
-    name = "Material Controller",
-    description = "Everything that has to do with getting, creating and changing materials")
+        name = "Material Controller",
+        description = "This is the controller for managing learning materials."
+)
 public class MaterialController {
 
   private MaterialService materialService;
@@ -34,15 +38,16 @@ public class MaterialController {
   }
 
   /**
-   * Returns the material with the given id.
+   * Retrieves a material by its ID.
    *
-   * @param id
-   * @return if the material exists, a 200 OK with the material, a 404 NOT FOUND otherwise
+   * @param id the ID of the material
+   * @return 200 OK with the material if found, 404 NOT FOUND otherwise
    */
   @GetMapping("/{id}")
   @Operation(
-      summary = "Returns the material with the given id",
-      description = "Returns the material with the given id.")
+          summary = "Get material by ID",
+          description = "Retrieves a specific material using its unique identifier."
+  )
   public ResponseEntity<MaterialDTO> getMaterial(@PathVariable String id) {
     return ResponseEntity.of(materialService.getMaterial(id).map(MaterialDTO::new));
   }
