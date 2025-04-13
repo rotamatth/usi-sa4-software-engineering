@@ -7,12 +7,22 @@ import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+/**
+ * Represents a topic that groups exercises and materials under a common theme or subject.
+ */
 @Document(collection = "topics")
 public class Topic {
   @Id private String id;
   private final String name;
   @DBRef private List<Item> items;
 
+  /**
+   * Constructor used by the persistence layer to rehydrate the object.
+   *
+   * @param id the ID of the topic
+   * @param name the name of the topic
+   * @param items the list of exercises and materials in this topic
+   */
   @PersistenceConstructor
   public Topic(String id, String name, List<Item> items) {
     this.id = id;
@@ -20,6 +30,12 @@ public class Topic {
     this.items = items;
   }
 
+  /**
+   * Creates a new Topic instance without an ID (useful for new entries).
+   *
+   * @param name the name of the topic
+   * @param items the list of exercises and materials associated with the topic
+   */
   public Topic(String name, List<Item> items) {
     this.name = name;
     this.items = items;
@@ -64,6 +80,11 @@ public class Topic {
     items.add(newExercise);
   }
 
+  /**
+   * Adds a new material to the topic.
+   *
+   * @param newMaterial the material to add
+   */
   public void addMaterial(Material newMaterial) {
     items.add(newMaterial);
   }
