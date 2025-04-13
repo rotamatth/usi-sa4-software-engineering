@@ -24,8 +24,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/attempts")
 @Tag(
-    name = "Attempt Controller",
-    description = "Everything that has to do with getting, creating and changing attempts")
+        name = "Attempt Controller",
+        description = "Endpoints for retrieving, creating, and managing user attempts"
+)
 public class AttemptController {
   private AttemptService attemptService;
   private StatisticService statisticService;
@@ -37,47 +38,59 @@ public class AttemptController {
   }
 
   /**
-   * Returns the attempt dto with the given id.
+   * Retrieves an attempt by its ID.
    *
-   * @param attemptid a path variable containing the attempt's id.
-   * @return a 200 OK if the attempt exists, a 404 NOT FOUND otherwise.
+   * @param attemptid the ID of the attempt
+   * @return 200 OK with the attempt data, or 404 Not Found if not found
    */
   @GetMapping("/{attemptid}")
   @Operation(
-      summary = "Returns the attempt dto with the given id",
-      description = "Returns the attempt dto with the given id.")
+          summary = "Get attempt by ID",
+          description = "Retrieves an attempt based on its unique identifier."
+  )
   public ResponseEntity<AttemptDTO> getAttempt(@PathVariable String attemptid) {
     return ResponseEntity.of(this.attemptService.getByAttemptId(attemptid).map(AttemptDTO::new));
   }
-
+  /**
+   * Retrieves all attempts made by a specific user.
+   *
+   * @param userid the ID of the user
+   * @return a list of attempts made by the user
+   */
   @GetMapping("/myattempts/{userid}")
   @Operation(
-      summary = "Returns the attempts of user of userid",
-      description = "Returns the attempts of user of userid.")
+          summary = "Get all attempts by an user",
+          description = "Returns all attempts made by the user with the given ID."
+  )
   public List<AttemptDTO> getAttempts(@PathVariable String userid) {
     var attempts = this.attemptService.getByUserId(userid);
     return attempts.stream().map(AttemptDTO::new).toList();
   }
-
+  /**
+   * Retrieves all student attempts in the system.
+   *
+   * @return a list of all attempts
+   */
   @GetMapping("/stuattempts")
-  @Operation(summary = "gets all attempts i guess", description = "gets all attempts i guess")
-  public List<AttemptDTO> getStuAttempts() {
+  @Operation(
+          summary = "Get all student attempts",
+          description = "Retrieves a list of all attempts in the system."
+  )  public List<AttemptDTO> getStuAttempts() {
     var attempts = this.attemptService.getAllAttempts();
     return attempts.stream().map(AttemptDTO::new).toList();
   }
 
   /**
-   * Adds a new attempt.
+   * Creates a new attempt.
    *
-   * @param createAttemptDTO the information needed to create an attempt.
-   * @return a 200 OK with data of the newly created attempt if attempt data is valid, 404
-   *     otherwise.
-   * @spec.modifies the list of attempts in the system.
-   * @spec.requires nothing
+   * @param createAttemptDTO the attempt data
+   * @return 200 OK with the created attempt, or 404 if creation fails
    */
   @PostMapping
-  @Operation(summary = "Adds a new attempt", description = "Adds a new attempt.")
-  public ResponseEntity<AttemptDTO> createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
+  @Operation(
+          summary = "Create a new attempt",
+          description = "Creates and saves a new attempt. Updates user statistics on success."
+  )  public ResponseEntity<AttemptDTO> createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
 
     Optional<Attempt> attempt = attemptService.createAttempt(createAttemptDTO);
 

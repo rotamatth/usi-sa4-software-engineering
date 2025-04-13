@@ -3,7 +3,9 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.List;
 import java.util.Set;
-
+/**
+ * Represents a multiple choice question with a list of options and one or more correct answers.
+ */
 public class MultipleChoiceQuestion extends Question<Set<Integer>> {
 
   private List<String> options; // E.g., ["A) Java", "B) Python", "C) C#", "D) JavaScript"]
@@ -21,11 +23,20 @@ public class MultipleChoiceQuestion extends Question<Set<Integer>> {
     super(text, correctAnswerValue, QuestionType.MULTIPLE_CHOICE);
     this.options = options;
   }
-
+  /**
+   * Returns the list of answer options for the question.
+   *
+   * @return the list of options
+   */
   public List<String> getOptions() {
     return options;
   }
-
+  /**
+   * Checks whether the provided student answer matches the correct answer.
+   *
+   * @param studentAnswer the student's submitted answer
+   * @return true if the answer matches the correct answer, false otherwise
+   */
   @Override
   public boolean checkAnswer(Answer<Set<Integer>> studentAnswer) {
     return studentAnswer.value().equals(getCorrectAnswerValue());

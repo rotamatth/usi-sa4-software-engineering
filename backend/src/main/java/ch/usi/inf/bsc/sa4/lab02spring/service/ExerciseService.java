@@ -49,6 +49,14 @@ public class ExerciseService {
     return exerciseRepository.findById(id);
   }
 
+  /**
+   * Retrieves a specific exercise and feedback for the given user.
+   * Feedback is taken from the user's attempt on the specified exercise.
+   *
+   * @param id the ID of the exercise
+   * @param userid the ID of the user
+   * @return a map containing the exercise (as Optional) and feedback text
+   */
   public Map<String, Object> getSpecificExerciseWithFeedback(String id, String userid) {
     Map<String, Object> result = new HashMap<>();
     String feedback = "";
@@ -73,11 +81,9 @@ public class ExerciseService {
   }
 
   /**
-   * Returns the exercise with the given id.
-   *
-   * @param userid the id of the user.
-   * @return an optional containing all exercises with the given userid if it exists, an empty
-   *     optional otherwise.
+   * Retrieves all exercises that the user has successfully completed.   *
+   * @param userid the ID of the user
+   * @return a list of exercises that the user has completed
    */
   public List<Exercise> getCompletedExercise(String userid) {
     List<Exercise> exerciseOpt = this.exerciseRepository.findAll();
@@ -119,6 +125,16 @@ public class ExerciseService {
     return newExercise;
   }
 
+  /**
+   * Adds a true/false question to the exercise with the given ID and persists the change in the DB.
+   * The question will only be added if the exercise exists and is in draft mode.
+   *
+   * @param eid the ID of the exercise to which the question should be added
+   * @param createTrueFalseQuestionDTO the DTO containing the question text and correct answer
+   * @return an Optional containing the modified exercise if the question is successfully added,
+   *         or an empty Optional otherwise
+   * @spec.modifies the exercise with the given ID in the system
+   */
   public Optional<Exercise> addTrueFalseQuestion(
       String eid, CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
     Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);

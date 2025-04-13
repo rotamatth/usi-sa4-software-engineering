@@ -7,6 +7,10 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+/**
+ * Represents an attempt by a user to complete an exercise.
+ * Stores answers, feedback, and evaluation status.
+ */
 @Document(collection = "attempts")
 public class Attempt {
   @Id private String attemptid;
@@ -17,7 +21,17 @@ public class Attempt {
   private List<Boolean> checkedAnswers;
   private boolean successful;
 
-  // Search an attempt
+  /**
+   * Constructor used by MongoDB when loading persisted attempts (searching an attempt).
+   *
+   * @param attemptid unique identifier of the attempt
+   * @param userid ID of the user who made the attempt
+   * @param exerciseid ID of the exercise
+   * @param answers list of answers submitted
+   * @param successful whether the attempt was successful
+   * @param feedback feedback provided for the attempt
+   * @param checkedAnswers list of booleans indicating correct answers
+   */
   @PersistenceConstructor
   public Attempt(
       String attemptid,
@@ -36,7 +50,14 @@ public class Attempt {
     this.checkedAnswers = checkedAnswers;
   }
 
-  // Create a new attempt
+  /**
+   * Constructor to create a new attempt from a list of AnswerDTOs.
+   * Initializes feedback as empty and sets successful to false.
+   *
+   * @param userid ID of the user
+   * @param exerciseid ID of the exercise
+   * @param answers list of answers submitted as DTOs
+   */
   public Attempt(String userid, String exerciseid, List<AnswerDTO> answers) {
     this.userid = userid;
     this.exerciseid = exerciseid;
@@ -97,7 +118,9 @@ public class Attempt {
   }
 
   /**
-   * @return the answers in the attempt as a list of AnswerDTOs
+   * Converts answers in this attempt to a list of AnswerDTOs.
+   *
+   * @return list of AnswerDTOs
    */
   public List<AnswerDTO> getAnswersDTOs() {
     return answers.stream().map(Answer::getAnswerDTO).toList();

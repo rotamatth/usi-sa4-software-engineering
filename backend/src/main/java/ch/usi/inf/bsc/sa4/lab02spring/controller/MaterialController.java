@@ -18,12 +18,16 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * REST controller for managing learning materials.
+ */
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/materials")
 @Tag(
-    name = "Material Controller",
-    description = "Everything that has to do with getting, creating and changing materials")
+        name = "Material Controller",
+        description = "This is the controller for managing learning materials."
+)
 public class MaterialController {
 
   private MaterialService materialService;
@@ -34,26 +38,30 @@ public class MaterialController {
   }
 
   /**
-   * Returns the material with the given id.
+   * Retrieves a material by its ID.
    *
-   * @param id
-   * @return if the material exists, a 200 OK with the material, a 404 NOT FOUND otherwise
+   * @param id the ID of the material
+   * @return 200 OK with the material if found, 404 NOT FOUND otherwise
    */
   @GetMapping("/{id}")
   @Operation(
-      summary = "Returns the material with the given id",
-      description = "Returns the material with the given id.")
+          summary = "Get material by ID",
+          description = "Retrieves a specific material using its unique identifier."
+  )
   public ResponseEntity<MaterialDTO> getMaterial(@PathVariable String id) {
     return ResponseEntity.of(materialService.getMaterial(id).map(MaterialDTO::new));
   }
 
   /**
-   * Returns all materials.
+   * Retrieves all materials in the system.
    *
    * @return a list of all materials
    */
   @GetMapping
-  @Operation(summary = "Returns all materials", description = "Returns all materials.")
+  @Operation(
+          summary = "Get all materials",
+          description = "Retrieves a list of all available materials."
+  )
   public List<MaterialDTO> getAllMaterials() {
     return materialService.getAllMaterials().stream().map(MaterialDTO::new).toList();
   }
@@ -61,11 +69,14 @@ public class MaterialController {
   /**
    * Creates a new material.
    *
-   * @param createMaterialDTO
-   * @return the newly created material
+   * @param createMaterialDTO the DTO containing title, description, and content
+   * @return the newly created material wrapped in a ResponseEntity
    */
-  @PostMapping()
-  @Operation(summary = "Creates a new material", description = "Creates a new material.")
+  @PostMapping
+  @Operation(
+          summary = "Create a new material",
+          description = "Creates a new material with the provided title, description, and content."
+  )
   public ResponseEntity<MaterialDTO> createMaterial(
       @RequestBody CreateMaterialDTO createMaterialDTO) {
     return ResponseEntity.of(
@@ -73,17 +84,17 @@ public class MaterialController {
   }
 
   /**
-   * Edits the specified material. Supports partial updates.
+   * Updates an existing material. Supports partial updates.
    *
-   * @param materialId the id of the material to be changed
-   * @param updateMaterialDTO full or partial(!) DTO accepted
-   * @return response entity, 200 for OK, material changed
+   * @param materialId the ID of the material to update
+   * @param updateMaterialDTO the new values for title, description, or content (can be partial)
+   * @return the updated material, if it exists
    */
   @PatchMapping("/{materialId}")
   @Operation(
-      summary = "Edits the specified material. Supports partial updates.",
-      description =
-          "Edits the specified material. Supports partial updates. Uses UpdateMaterialDTO which is for now the same as CreateMaterialDTO.")
+          summary = "Update an existing material",
+          description = "Edits the specified material. Supports partial updates via UpdateMaterialDTO."
+  )
   public ResponseEntity<MaterialDTO> updateMaterial(
       @PathVariable String materialId, @RequestBody UpdateMaterialDTO updateMaterialDTO) {
     return ResponseEntity.of(

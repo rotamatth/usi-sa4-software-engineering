@@ -5,6 +5,10 @@ import java.util.List;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+/**
+ * Represents an exercise composed of multiple questions.
+ * Tracks draft status, topic association, and validation logic for student attempts.
+ */
 @Document(collection = "exercises")
 public class Exercise extends Item {
 
@@ -12,6 +16,9 @@ public class Exercise extends Item {
   private boolean draft;
   private String topicid;
 
+  /**
+   * Constructor used by MongoDB to rehydrate the Exercise object from persisted data.
+   */
   @PersistenceConstructor
   public Exercise(
       String id,
@@ -41,7 +48,9 @@ public class Exercise extends Item {
     this.draft = true;
   }
 
-  /** Constructor for a new empty exercise */
+  /**
+   * Constructor for a new empty exercise.
+   */
   public Exercise(String title, String description) {
     super(title, description, "");
     this.questions = new ArrayList<>();
@@ -61,12 +70,12 @@ public class Exercise extends Item {
   }
 
   /**
-   * Returns whether the student attempt is fully correct, i.e. all answers are correct
+   * Validates and evaluates a student's attempt.
+   * Updates the attempt with a list of checked answers.
    *
    * @param studentAttempt the attempt to check
-   * @return true if the attempt is correct, false otherwise
-   * @spec.requires the attempt is valid for this exercise, i.e.
-   *     exercise.isValidAttempt(studentAttempt)
+   * @return true if all answers are correct, false otherwise
+   * @spec.requires the attempt is valid for this exercise
    */
   public boolean checkAttempt(Attempt studentAttempt) {
     if (numOfQuestions() != studentAttempt.numOfAnswers()) {
@@ -91,8 +100,10 @@ public class Exercise extends Item {
   }
 
   /**
-   * Returns whether the provided attempt is valid, i.e. contains the right number of answers and
-   * the answers are valid for respective questions
+   * Validates whether the given attempt has the right number and type of answers.
+   *
+   * @param studentAttempt the attempt to validate
+   * @return true if the attempt is valid for this exercise
    */
   public boolean isValidAttempt(Attempt studentAttempt) {
     if (numOfQuestions() != studentAttempt.numOfAnswers()) {
@@ -116,14 +127,15 @@ public class Exercise extends Item {
   }
 
   /**
-   * @return whether the exercise is a draft
+   * @return true if the exercise is currently a draft
    */
   public boolean isDraft() {
     return draft;
   }
 
+
   /**
-   * Finalizes the exercise, i.e. makes it not a draft so it cannot be modified anymore
+   * Finalizes the exercise, preventing further modifications.
    *
    * @spec.modifies this
    */
@@ -131,23 +143,26 @@ public class Exercise extends Item {
     this.draft = false;
   }
 
+
   /**
-   * Returns whether the given index is valid index of a question in the exercise
+   * Checks if the provided index is valid for the question list.
    *
-   * @param index the index to check
-   * @return true if the index is valid, false otherwise
+   * @param index index to validate
+   * @return true if index is within range
    */
   public boolean isValidQuestionIndex(Integer index) {
     return index >= 0 && index < questions.size();
   }
 
   /**
-   * Swaps two questions in the exercise
+   * Swaps two questions within the exercise.
    *
-   * @param first the index of the first question
-   * @param second the index of the second question
+   * @param first index of the first question
+   * @param second index of the second question
    * @spec.modifies this
-   * @spec.requires isValidQuestionIndex(first) and isValidQuestionIndex(second) and isDraft()
+   * @spec.requires isValidQuestionIndex(first)
+   * @spec.requires isValidQuestionIndex(second)
+   * @spec.requires isDraft()
    */
   public void swapQuestions(Integer first, Integer second) {
     Question temp = questions.get(first);
@@ -155,10 +170,11 @@ public class Exercise extends Item {
     questions.set(second, temp);
   }
 
+
   /**
-   * Deletes a question from the exercise. If the provided index is invalid, does nothing.
+   * Deletes a question by index. Does nothing if the index is invalid.
    *
-   * @param questionIndex the index of the question to delete
+   * @param questionIndex index of the question to remove
    * @spec.modifies this
    */
   public void deleteQuestion(int questionIndex) {

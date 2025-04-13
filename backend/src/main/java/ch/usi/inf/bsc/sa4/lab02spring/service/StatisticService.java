@@ -7,6 +7,10 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+/**
+ * Service class responsible for calculating and updating user statistics
+ * such as number of attempts, correct/incorrect exercises, and completion rate.
+ */
 @Service
 public class StatisticService {
 
@@ -28,6 +32,13 @@ public class StatisticService {
     this.attemptService = attemptService;
   }
 
+  /**
+   * Updates the statistics for a user with the given ID.
+   * Computes total attempts, correct and incorrect exercises, and completion rate.
+   *
+   * @param id the ID of the user whose statistics are to be updated
+   * @return the updated User object if found, null otherwise
+   */
   public User updateStatistics(String id) {
     Optional<User> user = userService.getById(id);
     if (user.isPresent()) {
@@ -42,7 +53,7 @@ public class StatisticService {
 
       int incorrectExercises = totalAttempts - correctExercises;
       int totalExercisesAssigned = exerciseService.getAllExercises().size();
-      // to the user
+      // Total number of exercises assigned to the user (currently assumes all exercises apply)
 
       double completionRate =
           totalExercisesAssigned > 0
