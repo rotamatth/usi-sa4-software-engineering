@@ -53,12 +53,15 @@ public class MaterialController {
   }
 
   /**
-   * Returns all materials.
+   * Retrieves all materials in the system.
    *
    * @return a list of all materials
    */
   @GetMapping
-  @Operation(summary = "Returns all materials", description = "Returns all materials.")
+  @Operation(
+          summary = "Get all materials",
+          description = "Retrieves a list of all available materials."
+  )
   public List<MaterialDTO> getAllMaterials() {
     return materialService.getAllMaterials().stream().map(MaterialDTO::new).toList();
   }
@@ -66,11 +69,14 @@ public class MaterialController {
   /**
    * Creates a new material.
    *
-   * @param createMaterialDTO
-   * @return the newly created material
+   * @param createMaterialDTO the DTO containing title, description, and content
+   * @return the newly created material wrapped in a ResponseEntity
    */
-  @PostMapping()
-  @Operation(summary = "Creates a new material", description = "Creates a new material.")
+  @PostMapping
+  @Operation(
+          summary = "Create a new material",
+          description = "Creates a new material with the provided title, description, and content."
+  )
   public ResponseEntity<MaterialDTO> createMaterial(
       @RequestBody CreateMaterialDTO createMaterialDTO) {
     return ResponseEntity.of(
@@ -78,17 +84,17 @@ public class MaterialController {
   }
 
   /**
-   * Edits the specified material. Supports partial updates.
+   * Updates an existing material. Supports partial updates.
    *
-   * @param materialId the id of the material to be changed
-   * @param updateMaterialDTO full or partial(!) DTO accepted
-   * @return response entity, 200 for OK, material changed
+   * @param materialId the ID of the material to update
+   * @param updateMaterialDTO the new values for title, description, or content (can be partial)
+   * @return the updated material, if it exists
    */
   @PatchMapping("/{materialId}")
   @Operation(
-      summary = "Edits the specified material. Supports partial updates.",
-      description =
-          "Edits the specified material. Supports partial updates. Uses UpdateMaterialDTO which is for now the same as CreateMaterialDTO.")
+          summary = "Update an existing material",
+          description = "Edits the specified material. Supports partial updates via UpdateMaterialDTO."
+  )
   public ResponseEntity<MaterialDTO> updateMaterial(
       @PathVariable String materialId, @RequestBody UpdateMaterialDTO updateMaterialDTO) {
     return ResponseEntity.of(
