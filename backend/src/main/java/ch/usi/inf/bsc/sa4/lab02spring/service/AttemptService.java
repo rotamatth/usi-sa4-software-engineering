@@ -31,9 +31,9 @@ public class AttemptService {
   /**
    * If createAttemptDTO data is valid, creates a new attempt and persists it in the DB.
    *
-   * @param createAttemptDTO the data to create a new user.
+   * @param createAttemptDTO the data to create a new attempt.
    * @return optional with the newly created attempt if data was valid, empty optional otherwise.
-   * @spec.requires <code>createUserDTO != null</code>
+   * @spec.requires <code>createAttemptDTO != null</code>
    */
   public Optional<Attempt> createAttempt(CreateAttemptDTO createAttemptDTO) {
     Optional<Exercise> exerciseOpt = exerciseRepository.findById(createAttemptDTO.exerciseid());
@@ -76,14 +76,33 @@ public class AttemptService {
     return attemptRepository.findById(attemptid);
   }
 
+  /**
+   * Retrieves all attempts submitted by a specific user.
+   *
+   * @param userid the ID of the user
+   * @return list of attempts by the user
+   */
   public List<Attempt> getByUserId(String userid) {
     return attemptRepository.findByUseridContaining(userid);
   }
 
+  /**
+   * Retrieves all attempts for a specific exercise.
+   *
+   * @param exerciseid the ID of the exercise
+   * @return list of attempts for the exercise
+   */
   public List<Attempt> getAttemptsByExerciseId(String exerciseid) {
     return attemptRepository.findByExerciseidContaining(exerciseid);
   }
 
+  /**
+   * Retrieves all attempts by a specific user on a specific exercise.
+   *
+   * @param userid the ID of the user
+   * @param exerciseid the ID of the exercise
+   * @return list of matching attempts
+   */
   public List<Attempt> getAttemptsByUserIdAndExerciseId(String userid, String exerciseid) {
     return attemptRepository.findByUseridAndExerciseid(userid, exerciseid);
   }

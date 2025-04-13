@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface UserRepository extends MongoRepository<User, String> {
-  
+
   /**
    * Finds all users whose names contain the given substring (case-sensitive).
    *
