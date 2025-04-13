@@ -32,8 +32,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/exercises")
 @Tag(
-    name = "Exercise Controller",
-    description = "Everything that has to do with getting, creating and changing exercises")
+        name = "Exercise Controller",
+        description = "This is the controller for the exercise. It handles all the requests related to exercises."
+)
 public class ExerciseController {
 
   private ExerciseService exerciseService;
@@ -45,19 +46,46 @@ public class ExerciseController {
     this.attemptService = attemptService;
   }
 
+  /**
+   * Retrieves all exercises.
+   *
+   * @return a list of all exercises
+   */
   @GetMapping
+  @Operation(
+          summary = "Get all exercises",
+          description = "Retrieves a list of all exercises."
+  )
   public List<ExerciseDTO> getAllExercises() {
     var exercises = exerciseService.getAllExercises();
     return exercises.stream().map(ExerciseDTO::new).toList();
   }
-
+  /**
+   * Retrieves a specific exercise by its ID.
+   *
+   * @param id the ID of the exercise
+   * @return the exercise if found, otherwise 404
+   */
   @GetMapping("/{id}")
-  @Operation(summary = "Gets exercise by id", description = "Gets exercise by id.")
+  @Operation(
+          summary = "Get exercise by ID",
+          description = "Retrieves an exercise by its ID."
+  )
   public ResponseEntity<ExerciseDTO> getExercise(@PathVariable String id) {
     return ResponseEntity.of(exerciseService.getExercise(id).map(ExerciseDTO::new));
   }
-
+  /**
+   * Retrieves an exercise and feedback for a specific user.
+   *
+   * @param id the ID of the exercise
+   * @param userid the ID of the user
+   * @return map containing exercise and feedback data
+   */
   @GetMapping("/{id}/{userid}")
+  @Operation(
+          summary = "Get exercise with feedback for user",
+          description = "Retrieves the exercise with ID and its feedback for the specified user."
+  )
   public ResponseEntity<Map<String, Object>> getExercise(
       @PathVariable String id, @RequestParam String userid) {
     Map<String, Object> result = exerciseService.getSpecificExerciseWithFeedback(id, userid);
@@ -70,12 +98,19 @@ public class ExerciseController {
     }
   }
 
-  @Operation(
-      summary = "Gets attempts by uid and eid",
-      description =
-          "Gets all the attempts of one user on a specific exercise. Returns a list of attempts "
-              + "if any, otherwise 404.")
+  /**
+   * Retrieves all attempts by a user for a specific exercise.
+   *
+   * @param eid the ID of the exercise
+   * @param uid the ID of the user
+   * @return list of attempts or 404 if none exist
+   */
   @GetMapping("/{eid}/{uid}/attempts")
+  @Operation(
+          summary = "Get attempts for a user and exercise",
+          description = "Retrieves all attempts made by a specific user on a given exercise."
+
+  )
   public ResponseEntity<List<AttemptDTO>> getAttemptsSpecific(
       @PathVariable String eid, @PathVariable String uid) {
     var attempts = this.attemptService.getAttemptsByUserIdAndExerciseId(eid, uid);
@@ -87,12 +122,16 @@ public class ExerciseController {
   }
 
   /**
-   * all completed exercises by specific user
+   * Retrieves all completed exercises by a specific user.
    *
-   * @param userid the id of the specific user
-   * @return all completed exercise with the specific user.
+   * @param userid the ID of the user
+   * @return list of completed exercises
    */
   @GetMapping("/completed/{userid}")
+  @Operation(
+          summary = "Get completed exercises by user",
+          description = "Retrieves all exercises completed by the specified user."
+  )
   public List<ExerciseDTO> getCompletedExercise(@PathVariable String userid) {
 
     var exercise = this.exerciseService.getCompletedExercise(userid);
@@ -100,13 +139,17 @@ public class ExerciseController {
   }
 
   /**
-   * Adds a new true/false question.
+   * Adds a new true/false question to an exercise.
    *
-   * @param id the id of the exercise
-   * @param createTrueFalseQuestionDTO the DTO containing the data for the new question
-   * @return the exercise with the question added, if it exists
+   * @param id the ID of the exercise
+   * @param createTrueFalseQuestionDTO the new question details
+   * @return updated exercise with the new question
    */
   @PostMapping("/{id}/addTrueFalseQuestion")
+  @Operation(
+          summary = "Add a true/false question",
+          description = "Adds a new true/false question to the specified exercise."
+  )
   public ResponseEntity<ExerciseDTO> createTrueFalseQuestion(
       @PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
     return ResponseEntity.of(
