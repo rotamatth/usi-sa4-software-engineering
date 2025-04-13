@@ -30,7 +30,7 @@ public class MaterialService {
   /**
    * Looks for a material with the given id.
    *
-   * @param id
+   * @param id the ID of the material to retrieve
    * @return optional containing the material if found, empty otherwise
    */
   public Optional<Material> getMaterial(String id) {
@@ -58,7 +58,7 @@ public class MaterialService {
   /**
    * Updates the specified material. Does not change anything with the DBRef.
    *
-   * @param id of the material to be deleted
+   * @param id the ID of the material to be updated
    * @param updateMaterialDTO full or partial UpdateMaterialDTO
    * @return Either the updated material if successful or empty if not
    */
@@ -84,7 +84,7 @@ public class MaterialService {
    * Deletes material from the database. Only the material collection for now, DBRefs need to be
    * handled separately.
    *
-   * @param id of the material to be deleted
+   * @param id the ID of the material to be deleted
    */
   public void deleteMaterial(String id) {
     this.materialRepository.deleteById(id);

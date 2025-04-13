@@ -11,6 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+/**
+ * Service class responsible for managing topics and their related content,
+ * including materials and exercises.
+ */
 @Service
 public class TopicService {
   private final TopicRepository topicRepository;
@@ -105,7 +109,7 @@ public class TopicService {
   /**
    * Looks for a topic by its id.
    *
-   * @param topicId
+   * @param topicId the ID of the topic to retrieve
    * @return an optional which contains the topic with the given id if it exists, otherwise an empty
    *     optional.
    * @spec.requires <code>topicId != null</code>
@@ -154,6 +158,13 @@ public class TopicService {
     return Optional.empty();
   }
 
+  /**
+   * Calculates the number of exercises in a topic that a user has successfully completed.
+   *
+   * @param topicId the ID of the topic
+   * @param userId the ID of the user
+   * @return a map with keys "pass" (number of successful attempts) and "total" (total exercises)
+   */
   public Map<String, Integer> getCompletionStage(String topicId, String userId) {
     Map<String, Integer> completionStage = new HashMap<>();
     int pass = 0;
