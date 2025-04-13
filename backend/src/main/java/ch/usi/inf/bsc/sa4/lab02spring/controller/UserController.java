@@ -191,8 +191,9 @@ public class UserController {
    */
   @PostMapping("/changePassword")
   @Operation(
-      summary = "Changes the password of a user",
-      description = "Changes the password of a user.")
+          summary = "Change user password",
+          description = "Changes the password for the user if credentials are valid."
+  )
   public ResponseEntity<UserDTO> changePassword(@RequestBody ChangePasswordDTO changePasswordDTO) {
     return ResponseEntity.of(
         this.userService
@@ -211,8 +212,9 @@ public class UserController {
    */
   @GetMapping("/search")
   @Operation(
-      summary = "Searches for a user's name in the system",
-      description = "Searches for a user's name in the system")
+          summary = "Search users by name",
+          description = "Searches for users whose names contain the given query string."
+  )
   public List<UserDTO> searchUsers(@RequestParam("query") String partialName) {
     return userService.searchUsers(partialName).stream().map(UserDTO::new).toList();
   }
