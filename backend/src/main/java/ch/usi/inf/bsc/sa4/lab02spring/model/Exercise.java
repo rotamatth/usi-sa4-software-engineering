@@ -161,7 +161,8 @@ public class Exercise extends Item {
    * @param second index of the second question
    * @spec.modifies this
    * @spec.requires isValidQuestionIndex(first)
-   * @spec.requires isValidQuestionIndex(second) && isDraft()
+   * @spec.requires isValidQuestionIndex(second)
+   * @spec.requires isDraft()
    */
   public void swapQuestions(Integer first, Integer second) {
     Question temp = questions.get(first);
