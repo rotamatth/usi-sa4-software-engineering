@@ -1,6 +1,11 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+/**
+ * Abstract base class representing a generic question with a correct answer.
+ *
+ * @param <T> the type of the answer value
+ */
 
 public abstract class Question<T> {
 
@@ -8,6 +13,13 @@ public abstract class Question<T> {
   private T correctAnswerValue; // The correct answer
   private final QuestionType questionType;
 
+  /**
+   * Constructs a new question.
+   *
+   * @param text the text or prompt of the question
+   * @param correctAnswerValue the correct answer for the question
+   * @param questionType the type of the question
+   */
   public Question(String text, T correctAnswerValue, QuestionType questionType) {
     this.text = text;
     this.correctAnswerValue = correctAnswerValue;
@@ -27,7 +39,7 @@ public abstract class Question<T> {
   }
 
   /**
-   * Returns whether the provided answer is correct for this question
+   * Determines whether the provided answer is correct for this question.
    *
    * @param studentAnswer the answer provided by the student
    * @return true if the answer is correct, false otherwise
@@ -36,10 +48,10 @@ public abstract class Question<T> {
   public abstract boolean checkAnswer(Answer<T> studentAnswer);
 
   /**
-   * Returns whether the provided answer is valid for this question
+   * Validates whether the given answer matches the expected question type.
    *
    * @param answer the answer to check
-   * @return true if the answer is valid, false otherwise
+   * @return true if the answer is of the correct type, false otherwise
    */
   public boolean isValidAnswer(Answer answer) {
     return questionType == answer.getQuestionType();
