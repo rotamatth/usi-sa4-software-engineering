@@ -27,6 +27,26 @@
           </select>
         </div>
         
+        <div class="form-group">
+          <label for="title">Exercise Title</label>
+          <input 
+            id="title" 
+            v-model="exerciseData.title" 
+            type="text" 
+            placeholder="Enter exercise title"
+          />
+        </div>
+        
+        <div class="form-group">
+          <label for="description">Exercise Description</label>
+          <textarea 
+            id="description" 
+            v-model="exerciseData.description" 
+            rows="3" 
+            placeholder="Enter exercise description"
+          ></textarea>
+        </div>
+        
         <div class="form-actions">
           <button 
             type="button" 
@@ -63,7 +83,9 @@
   const topics = ref([])
   
   const exerciseData = ref({
-    topicId: ''
+    topicId: '',
+    title: '',
+    description: ''
   })
   
   const loadTopics = async () => {
@@ -91,12 +113,26 @@
       return
     }
   
+    if (!exerciseData.value.title.trim()) {
+      exerciseData.value.title = 'New Exercise'
+    }
+  
+    if (!exerciseData.value.description.trim()) {
+      exerciseData.value.description = 'Exercise description'
+    }
+  
     try {
       loading.value = true
       error.value = null
       console.log('Begin to create exercise, topic ID:', exerciseData.value.topicId)
   
-      const newExercise = await topicsStore.createEmptyExercise(exerciseData.value.topicId)
+      const newExercise = await topicsStore.createEmptyExercise(
+        exerciseData.value.topicId,
+        {
+          title: exerciseData.value.title,
+          description: exerciseData.value.description
+        }
+      )
       console.log('Exercise created, new exercise:', newExercise)
       router.push(`/teacher/exercises/${newExercise.id}/edit`)
     } catch (err) {
@@ -182,6 +218,26 @@
   }
   
   select:disabled {
+    background-color: #f5f5f5;
+    cursor: not-allowed;
+  }
+  
+  input, textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+    color: #2c3e50;
+    background-color: white;
+  }
+  
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+  
+  input:disabled, textarea:disabled {
     background-color: #f5f5f5;
     cursor: not-allowed;
   }

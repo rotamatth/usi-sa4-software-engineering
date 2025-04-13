@@ -166,9 +166,19 @@
           const exercisesResults = await Promise.all(exercisesPromises);
           allExercises.value = exercisesResults.flat();
           
-          // 获取已完成的练习
+          // 获取已完成的练习 - 使用直接fetch而不是通过store
           if (currentUserId.value) {
-            completedExercises.value = await topicsStore.fetchCompletedExercises(currentUserId.value);
+            const completedResponse = await fetch(`http://localhost:8080/exercises/completed/${currentUserId.value}`, {
+              credentials: 'include'
+            });
+            
+            if (completedResponse.ok) {
+              completedExercises.value = await completedResponse.json();
+              console.log('Fetched completed exercises:', completedExercises.value);
+            } else {
+              console.warn('Failed to fetch completed exercises:', completedResponse.status);
+              completedExercises.value = [];
+            }
           }
           
           console.log('Loaded exercises:', allExercises.value);
