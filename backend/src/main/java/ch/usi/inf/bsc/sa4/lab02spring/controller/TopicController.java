@@ -175,39 +175,51 @@ public class TopicController {
   }
 
   /**
-   * Returns a list of all exercises as DTOs of a specified topic.
+   * Retrieves all exercises from a specific topic.
    *
-   * @param topicId a path variable containing the topic's id.
-   * @return List of all exercises of a specified topic
+   * @param topicId the ID of the topic
+   * @return list of exercises
    */
   @GetMapping("/{topicId}/exercises")
   @Operation(
-      summary = "List of all exercises of a specified topic",
-      description = "Returns a list of all exercises as DTOs of a specified topic.")
+          summary = "Get all exercises from a topic",
+          description = "Returns a list of all exercises associated with the specified topic."
+  )
   public List<ExerciseDTO> getExercisesFromTopic(@PathVariable String topicId) {
     return this.topicService.getAllExercises(topicId);
   }
 
+  /**
+   * Retrieves completion stats for a topic and user.
+   *
+   * @param topicId the ID of the topic
+   * @param userId the ID of the user
+   * @return a map containing completion data
+   */
   @GetMapping("/{topicId}/{userId}/completionStage")
+  @Operation(
+          summary = "Get completion stage for topic and user",
+          description = "Returns the completion progress of a user within a specific topic."
+  )
   public ResponseEntity<Map<String, Integer>> getCompletionStage(
       @PathVariable String topicId, @PathVariable String userId) {
     Map<String, Integer> completionStage = topicService.getCompletionStage(topicId, userId);
     return ResponseEntity.ok(completionStage);
   }
 
+
   /**
-   * Adds a new empty exercise to a topic.
+   * Creates a new empty exercise inside a topic.
    *
-   * @param topicId a path variable containing the topic's id.
-   * @param createExerciseDTO the information needed to create an exercise.
-   * @spec.modifies the list of items of the topic with the given id.
-   * @return a 200 OK with the newly created exercise DTO, if the topic exists. A 404 NOT FOUND
-   *     otherwise.
+   * @param topicId the ID of the topic
+   * @param createExerciseDTO the exercise creation details
+   * @return the newly created exercise, or 404 if topic doesn't exist
    */
   @PostMapping("/{topicId}/createEmptyExercise")
   @Operation(
-      summary = " Adds a new empty exercise to a topic.",
-      description = "Adds a new empty exercise to a topic.")
+          summary = "Create empty exercise under topic",
+          description = "Adds a new empty exercise to the specified topic."
+  )
   public ResponseEntity<ExerciseDTO> createEmptyExercise(
       @PathVariable String topicId, @RequestBody CreateExerciseDTO createExerciseDTO) {
     return ResponseEntity.of(
