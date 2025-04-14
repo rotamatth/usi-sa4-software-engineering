@@ -63,12 +63,12 @@
         </div>
 
         <!-- Student Performance Overview -->
-        <div class="section-card">
-          <div class="card-header">
+        <!-- <div class="section-card"> -->
+          <!-- <div class="card-header">
             <h3>Student Performance</h3>
             <RouterLink to="/students/performance" class="view-all">View All</RouterLink>
-          </div>
-          <div class="performance-chart">
+          </div> -->
+          <!-- <div class="performance-chart">
             <div class="chart-container">
               <div class="chart-legend">
                 <div class="legend-item">
@@ -106,20 +106,20 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          </div> -->
+        <!-- </div> -->
       </div>
 
       <!-- Right Side: Recent Activities and Quick Access -->
-      <div class="content-right">
+      <!-- <div class="content-right"> -->
         <!-- Upcoming Deadlines -->
-        <div class="section-card">
-          <div class="card-header">
+        <!-- <div class="section-card"> -->
+          <!-- <div class="card-header">
             <h3>Upcoming Deadlines</h3>
             <RouterLink to="/calendar" class="view-all">View Calendar</RouterLink>
-          </div>
-          <div class="deadlines-list">
-            <div v-for="(deadline, index) in upcomingDeadlines" :key="index" class="deadline-item">
+          </div> -->
+          <!-- <div class="deadlines-list"> -->
+            <!-- <div v-for="(deadline, index) in upcomingDeadlines" :key="index" class="deadline-item">
               <div class="deadline-date">
                 <div class="date-day">{{ deadline.day }}</div>
                 <div class="date-month">{{ deadline.month }}</div>
@@ -132,17 +132,17 @@
                   <span><i class="pi pi-users"></i> {{ deadline.submissions }} submissions</span>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
+            </div> -->
+          <!-- </div> -->
+        <!-- </div> -->
 
         <!-- Recent Submissions -->
-        <div class="section-card">
-          <div class="card-header">
+        <!-- <div class="section-card"> -->
+          <!-- <div class="card-header">
             <h3>Recent Submissions</h3>
             <button class="view-all">View All</button>
-          </div>
-          <table class="submissions-table">
+          </div> -->
+          <!-- <table class="submissions-table">
             <thead>
               <tr>
                 <th>Student</th>
@@ -169,11 +169,11 @@
                 </td>
               </tr>
             </tbody>
-          </table>
-        </div>
+          </table> -->
+        <!-- </div> -->
 
         <!-- Quick Actions -->
-        <div class="section-card">
+        <!-- <div class="section-card">
           <div class="card-header">
             <h3>Quick Actions</h3>
           </div>
@@ -195,8 +195,8 @@
               <span>Invite Students</span>
             </RouterLink>
           </div>
-        </div>
-      </div>
+        </div> -->
+      <!-- </div> -->
     </div>
   </main>
 </template>
