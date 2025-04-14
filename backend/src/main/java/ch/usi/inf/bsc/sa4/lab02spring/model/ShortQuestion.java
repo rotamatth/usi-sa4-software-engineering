@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.data.annotation.PersistenceConstructor;
 
 /**
  * Represents a short answer question where correctness is based on the presence of required
@@ -15,12 +16,13 @@ public class ShortQuestion extends Question<Set<String>> {
    * normalized to lowercase for consistent comparison.
    *
    * @param text the question text or prompt
-   * @param requiredKeywords the set of required keywords to be matched in a correct answer
+   * @param correctAnswerValue the set of required keywords to be matched in a correct answer
    */
-  public ShortQuestion(String text, Set<String> requiredKeywords) {
+  @PersistenceConstructor
+  public ShortQuestion(String text, Set<String> correctAnswerValue) {
     super(
         text,
-        requiredKeywords.stream().map(String::toLowerCase).collect(Collectors.toSet()),
+        correctAnswerValue.stream().map(String::toLowerCase).collect(Collectors.toSet()),
         QuestionType.SHORT_ANSWER);
   }
 

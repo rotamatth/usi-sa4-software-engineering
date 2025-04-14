@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.List;
 import java.util.Set;
+import org.springframework.data.annotation.PersistenceConstructor;
 
 /** Represents a multiple choice question with a list of options and one or more correct answers. */
 public class MultipleChoiceQuestion extends Question<Set<Integer>> {
@@ -17,6 +18,7 @@ public class MultipleChoiceQuestion extends Question<Set<Integer>> {
    * @param correctAnswerValue the set of correct answer values (indices of the correct options)
    * @spec.requires correctAnswerValue contains only valid indices of the options list
    */
+  @PersistenceConstructor
   public MultipleChoiceQuestion(
       String text, List<String> options, Set<Integer> correctAnswerValue) {
     super(text, correctAnswerValue, QuestionType.MULTIPLE_CHOICE);
