@@ -19,6 +19,12 @@ const router = createRouter({
             meta: { requiresAuth: true } // Only requires authentication
         },
         {
+            path: '/users/:id',
+            name: 'other-user-profile',
+            component: () => import('../views/OtherUserProfileView.vue'),
+            // meta: { requiresAuth: true },
+        },
+        {
             path: '/teacher-dashboard',
             name: 'teacher-dashboard',
             component: () => import('../views/TeacherDashboardView.vue'),
