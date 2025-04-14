@@ -31,7 +31,7 @@ export default {
 
     // Statistics data
     const overallProgress = computed(() => {
-    return usersStore.userStats?.completionRate || 0
+      return parseFloat((usersStore.userStats?.completionRate || 0).toFixed(1))
 })
     const total = computed(() => usersStore.userStats?.total || 0)
     const correct = computed(() => usersStore.userStats?.correct || 0)
