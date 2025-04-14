@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+
 /**
  * Data Transfer Object representing an answer.
  *

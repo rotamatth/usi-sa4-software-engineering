@@ -1,12 +1,12 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+
 /**
  * Abstract base class representing a generic question with a correct answer.
  *
  * @param <T> the type of the answer value
  */
-
 public abstract class Question<T> {
 
   private String text; // The question prompt

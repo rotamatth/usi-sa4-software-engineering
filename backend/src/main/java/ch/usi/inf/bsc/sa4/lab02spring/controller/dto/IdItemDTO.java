@@ -1,18 +1,20 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.model.Item;
+
 /**
  * DTO representing an item with its basic identifying information.
  *
- * This class is used to transfer data between the server and client.
+ * <p>This class is used to transfer data between the server and client.
  *
- * It contains the title, description, icon, and id of an item.
+ * <p>It contains the title, description, icon, and id of an item.
  */
 public class IdItemDTO {
   private final String title;
   private final String description;
   private final String icon;
   private final String id;
+
   /**
    * Constructs an IdItemDTO from a given Item entity.
    *
@@ -24,6 +26,7 @@ public class IdItemDTO {
     this.icon = item.getIcon();
     this.id = item.getId();
   }
+
   /**
    * Returns the title of the item.
    *
@@ -32,6 +35,7 @@ public class IdItemDTO {
   public String getTitle() {
     return title;
   }
+
   /**
    * Returns the description of the item.
    *
@@ -40,6 +44,7 @@ public class IdItemDTO {
   public String getDescription() {
     return description;
   }
+
   /**
    * Returns the icon associated with the item.
    *

@@ -23,9 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * REST controller for managing users.
- */
+/** REST controller for managing users. */
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/users")
@@ -42,6 +40,7 @@ public class UserController {
     this.userService = userService;
     this.statisticService = statisticService;
   }
+
   /**
    * Updates and returns the statistics for the specified user.
    *
@@ -50,9 +49,8 @@ public class UserController {
    */
   @GetMapping("/{userId}/stats")
   @Operation(
-          summary = "Update and return user statistics",
-          description = "Updates statistics for the given user ID and returns the updated user info."
-  )
+      summary = "Update and return user statistics",
+      description = "Updates statistics for the given user ID and returns the updated user info.")
   public UserDTO getUpdatedStatistics(@PathVariable String userId) {
     var user = this.statisticService.updateStatistics(userId);
     if (user != null) {
@@ -63,17 +61,16 @@ public class UserController {
   }
 
   /**
-   * Retrieves the current user's information using OAuth2 authentication.
-   * Creates a new user if they don't already exist.
+   * Retrieves the current user's information using OAuth2 authentication. Creates a new user if
+   * they don't already exist.
    *
    * @param token the OAuth2 token containing user identity info
    * @return a list with one UserDTO — existing or newly created
    */
   @GetMapping("/login")
   @Operation(
-          summary = "Get current user via OAuth2 login",
-          description = "Retrieves or creates the current user based on OAuth2 authentication."
-  )
+      summary = "Get current user via OAuth2 login",
+      description = "Retrieves or creates the current user based on OAuth2 authentication.")
   public List<UserDTO> getMe(OAuth2AuthenticationToken token) {
     String userName = token.getPrincipal().getAttribute("given_name");
     String userEmail =
@@ -115,7 +112,6 @@ public class UserController {
   //            .orElse(ResponseEntity.notFound().build());
   //  }
 
-
   /**
    * Retrieves the statistics for the currently authenticated user.
    *
@@ -124,9 +120,8 @@ public class UserController {
    */
   @GetMapping("/stats")
   @Operation(
-          summary = "Get current user statistics",
-          description = "Retrieves statistics for the authenticated user via OAuth2 token."
-  )
+      summary = "Get current user statistics",
+      description = "Retrieves statistics for the authenticated user via OAuth2 token.")
   public ResponseEntity<Statistics> getUserStats(OAuth2AuthenticationToken token) {
     String userEmail = token.getPrincipal().getAttribute("preferred_username");
     return ResponseEntity.of(userService.getUserStats(userEmail));
@@ -138,10 +133,7 @@ public class UserController {
    * @return list of all users as UserDTOs
    */
   @GetMapping("/all")
-  @Operation(
-          summary = "Get all users",
-          description = "Returns a list of all users in the system."
-  )
+  @Operation(summary = "Get all users", description = "Returns a list of all users in the system.")
   public List<UserDTO> getUsers() {
     var users = this.userService.getAllUsers();
     return users.stream().map(UserDTO::new).toList();
@@ -154,14 +146,10 @@ public class UserController {
    * @return the newly created UserDTO
    */
   @PostMapping
-  @Operation(
-          summary = "Create new user",
-          description = "Creates a new user."
-  )
+  @Operation(summary = "Create new user", description = "Creates a new user.")
   public UserDTO createUser(@RequestBody CreateUserDTO createUserDTO) {
     return new UserDTO(userService.createUser(createUserDTO));
   }
-
 
   /**
    * Retrieves a user by their ID.
@@ -170,10 +158,7 @@ public class UserController {
    * @return UserDTO if found, 404 otherwise
    */
   @GetMapping("/{id}")
-  @Operation(
-          summary = "Get user by ID",
-          description = "Returns user info for the given ID."
-  )
+  @Operation(summary = "Get user by ID", description = "Returns user info for the given ID.")
   public ResponseEntity<UserDTO> getUser(@PathVariable String id) {
     return ResponseEntity.of(this.userService.getById(id).map(UserDTO::new));
   }
@@ -191,9 +176,8 @@ public class UserController {
    */
   @PostMapping("/changePassword")
   @Operation(
-          summary = "Change user password",
-          description = "Changes the password for the user if credentials are valid."
-  )
+      summary = "Change user password",
+      description = "Changes the password for the user if credentials are valid.")
   public ResponseEntity<UserDTO> changePassword(@RequestBody ChangePasswordDTO changePasswordDTO) {
     return ResponseEntity.of(
         this.userService
@@ -212,9 +196,8 @@ public class UserController {
    */
   @GetMapping("/search")
   @Operation(
-          summary = "Search users by name",
-          description = "Searches for users whose names contain the given query string."
-  )
+      summary = "Search users by name",
+      description = "Searches for users whose names contain the given query string.")
   public List<UserDTO> searchUsers(@RequestParam("query") String partialName) {
     return userService.searchUsers(partialName).stream().map(UserDTO::new).toList();
   }

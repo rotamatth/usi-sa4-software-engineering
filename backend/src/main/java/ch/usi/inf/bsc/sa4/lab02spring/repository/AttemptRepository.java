@@ -5,9 +5,7 @@ import java.util.List;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
-/**
- * Repository interface for performing CRUD operations on Attempt documents in MongoDB.
- */
+/** Repository interface for performing CRUD operations on Attempt documents in MongoDB. */
 @Repository
 public interface AttemptRepository extends MongoRepository<Attempt, String> {
 

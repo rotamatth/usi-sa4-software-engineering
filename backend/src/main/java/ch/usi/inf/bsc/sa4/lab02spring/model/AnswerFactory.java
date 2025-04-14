@@ -8,17 +8,19 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
 import java.util.List;
 
 /**
- * Factory class for creating {@link Answer} objects based on the provided {@link AnswerDTO}.
- * This encapsulates the logic for translating data-transfer representations into domain-specific
- * answer implementations depending on question type.
+ * Factory class for creating {@link Answer} objects based on the provided {@link AnswerDTO}. This
+ * encapsulates the logic for translating data-transfer representations into domain-specific answer
+ * implementations depending on question type.
  */
 public class AnswerFactory {
 
   /**
-   * Creates an {@link Answer} object based on the provided {@link AnswerDTO}.   *
+   * Creates an {@link Answer} object based on the provided {@link AnswerDTO}. *
+   *
    * @param answerDTO the AnswerDTO to convert
    * @return the corresponding Answer implementation
-   * @throws IllegalArgumentException if the question type is unknown   */
+   * @throws IllegalArgumentException if the question type is unknown
+   */
   public static Answer createAnswer(AnswerDTO answerDTO) {
     if (answerDTO.questionType() == TRUE_FALSE) {
       // Cast the frontend value to Boolean and return a TrueFalseAnswer

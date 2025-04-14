@@ -7,8 +7,8 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
 /**
- * Repository interface for performing CRUD operations on User documents in MongoDB.
- * Includes custom query methods for user search and existence checks.
+ * Repository interface for performing CRUD operations on User documents in MongoDB. Includes custom
+ * query methods for user search and existence checks.
  */
 @Repository
 public interface UserRepository extends MongoRepository<User, String> {

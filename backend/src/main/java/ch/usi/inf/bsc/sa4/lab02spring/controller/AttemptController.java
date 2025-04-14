@@ -24,9 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/attempts")
 @Tag(
-        name = "Attempt Controller",
-        description = "Endpoints for retrieving, creating, and managing user attempts"
-)
+    name = "Attempt Controller",
+    description = "Endpoints for retrieving, creating, and managing user attempts")
 public class AttemptController {
   private AttemptService attemptService;
   private StatisticService statisticService;
@@ -45,12 +44,12 @@ public class AttemptController {
    */
   @GetMapping("/{attemptid}")
   @Operation(
-          summary = "Get attempt by ID",
-          description = "Retrieves an attempt based on its unique identifier."
-  )
+      summary = "Get attempt by ID",
+      description = "Retrieves an attempt based on its unique identifier.")
   public ResponseEntity<AttemptDTO> getAttempt(@PathVariable String attemptid) {
     return ResponseEntity.of(this.attemptService.getByAttemptId(attemptid).map(AttemptDTO::new));
   }
+
   /**
    * Retrieves all attempts made by a specific user.
    *
@@ -59,13 +58,13 @@ public class AttemptController {
    */
   @GetMapping("/myattempts/{userid}")
   @Operation(
-          summary = "Get all attempts by an user",
-          description = "Returns all attempts made by the user with the given ID."
-  )
+      summary = "Get all attempts by an user",
+      description = "Returns all attempts made by the user with the given ID.")
   public List<AttemptDTO> getAttempts(@PathVariable String userid) {
     var attempts = this.attemptService.getByUserId(userid);
     return attempts.stream().map(AttemptDTO::new).toList();
   }
+
   /**
    * Retrieves all student attempts in the system.
    *
@@ -73,9 +72,9 @@ public class AttemptController {
    */
   @GetMapping("/stuattempts")
   @Operation(
-          summary = "Get all student attempts",
-          description = "Retrieves a list of all attempts in the system."
-  )  public List<AttemptDTO> getStuAttempts() {
+      summary = "Get all student attempts",
+      description = "Retrieves a list of all attempts in the system.")
+  public List<AttemptDTO> getStuAttempts() {
     var attempts = this.attemptService.getAllAttempts();
     return attempts.stream().map(AttemptDTO::new).toList();
   }
@@ -88,9 +87,9 @@ public class AttemptController {
    */
   @PostMapping
   @Operation(
-          summary = "Create a new attempt",
-          description = "Creates and saves a new attempt. Updates user statistics on success."
-  )  public ResponseEntity<AttemptDTO> createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
+      summary = "Create a new attempt",
+      description = "Creates and saves a new attempt. Updates user statistics on success.")
+  public ResponseEntity<AttemptDTO> createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
 
     Optional<Attempt> attempt = attemptService.createAttempt(createAttemptDTO);
 
