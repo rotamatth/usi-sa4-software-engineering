@@ -141,6 +141,49 @@ export const useUsersStore = defineStore('users', {
                 this.loading = false;
             }
         },
+        
+        async getUserStats(userId) {
+            this.loading = true;
+            this.error = null;
+            try {
+                if (userId) {
+                    try {
+                        const res = await fetch(`http://localhost:8080/users/${userId}/stats`, {
+                            credentials: 'include',
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            return data;
+                        }
+                        console.warn(`Failed to fetch stats for user ${userId}, trying general endpoint`);
+                    } catch (err) {
+                        console.warn(`Error fetching specific user stats: ${err.message}`);
+                    }
+                }
+        
+                // Fallback to general stats endpoint (works for current user)
+                const res = await fetch('http://localhost:8080/users/stats', {
+                    credentials: 'include',
+                });
+                if (!res.ok) throw new Error('Failed to fetch user stats');
+                const data = await res.json();
+                return data;
+            } catch (error) {
+                console.error('Error fetching user stats:', error);
+                this.error = error.message || 'Failed to fetch user stats';
+                
+                // Return default stats object on error
+                return {
+                    total: 0,
+                    correct: 0,
+                    incorrect: 0,
+                    totalExercisesAssigned: 0,
+                    completionRate: 0
+                };
+            } finally {
+                this.loading = false;
+            }
+        },
 
         // Get a single user by ID
         async getUserById(userId) {
