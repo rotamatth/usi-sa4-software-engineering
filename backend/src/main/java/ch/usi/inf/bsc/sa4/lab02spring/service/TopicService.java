@@ -186,6 +186,38 @@ public class TopicService {
   }
 
   /**
+   * Returns the total number of attempts for each completed topic for a given user.
+   *
+   * @param userId the ID of the user
+   * @return topicAttempts, a map with the completed topic and the total number of attempts
+   */
+  public Map<TopicDTO, Integer> getCompletedTopicAttempts(String userId) {
+    Map<TopicDTO, Integer> topicAttempts = new HashMap<>();
+
+    List<Topic> topics = this.topicRepository.findAll();
+
+    for (Topic topic : topics){
+      String tid = topic.getId();
+      var completionStage = this.getCompletionStage(tid, userId);
+        var total = completionStage.get("total");
+        var pass = completionStage.get("pass");
+        int totalAttempts = 0;
+        List<ExerciseDTO> exerciseList = this.getAllExercises(tid);
+
+        for(ExerciseDTO exercise : exerciseList) {
+          String eid = exercise.getId();
+          totalAttempts = this.attemptRepository.findByUseridAndExerciseid(userId, eid).size();
+        }
+
+        if (Objects.equals(total, pass) && total != 0) {
+          TopicDTO topicDTO = new TopicDTO(topic);
+            topicAttempts.put(topicDTO, totalAttempts);
+        }
+    }
+    return topicAttempts;
+  }
+
+  /**
    * If a topic and material/exercise of provided ids exist and the material/exercise is in the
    * topic, deletes the given material/exercise and its DBRef from the topic.
    *

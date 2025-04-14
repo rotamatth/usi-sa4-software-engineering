@@ -157,6 +157,16 @@ public class TopicController {
         this.topicService.createMaterial(topicId, createMaterialDTO).map(MaterialDTO::new));
   }
 
+  @GetMapping("/{uid}/topicStats")
+  public ResponseEntity<Map<TopicDTO, Integer>> getTopicStats(@PathVariable String uid) {
+    Map<TopicDTO, Integer> topicStats = topicService.getCompletedTopicAttempts(uid);
+    if (topicStats.isEmpty()) {
+        return ResponseEntity.notFound().build();
+        } else {
+        return ResponseEntity.ok(topicStats);
+    }
+  }
+
   /**
    * Deletes a specific item (material or exercise) from a topic.
    *
