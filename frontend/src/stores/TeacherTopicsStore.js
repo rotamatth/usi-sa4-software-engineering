@@ -198,15 +198,12 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
             }
         },
 
-        // Create a new empty exercise in a topic
-        async createEmptyExercise(topicId) {
-            console.log('Starting to create empty exercise, topic ID:', topicId)
+        async fetchCompletedExercises(userId) {
             this.loading = true
             this.error = null
             try {
-                console.log('Sending create request to:', `http://localhost:8080/topics/${topicId}/createEmptyExercise`)
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/createEmptyExercise`, {
-                    method: 'POST',
+                const res = await fetch(`http://localhost:8080/exercises/completed/${userId}`, {
+                    method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
@@ -216,60 +213,125 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                     mode: 'cors'
                 })
                 
-                console.log('Server response status:', res.status)
-                
                 if (!res.ok) {
                     // If authentication error, redirect to login page
                     if (res.status === 401 || res.status === 403) {
-                        console.warn('Authentication error, need to login again')
                         window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-                        return null;
+                        return [];
                     }
-                    
-                    // Try to read error response content
-                    let errorText = '';
-                    try {
-                        errorText = await res.text();
-                    } catch (e) {
-                        console.error('Unable to read error response content:', e);
-                    }
-                    console.error('Failed to create exercise, status:', res.status, 'error content:', errorText);
-                    throw new Error(`Failed to create exercise: HTTP ${res.status} - ${errorText || 'Unknown error'}`);
+                    throw new Error(`HTTP error! status: ${res.status}`)
                 }
                 
-                const newExercise = await res.json()
-                console.log('Exercise created successfully, returned data:', newExercise)
-                
-                // Update local state
-                const topic = this.topics.find(t => t.id === topicId)
-                if (topic) {
-                    console.log('Topic found, adding exercise to local state')
-                    topic.items.push(newExercise)
-                } else {
-                    console.warn('Topic not found, unable to update local state')
-                }
-                
-                return newExercise
+                return await res.json()
             } catch (error) {
-                console.error('Error occurred while creating exercise:', error)
-                this.error = error.message || 'Failed to create exercise'
+                console.error('Error fetching completed exercises:', error)
+                this.error = error.message
                 // If network error, might be due to CORS issues, try redirecting to login page
                 if (error.message === 'Failed to fetch') {
-                    console.warn('Network error, possibly due to CORS issues, redirecting to login page')
                     window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
                 }
-                throw error
+                return []
             } finally {
                 this.loading = false
-                console.log('Exercise creation operation completed')
+            }
+        },
+
+        // Create a new empty exercise in a topic
+        async createEmptyExercise(topicId, exerciseData) {
+            console.log('Starting to create empty exercise, topic ID:', topicId);
+            console.log('Exercise data received:', exerciseData);
+            this.loading = true;
+            this.error = null;
+            try {
+                // 如果没有提供练习数据，使用默认值
+                const requestData = exerciseData || {
+                    title: "New Exercise",
+                    description: "Exercise description"
+                };
+                
+                const apiUrl = `http://localhost:8080/topics/${topicId}/createEmptyExercise`;
+                console.log('Sending create request to:', apiUrl);
+                console.log('Request body:', JSON.stringify(requestData));
+                
+                // 保存this引用以便在Promise中使用
+                const self = this;
+                
+                // 尝试手动构建XMLHttpRequest请求
+                return new Promise((resolve, reject) => {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', apiUrl, true);
+                    xhr.setRequestHeader('Content-Type', 'application/json');
+                    xhr.withCredentials = true;
+                    
+                    xhr.onload = function() {
+                        if (xhr.status >= 200 && xhr.status < 300) {
+                            console.log('Exercise created successfully');
+                            try {
+                                const response = JSON.parse(xhr.responseText);
+                                console.log('Parsed response:', response);
+                                
+                                // Update local state
+                                const topic = self.topics.find(t => t.id === topicId);
+                                if (topic) {
+                                    console.log('Topic found, adding exercise to local state');
+                                    topic.items.push(response);
+                                } else {
+                                    console.warn('Topic not found, unable to update local state');
+                                }
+                                
+                                resolve(response);
+                            } catch (e) {
+                                console.error('Error parsing response:', e);
+                                reject(new Error('Error parsing response: ' + e.message));
+                            }
+                        } else {
+                            console.error('XHR request failed with status:', xhr.status);
+                            console.error('Response text:', xhr.responseText);
+                            
+                            if (xhr.status === 401 || xhr.status === 403) {
+                                console.warn('Authentication error, need to login again');
+                                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                                reject(new Error('Authentication error'));
+                                return;
+                            }
+                            
+                            reject(new Error(`Failed to create exercise: XHR Error ${xhr.status} - ${xhr.responseText || 'Unknown error'}`));
+                        }
+                    };
+                    
+                    xhr.onerror = function() {
+                        console.error('XHR request failed');
+                        reject(new Error('XHR request failed'));
+                    };
+                    
+                    xhr.send(JSON.stringify(requestData));
+                });
+            } catch (error) {
+                console.error('Error occurred while creating exercise:', error);
+                this.error = error.message || 'Failed to create exercise';
+                
+                // If network error, might be due to CORS issues, try redirecting to login page
+                if (error.message === 'Failed to fetch' || error.message.includes('XHR request failed')) {
+                    console.warn('Network error, possibly due to CORS issues, redirecting to login page');
+                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                }
+                
+                throw error;
+            } finally {
+                this.loading = false;
+                console.log('Exercise creation operation completed');
             }
         },
 
         // Calculate completion percentage based on items
         calculateCompletion(items = []) {
-            if (!items.length) return 0
-            const completedItems = items.filter(item => item.completed).length
-            return Math.round((completedItems / items.length) * 100)
+            if (!items || !items.length) return 0
+            // 确保每个item存在并且有completed属性
+            const validItems = items.filter(item => item && typeof item === 'object')
+            if (!validItems.length) return 0
+            
+            const completedItems = validItems.filter(item => item.completed === true).length
+            return Math.round((completedItems / validItems.length) * 100)
         },
 
         // Get topic image based on topic name

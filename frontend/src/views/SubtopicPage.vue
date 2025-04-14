@@ -133,7 +133,9 @@ export default {
             progress: 0,
             content: material.content
           })),
-          ...rawExercises.map(exercise => ({
+          ...rawExercises
+          .filter(exercise => !exercise.draft)
+          .map(exercise => ({
             id: exercise.id,
             title: exercise.title,
             description: exercise.description,
