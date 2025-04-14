@@ -16,14 +16,25 @@ export default {
   setup() {
     // User information
     const user = ref(null)
+    const completedTopics = ref([])
     onMounted(async () => {
+
       //fetch user
+
       await usersStore.fetchUsers()
       await usersStore.fetchUserStats()
-      // console.log("1",usersStore.userStats)
       user.value = usersStore.users[0]
+
       //fetch topics
       await topicsStore.fetchTopics()
+
+      const userId = usersStore.users[0]?.id
+      if (userId) {
+        const result = await topicsStore.fetchTopicStats(userId)
+        completedTopics.value = result
+        
+       }
+
     })
     const userName = computed(() => user.value?.name || 'Loading...')
     const userEmail = computed(() => user.value?.email || 'Loading...')
@@ -50,6 +61,9 @@ export default {
 })
 
     
+    ///compeleted topic stats
+      
+
     // // Achievement data
     // const achievedStars = ref(5);
     // const totalStars = ref(8);
@@ -136,6 +150,7 @@ export default {
       totalExercisesAssigned,
       averageScore,
       courses,
+      completedTopics,
       // achievedStars,
       // totalStars,
       // badges,
@@ -278,30 +293,25 @@ export default {
         <!-- </div> -->
 
         <!-- Recent Exercises -->
-        <!-- <div class="section-card"> -->
-          <!-- <div class="card-header">
-            <h3>Recent Exercises</h3>
-            <button class="view-all">View All</button>
-          </div> -->
-          <!-- <table class="exercises-table">
+        <div class="section-card">
+          <div class="card-header">
+            <h3>Completed Topics</h3>
+          </div>
+          <table class="exercises-table">
             <thead>
               <tr>
-                <th>Exercise</th>
-                <th>Score</th>
-                <th>Date</th>
-                <th>Status</th>
+                <th>Topic Name</th>
+                <th>Total Attampts</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(exercise, index) in recentExercises" :key="index">
-                <td>{{ exercise.name }}</td>
-                <td>{{ exercise.score }}</td>
-                <td>{{ exercise.date }}</td>
-                <td><span class="status" :class="exercise.status.toLowerCase()">{{ exercise.status }}</span></td>
+              <tr v-for="(topic, index) in completedTopics" :key="index">
+                <td>{{ topic.name }}</td>
+                <td>{{ topic.totalAttampts }}</td>
               </tr>
             </tbody>
-          </table> -->
-        <!-- </div> -->
+          </table>
+        </div>
          
       </div>
     </div>
