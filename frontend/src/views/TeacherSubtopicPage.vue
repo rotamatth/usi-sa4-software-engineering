@@ -31,7 +31,7 @@
             </div>
   
             <div v-else class="subtopics-list">
-              <Subtopic
+              <TeacherSubtopic
                 v-for="item in items"
                 :key="item.id"
                 :id="item.id"
@@ -42,7 +42,9 @@
                 :draft="item.draft"
                 :description="item.description"
                 :content="item.content"
+                :topicId="topicId"
                 @click="selectSubtopic(item)"
+                @delete="handleDeleteItem"
               />
             </div>
             
@@ -153,17 +155,43 @@
           </div>
         </div>
       </div>
+      
+      <!-- Delete confirmation dialog -->
+      <div v-if="showDeleteConfirmation" class="modal-overlay">
+        <div class="modal-content delete-confirmation">
+          <div class="modal-header">
+            <h2>Confirm Deletion</h2>
+            <button class="close-button" @click="cancelDelete">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <p>Are you sure you want to delete this item? This action cannot be undone.</p>
+            <div class="form-actions">
+              <button class="cancel-button" @click="cancelDelete">Cancel</button>
+              <button class="delete-confirm-button" @click="confirmDelete">
+                {{ loading ? 'Deleting...' : 'Confirm Delete' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- Error Toast -->
       <div v-if="error" class="error-toast">
         {{ error }}
+      </div>
+      
+      <!-- Success Toast -->
+      <div v-if="successMessage" class="success-toast">
+        {{ successMessage }}
       </div>
     </div>
   </template>
   
   <script>
   import NavigationBar from '../components/NavigationBar.vue';
-  import Subtopic from '../components/Subtopic.vue';
+  import TeacherSubtopic from '../components/TeacherSubtopic.vue';
   import { useTopicsStore } from '@/stores/topics'
   import { useTeacherMaterialStore } from '@/stores/teacherMaterial'
   import { useUsersStore } from '@/stores/users'
@@ -173,7 +201,7 @@
   export default {
     components: {
       NavigationBar,
-      Subtopic
+      TeacherSubtopic
     },
     setup() {
       const route = useRoute()
@@ -186,10 +214,15 @@
       const loading = ref(true)
       const error = ref(null)
       const currentUserId = ref(null)
+      const successMessage = ref('') // Success message
       
       // Modal states
       const showAddMaterialModal = ref(false)
       const showAddExerciseModal = ref(false)
+      const showDeleteConfirmation = ref(false)
+      
+      // Item to be deleted
+      const itemToDelete = ref(null)
       
       // Form data
       const newMaterial = reactive({
@@ -267,7 +300,7 @@
           ]
   
         } catch (err) {
-          error.value = `加载失败: ${err.message}`
+          error.value = `Loading failed: ${err.message}`
           console.error('Data loading error:', err)
         } finally {
           loading.value = false
@@ -284,6 +317,112 @@
           router.push(`/teacher/exercises/${item.id}/edit`);
         } else if (item.type === 'material') {
           router.push(`/materials/${item.id}`);
+        }
+      }
+      
+      // Handle deletion of an item
+      const handleDeleteItem = (item) => {
+        itemToDelete.value = item
+        deleteItem(item)
+      }
+      
+      // Cancel deletion
+      const cancelDelete = () => {
+        showDeleteConfirmation.value = false
+        itemToDelete.value = null
+      }
+      
+      // Confirm deletion
+      const confirmDelete = async () => {
+        if (!itemToDelete.value) return
+        
+        try {
+          loading.value = true
+          
+          const { topicId, id: itemId } = itemToDelete.value
+          
+          const response = await fetch(`http://localhost:8080/topics/${topicId}/${itemId}`, {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            credentials: 'include'
+          })
+          
+          if (!response.ok) {
+            if (response.status === 401 || response.status === 403) {
+              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
+              return
+            }
+            throw new Error('Deletion failed')
+          }
+          
+          // Remove the item after success
+          items.value = items.value.filter(item => item.id !== itemToDelete.value.id)
+          
+          // Show success message
+          successMessage.value = 'Successfully deleted'
+          setTimeout(() => {
+            successMessage.value = ''
+          }, 3000)
+          
+        } catch (err) {
+          console.error('Delete error:', err)
+          error.value = `Deletion failed: ${err.message}`
+          setTimeout(() => {
+            error.value = null
+          }, 3000)
+        } finally {
+          loading.value = false
+          showDeleteConfirmation.value = false
+          itemToDelete.value = null
+        }
+      }
+      
+      // Delete item directly without confirmation dialog
+      const deleteItem = async (item) => {
+        if (!item) return
+        
+        try {
+          loading.value = true
+          
+          const { topicId, id: itemId } = item
+          
+          console.log(`Deleting item: topicId=${topicId}, itemId=${itemId}`)
+          
+          const response = await fetch(`http://localhost:8080/topics/${topicId}/${itemId}`, {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            credentials: 'include'
+          })
+          
+          if (!response.ok) {
+            if (response.status === 401 || response.status === 403) {
+              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id'
+              return
+            }
+            throw new Error('Deletion failed')
+          }
+          
+          // Remove the item after success
+          items.value = items.value.filter(item => item.id !== itemId)
+          
+          // Show success message
+          successMessage.value = 'Successfully deleted'
+          setTimeout(() => {
+            successMessage.value = ''
+          }, 3000)
+          
+        } catch (err) {
+          console.error('Delete error:', err)
+          error.value = `Deletion failed: ${err.message}`
+          setTimeout(() => {
+            error.value = null
+          }, 3000)
+        } finally {
+          loading.value = false
         }
       }
       
@@ -411,15 +550,20 @@
         loading, 
         error,
         topicId,
+        successMessage,
         // Modal states
         showAddMaterialModal,
         showAddExerciseModal,
+        showDeleteConfirmation,
         // Form data
         newMaterial,
         newExercise,
         // Methods
         loadResources,
         selectSubtopic: handleItemSelection,
+        handleDeleteItem,
+        cancelDelete,
+        confirmDelete,
         openAddMaterialModal,
         closeAddMaterialModal,
         submitNewMaterial,
@@ -816,6 +960,50 @@
     box-shadow: 0 2px 4px rgba(0,0,0,0.2);
     z-index: 1000;
     animation: slideIn 0.3s ease-out;
+  }
+  
+  /* Delete confirmation dialog styles */
+  .delete-confirmation {
+    max-width: 400px;
+  }
+  
+  .delete-confirm-button {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  
+  .delete-confirm-button:hover {
+    background-color: #c82333;
+  }
+  
+  /* Success message styles */
+  .success-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #28a745;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    animation: fadeIn 0.3s, fadeOut 0.3s 2.7s;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  @keyframes fadeOut {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(20px); }
   }
   
   @media (max-width: 768px) {

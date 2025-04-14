@@ -46,6 +46,15 @@
           >
             {{ buttonText }}
           </button>
+          
+          <!-- Delete button -->
+          <button 
+            class="delete-button"
+            @click.stop="confirmDelete"
+            title="Delete"
+          >
+            <i class="pi pi-trash"></i>
+          </button>
         </div>
       </div>
     </div>
@@ -84,6 +93,10 @@
       content: {
         type: String,
         default: ''
+      },
+      topicId: {
+        type: String,
+        required: true
       }
     },
     computed: {
@@ -124,6 +137,16 @@
             id: this.id, 
             type: this.type,
             draft: this.draft
+          })
+        }
+      },
+      // Confirm delete operation
+      confirmDelete() {
+        if (confirm(`Are you sure you want to delete this ${this.type === 'material' ? 'learning material' : 'exercise'} "${this.title}"?`)) {
+          this.$emit('delete', {
+            id: this.id,
+            type: this.type,
+            topicId: this.topicId
           })
         }
       }
@@ -193,6 +216,30 @@
     box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
   }
   
+  /* Delete button styles */
+  .delete-button {
+    padding: 8px 12px;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 8px;
+    transition: all 0.3s ease;
+  }
+  
+  .delete-button:hover {
+    background-color: #c82333;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+  }
+  
+  .action-button-container {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  
   /* Existing styles remain unchanged */
   .subtopic-wrapper {
     box-sizing: border-box;
@@ -260,11 +307,5 @@
     font-size: 14px;
     color: #6c757d;
     font-weight: 500;
-  }
-  
-  .action-button-container {
-    margin-top: 20px;
-    display: flex;
-    justify-content: flex-end;
   }
   </style>
