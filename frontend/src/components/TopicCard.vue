@@ -1,14 +1,6 @@
 <template>
-  <div class="topic-card" :class="{ 'locked': topic.locked }" :style="{ backgroundImage: `url(${topic.imageUrl})` }">
+  <div class="topic-card" :style="{ backgroundImage: `url(${topic.imageUrl})` }">
     <div class="image-overlay"></div>
-    
-    <!-- Lock overlay display -->
-    <div v-if="topic.locked" class="lock-overlay">
-      <div class="lock-icon">
-        <i class="fas fa-lock"></i>
-      </div>
-      <p class="lock-text">Complete previous topics first</p>
-    </div>
     
     <div class="content-overlay">
       <h3>{{ topic.name }}</h3>
@@ -26,29 +18,26 @@
       </div>
 
       <button
-        v-if="!topic.locked && !hasExercises"
+        v-if="!hasExercises"
         class="start-button"
         @click="navigateToSubtopicPage"
       >
         Start Learning
       </button>
       <button
-        v-else-if="!topic.locked && topic.completion === 100"
+        v-else-if="topic.completion === 100"
         class="review-button"
         @click="navigateToSubtopicPage"
       >
         Review
       </button>
       <button 
-        v-else-if="!topic.locked && hasExercises" 
+        v-else-if="hasExercises" 
         class="continue-button" 
         @click="navigateToSubtopicPage"
       >
         Continue Learning
       </button>
-      <div v-else class="locked-message">
-        Complete previous topics first
-      </div>
     </div>
   </div>
 </template>
@@ -127,66 +116,21 @@ export default defineComponent({
 .topic-card {
   width: 300px;
   height: 400px;
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: hidden;
   background-size: cover;
   background-position: center;
   position: relative;
   display: flex;
   align-items: flex-end;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
   transform-origin: center bottom;
 }
 
 .topic-card:hover {
-  transform: translateY(-8px) rotateZ(1.5deg) scale(1.02);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
-  filter: brightness(1.05);
-}
-
-.topic-card.locked {
-  filter: grayscale(0.7);
-}
-
-.topic-card.locked:hover {
-  transform: translateY(-5px) scale(1.01);
-  filter: grayscale(0.5) brightness(1.05);
-}
-
-.lock-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  z-index: 3;
-}
-
-.lock-icon {
-  font-size: 3rem;
-  color: white;
-  margin-bottom: 15px;
-  animation: pulse 2s infinite;
-}
-
-.lock-text {
-  color: white;
-  font-size: 1.2rem;
-  text-align: center;
-  max-width: 80%;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-@keyframes pulse {
-  0% { transform: scale(1); opacity: 0.9; }
-  50% { transform: scale(1.1); opacity: 1; }
-  100% { transform: scale(1); opacity: 0.9; }
+  transform: translateY(-8px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
 }
 
 .image-overlay {
@@ -205,7 +149,6 @@ export default defineComponent({
   padding: 25px;
   width: 100%;
   text-align: center;
-  backdrop-filter: blur(3px);
   position: relative;
   z-index: 2;
 }
@@ -242,6 +185,7 @@ export default defineComponent({
   stroke-linecap: round;
   transition: stroke-dashoffset 0.5s ease-out;
   filter: drop-shadow(0 0 6px rgba(76, 201, 240, 0.8));
+  transform-origin: center;
 }
 
 .progress-percentage {
@@ -270,7 +214,7 @@ button {
 }
 
 button:hover {
-  filter: brightness(1.1);
+  transform: translateY(-2px);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
@@ -296,16 +240,6 @@ button:hover {
 
 .start-button:hover {
   background-color: #3a0ca3;
-}
-
-.locked-message {
-  background-color: rgba(255, 255, 255, 0.15);
-  padding: 12px;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(5px);
 }
 
 .progress-detail {
