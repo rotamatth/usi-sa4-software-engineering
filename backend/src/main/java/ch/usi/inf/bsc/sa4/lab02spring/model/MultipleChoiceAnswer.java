@@ -6,9 +6,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-/**
- * Represents a multiple choice answer where the selected option indices are stored in a Set.
- */
+
+/** Represents a multiple choice answer where the selected option indices are stored in a Set. */
 public record MultipleChoiceAnswer(Set<Integer> value) implements Answer<Set<Integer>> {
   /**
    * Constructs a MultipleChoiceAnswer from a list of selected option indices.
@@ -18,6 +17,7 @@ public record MultipleChoiceAnswer(Set<Integer> value) implements Answer<Set<Int
   public MultipleChoiceAnswer(List<Integer> value) {
     this(new HashSet<>(value));
   }
+
   /**
    * Returns the type of question this answer corresponds to.
    *
@@ -26,6 +26,7 @@ public record MultipleChoiceAnswer(Set<Integer> value) implements Answer<Set<Int
   public QuestionType getQuestionType() {
     return QuestionType.MULTIPLE_CHOICE;
   }
+
   /**
    * Converts this answer into an AnswerDTO for data transfer.
    *

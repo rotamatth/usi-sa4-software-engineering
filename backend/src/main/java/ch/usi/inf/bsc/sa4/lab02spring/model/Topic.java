@@ -7,9 +7,7 @@ import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-/**
- * Represents a topic that groups exercises and materials under a common theme or subject.
- */
+/** Represents a topic that groups exercises and materials under a common theme or subject. */
 @Document(collection = "topics")
 public class Topic {
   @Id private String id;

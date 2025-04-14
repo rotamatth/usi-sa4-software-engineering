@@ -6,9 +6,7 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import org.springframework.stereotype.Repository;
 
-/**
- * Repository interface for performing CRUD operations on Topic documents in MongoDB.
- */
+/** Repository interface for performing CRUD operations on Topic documents in MongoDB. */
 @Repository
 public interface TopicRepository extends MongoRepository<Topic, String> {
 

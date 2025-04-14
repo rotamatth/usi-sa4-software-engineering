@@ -3,9 +3,10 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
+
 /**
- * Abstract base class for shared item properties such as title, description, and icon.
- * This is extended by concrete entities like Exercise and Material.
+ * Abstract base class for shared item properties such as title, description, and icon. This is
+ * extended by concrete entities like Exercise and Material.
  */
 @Schema(description = "Base entity representing an item with a title, description, and icon.")
 public abstract class Item {
@@ -26,14 +27,13 @@ public abstract class Item {
 
   // private Boolean active; //idea
 
-
   /**
    * Constructor used by MongoDB.
    *
-   * @param id          the item's unique identifier
-   * @param title       the title of the item
+   * @param id the item's unique identifier
+   * @param title the title of the item
    * @param description the description of the item
-   * @param icon        the icon associated with the item
+   * @param icon the icon associated with the item
    */
   @PersistenceConstructor
   public Item(String id, String title, String description, String icon) {
@@ -46,9 +46,9 @@ public abstract class Item {
   /**
    * Constructor for creating a new item (ID is assigned later).
    *
-   * @param title       the title of the item
+   * @param title the title of the item
    * @param description the description of the item
-   * @param icon        the icon associated with the item
+   * @param icon the icon associated with the item
    */
   public Item(String title, String description, String icon) {
     this.title = title;

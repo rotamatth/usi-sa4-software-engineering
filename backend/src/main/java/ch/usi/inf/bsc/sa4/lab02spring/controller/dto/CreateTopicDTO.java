@@ -1,4 +1,5 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
+
 /**
  * DTO for creating a new topic.
  *

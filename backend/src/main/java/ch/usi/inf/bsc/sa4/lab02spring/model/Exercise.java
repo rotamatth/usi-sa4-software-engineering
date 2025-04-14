@@ -6,8 +6,8 @@ import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 /**
- * Represents an exercise composed of multiple questions.
- * Tracks draft status, topic association, and validation logic for student attempts.
+ * Represents an exercise composed of multiple questions. Tracks draft status, topic association,
+ * and validation logic for student attempts.
  */
 @Document(collection = "exercises")
 public class Exercise extends Item {
@@ -16,9 +16,7 @@ public class Exercise extends Item {
   private boolean draft;
   private String topicid;
 
-  /**
-   * Constructor used by MongoDB to rehydrate the Exercise object from persisted data.
-   */
+  /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
   @PersistenceConstructor
   public Exercise(
       String id,
@@ -48,9 +46,7 @@ public class Exercise extends Item {
     this.draft = true;
   }
 
-  /**
-   * Constructor for a new empty exercise.
-   */
+  /** Constructor for a new empty exercise. */
   public Exercise(String title, String description) {
     super(title, description, "");
     this.questions = new ArrayList<>();
@@ -70,8 +66,8 @@ public class Exercise extends Item {
   }
 
   /**
-   * Validates and evaluates a student's attempt.
-   * Updates the attempt with a list of checked answers.
+   * Validates and evaluates a student's attempt. Updates the attempt with a list of checked
+   * answers.
    *
    * @param studentAttempt the attempt to check
    * @return true if all answers are correct, false otherwise
@@ -133,7 +129,6 @@ public class Exercise extends Item {
     return draft;
   }
 
-
   /**
    * Finalizes the exercise, preventing further modifications.
    *
@@ -142,7 +137,6 @@ public class Exercise extends Item {
   public void closeDraftMode() {
     this.draft = false;
   }
-
 
   /**
    * Checks if the provided index is valid for the question list.
@@ -169,7 +163,6 @@ public class Exercise extends Item {
     questions.set(first, questions.get(second));
     questions.set(second, temp);
   }
-
 
   /**
    * Deletes a question by index. Does nothing if the index is invalid.

@@ -50,8 +50,8 @@ public class ExerciseService {
   }
 
   /**
-   * Retrieves a specific exercise and feedback for the given user.
-   * Feedback is taken from the user's attempt on the specified exercise.
+   * Retrieves a specific exercise and feedback for the given user. Feedback is taken from the
+   * user's attempt on the specified exercise.
    *
    * @param id the ID of the exercise
    * @param userid the ID of the user
@@ -81,7 +81,8 @@ public class ExerciseService {
   }
 
   /**
-   * Retrieves all exercises that the user has successfully completed.   *
+   * Retrieves all exercises that the user has successfully completed. *
+   *
    * @param userid the ID of the user
    * @return a list of exercises that the user has completed
    */
@@ -131,8 +132,8 @@ public class ExerciseService {
    *
    * @param eid the ID of the exercise to which the question should be added
    * @param createTrueFalseQuestionDTO the DTO containing the question text and correct answer
-   * @return an Optional containing the modified exercise if the question is successfully added,
-   *         or an empty Optional otherwise
+   * @return an Optional containing the modified exercise if the question is successfully added, or
+   *     an empty Optional otherwise
    * @spec.modifies the exercise with the given ID in the system
    */
   public Optional<Exercise> addTrueFalseQuestion(

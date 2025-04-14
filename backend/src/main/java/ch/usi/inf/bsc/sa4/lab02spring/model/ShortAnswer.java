@@ -7,8 +7,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Represents a short answer submitted by a user.
- * The answer stores both the original text and a normalized set of keywords for comparison.
+ * Represents a short answer submitted by a user. The answer stores both the original text and a
+ * normalized set of keywords for comparison.
  */
 public record ShortAnswer(Set<String> value, String originalText) implements Answer<Set<String>> {
 

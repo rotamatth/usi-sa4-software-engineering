@@ -6,9 +6,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-/**
- * Represents a user in the system, storing credentials, user type, and statistics.
- */
+/** Represents a user in the system, storing credentials, user type, and statistics. */
 @Document(collection = "users")
 public class User {
   @Id private String id;

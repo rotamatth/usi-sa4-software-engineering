@@ -12,8 +12,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 /**
- * Service class responsible for managing topics and their related content,
- * including materials and exercises.
+ * Service class responsible for managing topics and their related content, including materials and
+ * exercises.
  */
 @Service
 public class TopicService {
@@ -196,23 +196,23 @@ public class TopicService {
 
     List<Topic> topics = this.topicRepository.findAll();
 
-    for (Topic topic : topics){
+    for (Topic topic : topics) {
       String tid = topic.getId();
       var completionStage = this.getCompletionStage(tid, userId);
-        var total = completionStage.get("total");
-        var pass = completionStage.get("pass");
-        int totalAttempts = 0;
-        List<ExerciseDTO> exerciseList = this.getAllExercises(tid);
+      var total = completionStage.get("total");
+      var pass = completionStage.get("pass");
+      int totalAttempts = 0;
+      List<ExerciseDTO> exerciseList = this.getAllExercises(tid);
 
-        for(ExerciseDTO exercise : exerciseList) {
-          String eid = exercise.getId();
-          totalAttempts += this.attemptRepository.findByUseridAndExerciseid(userId, eid).size();
-        }
+      for (ExerciseDTO exercise : exerciseList) {
+        String eid = exercise.getId();
+        totalAttempts += this.attemptRepository.findByUseridAndExerciseid(userId, eid).size();
+      }
 
-        if (Objects.equals(total, pass) && total != 0) {
-          TopicDTO topicDTO = new TopicDTO(topic);
-            topicAttempts.put(topicDTO, totalAttempts);
-        }
+      if (Objects.equals(total, pass) && total != 0) {
+        TopicDTO topicDTO = new TopicDTO(topic);
+        topicAttempts.put(topicDTO, totalAttempts);
+      }
     }
     return topicAttempts;
   }

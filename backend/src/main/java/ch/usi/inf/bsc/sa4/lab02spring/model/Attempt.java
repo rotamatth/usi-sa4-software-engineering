@@ -8,8 +8,8 @@ import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 /**
- * Represents an attempt by a user to complete an exercise.
- * Stores answers, feedback, and evaluation status.
+ * Represents an attempt by a user to complete an exercise. Stores answers, feedback, and evaluation
+ * status.
  */
 @Document(collection = "attempts")
 public class Attempt {
@@ -51,8 +51,8 @@ public class Attempt {
   }
 
   /**
-   * Constructor to create a new attempt from a list of AnswerDTOs.
-   * Initializes feedback as empty and sets successful to false.
+   * Constructor to create a new attempt from a list of AnswerDTOs. Initializes feedback as empty
+   * and sets successful to false.
    *
    * @param userid ID of the user
    * @param exerciseid ID of the exercise

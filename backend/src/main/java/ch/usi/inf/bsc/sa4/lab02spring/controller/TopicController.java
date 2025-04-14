@@ -23,16 +23,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-/**
- * REST controller for managing topics and their associated materials and exercises.
- */
+
+/** REST controller for managing topics and their associated materials and exercises. */
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/topics")
 @Tag(
     name = "Topic Controller",
-    description = "this is the controller endpoint for the topics, it contains all the endpoints "
-        + "for the topics, materials and exercises")
+    description =
+        "this is the controller endpoint for the topics, it contains all the endpoints "
+            + "for the topics, materials and exercises")
 public class TopicController {
   private TopicService topicService;
 
@@ -47,10 +47,7 @@ public class TopicController {
    * @return list of topic DTOs
    */
   @GetMapping
-  @Operation(
-          summary = "Get all topics",
-          description = "Returns the list of existing topics."
-  )
+  @Operation(summary = "Get all topics", description = "Returns the list of existing topics.")
   public List<TopicDTO> getTopics() {
     var topics = this.topicService.getAllTopics();
     return topics.stream().map(TopicDTO::new).toList();
@@ -63,10 +60,7 @@ public class TopicController {
    * @return the newly created topic
    */
   @PostMapping
-  @Operation(
-          summary = "Add a new topic",
-          description = "Creates and adds a new topic."
-  )
+  @Operation(summary = "Add a new topic", description = "Creates and adds a new topic.")
   public TopicDTO createTopic(@RequestBody CreateTopicDTO createTopicDTO) {
     return new TopicDTO(this.topicService.createTopic(createTopicDTO));
   }
@@ -78,10 +72,7 @@ public class TopicController {
    * @return 200 OK with the topic, or 404 NOT FOUND if not found
    */
   @GetMapping("/{id}")
-  @Operation(
-          summary = "Get topic by ID",
-          description = "Retrieves a topic by its ID."
-  )
+  @Operation(summary = "Get topic by ID", description = "Retrieves a topic by its ID.")
   public ResponseEntity<TopicDTO> getTopic(@PathVariable String id) {
     return ResponseEntity.of(this.topicService.getById(id).map(TopicDTO::new));
   }
@@ -95,9 +86,8 @@ public class TopicController {
    */
   @GetMapping("/{topicId}/{itemIndex}")
   @Operation(
-          summary = "Get specific item from a topic by index",
-          description = "Returns the item within the topic at the specified index."
-  )
+      summary = "Get specific item from a topic by index",
+      description = "Returns the item within the topic at the specified index.")
   public ResponseEntity<ItemDTO> getItemFromTopic(
       @PathVariable String topicId, @PathVariable int itemIndex) {
     return ResponseEntity.of(
@@ -107,7 +97,6 @@ public class TopicController {
             .map(ItemDTO::new));
   }
 
-
   /**
    * Retrieves all items from a topic as ID-based DTOs.
    *
@@ -116,12 +105,12 @@ public class TopicController {
    */
   @GetMapping("/{topicId}/items")
   @Operation(
-          summary = "Get all items from a topic",
-          description = "Returns all items of a topic as IdItemDTOs. Useful for routing in frontend."
-  )
+      summary = "Get all items from a topic",
+      description = "Returns all items of a topic as IdItemDTOs. Useful for routing in frontend.")
   public List<IdItemDTO> getItemsFromTopic(@PathVariable String topicId) {
     return this.topicService.getAllItems(topicId);
   }
+
   /**
    * Retrieves all materials from a topic.
    *
@@ -130,9 +119,8 @@ public class TopicController {
    */
   @GetMapping("/{topicId}/materials")
   @Operation(
-          summary = "Get all materials from a topic",
-          description = "Returns a list of all materials associated with the specified topic."
-  )
+      summary = "Get all materials from a topic",
+      description = "Returns a list of all materials associated with the specified topic.")
   public List<MaterialDTO> getMaterialsFromTopic(@PathVariable String topicId) {
     return this.topicService.getAllMaterials(topicId).stream().map(MaterialDTO::new).toList();
   }
@@ -161,9 +149,9 @@ public class TopicController {
   public ResponseEntity<Map<TopicDTO, Integer>> getTopicStats(@PathVariable String uid) {
     Map<TopicDTO, Integer> topicStats = topicService.getCompletedTopicAttempts(uid);
     if (topicStats.isEmpty()) {
-        return ResponseEntity.notFound().build();
-        } else {
-        return ResponseEntity.ok(topicStats);
+      return ResponseEntity.notFound().build();
+    } else {
+      return ResponseEntity.ok(topicStats);
     }
   }
 
@@ -176,9 +164,8 @@ public class TopicController {
    */
   @DeleteMapping("/{topicId}/{itemId}")
   @Operation(
-          summary = "Delete a material or exercise",
-          description = "Deletes a specific material or exercise from the specified topic."
-  )
+      summary = "Delete a material or exercise",
+      description = "Deletes a specific material or exercise from the specified topic.")
   public ResponseEntity<String> deleteItem(
       @PathVariable String topicId, @PathVariable String itemId) {
     return this.topicService.deleteItem(topicId, itemId);
@@ -192,9 +179,8 @@ public class TopicController {
    */
   @GetMapping("/{topicId}/exercises")
   @Operation(
-          summary = "Get all exercises from a topic",
-          description = "Returns a list of all exercises associated with the specified topic."
-  )
+      summary = "Get all exercises from a topic",
+      description = "Returns a list of all exercises associated with the specified topic.")
   public List<ExerciseDTO> getExercisesFromTopic(@PathVariable String topicId) {
     return this.topicService.getAllExercises(topicId);
   }
@@ -208,15 +194,13 @@ public class TopicController {
    */
   @GetMapping("/{topicId}/{userId}/completionStage")
   @Operation(
-          summary = "Get completion stage for topic and user",
-          description = "Returns the completion progress of a user within a specific topic."
-  )
+      summary = "Get completion stage for topic and user",
+      description = "Returns the completion progress of a user within a specific topic.")
   public ResponseEntity<Map<String, Integer>> getCompletionStage(
       @PathVariable String topicId, @PathVariable String userId) {
     Map<String, Integer> completionStage = topicService.getCompletionStage(topicId, userId);
     return ResponseEntity.ok(completionStage);
   }
-
 
   /**
    * Creates a new empty exercise inside a topic.
@@ -227,9 +211,8 @@ public class TopicController {
    */
   @PostMapping("/{topicId}/createEmptyExercise")
   @Operation(
-          summary = "Create empty exercise under topic",
-          description = "Adds a new empty exercise to the specified topic."
-  )
+      summary = "Create empty exercise under topic",
+      description = "Adds a new empty exercise to the specified topic.")
   public ResponseEntity<ExerciseDTO> createEmptyExercise(
       @PathVariable String topicId, @RequestBody CreateExerciseDTO createExerciseDTO) {
     return ResponseEntity.of(

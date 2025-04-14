@@ -18,16 +18,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * REST controller for managing learning materials.
- */
+/** REST controller for managing learning materials. */
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/materials")
 @Tag(
-        name = "Material Controller",
-        description = "This is the controller for managing learning materials."
-)
+    name = "Material Controller",
+    description = "This is the controller for managing learning materials.")
 public class MaterialController {
 
   private MaterialService materialService;
@@ -45,9 +42,8 @@ public class MaterialController {
    */
   @GetMapping("/{id}")
   @Operation(
-          summary = "Get material by ID",
-          description = "Retrieves a specific material using its unique identifier."
-  )
+      summary = "Get material by ID",
+      description = "Retrieves a specific material using its unique identifier.")
   public ResponseEntity<MaterialDTO> getMaterial(@PathVariable String id) {
     return ResponseEntity.of(materialService.getMaterial(id).map(MaterialDTO::new));
   }
@@ -59,9 +55,8 @@ public class MaterialController {
    */
   @GetMapping
   @Operation(
-          summary = "Get all materials",
-          description = "Retrieves a list of all available materials."
-  )
+      summary = "Get all materials",
+      description = "Retrieves a list of all available materials.")
   public List<MaterialDTO> getAllMaterials() {
     return materialService.getAllMaterials().stream().map(MaterialDTO::new).toList();
   }
@@ -74,9 +69,8 @@ public class MaterialController {
    */
   @PostMapping
   @Operation(
-          summary = "Create a new material",
-          description = "Creates a new material with the provided title, description, and content."
-  )
+      summary = "Create a new material",
+      description = "Creates a new material with the provided title, description, and content.")
   public ResponseEntity<MaterialDTO> createMaterial(
       @RequestBody CreateMaterialDTO createMaterialDTO) {
     return ResponseEntity.of(
@@ -92,9 +86,8 @@ public class MaterialController {
    */
   @PatchMapping("/{materialId}")
   @Operation(
-          summary = "Update an existing material",
-          description = "Edits the specified material. Supports partial updates via UpdateMaterialDTO."
-  )
+      summary = "Update an existing material",
+      description = "Edits the specified material. Supports partial updates via UpdateMaterialDTO.")
   public ResponseEntity<MaterialDTO> updateMaterial(
       @PathVariable String materialId, @RequestBody UpdateMaterialDTO updateMaterialDTO) {
     return ResponseEntity.of(
