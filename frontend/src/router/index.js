@@ -13,6 +13,12 @@ const router = createRouter({
             component: LandingPage,
         },
         {
+            path: '/users',
+            name: 'users',
+            component: () => import('../views/AllUsersView.vue'),
+            meta: { requiresAuth: true } // Only requires authentication
+        },
+        {
             path: '/teacher-dashboard',
             name: 'teacher-dashboard',
             component: () => import('../views/TeacherDashboardView.vue'),
@@ -25,11 +31,12 @@ const router = createRouter({
             // meta: { requiresAuth: true }
         },
         {
-            path: '/TeacherTopics',
-            name: 'TeacherTopics',
-            component: () => import('../views/TopicPageEnhanced.vue'),
-            // meta: { requiresAuth: true, requiresTeacher: true },
+            path: '/teacherTopics',
+            name: 'teacherTopics',
+            component: () => import('../views/TeacherTopicPage.vue'),
+            // meta: { requiresAuth: true, requiresTeacher: true }
         },
+        
         {
             path: '/login',
             name: 'login',
@@ -90,6 +97,13 @@ const router = createRouter({
             component: () => import('../views/SubtopicPage.vue'),
             // meta: { requiresAuth: true },
         },
+        {
+            path: '/teacherTopics/:topicId',
+            name: 'TeacherTopicPage',
+            component: () => import('../views/TeacherSubtopicPage.vue'),
+            // meta: { requiresAuth: true },
+        },
+        
         {
             path: '/teacherMaterials',
             name: 'teacherMaterials',

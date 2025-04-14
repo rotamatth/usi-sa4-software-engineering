@@ -3,8 +3,9 @@ import { defineStore } from 'pinia'
 export const useUsersStore = defineStore('users', {
     state: () => ({
         users: [],
+        allUsers: [], // New state for all users
         loading: false,
-        error: null,
+        error: null
     }),
     actions: {
         //fetch all users list
@@ -13,54 +14,66 @@ export const useUsersStore = defineStore('users', {
             this.error = null;
             try {
                 const res = await fetch('http://localhost:8080/users/all', {
-                    credentials: 'include',
-                })
-                if (!res.ok) throw new Error('Failed to fetch users')
-
-                const data = await res.json()
-                this.users = data
-
-                // count all student and teacher number
-                const studentCount = data.filter(user => user.userType === 'STUDENT').length
-                const teacherCount = data.filter(user => user.userType === 'TEACHER').length
-
-
-                return { studentCount, teacherCount }
-            } catch (error) {
-                console.error('Fetch users error:', error)
-                this.error = error.message;
-                return { studentCount: 0, teacherCount: 0 };
-            } finally {
-                this.loading = false;
-            }
-        },
-        
-        //fetch the logged in user
-        async fetchUsers() {
-            this.loading = true;
-            this.error = null;
-            try {
-                const res = await fetch('http://localhost:8080/users/login', {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json'
                     },
-                    credentials: 'include', 
-                })
+                    credentials: 'include'
+                });
                 
                 if (!res.ok) {
-                    throw new Error(`Failed to fetch users: ${res.status}`)
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return { studentCount: 0, teacherCount: 0, allUsers: [] };
+                    }
+                    throw new Error(`Failed to fetch users: ${res.status} ${res.statusText}`);
                 }
+
+                const data = await res.json();
+                console.log('All users data received:', data);
+                this.allUsers = data; // Store all users in the new state
+
+                // count all student and teacher number
+                const studentCount = data.filter(user => (
+                    user.userType === 'STUDENT' || 
+                    user.userType === 'student'
+                )).length;
                 
-                const data = await res.json()
-                console.log('Fetched user data:', data)
-                this.users = data
-                return data
+                const teacherCount = data.filter(user => (
+                    user.userType === 'TEACHER' || 
+                    user.userType === 'teacher'
+                )).length;
+
+                return { studentCount, teacherCount, allUsers: data };
             } catch (error) {
-                console.error('Fetch users error:', error)
-                this.error = error.message;
-                return null;
+                console.error('Fetch users error:', error);
+                this.error = error.message || 'Failed to fetch users';
+                throw error; // Rethrow to allow component to handle it
+            } finally {
+                this.loading = false;
+            }
+        },
+        
+        //fetch the log in user
+        async fetchUsers() {
+            this.loading = true;
+            this.error = null;
+            try {
+                const res = await fetch('http://localhost:8080/users/login', {
+                    credentials: 'include', 
+                })
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('Failed to fetch users');
+                }
+                this.users = await res.json();
+            } catch (error) {
+                console.error('Fetch users error:', error);
+                this.error = error.message || 'Failed to fetch logged in user';
             } finally {
                 this.loading = false;
             }
@@ -70,22 +83,15 @@ export const useUsersStore = defineStore('users', {
             this.loading = true;
             this.error = null;
             try {
-                const res = await fetch('http://localhost:8080/users/login', {
+                await fetch('http://localhost:8080/users/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(user),
                     credentials: 'include' 
                 })
-                
-                if (!res.ok) {
-                    throw new Error(`Failed to post user: ${res.status}`)
-                }
-                
-                return await res.json()
             } catch (error) {
-                console.error('Post user error:', error)
-                this.error = error.message;
-                return null;
+                console.error('Post user error:', error);
+                this.error = error.message || 'Failed to post user';
             } finally {
                 this.loading = false;
             }
@@ -97,40 +103,48 @@ export const useUsersStore = defineStore('users', {
             this.error = null;
             try {
                 const res = await fetch('http://localhost:8080/users/login', {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
                     credentials: 'include',
                 });
-                
                 if (!res.ok) {
-                    throw new Error(`Not logged in: ${res.status}`);
+                    if (res.status === 401 || res.status === 403) {
+                        return null;
+                    }
+                    throw new Error('Not logged in');
                 }
-                
                 const data = await res.json();
-                console.log('checkLogin result:', data);
-                
-                // Update the users array
-                if (data && Array.isArray(data) && data.length > 0) {
-                    this.users = data;
-                }
-                
                 return data;
             } catch (error) {
-                console.error('Check login error:', error)
-                this.error = error.message;
+                this.error = error.message || 'Failed to check login status';
                 return null; 
             } finally {
                 this.loading = false;
             }
+        },
+
+        // Get a single user by ID
+        async getUserById(userId) {
+            this.loading = true;
+            this.error = null;
+            try {
+                const res = await fetch(`http://localhost:8080/users/${userId}`, {
+                    credentials: 'include',
+                });
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return null;
+                    }
+                    throw new Error(`Failed to fetch user with ID: ${userId}`);
+                }
+                const userData = await res.json();
+                return userData;
+            } catch (error) {
+                console.error('Fetch user by ID error:', error);
+                this.error = error.message || `Failed to fetch user with ID: ${userId}`;
+                return null;
+            } finally {
+                this.loading = false;
+            }
         }
-    },
-    getters: {
-        isLoading: (state) => state.loading,
-        hasError: (state) => state.error !== null,
-        errorMessage: (state) => state.error,
-        currentUser: (state) => state.users.length > 0 ? state.users[0] : null
     }
 })

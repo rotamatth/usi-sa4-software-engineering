@@ -28,21 +28,21 @@
       <button
         v-if="!topic.locked && !hasExercises"
         class="start-button"
-        @click="handleAction('start')"
+        @click="navigateToSubtopicPage"
       >
         Start Learning
       </button>
       <button
         v-else-if="!topic.locked && topic.completion === 100"
         class="review-button"
-        @click="handleAction('review')"
+        @click="navigateToSubtopicPage"
       >
         Review
       </button>
       <button 
         v-else-if="!topic.locked && hasExercises" 
         class="continue-button" 
-        @click="handleAction('continue')"
+        @click="navigateToSubtopicPage"
       >
         Continue Learning
       </button>
@@ -65,7 +65,7 @@ export default defineComponent({
       type: Object,
       required: true,
       validator: (topic) => {
-        return topic && topic.id && topic.name && Array.isArray(topic.items);
+        return topic && topic.id && topic.name;
       }
     },
   },
@@ -78,7 +78,8 @@ export default defineComponent({
     const hasExercises = computed(() => {
       // check if the topic has completion information or has exercises
       return props.topic.completion > 0 || 
-             (props.topic.completionData && props.topic.completionData.total > 0);
+             (props.topic.completionData && props.topic.completionData.total > 0) ||
+             (props.topic.items && props.topic.items.length > 0);
     });
 
     const totalExercises = computed(() => {
@@ -97,21 +98,21 @@ export default defineComponent({
       return circumference.value * (1 - (props.topic.completion || 0) / 100);
     });
 
-    const handleAction = async (action) => {
-      try {
-        if (action === 'start') {
-          // create new exercise
-          await topicsStore.createEmptyExercise(props.topic.id);
-        }
-        emit('topic-action', action, props.topic.id);
-        // router.push(`/topics/${props.topic.id}`); the logic of automatically jumping to the topic page after processing the topic operation
-      } catch (error) {
-        console.error('Error handling topic action:', error);
-      }
+    // Direct navigation function - always navigate to subtopic page
+    const navigateToSubtopicPage = () => {
+      console.log(`Navigating to subtopic page for topic ID: ${props.topic.id}`);
+      
+      // First emit the action for any parent components that need this info
+      const action = props.topic.completion === 100 ? 'review' : 
+                    hasExercises.value ? 'continue' : 'start';
+      emit('topic-action', action, props.topic.id);
+      
+      // Then navigate directly to the subtopic page
+      router.push(`/topics/${props.topic.id}`);
     };
 
     return {
-      handleAction,
+      navigateToSubtopicPage,
       hasExercises,
       totalExercises,
       completedExercises,
