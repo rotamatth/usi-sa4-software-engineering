@@ -206,7 +206,7 @@ public class TopicService {
 
         for(ExerciseDTO exercise : exerciseList) {
           String eid = exercise.getId();
-          totalAttempts = this.attemptRepository.findByUseridAndExerciseid(userId, eid).size();
+          totalAttempts += this.attemptRepository.findByUseridAndExerciseid(userId, eid).size();
         }
 
         if (Objects.equals(total, pass) && total != 0) {
