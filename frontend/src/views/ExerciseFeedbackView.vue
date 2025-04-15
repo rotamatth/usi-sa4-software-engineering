@@ -32,8 +32,17 @@
     <div class="feedback-content">
       <h2>Detailed Feedback</h2>
 
-      <div v-if="loading">Loading feedback...</div>
-      <div v-else-if="error">{{ error }}</div>
+      <div v-if="loading" class="loading-state">
+        <div class="loading-spinner"></div>
+        <p>Loading feedback...</p>
+      </div>
+      
+      <div v-else-if="error" class="error-state">
+        <div class="error-icon">❌</div>
+        <p>{{ error }}</p>
+        <button @click="retryFetch" class="retry-button">Try Again</button>
+      </div>
+      
       <div v-else>
         <div 
           v-for="(item, index) in feedback" 
@@ -49,48 +58,62 @@
 
           <div class="question-text">{{ item.questionText }}</div>
 
-          <!-- user's answer -->
-          <div class="user-answer">
+          <div class="answer-section">
+            <!-- User's answer -->
+            <div class="user-answer">
               <h4>Your Answer:</h4>
-              <div>{{ formatUserAnswer(item) }}</div>
+              <div v-html="formatUserAnswer(item)"></div>
+            </div>
+            
+            <!-- Correct answer -->
+            <div v-if="!item.isCorrect" class="correct-answer">
+              <h4>Correct Answer:</h4>
+              <div v-html="formatCorrectAnswer(item)"></div>
+            </div>
           </div>
-
-          <!-- <div class="explanation">{{ item.explanation }}</div> -->
+          
+          <div v-if="item.explanation" class="explanation">
+            <h4>Explanation:</h4>
+            <p>{{ item.explanation }}</p>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="feedback-actions">
-      
-      <!-- <button @click="retryExercise" class="action-button retry">🔁 Try Again</button> -->
-      <!-- <button @click="goToExerciseList" class="action-button list">Back to Exercise List</button> -->
+      <button @click="retryExercise" class="action-button retry">🔁 Try Again</button>
+      <button @click="goToExerciseList" class="action-button list">Back to Exercise List</button>
     </div>
   </div>
 </template>
 
-
-
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { useFeedbackStore } from '@/stores/feedback' 
+import { useRoute, useRouter } from 'vue-router'
+import { useFeedbackStore } from '@/stores/feedback'
+import { useExerciseStore } from '@/stores/exercise'
 
 const feedbackStore = useFeedbackStore()
+const exerciseStore = useExerciseStore()
 const route = useRoute()
+const router = useRouter()
+
 const attemptId = route.params.attemptId
+const exercise = ref(null)
 const exerciseId = computed(() => feedbackStore.feedbackData?.exerciseid)
 
-
-onMounted(() => {
-  feedbackStore.fetchFeedback(attemptId)
+onMounted(async () => {
+  await feedbackStore.fetchFeedback(attemptId)
+  if (exerciseId.value) {
+    exercise.value = await exerciseStore.fetchExercise(exerciseId.value)
+  }
 })
-
 
 const feedback = computed(() => feedbackStore.feedback)
 const loading = computed(() => feedbackStore.loading)
 const error = computed(() => feedbackStore.error)
 
-// score information
+// Score information
 const score = computed(() => feedbackStore.score)
 const scoreOffset = computed(() => 314 * (1 - score.value / 100))
 const scoreColor = computed(() => {
@@ -108,14 +131,150 @@ const scoreMessage = computed(() => {
   return 'Keep practicing!'
 })
 
-
-
-// show answer
+// Enhanced display of user answers
 function formatUserAnswer(item) {
-    return item.frontendValue?.label || JSON.stringify(item.frontendValue)
+  if (!item || !item.frontendValue) {
+    return '<em>No answer provided</em>';
+  }
+  
+  const questionType = item.questionType;
+  
+  switch (questionType) {
+    case 'MULTIPLE_CHOICE':
+      // Handle user's multiple choice answers
+      if (Array.isArray(item.frontendValue)) {
+        if (item.frontendValue.length === 0) {
+          return '<em>No option selected</em>';
+        }
+        
+        // Try to find the original question to get option text
+        const question = findQuestion(item.questionId);
+        if (question && question.options) {
+          const selectedOptions = item.frontendValue.map(index => {
+            // Make sure the index is a number and within bounds
+            const optionIndex = parseInt(index);
+            if (isNaN(optionIndex) || optionIndex >= question.options.length) {
+              return `Option ${index}`;
+            }
+            return question.options[optionIndex];
+          });
+          
+          return selectedOptions
+            .map(option => `<div class="selected-option">${option}</div>`)
+            .join('');
+        }
+        // Fallback if we can't find the original question
+        return item.frontendValue.map(index => `Option ${index}`).join(', ');
+      }
+      return String(item.frontendValue);
+      
+    case 'TRUE_FALSE':
+      // Handle true/false answers
+      if (item.frontendValue === true) return 'True';
+      if (item.frontendValue === false) return 'False';
+      return String(item.frontendValue);
+      
+    case 'SHORT_ANSWER':
+      // Handle short answer
+      if (typeof item.frontendValue === 'string') {
+        return item.frontendValue || '<em>No text entered</em>';
+      }
+      return String(item.frontendValue);
+      
+    default:
+      // Generic fallback
+      if (item.frontendValue.label) {
+        return item.frontendValue.label;
+      }
+      return String(item.frontendValue);
+  }
 }
 
+// Enhanced display of correct answers
+function formatCorrectAnswer(item) {
+  if (!item) return '';
+  
+  const questionType = item.questionType;
+  const question = findQuestion(item.questionId);
+  
+  switch (questionType) {
+    case 'MULTIPLE_CHOICE':
+      if (question && question.options && Array.isArray(question.correctOptions)) {
+        return question.correctOptions
+          .map(index => {
+            const optionIndex = parseInt(index);
+            if (isNaN(optionIndex) || optionIndex >= question.options.length) {
+              return `Option ${index}`;
+            }
+            return question.options[optionIndex];
+          })
+          .map(option => `<div class="correct-option">${option}</div>`)
+          .join('');
+      }
+      return '<em>Correct option information not available</em>';
+      
+    case 'TRUE_FALSE':
+      if (question && question.correctAnswerValue !== undefined) {
+        return question.correctAnswerValue ? 'True' : 'False';
+      }
+      return '<em>Correct answer information not available</em>';
+      
+    case 'SHORT_ANSWER':
+      if (question && Array.isArray(question.requiredKeywords)) {
+        if (question.requiredKeywords.length === 0) {
+          return '<em>No keywords defined</em>';
+        }
+        return `<div>Required keywords: ${question.requiredKeywords.join(', ')}</div>`;
+      }
+      return '<em>Correct answer information not available</em>';
+      
+    default:
+      return '<em>Correct answer information not available</em>';
+  }
+}
 
+// Helper function to find the original question
+function findQuestion(questionId) {
+  if (!exercise.value || !exercise.value.questions) {
+    return null;
+  }
+
+  if (questionId) {
+    return exercise.value.questions.find(q => q.id === questionId);
+  }
+  
+  // Fallback: try to match by text with the feedback item
+  for (const item of feedback.value) {
+    const matchingQuestion = exercise.value.questions.find(q => 
+      q.text === item.questionText
+    );
+    if (matchingQuestion) {
+      return matchingQuestion;
+    }
+  }
+  
+  return null;
+}
+
+// Actions
+function retryFetch() {
+  feedbackStore.fetchFeedback(attemptId);
+  if (exerciseId.value) {
+    exerciseStore.fetchExercise(exerciseId.value);
+  }
+}
+
+function retryExercise() {
+  if (exerciseId.value) {
+    router.push(`/exercises/${exerciseId.value}`);
+  } else {
+    router.push('/exercises');
+  }
+}
+
+function goToExerciseList() {
+  router.push('/exercises');
+}
 </script>
 
 <style scoped>
@@ -225,6 +384,12 @@ function formatUserAnswer(item) {
   padding: 15px;
   border-radius: 6px;
   color: #0277bd;
+  margin-top: 15px;
+}
+
+.explanation h4 {
+  margin-top: 0;
+  margin-bottom: 10px;
 }
 
 .feedback-actions {
@@ -261,6 +426,62 @@ function formatUserAnswer(item) {
   background-color: #0b7dda;
 }
 
+.loading-state, .error-state {
+  text-align: center;
+  padding: 40px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+  border-top-color: #3498db;
+  animation: spin 1s ease-in-out infinite;
+  margin-bottom: 15px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-icon {
+  font-size: 40px;
+  margin-bottom: 15px;
+  color: #e74c3c;
+}
+
+.retry-button {
+  background-color: #3498db;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+.selected-option, .correct-option {
+  padding: 8px 12px;
+  border-radius: 4px;
+  margin-bottom: 5px;
+}
+
+.selected-option {
+  background-color: #e3f2fd;
+  border-left: 3px solid #2196F3;
+}
+
+.correct-option {
+  background-color: #e8f5e9;
+  border-left: 3px solid #4CAF50;
+}
+
 @media (max-width: 768px) {
   .score-summary {
     flex-direction: column;
@@ -268,6 +489,15 @@ function formatUserAnswer(item) {
   
   .answer-section {
     grid-template-columns: 1fr;
+  }
+  
+  .feedback-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .action-button {
+    width: 100%;
   }
 }
 </style>
