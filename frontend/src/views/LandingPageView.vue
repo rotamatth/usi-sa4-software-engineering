@@ -138,14 +138,23 @@ export default {
     const router = useRouter()
     const usersStore = useUsersStore()
 
+
     const handleGetStarted = async () => {
-      const user = await usersStore.checkLogin?.()
-      if (user) {
-        router.push('/topics')
-      } else {
-        router.push('/login')
-      }
+     const user = await usersStore.checkLogin?.()
+     if (!user) {
+      router.push('/login')
+      return}
+      
+    const userType = user[0].userType
+
+    
+    if (userType === 'TEACHER') {
+      router.push('/TeacherTopics')
+    } else {
+    router.push('/topics')
     }
+   }
+
 
     return {
       handleGetStarted

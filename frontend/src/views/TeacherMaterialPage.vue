@@ -52,6 +52,13 @@
                       <td>{{ material.content }}</td>
                       <td class="actions">
                         <button 
+                          class="action-icon view-button"
+                          @click="viewMaterial(material)"
+                          title="View"
+                        >
+                          <i class="pi pi-eye"></i>
+                        </button>
+                        <button 
                           class="action-icon edit-button"
                           @click="openEditMaterial(material, topic.id)"
                           title="Edit"
@@ -237,6 +244,31 @@
         </div>
       </div>
     </div>
+
+    <!-- Fullscreen Reading Mode -->
+    <div v-if="showViewModal" class="reading-mode">
+      <div class="reading-header">
+        <div class="header-left">
+          <button class="back-button" @click="closeViewModal">
+            <i class="pi pi-arrow-left"></i>
+          </button>
+          <h1 class="reading-title">{{ selectedMaterial?.title }}</h1>
+        </div>
+        <div class="header-right">
+          <button class="close-button" @click="closeViewModal">
+            <i class="pi pi-times"></i>
+          </button>
+        </div>
+      </div>
+      <div class="reading-content">
+        <div class="content-wrapper">
+          <div class="material-description">
+            {{ selectedMaterial?.description }}
+          </div>
+          <div class="material-content" v-html="formatContent(selectedMaterial?.content)"></div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -257,6 +289,7 @@ export default {
     const showAddMaterialModal = ref(false)
     const showDeleteModal = ref(false)
     const showEditModal = ref(false)
+    const showViewModal = ref(false)
     const materialToDelete = ref(null)
     const editingMaterial = reactive({
       id: '',
@@ -265,6 +298,7 @@ export default {
       content: '',
       type: 'Document'
     })
+    const selectedMaterial = ref(null)
     
     // Form data
     const newMaterial = reactive({
@@ -829,6 +863,34 @@ export default {
       }
     }
 
+    const formatContent = (content) => {
+      if (!content) return '';
+      
+      // URL regex, match http and https links
+      const urlRegex = /(https?:\/\/[^\s]+)/g;
+      
+        // Convert links to HTML links
+      return content.replace(urlRegex, (url) => {
+        // Ensure URL starts with http or https
+        const fullUrl = url.startsWith('http') ? url : `https://${url}`;
+        return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="content-link">${url}</a>`;
+      });
+    }
+
+    const viewMaterial = (material) => {
+      selectedMaterial.value = material
+      showViewModal.value = true
+      // Prevent scrolling of background content
+      document.body.style.overflow = 'hidden'
+    }
+
+    const closeViewModal = () => {
+      showViewModal.value = false
+      selectedMaterial.value = null
+      // Restore scrolling
+      document.body.style.overflow = 'auto'
+    }
+
     // Modify template part
     return {
       materialsStore,
@@ -836,6 +898,7 @@ export default {
       showAddMaterialModal,
       showDeleteModal,
       showEditModal,
+      showViewModal,
       newMaterial,
       editingMaterial,
       loadingTopics,
@@ -857,7 +920,11 @@ export default {
       submitEditMaterial,
       removeDeletedMaterialFromView,
       refreshData,
-      retryFetch
+      retryFetch,
+      formatContent,
+      viewMaterial,
+      closeViewModal,
+      selectedMaterial
     }
   }
 }
@@ -1131,6 +1198,16 @@ tr:hover td {
   transition: all 0.3s ease;
   font-size: 16px;
   color: white;
+}
+
+.view-button {
+  background-color: #0066cc;
+  box-shadow: 0 2px 6px rgba(0, 102, 204, 0.2);
+}
+
+.view-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
 }
 
 .edit-button {
@@ -1456,5 +1533,145 @@ tr:hover td {
 .delete-emphasis {
   font-weight: 700;
   color: #dc3545;
+}
+
+/* Reading Mode Styles */
+.reading-mode {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ffffff;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.reading-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e0e0e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.back-button {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #2c3e50;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.back-button:hover {
+  background-color: #f8f9fa;
+  transform: translateX(-2px);
+}
+
+.reading-title {
+  margin: 0;
+  font-size: 24px;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.close-button {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #6c757d;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.close-button:hover {
+  background-color: #f8f9fa;
+  color: #dc3545;
+}
+
+.reading-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 0;
+  background-color: #f8f9fa;
+}
+
+.reading-content .content-wrapper {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.material-description {
+  font-size: 18px;
+  color: #6c757d;
+  margin-bottom: 30px;
+  line-height: 1.6;
+}
+
+.material-content {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #2c3e50;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.content-link {
+  color: #0066cc;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(0, 102, 204, 0.2);
+  transition: all 0.3s ease;
+}
+
+.content-link:hover {
+  color: #0055aa;
+  border-bottom-color: #0055aa;
+}
+
+@media (max-width: 768px) {
+  .reading-header {
+    padding: 15px 20px;
+  }
+
+  .reading-title {
+    font-size: 20px;
+  }
+
+  .reading-content .content-wrapper {
+    padding: 0 20px;
+  }
+
+  .material-description {
+    font-size: 16px;
+  }
+
+  .material-content {
+    font-size: 15px;
+  }
+
+  .content-link {
+    padding: 2px 0;
+  }
 }
 </style>
