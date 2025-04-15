@@ -25,7 +25,7 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch('http://localhost:8080/topics', { credentials: 'include' }, {
+                const res = await fetch('http://localhost:8080/topics',{
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',

@@ -5,10 +5,10 @@
         <div class="material-container">
           <div class="header-section">
             <h1 class="page-title">
-              <i :class="getResourceIcon(material.icon)"></i>
-              {{ material.title }}
+              <i :class="getResourceIcon(material?.icon)"></i>
+              {{ material?.title }}
             </h1>
-            <p class="material-description">{{ material.description }}</p>
+            <p class="material-description">{{ material?.description }}</p>
           </div>
 
           <div class="content-section">
@@ -22,12 +22,12 @@
                 <span>{{ error }}</span>
               </div>
               <div v-else class="content-display">
-                <pre v-if="isTextContent">{{ material.content }}</pre>
+                <pre v-if="isTextContent">{{ material?.content }}</pre>
                 <video v-else-if="isVideoContent" controls>
                   <source :src="material.content" type="video/mp4">
                   Your browser does not support the video tag.
                 </video>
-                <iframe v-else-if="isPdfContent" :src="material.content" width="100%" height="600px"></iframe>
+                <iframe v-else-if="isPdfContent" :src="material?.content" width="100%" height="600px"></iframe>
                 <div v-else class="unsupported-content">
                   <i class="pi pi-exclamation-circle"></i>
                   <span>This content type is not supported for preview.</span>
@@ -93,12 +93,17 @@ export default {
           credentials: 'include',
           mode: 'cors'
         })
-
         if (!response.ok) {
+          console.log('Response not ok:', response)
           throw new Error(`HTTP error! status: ${response.status}`)
         }
 
         material.value = await response.json()
+        console.log("MATERIAL VALUE!",material.value)
+        console.log("Material ICON!:", material.icon)
+        if (!material.value) {
+          throw new Error('Material not found')
+        }
       } catch (err) {
         error.value = err.message
         console.error('Error loading material:', err)
