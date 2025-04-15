@@ -22,7 +22,7 @@ const router = createRouter({
             path: '/users/:id',
             name: 'other-user-profile',
             component: () => import('../views/OtherUserProfileView.vue'),
-            // meta: { requiresAuth: true },
+            meta: { requiresAuth: true },
         },
         {
             path: '/teacher-dashboard',
@@ -40,7 +40,7 @@ const router = createRouter({
             path: '/teacherTopics',
             name: 'teacherTopics',
             component: () => import('../views/TeacherTopicPage.vue'),
-            // meta: { requiresAuth: true, requiresTeacher: true }
+            meta: { requiresAuth: true, requiresTeacher: true }
         },
         
         {
