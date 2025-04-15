@@ -23,7 +23,7 @@ public class Material extends Item {
    */
   @PersistenceConstructor
   public Material(String id, String title, String description, String content) {
-    super(id, title, description, "");
+    super(id, title, description, "icon");
     this.content = content;
   }
 
