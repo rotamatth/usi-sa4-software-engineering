@@ -3,12 +3,15 @@ import { defineStore } from 'pinia'
 export const useUsersStore = defineStore('users', {
     state: () => ({
         users: [],
+        userStats: null, // store user's stats
+
         allUsers: [], // New state for all users
         loading: false,
         error: null
     }),
+
     actions: {
-        //fetch all users list
+        // fetch all users list
         async fetchAllUsers() {
             this.loading = true;
             this.error = null;
@@ -45,6 +48,7 @@ export const useUsersStore = defineStore('users', {
                     user.userType === 'teacher'
                 )).length;
 
+
                 return { studentCount, teacherCount, allUsers: data };
             } catch (error) {
                 console.error('Fetch users error:', error);
@@ -54,14 +58,16 @@ export const useUsersStore = defineStore('users', {
                 this.loading = false;
             }
         },
+
         
         //fetch the log in user
+
         async fetchUsers() {
             this.loading = true;
             this.error = null;
             try {
                 const res = await fetch('http://localhost:8080/users/login', {
-                    credentials: 'include', 
+                    credentials: 'include',
                 })
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
@@ -87,7 +93,7 @@ export const useUsersStore = defineStore('users', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(user),
-                    credentials: 'include' 
+                    credentials: 'include'
                 })
             } catch (error) {
                 console.error('Post user error:', error);
@@ -97,7 +103,7 @@ export const useUsersStore = defineStore('users', {
             }
         },
 
-        //Check if user has login
+        // check if user has login
         async checkLogin() {
             this.loading = true;
             this.error = null;
@@ -114,8 +120,66 @@ export const useUsersStore = defineStore('users', {
                 const data = await res.json();
                 return data;
             } catch (error) {
+                return null;
+            }
+        },
+
+        // fetch user's stat
+        async fetchUserStats() {
+            try {
+                const res = await fetch('http://localhost:8080/users/stats', {
+                    credentials: 'include',
+                })
+                if (!res.ok) throw new Error('Failed to fetch user stats')
+                const data = await res.json()
+                this.userStats = data
+            } catch (error) {
+                console.error('Error fetching user stats:', error)
                 this.error = error.message || 'Failed to check login status';
                 return null; 
+            } finally {
+                this.loading = false;
+            }
+        },
+        
+        async getUserStats(userId) {
+            this.loading = true;
+            this.error = null;
+            try {
+                if (userId) {
+                    try {
+                        const res = await fetch(`http://localhost:8080/users/${userId}/stats`, {
+                            credentials: 'include',
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            return data;
+                        }
+                        console.warn(`Failed to fetch stats for user ${userId}, trying general endpoint`);
+                    } catch (err) {
+                        console.warn(`Error fetching specific user stats: ${err.message}`);
+                    }
+                }
+        
+                // Fallback to general stats endpoint (works for current user)
+                const res = await fetch('http://localhost:8080/users/stats', {
+                    credentials: 'include',
+                });
+                if (!res.ok) throw new Error('Failed to fetch user stats');
+                const data = await res.json();
+                return data;
+            } catch (error) {
+                console.error('Error fetching user stats:', error);
+                this.error = error.message || 'Failed to fetch user stats';
+                
+                // Return default stats object on error
+                return {
+                    total: 0,
+                    correct: 0,
+                    incorrect: 0,
+                    totalExercisesAssigned: 0,
+                    completionRate: 0
+                };
             } finally {
                 this.loading = false;
             }

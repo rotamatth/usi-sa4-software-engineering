@@ -20,21 +20,11 @@
           </div>
 
           <div v-else class="subtopics-list">
-            <Subtopic
-              v-for="item in items"
-              :key="item.id"
-              :id="item.id"
-              :title="item.title"
-              :type="item.type"
-              :category="item.category"
-              :progress="item.progress"
-              :draft="item.draft"
-              :description="item.description"
-              :content="item.content"
-              @click="selectSubtopic(item)"
-            />
+            <Subtopic v-for="item in items" :key="item.id" :id="item.id" :title="item.title" :type="item.type"
+              :category="item.category" :progress="item.progress" :draft="item.draft" :description="item.description"
+              :content="item.content" @click="selectSubtopic(item)" />
           </div>
-          
+
           <div v-if="!loading && !error && items.length === 0" class="no-results">
             <i class="pi pi-search"></i>
             <p>No content available for this topic</p>
@@ -74,8 +64,8 @@ export default {
         error.value = null
 
         // 1. Fetch current user ID
-        const userRes = await fetch('http://localhost:8080/users/login', { 
-          credentials: 'include' 
+        const userRes = await fetch('http://localhost:8080/users/login', {
+          credentials: 'include'
         })
         if (!userRes.ok) throw new Error('Failed to fetch user data')
         const [userData] = await userRes.json()
@@ -87,7 +77,7 @@ export default {
           fetch(`http://localhost:8080/topics/${topicId}/materials`, { credentials: 'include' }),
           fetch(`http://localhost:8080/topics/${topicId}/exercises`, { credentials: 'include' })
         ])
-        
+
 
         console.log('topicRes', topicRes)
         console.log('materialsRes', materialsRes)
@@ -100,12 +90,12 @@ export default {
         topicTitle.value = topicData.name
 
         // 4. Process materials response
-        const materials = materialsRes.ok 
+        const materials = materialsRes.ok
           ? await materialsRes.json()
           : []
 
         // 5. Process exercises response
-        const rawExercises = exercisesRes.ok 
+        const rawExercises = exercisesRes.ok
           ? await exercisesRes.json()
           : []
 
@@ -117,7 +107,7 @@ export default {
           `http://localhost:8080/exercises/completed/${currentUserId.value}`,
           { credentials: 'include' }
         )
-        const completedExercises = completedRes.ok 
+        const completedExercises = completedRes.ok
           ? await completedRes.json()
           : []
 
@@ -133,14 +123,16 @@ export default {
             progress: 0,
             content: material.content
           })),
-          ...rawExercises.map(exercise => ({
-            id: exercise.id,
-            title: exercise.title,
-            description: exercise.description,
-            type: 'exercise',
-            draft: exercise.draft,
-            progress: completedExercises.some(ce => ce.id === exercise.id) ? 100 : 0
-          }))
+          ...rawExercises
+            .filter(exercise => !exercise.draft)
+            .map(exercise => ({
+              id: exercise.id,
+              title: exercise.title,
+              description: exercise.description,
+              type: 'exercise',
+              draft: exercise.draft,
+              progress: completedExercises.some(ce => ce.id === exercise.id) ? 100 : 0
+            }))
         ]
 
       } catch (err) {
@@ -153,37 +145,67 @@ export default {
 
     console.log('items', items.value)
 
-    const handleItemSelection = (item) => {
-      // if the exercise is a draft, do not execute the jump
+    const handleItemSelection = async (item) => {
+      // If the exercise is a draft, do not execute the jump
       if (item.type === 'exercise' && item.draft) {
         return;
       }
-      
-      const basePath = `/${item.type}/${item.id}`
-      
+
       if (item.type === 'exercise') {
-        const suffix = item.progress === 100 ? `/${currentUserId.value}/feedback` : ''
-        router.push(`${basePath}${suffix}`)
+        if (item.progress === 100) {
+          try {
+            // For completed exercises, we need to get the corresponding attempt ID
+            // Directly fetch the user's most recent attempt for this exercise
+            const response = await fetch(
+              `http://localhost:8080/exercises/${currentUserId.value}/${item.id}/attempts`,
+              { credentials: 'include' }
+            );
+
+            if (response.ok) {
+              const attempts = await response.json();
+              console.log('Fetched attempts:', attempts);
+
+              if (attempts && attempts.length > 0) {
+                // Get the most recent attempt (should be first if sorted by date)
+                const mostRecentAttempt = attempts[0];
+
+                // Navigate to the feedback view with the attempt ID
+                router.push(`/exercises/${item.id}/attempts`);
+                return;
+              }
+            }
+
+            // Fallback - if we can't get the attempt ID, just go to the exercise
+            console.warn('Could not fetch attempt ID, going to exercise page instead');
+            router.push(`/exercises/${item.id}`);
+          } catch (error) {
+            console.error('Error fetching attempt ID:', error);
+            router.push(`/exercise/${item.id}`);
+          }
+        } else {
+          // For exercises not yet completed
+          router.push(`/exercise/${item.id}`);
+        }
       } else {
-        router.push(basePath)
+        // For materials
+        router.push(`/materials/${item.id}`);
       }
     }
 
     onMounted(loadResources)
 
-    return { 
-      topicTitle, 
-      items, 
-      loading, 
-      error, 
-      selectSubtopic: handleItemSelection 
+    return {
+      topicTitle,
+      items,
+      loading,
+      error,
+      selectSubtopic: handleItemSelection
     }
   }
 };
 </script>
 
 <style scoped>
-
 .topic-page {
   display: flex;
   min-height: 100vh;
@@ -249,6 +271,7 @@ export default {
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -313,11 +336,11 @@ export default {
   .content-wrapper {
     padding: 20px;
   }
-  
+
   .subtopics-list {
     gap: 25px;
   }
-  
+
   .topic-title {
     font-size: 24px;
   }

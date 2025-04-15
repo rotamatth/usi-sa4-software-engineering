@@ -61,8 +61,8 @@
                 </td>
                 <td>{{ exercise.topicName }}</td>
                 <td>
-                  <span :class="['status-badge', exercise.draft ? 'draft' : 'published']">
-                    {{ exercise.draft ? 'Draft' : 'Published' }}
+                  <span :class="['status-badge', getStatusClass(exercise)]">
+                    {{ exercise.status }}
                   </span>
                 </td>
                 <td class="actions-cell">
@@ -104,31 +104,93 @@
   import { defineComponent, ref, computed, onMounted } from 'vue';
   import { useRouter } from 'vue-router';
   import { useTeacherTopicsStore } from '../stores/TeacherTopicsStore.js';
+  import { useUsersStore } from '../stores/users.js';
   
   export default defineComponent({
     name: 'TeacherExercisePage',
     setup() {
       const router = useRouter();
       const topicsStore = useTeacherTopicsStore();
+      const usersStore = useUsersStore();
       const loading = ref(true);
       const error = ref(null);
       const searchQuery = ref('');
       const selectedTopic = ref('');
+      const allExercises = ref([]);
+      const completedExercises = ref([]);
+      const currentUserId = ref(null);
   
       const loadExercises = async () => {
         try {
           loading.value = true;
           error.value = null;
+          
+          // 获取当前用户信息
+          const userData = await usersStore.checkLogin();
+          if (!userData) {
+            throw new Error('用户未登录');
+          }
+          currentUserId.value = userData[0].id; // 获取用户ID
+          
+          // 获取所有topics
           await topicsStore.fetchTopics();
           
-          // Check if exercises were successfully fetched
-          if (exercises.value.length === 0) {
+          // 获取每个topic的exercises
+          const exercisesPromises = topicsStore.topics.map(async (topic) => {
+            try {
+              const response = await fetch(`http://localhost:8080/topics/${topic.id}/exercises`, {
+                credentials: 'include'
+              });
+              
+              if (!response.ok) {
+                // 身份验证错误，重定向到登录页面
+                if (response.status === 401 || response.status === 403) {
+                  window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                  return [];
+                }
+                console.warn(`Failed to fetch exercises for topic ${topic.id}:`, response.status);
+                return [];
+              }
+              
+              const exercises = await response.json();
+              return exercises.map(exercise => ({
+                ...exercise,
+                topicName: topic.name
+              }));
+            } catch (err) {
+              console.error(`Error fetching exercises for topic ${topic.id}:`, err);
+              return [];
+            }
+          });
+          
+          const exercisesResults = await Promise.all(exercisesPromises);
+          allExercises.value = exercisesResults.flat();
+          
+          // 获取已完成的练习 - 使用直接fetch而不是通过store
+          if (currentUserId.value) {
+            const completedResponse = await fetch(`http://localhost:8080/exercises/completed/${currentUserId.value}`, {
+              credentials: 'include'
+            });
+            
+            if (completedResponse.ok) {
+              completedExercises.value = await completedResponse.json();
+              console.log('Fetched completed exercises:', completedExercises.value);
+            } else {
+              console.warn('Failed to fetch completed exercises:', completedResponse.status);
+              completedExercises.value = [];
+            }
+          }
+          
+          console.log('Loaded exercises:', allExercises.value);
+          console.log('Completed exercises:', completedExercises.value);
+          
+          if (allExercises.value.length === 0) {
             console.warn('No exercises found');
           }
         } catch (err) {
           console.error('Failed to load exercises:', err);
           error.value = err.message || 'Failed to load exercises';
-          // If authentication error, redirect to login page
+          // 身份验证错误，重定向到登录页面
           if (err.response?.status === 401 || err.response?.status === 403) {
             window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
             return;
@@ -192,38 +254,18 @@
       };
   
       const exercises = computed(() => {
-        console.log('Calculate exercise list, topics:', topicsStore.topics);
-        
-        return topicsStore.topics.flatMap(topic => {
-          // Check if items exists and is an array
-          if (!topic.items || !Array.isArray(topic.items)) {
-            console.warn(`The items of topic ${topic.name} is not an array:`, topic.items);
-            return [];
-          }
-          
-          return topic.items
-            // Use more reliable type detection
-            .filter(item => {
-              const isExercise = 
-                (item.type && item.type === 'Exercise') || 
-                ('draft' in item) || 
-                (item.className && item.className.includes('Exercise'));
-                
-              if (isExercise) {
-                console.log('Found exercise:', item);
-              }
-              return isExercise;
-            })
-            .map(item => {
-              const exercise = {
-                id: item.id,
-                name: item.title || item.name,
-                topicName: topic.name,
-                draft: item.draft || false
-              };
-              console.log('Converted exercise:', exercise);
-              return exercise;
-            });
+        return allExercises.value.map(exercise => {
+          const isCompleted = completedExercises.value && completedExercises.value.some(
+            completedExercise => completedExercise.id === exercise.id
+          );
+          return {
+            id: exercise.id,
+            name: exercise.title || exercise.name,
+            topicName: exercise.topicName,
+            draft: exercise.draft || false,
+            status: isCompleted ? 'Completed' : (exercise.draft ? 'Draft' : 'Published'),
+            isCompleted
+          };
         });
       });
   
@@ -258,6 +300,12 @@
         }, 3000);
       };
   
+      const getStatusClass = (exercise) => {
+        if (exercise.isCompleted) return 'completed';
+        if (exercise.draft) return 'draft';
+        return 'published';
+      };
+  
       onMounted(() => {
         loadExercises();
       });
@@ -274,7 +322,8 @@
         editExercise,
         viewStats,
         publishExercise,
-        showError
+        showError,
+        getStatusClass
       };
     }
   });
@@ -467,6 +516,11 @@
   .status-badge.published {
     background-color: #d4edda;
     color: #155724;
+  }
+  
+  .status-badge.completed {
+    background-color: #e3fcef;
+    color: #0d9f6e;
   }
   
   .actions-cell {

@@ -27,6 +27,26 @@
           </select>
         </div>
         
+        <div class="form-group">
+          <label for="title">Exercise Title</label>
+          <input 
+            id="title" 
+            v-model="exerciseData.title" 
+            type="text" 
+            placeholder="Enter exercise title"
+          />
+        </div>
+        
+        <div class="form-group">
+          <label for="description">Exercise Description</label>
+          <textarea 
+            id="description" 
+            v-model="exerciseData.description" 
+            rows="3" 
+            placeholder="Enter exercise description"
+          ></textarea>
+        </div>
+        
         <div class="form-actions">
           <button 
             type="button" 
@@ -63,7 +83,9 @@
   const topics = ref([])
   
   const exerciseData = ref({
-    topicId: ''
+    topicId: '',
+    title: '',
+    description: ''
   })
   
   const loadTopics = async () => {
@@ -91,14 +113,28 @@
       return
     }
   
+    if (!exerciseData.value.title.trim()) {
+      exerciseData.value.title = 'New Exercise'
+    }
+  
+    if (!exerciseData.value.description.trim()) {
+      exerciseData.value.description = 'Exercise description'
+    }
+  
     try {
       loading.value = true
       error.value = null
       console.log('Begin to create exercise, topic ID:', exerciseData.value.topicId)
   
-      const newExercise = await topicsStore.createEmptyExercise(exerciseData.value.topicId)
+      const newExercise = await topicsStore.createEmptyExercise(
+        exerciseData.value.topicId,
+        {
+          title: exerciseData.value.title,
+          description: exerciseData.value.description
+        }
+      )
       console.log('Exercise created, new exercise:', newExercise)
-      router.push(`/teacher/exercises/${newExercise.id}/edit`)
+      router.push(`/teacher/exercises/${newExercise.id}/edit?source=exercises`)
     } catch (err) {
       console.error('Failed to create exercise:', err)
       error.value = err.message || 'Failed to create exercise, please try again'
@@ -179,9 +215,37 @@
     font-size: 1rem;
     color: #2c3e50;
     background-color: white;
+    box-sizing: border-box;
+    -webkit-appearance: none;  
+    -moz-appearance: none;     
+    appearance: none;          
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath fill='%232c3e50' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
   }
   
   select:disabled {
+    background-color: #f5f5f5;
+    cursor: not-allowed;
+  }
+  
+  input, textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+    color: #2c3e50;
+    background-color: white;
+    box-sizing: border-box;
+  }
+  
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+  
+  input:disabled, textarea:disabled {
     background-color: #f5f5f5;
     cursor: not-allowed;
   }
