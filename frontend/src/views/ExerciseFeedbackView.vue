@@ -32,17 +32,8 @@
     <div class="feedback-content">
       <h2>Detailed Feedback</h2>
 
-      <div v-if="loading" class="loading-state">
-        <div class="loading-spinner"></div>
-        <p>Loading feedback...</p>
-      </div>
-      
-      <div v-else-if="error" class="error-state">
-        <div class="error-icon">❌</div>
-        <p>{{ error }}</p>
-        <button @click="retryFetch" class="retry-button">Try Again</button>
-      </div>
-      
+      <div v-if="loading">Loading feedback...</div>
+      <div v-else-if="error">{{ error }}</div>
       <div v-else>
         <div 
           v-for="(item, index) in feedback" 
@@ -58,30 +49,16 @@
 
           <div class="question-text">{{ item.questionText }}</div>
 
-          <div class="answer-section">
-            <!-- User's answer -->
-            <div class="user-answer">
+          <!-- user's answer -->
+          <div class="user-answer">
               <h4>Your Answer:</h4>
-              <div v-html="formatUserAnswer(item)"></div>
-            </div>
-            
-            <!-- Correct answer -->
-            <div v-if="!item.isCorrect" class="correct-answer">
-              <h4>Correct Answer:</h4>
-              <div v-html="formatCorrectAnswer(item)"></div>
-            </div>
-          </div>
-          
-          <div v-if="item.explanation" class="explanation">
-            <h4>Explanation:</h4>
-            <p>{{ item.explanation }}</p>
+              <div>{{ formatUserAnswer(item) }}</div>
           </div>
         </div>
       </div>
     </div>
 
     <div class="feedback-actions">
-      <button @click="retryExercise" class="action-button retry">🔁 Try Again</button>
       <button @click="goToExerciseList" class="action-button list">Back to Exercise List</button>
     </div>
   </div>
@@ -104,6 +81,8 @@ const exerciseId = computed(() => feedbackStore.feedbackData?.exerciseid)
 
 onMounted(async () => {
   await feedbackStore.fetchFeedback(attemptId)
+  
+  // If we have an exercise ID, fetch the exercise to get the question options
   if (exerciseId.value) {
     exercise.value = await exerciseStore.fetchExercise(exerciseId.value)
   }
@@ -113,7 +92,7 @@ const feedback = computed(() => feedbackStore.feedback)
 const loading = computed(() => feedbackStore.loading)
 const error = computed(() => feedbackStore.error)
 
-// Score information
+// score information
 const score = computed(() => feedbackStore.score)
 const scoreOffset = computed(() => 314 * (1 - score.value / 100))
 const scoreColor = computed(() => {
@@ -131,145 +110,72 @@ const scoreMessage = computed(() => {
   return 'Keep practicing!'
 })
 
-// Enhanced display of user answers
+// Format user's answer to show the actual text instead of just indices
 function formatUserAnswer(item) {
   if (!item || !item.frontendValue) {
-    return '<em>No answer provided</em>';
+    return 'No answer provided';
   }
   
   const questionType = item.questionType;
   
+  // Find the corresponding question from the fetched exercise
+  const question = findQuestionByText(item.questionText);
+  
   switch (questionType) {
     case 'MULTIPLE_CHOICE':
-      // Handle user's multiple choice answers
+      // For multiple choice, convert indices to actual option text
       if (Array.isArray(item.frontendValue)) {
         if (item.frontendValue.length === 0) {
-          return '<em>No option selected</em>';
+          return 'No option selected';
         }
         
-        // Try to find the original question to get option text
-        const question = findQuestion(item.questionId);
-        if (question && question.options) {
-          const selectedOptions = item.frontendValue.map(index => {
-            // Make sure the index is a number and within bounds
-            const optionIndex = parseInt(index);
-            if (isNaN(optionIndex) || optionIndex >= question.options.length) {
-              return `Option ${index}`;
-            }
-            return question.options[optionIndex];
-          });
-          
-          return selectedOptions
-            .map(option => `<div class="selected-option">${option}</div>`)
-            .join('');
+        if (question && Array.isArray(question.options)) {
+          // Map indices to actual option text
+          return item.frontendValue
+            .map(index => {
+              const idx = Number(index);
+              return !isNaN(idx) && idx < question.options.length 
+                ? question.options[idx] 
+                : `Option ${index}`;
+            })
+            .join(', ');
         }
-        // Fallback if we can't find the original question
-        return item.frontendValue.map(index => `Option ${index}`).join(', ');
+        // Fallback if we don't have the question data
+        return item.frontendValue.join(', ');
       }
       return String(item.frontendValue);
       
     case 'TRUE_FALSE':
-      // Handle true/false answers
+      // Simply show "True" or "False"
       if (item.frontendValue === true) return 'True';
       if (item.frontendValue === false) return 'False';
       return String(item.frontendValue);
       
     case 'SHORT_ANSWER':
-      // Handle short answer
-      if (typeof item.frontendValue === 'string') {
-        return item.frontendValue || '<em>No text entered</em>';
-      }
-      return String(item.frontendValue);
+      // For short answer, just return the text
+      return typeof item.frontendValue === 'string' 
+        ? item.frontendValue 
+        : String(item.frontendValue);
       
     default:
-      // Generic fallback
+      // Default case, try to extract a label or stringify
       if (item.frontendValue.label) {
         return item.frontendValue.label;
       }
+      if (typeof item.frontendValue === 'object') {
+        return JSON.stringify(item.frontendValue);
+      }
       return String(item.frontendValue);
   }
 }
 
-// Enhanced display of correct answers
-function formatCorrectAnswer(item) {
-  if (!item) return '';
-  
-  const questionType = item.questionType;
-  const question = findQuestion(item.questionId);
-  
-  switch (questionType) {
-    case 'MULTIPLE_CHOICE':
-      if (question && question.options && Array.isArray(question.correctOptions)) {
-        return question.correctOptions
-          .map(index => {
-            const optionIndex = parseInt(index);
-            if (isNaN(optionIndex) || optionIndex >= question.options.length) {
-              return `Option ${index}`;
-            }
-            return question.options[optionIndex];
-          })
-          .map(option => `<div class="correct-option">${option}</div>`)
-          .join('');
-      }
-      return '<em>Correct option information not available</em>';
-      
-    case 'TRUE_FALSE':
-      if (question && question.correctAnswerValue !== undefined) {
-        return question.correctAnswerValue ? 'True' : 'False';
-      }
-      return '<em>Correct answer information not available</em>';
-      
-    case 'SHORT_ANSWER':
-      if (question && Array.isArray(question.requiredKeywords)) {
-        if (question.requiredKeywords.length === 0) {
-          return '<em>No keywords defined</em>';
-        }
-        return `<div>Required keywords: ${question.requiredKeywords.join(', ')}</div>`;
-      }
-      return '<em>Correct answer information not available</em>';
-      
-    default:
-      return '<em>Correct answer information not available</em>';
-  }
-}
-
-// Helper function to find the original question
-function findQuestion(questionId) {
-  if (!exercise.value || !exercise.value.questions) {
+// Helper function to find a question by its text
+function findQuestionByText(questionText) {
+  if (!exercise.value || !Array.isArray(exercise.value.questions)) {
     return null;
   }
-
-  if (questionId) {
-    return exercise.value.questions.find(q => q.id === questionId);
-  }
   
-  // Fallback: try to match by text with the feedback item
-  for (const item of feedback.value) {
-    const matchingQuestion = exercise.value.questions.find(q => 
-      q.text === item.questionText
-    );
-    if (matchingQuestion) {
-      return matchingQuestion;
-    }
-  }
-  
-  return null;
-}
-
-// Actions
-function retryFetch() {
-  feedbackStore.fetchFeedback(attemptId);
-  if (exerciseId.value) {
-    exerciseStore.fetchExercise(exerciseId.value);
-  }
-}
-
-function retryExercise() {
-  if (exerciseId.value) {
-    router.push(`/exercises/${exerciseId.value}`);
-  } else {
-    router.push('/exercises');
-  }
+  return exercise.value.questions.find(q => q.text === questionText);
 }
 
 function goToExerciseList() {
@@ -359,37 +265,17 @@ function goToExerciseList() {
   margin-bottom: 20px;
 }
 
-.answer-section {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  margin-bottom: 15px;
-}
-
-.user-answer, .correct-answer {
+.user-answer {
   background-color: #fff;
   padding: 15px;
   border-radius: 6px;
   border: 1px solid #e0e0e0;
 }
 
-.user-answer h4, .correct-answer h4 {
+.user-answer h4 {
   margin-top: 0;
   margin-bottom: 10px;
   color: #555;
-}
-
-.explanation {
-  background-color: #e8f4fd;
-  padding: 15px;
-  border-radius: 6px;
-  color: #0277bd;
-  margin-top: 15px;
-}
-
-.explanation h4 {
-  margin-top: 0;
-  margin-bottom: 10px;
 }
 
 .feedback-actions {
@@ -408,15 +294,6 @@ function goToExerciseList() {
   transition: background-color 0.3s;
 }
 
-.action-button.retry {
-  background-color: #4CAF50;
-  color: white;
-}
-
-.action-button.retry:hover {
-  background-color: #3e8e41;
-}
-
 .action-button.list {
   background-color: #2196F3;
   color: white;
@@ -426,78 +303,9 @@ function goToExerciseList() {
   background-color: #0b7dda;
 }
 
-.loading-state, .error-state {
-  text-align: center;
-  padding: 40px;
-  background-color: #f9f9f9;
-  border-radius: 8px;
-  margin-bottom: 20px;
-}
-
-.loading-spinner {
-  display: inline-block;
-  width: 40px;
-  height: 40px;
-  border: 4px solid rgba(0, 0, 0, 0.1);
-  border-radius: 50%;
-  border-top-color: #3498db;
-  animation: spin 1s ease-in-out infinite;
-  margin-bottom: 15px;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.error-icon {
-  font-size: 40px;
-  margin-bottom: 15px;
-  color: #e74c3c;
-}
-
-.retry-button {
-  background-color: #3498db;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 8px 16px;
-  cursor: pointer;
-  font-weight: bold;
-  margin-top: 15px;
-}
-
-.selected-option, .correct-option {
-  padding: 8px 12px;
-  border-radius: 4px;
-  margin-bottom: 5px;
-}
-
-.selected-option {
-  background-color: #e3f2fd;
-  border-left: 3px solid #2196F3;
-}
-
-.correct-option {
-  background-color: #e8f5e9;
-  border-left: 3px solid #4CAF50;
-}
-
 @media (max-width: 768px) {
   .score-summary {
     flex-direction: column;
-  }
-  
-  .answer-section {
-    grid-template-columns: 1fr;
-  }
-  
-  .feedback-actions {
-    flex-direction: column;
-    gap: 10px;
-  }
-  
-  .action-button {
-    width: 100%;
   }
 }
 </style>
