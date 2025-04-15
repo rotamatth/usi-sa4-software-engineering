@@ -172,7 +172,9 @@ const goToExercise = async (exercise) => {
 };
 
     const exercises = computed(() => {
-      return allExercises.value.map(exercise => {
+      return allExercises.value
+      .filter(exercise => !exercise.draft)
+      .map(exercise => {
         const isCompleted = completedExercises.value.some(
           completedExercise => completedExercise.id === exercise.id
         );

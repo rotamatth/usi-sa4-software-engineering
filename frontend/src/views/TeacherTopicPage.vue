@@ -1,0 +1,617 @@
+<template>
+  <div class="topic-list-container">
+    <div class="header-section">
+      <h1>Teaching Topic Management</h1>
+      <p class="subtitle">Manage learning topics and content</p>
+      
+      <button @click="showAddTopicModal = true" class="add-topic-button">
+        <i class="pi pi-plus"></i> Add New Topic
+      </button>
+    </div>
+    
+    <div v-if="loading" class="loading-message">
+      <div class="loading-spinner"></div>
+      <p>Loading...</p>
+    </div>
+    
+    <div v-else-if="error" class="error-message">
+      <p>{{ error }}</p>
+      <button @click="retryLoading" class="retry-button">Retry</button>
+    </div>
+    
+    <div v-else class="topics-section">
+      <!-- Left arrow button -->
+      <button 
+        v-if="scrollPosition > 0"
+        class="arrow-button left-arrow" 
+        @click="scrollLeft">
+        <span class="arrow-icon">&#10094;</span>
+      </button>
+      
+      <div class="topics-container" ref="scrollContainer">
+        <TopicCard 
+          v-for="topic in displayedTopics" 
+          :key="topic.id" 
+          :topic="topic"
+          @topic-action="handleTopicAction" 
+        />
+      </div>
+      
+      <!-- Right arrow button -->
+      <button 
+        v-if="scrollPosition + cardsToShow < topics.length"
+        class="arrow-button right-arrow" 
+        @click="scrollRight">
+        <span class="arrow-icon">&#10095;</span>
+      </button>
+      
+      <!-- Pagination dots -->
+      <div class="pagination-dots">
+        <span 
+          v-for="(_, index) in Math.ceil(topics.length / cardsToShow)" 
+          :key="index" 
+          :class="['dot', {'active': Math.floor(scrollPosition / cardsToShow) === index}]"
+          @click="goToPage(index)">
+        </span>
+      </div>
+    </div>
+    
+    <!-- Add Topic Modal -->
+    <div v-if="showAddTopicModal" class="modal-overlay">
+      <div class="modal-content">
+        <h2>Add New Topic</h2>
+        <div class="form-group">
+          <label for="topicName">Topic Name</label>
+          <input 
+            type="text" 
+            id="topicName" 
+            v-model="newTopicName" 
+            placeholder="Enter topic name"
+            @keyup.enter="addTopic"
+          />
+        </div>
+        <div class="modal-actions">
+          <button class="cancel-button" @click="showAddTopicModal = false">Cancel</button>
+          <button 
+            class="confirm-button" 
+            @click="addTopic" 
+            :disabled="!newTopicName.trim()"
+          >Create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { defineComponent, ref, computed, onMounted, onUnmounted } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useTopicsStore } from '../stores/topics';
+import { useUsersStore } from '../stores/users';
+import TopicCard from '../components/TopicCard.vue';
+import { useRouter } from 'vue-router';
+
+export default defineComponent({
+  name: 'TopicList',
+  components: {
+    TopicCard,
+  },
+  setup() {
+    const scrollContainer = ref(null);
+    const windowWidth = ref(window.innerWidth);
+    const scrollPosition = ref(0);
+    const currentUserId = ref(null);
+    const showAddTopicModal = ref(false);
+    const newTopicName = ref('');
+    
+    // Initialize topics store
+    const topicsStore = useTopicsStore();
+    const usersStore = useUsersStore();
+    const { topics, loading, error } = storeToRefs(topicsStore);
+
+    // Initialize router
+    const router = useRouter();
+
+    // Computed properties
+    const cardsToShow = computed(() => {
+      return windowWidth.value < 768 ? 1 : 3;
+    });
+
+    const displayedTopics = computed(() => {
+      return topics.value.slice(
+        scrollPosition.value,
+        scrollPosition.value + cardsToShow.value
+      );
+    });
+
+    // Methods
+    const handleResize = () => {
+      windowWidth.value = window.innerWidth;
+      // Ensure the current scroll position is valid
+      const maxScrollPosition = Math.max(0, topics.value.length - cardsToShow.value);
+      scrollPosition.value = Math.min(scrollPosition.value, maxScrollPosition);
+    };
+
+    const scrollRight = () => {
+      if (scrollPosition.value + cardsToShow.value < topics.value.length) {
+        scrollPosition.value += cardsToShow.value;
+        scrollContainer.value.scrollLeft += scrollContainer.value.offsetWidth;
+      }
+    };
+
+    const scrollLeft = () => {
+      if (scrollPosition.value > 0) {
+        scrollPosition.value -= cardsToShow.value;
+        scrollContainer.value.scrollLeft -= scrollContainer.value.offsetWidth;
+      }
+    };
+
+    const goToPage = (pageIndex) => {
+      scrollPosition.value = pageIndex * cardsToShow.value;
+      if (scrollContainer.value) {
+        scrollContainer.value.scrollLeft = scrollPosition.value * 
+          (scrollContainer.value.offsetWidth / cardsToShow.value);
+      }
+    };
+
+    const retryLoading = async () => {
+      await topicsStore.fetchTopics();
+    };
+
+    const handleTopicAction = async (action, topicId) => {
+      try {
+        switch (action) {
+          case 'start':
+          case 'continue':
+          case 'review':
+            const topic = await topicsStore.fetchTopicById(topicId);
+            if (topic) {
+              router.push(`/teacherTopics/${topicId}`);
+            } else {
+              console.error('Topic not found');
+            }
+            break;
+        }
+      } catch (err) {
+        console.error('Error handling topic action:', err);
+      }
+    };
+
+    // Add topic function
+    const addTopic = async () => {
+      if (!newTopicName.value.trim()) return;
+      
+      try {
+        await topicsStore.createTopic({ name: newTopicName.value.trim() });
+        showAddTopicModal.value = false;
+        newTopicName.value = '';
+      } catch (err) {
+        console.error('Error creating topic:', err);
+      }
+    };
+
+    // get user info
+    const fetchUserInfo = async () => {
+      try {
+        const userData = await usersStore.checkLogin();
+        if (userData && userData.length > 0) {
+          currentUserId.value = userData[0].id;
+          return userData[0].id;
+        }
+      } catch (error) {
+        console.error('Error fetching user info:', error);
+      }
+      return null;
+    };
+
+    // get the completion of the topics
+    const fetchTopicsCompletionStage = async (userId) => {
+      try {
+        if (!userId) return;
+        
+        const completionPromises = topics.value.map(async (topic) => {
+          try {
+            const completionData = await topicsStore.fetchTopicCompletionStage(topic.id, userId);
+            if (completionData) {
+              const passCount = completionData.pass || 0;
+              const totalCount = completionData.total || 0;
+              const completion = totalCount > 0 ? Math.round((passCount / totalCount) * 100) : 0;
+              
+              // update the completion of the topic
+              topic.completion = completion;
+              // save the original data, for display use
+              topic.completionData = completionData;
+            }
+          } catch (error) {
+            console.error(`Error fetching completion for topic ${topic.id}:`, error);
+          }
+        });
+        
+        await Promise.all(completionPromises);
+      } catch (error) {
+        console.error('Error fetching topics completion:', error);
+      }
+    };
+
+    // Lifecycle hooks
+    onMounted(async () => {
+      window.addEventListener('resize', handleResize);
+      await topicsStore.fetchTopics();
+      const userId = await fetchUserInfo();
+      if (userId) {
+        await fetchTopicsCompletionStage(userId);
+      }
+    });
+
+    onUnmounted(() => {
+      window.removeEventListener('resize', handleResize);
+    });
+
+    return {
+      scrollContainer,
+      topics,
+      loading,
+      error,
+      scrollPosition,
+      cardsToShow,
+      displayedTopics,
+      scrollRight,
+      scrollLeft,
+      goToPage,
+      retryLoading,
+      handleTopicAction,
+      currentUserId,
+      showAddTopicModal,
+      newTopicName,
+      addTopic
+    };
+  }
+});
+</script>
+
+<style scoped>
+.topic-list-container {
+  padding: 50px 30px;
+  background-color: #f8f9fa;
+  background-image: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  text-align: center;
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  margin: 0 auto;
+  padding-left: 70px;
+  padding-right: 70px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.header-section {
+  margin-bottom: 60px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.header-section h1 {
+  font-size: 2.8rem;
+  color: #2b2d42;
+  font-weight: 700;
+  margin-bottom: 15px;
+  position: relative;
+  display: inline-block;
+  letter-spacing: 1px;
+}
+
+.header-section h1::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(90deg, #4361ee, #3a0ca3);
+  border-radius: 4px;
+}
+
+.subtitle {
+  font-size: 1.2rem;
+  color: #6c757d;
+  max-width: 600px;
+  margin: 0 auto;
+  margin-top: 20px;
+  line-height: 1.6;
+}
+
+.add-topic-button {
+  background-color: #4361ee;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  margin-top: 30px;
+  cursor: pointer;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+}
+
+.add-topic-button:hover {
+  background-color: #3a0ca3;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(67, 97, 238, 0.4);
+}
+
+.topics-section {
+  flex-grow: 1;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  margin-top: -40px;
+}
+
+.topics-container {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin: 0 auto 50px;
+  padding: 20px 0;
+  width: 100%;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+/* 美化卡片样式 */
+:deep(.topic-card) {
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border-radius: 16px;
+  overflow: hidden;
+  min-width: 300px;
+  max-width: 340px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+  margin-top: -20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+:deep(.topic-card:hover) {
+  transform: translateY(-15px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.arrow-button {
+  background-color: rgba(255, 255, 255, 0.95);
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  transition: all 0.3s ease;
+  color: #2b2d42;
+}
+
+/* add the disabled state style */
+.arrow-button.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.arrow-button.disabled:hover {
+  background-color: rgba(255, 255, 255, 0.95);
+  transform: translateY(-50%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.arrow-icon {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.arrow-button:hover {
+  background-color: white;
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.left-arrow {
+  left: 25px;
+}
+
+.right-arrow {
+  right: 25px;
+}
+
+/* beautify the pagination dots */
+.pagination-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+  gap: 12px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #dee2e6;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.dot.active {
+  background-color: #4361ee;
+  transform: scale(1.3);
+}
+
+.dot:hover {
+  background-color: #adb5bd;
+}
+
+/* beautify the loading and error message */
+.loading-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  margin: 30px auto;
+  max-width: 600px;
+}
+
+.loading-spinner {
+  width: 60px;
+  height: 60px;
+  border: 5px solid rgba(67, 97, 238, 0.1);
+  border-radius: 50%;
+  border-top-color: #4361ee;
+  animation: spin 1s linear infinite;
+  margin-bottom: 30px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-message {
+  background-color: rgba(255, 99, 71, 0.1);
+  color: #e63946;
+  padding: 30px;
+  border-radius: 12px;
+  margin: 30px auto;
+  max-width: 600px;
+  border: 1px solid rgba(230, 57, 70, 0.2);
+}
+
+.retry-button {
+  background-color: #e63946;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  margin-top: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.retry-button:hover {
+  background-color: #d00000;
+  transform: translateY(-2px);
+}
+
+/* Modal styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: white;
+  padding: 30px;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content h2 {
+  margin-top: 0;
+  color: #2b2d42;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #495057;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: border-color 0.3s ease;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #4361ee;
+  box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.cancel-button {
+  background-color: #e9ecef;
+  color: #495057;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.cancel-button:hover {
+  background-color: #dee2e6;
+}
+
+.confirm-button {
+  background-color: #4361ee;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.confirm-button:hover:not(:disabled) {
+  background-color: #3a0ca3;
+}
+
+.confirm-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+</style>

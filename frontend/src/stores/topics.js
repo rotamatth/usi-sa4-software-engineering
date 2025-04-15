@@ -7,7 +7,7 @@ export const useTopicsStore = defineStore('topics', {
         topicsCount: 0,
         loading: false,
         error: null,
-        materials: {} // Cache for materials by topic
+        materials: {}, // Cache for materials by topic
     }),
 
     getters: {
@@ -159,7 +159,7 @@ export const useTopicsStore = defineStore('topics', {
         },
 
         // Create an empty exercise
-        async createEmptyExercise(topicId) {
+        async createEmptyExercise(topicId, exerciseData) {
             this.loading = true
             this.error = null
             try {
@@ -171,7 +171,8 @@ export const useTopicsStore = defineStore('topics', {
                         'Origin': 'http://localhost:3000'
                     },
                     credentials: 'include',
-                    mode: 'cors'
+                    mode: 'cors',
+                    body: JSON.stringify(exerciseData)
                 })
 
                 if (!res.ok) {
@@ -296,6 +297,45 @@ export const useTopicsStore = defineStore('topics', {
             } finally {
                 this.loading = false
             }
+        },
+
+        // Fetch completed topic attempt stats for a given user
+        async fetchTopicStats(userId) {
+            this.loading = true
+            this.error = null
+            try {
+                const res = await fetch(`http://localhost:8080/topics/${userId}/topicStats`, {
+                    credentials: 'include'
+                })
+
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`)
+                }
+
+                const rawStats = await res.json()
+
+                // 转换为 [{ name: 'UserTesting', totalAttampts: 1 }, ...]
+                const parsedStats = Object.entries(rawStats).map(([key, value]) => {
+                    const nameMatch = key.match(/name=([^,]+)/)
+                    const name = nameMatch ? nameMatch[1] : 'Unknown Topic'
+                    return {
+                        name,
+                        totalAttampts: value
+                    }
+                })
+
+                return parsedStats
+            } catch (error) {
+                console.error('Error fetching topic stats:', error)
+                this.error = error.message
+                return []
+            } finally {
+                this.loading = false
+            }
         }
+
+
+
+        
     }
 })
