@@ -1,25 +1,12 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateExerciseDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -37,11 +24,11 @@ public class TopicService {
 
   @Autowired
   public TopicService(
-      TopicRepository topicRepository,
-      ExerciseRepository exerciseRepository,
-      MaterialRepository materialRepository,
-      AttemptRepository attemptRepository,
-      UserService userService) {
+          TopicRepository topicRepository,
+          ExerciseRepository exerciseRepository,
+          MaterialRepository materialRepository,
+          AttemptRepository attemptRepository,
+          UserService userService) {
     this.topicRepository = topicRepository;
     this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository, userService);
     this.materialService = new MaterialService(materialRepository);
@@ -77,12 +64,12 @@ public class TopicService {
    */
   public List<IdItemDTO> getAllItems(String topicId) {
     return topicRepository
-        .findTopicWithItems(topicId)
-        .map(Topic::getItems)
-        .orElse(List.of())
-        .stream()
-        .map(IdItemDTO::new)
-        .toList();
+            .findTopicWithItems(topicId)
+            .map(Topic::getItems)
+            .orElse(List.of())
+            .stream()
+            .map(IdItemDTO::new)
+            .toList();
   }
 
   /**
@@ -93,13 +80,24 @@ public class TopicService {
    */
   public List<ExerciseDTO> getAllExercises(String topicId) {
     return topicRepository
-        .findTopicWithItems(topicId)
-        .map(Topic::getItems)
-        .orElse(List.of())
-        .stream()
-        .filter(item -> item instanceof Exercise)
-        .map(item -> new ExerciseDTO((Exercise) item))
-        .toList();
+            .findTopicWithItems(topicId)
+            .map(Topic::getItems)
+            .orElse(List.of())
+            .stream()
+            .filter(item -> item instanceof Exercise)
+            .map(item -> new ExerciseDTO((Exercise) item))
+            .toList();
+  }
+
+  public List<ExerciseDTO> getAllExercisesNotDraft (String topicId) {
+    return topicRepository
+            .findTopicWithItems(topicId)
+            .map(Topic::getItems)
+            .orElse(List.of())
+            .stream()
+            .filter(item -> item instanceof Exercise && !((Exercise) item).isDraft())
+            .map(item -> new ExerciseDTO((Exercise) item))
+            .toList();
   }
 
   /**
@@ -110,13 +108,13 @@ public class TopicService {
    */
   public List<Material> getAllMaterials(String topicId) {
     return topicRepository
-        .findTopicWithItems(topicId)
-        .map(Topic::getItems)
-        .orElse(List.of())
-        .stream()
-        .filter(item -> item instanceof Material)
-        .map(item -> (Material) item)
-        .toList();
+            .findTopicWithItems(topicId)
+            .map(Topic::getItems)
+            .orElse(List.of())
+            .stream()
+            .filter(item -> item instanceof Material)
+            .map(item -> (Material) item)
+            .toList();
   }
 
   /**
@@ -137,7 +135,7 @@ public class TopicService {
    * @spec.requires <code>topicId != null</code> and <code>createExerciseDTO != null</code>
    */
   public Optional<Exercise> createEmptyExercise(
-      String topicId, CreateExerciseDTO createExerciseDTO) {
+          String topicId, CreateExerciseDTO createExerciseDTO) {
     Optional<Topic> optTopic = this.getById(topicId);
     if (optTopic.isPresent()) {
       Topic topic = optTopic.get();
@@ -182,7 +180,7 @@ public class TopicService {
     Map<String, Integer> completionStage = new HashMap<>();
     int pass = 0;
     int total = 0;
-    List<ExerciseDTO> exerciseDTOs = this.getAllExercises(topicId);
+    List<ExerciseDTO> exerciseDTOs = this.getAllExercisesNotDraft(topicId);
     List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userId);
     for (ExerciseDTO exercisedto : exerciseDTOs) {
       total++;
@@ -250,18 +248,18 @@ public class TopicService {
     if (optMaterial.isPresent()) {
       Material material = optMaterial.get();
       boolean removed =
-          topic
-              .getItems()
-              .removeIf(item -> item instanceof Material && item.getId().equals(material.getId()));
+              topic
+                      .getItems()
+                      .removeIf(item -> item instanceof Material && item.getId().equals(material.getId()));
       if (!removed) return ResponseEntity.notFound().build();
       topicRepository.save(topic);
       this.materialService.deleteMaterial(material.getId());
     } else {
       Exercise exercise = optExercise.get();
       boolean removed =
-          topic
-              .getItems()
-              .removeIf(item -> item instanceof Exercise && item.getId().equals(exercise.getId()));
+              topic
+                      .getItems()
+                      .removeIf(item -> item instanceof Exercise && item.getId().equals(exercise.getId()));
       if (!removed) return ResponseEntity.notFound().build();
       topicRepository.save(topic);
       this.exerciseService.deleteExercise(exercise.getId());
