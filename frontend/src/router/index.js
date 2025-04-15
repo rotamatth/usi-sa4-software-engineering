@@ -22,25 +22,25 @@ const router = createRouter({
             path: '/users/:id',
             name: 'other-user-profile',
             component: () => import('../views/OtherUserProfileView.vue'),
-            // meta: { requiresAuth: true },
+            meta: { requiresAuth: true },
         },
         {
             path: '/teacher-dashboard',
             name: 'teacher-dashboard',
             component: () => import('../views/TeacherDashboardView.vue'),
-            // meta: { requiresAuth: true, requiresTeacher: true }
+            meta: { requiresAuth: true, requiresTeacher: true }
         },
         {
             path: '/topics',
             name: 'topics',
             component: () => import('../views/TopicPage.vue'),
-            // meta: { requiresAuth: true }
+            meta: { requiresAuth: true, requiresStudent: true }
         },
         {
             path: '/teacherTopics',
             name: 'teacherTopics',
             component: () => import('../views/TeacherTopicPage.vue'),
-            // meta: { requiresAuth: true, requiresTeacher: true }
+            meta: { requiresAuth: true, requiresTeacher: true }
         },
         
         {
@@ -52,19 +52,19 @@ const router = createRouter({
             path: '/profile',
             name: 'profile',
             component: () => import('../views/UserProfileView.vue'),
-            // meta: { requiresAuth: true },
+            meta: { requiresAuth: true, requiresStudent: true },
         },
         {
             path: '/materials',
             name: 'materials',
             component: () => import('../views/MaterialsPageView.vue'),
-            // meta: { requiresAuth: true },
+            meta: { requiresAuth: true, requiresStudent: true },
         },
         {
             path: '/exercises',
             name: 'exercises',
             component: () => import('../views/ExercisesPageView.vue'),
-            // meta: { requiresAuth: true },
+            meta: { requiresAuth: true, requiresStudent: true },
         },
         // {
         //   path: '/currentExercise',
@@ -77,31 +77,31 @@ const router = createRouter({
             path: '/exercise/:id',
             name: 'Exercise',
             component: () => import('../views/ExerciseView.vue'),
-            // meta: { requiresAuth: true },
+            meta: { requiresAuth: true, requiresStudent: true },
         },
         {
             path: '/exercise/:id/edit',
             name: 'ExerciseEdit',
             component: () => import('../views/ExerciseEditView.vue'),
-            // meta: { requiresAuth: true },
+            meta: { requiresAuth: true, requiresTeacher: true },
         },
         {
             path: '/exercises/:id/attempts',
             name: 'ExerciseAttempts',
             component: () => import('../views/AttemptListView.vue'),
-            // meta: { requiresAuth: true },
+            meta: { requiresAuth: true, requiresStudent: true },
           },
         {
             path: '/exercise-feedback/:attemptId',
             name: 'ExerciseFeedback',
             component: () => import('../views/ExerciseFeedbackView.vue'),
-            // meta: { requiresAuth: true },
+            meta: { requiresAuth: true, requiresStudent: true },
         },
         {
             path: '/topics/:topicId',
             name: 'test-materialPage',
             component: () => import('../views/SubtopicPage.vue'),
-            // meta: { requiresAuth: true },
+            meta: { requiresAuth: true, requiresStudent: true },
         },
         {
             path: '/teacherTopics/:topicId',
@@ -114,34 +114,38 @@ const router = createRouter({
             path: '/teacherMaterials',
             name: 'teacherMaterials',
             component: () => import('../views/TeacherMaterialPage.vue'),
-            // meta: { requiresAuth: true, requiresTeacher: true },
+            meta: { requiresAuth: true, requiresTeacher: true },
         },
         {
             path: '/materials/:materialId',
             name: 'MaterialDetail',
             component: () => import('../views/MaterialDetailView.vue'),
+            meta: { requiresAuth: true, requiresStudent: true },
         },
         {
             path: '/teacher/exercises',
             name: 'teacherExercises',
-            component: () => import('../views/TeacherExercisePageView.vue')
+            component: () => import('../views/TeacherExercisePageView.vue'),
+             meta: { requiresAuth: true, requiresTeacher: true },
         },
         {
             path: '/teacher/exercises/:id/edit',
             name: 'TeacherExerciseEdit',
             component: ExerciseEditView,
-            // meta: { requiresAuth: true }
+            meta: { requiresAuth: true, requiresTeacher: true },
         },
         {
             path: '/teacher/exercises/:id/stats',
             name: 'ExerciseStats',
             component: () => import('../views/ExerciseStatsView.vue'),
-            props: true
+            props: true,
+            meta: { requiresAuth: true, requiresTeacher: true },
         },
         {
             path: '/teacher/exercises/create',
             name: 'create-exercise',
-            component: () => import('../views/CreateExerciseView.vue')
+            component: () => import('../views/CreateExerciseView.vue'),
+            meta: { requiresAuth: true, requiresTeacher: true },
         }
     ],
 })
@@ -163,15 +167,21 @@ router.beforeEach(async (to, from, next) => {
             next({name: 'login'})
             return
         }
+ 
+        //check if student or teacher
+        const currentUser = usersStore.users[0]
+        const type = currentUser.userType?.toUpperCase()
 
-        // If teacher permissions are required
-        if (to.meta.requiresTeacher) {
-            const currentUser = usersStore.users[0]
-            if (currentUser?.userType !== 'teacher') {
-                next({name: 'landing'})
-                return
-            }
+        //student can not go to teacher page
+        if (type === 'STUDENT' && to.meta.requiresTeacher) {
+            return next({ path: '/topics' })
         }
+
+        // teacher can not go to student page
+        if (type === 'TEACHER' && to.meta.requiresStudent) {
+            return next({ path: '/TeacherTopics' })
+        }
+
     }
 
     next()
