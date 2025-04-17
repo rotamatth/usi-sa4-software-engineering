@@ -24,11 +24,11 @@ public class TopicService {
 
   @Autowired
   public TopicService(
-          TopicRepository topicRepository,
-          ExerciseRepository exerciseRepository,
-          MaterialRepository materialRepository,
-          AttemptRepository attemptRepository,
-          UserService userService) {
+      TopicRepository topicRepository,
+      ExerciseRepository exerciseRepository,
+      MaterialRepository materialRepository,
+      AttemptRepository attemptRepository,
+      UserService userService) {
     this.topicRepository = topicRepository;
     this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository, userService);
     this.materialService = new MaterialService(materialRepository);
@@ -64,12 +64,12 @@ public class TopicService {
    */
   public List<IdItemDTO> getAllItems(String topicId) {
     return topicRepository
-            .findTopicWithItems(topicId)
-            .map(Topic::getItems)
-            .orElse(List.of())
-            .stream()
-            .map(IdItemDTO::new)
-            .toList();
+        .findTopicWithItems(topicId)
+        .map(Topic::getItems)
+        .orElse(List.of())
+        .stream()
+        .map(IdItemDTO::new)
+        .toList();
   }
 
   /**
@@ -80,24 +80,24 @@ public class TopicService {
    */
   public List<ExerciseDTO> getAllExercises(String topicId) {
     return topicRepository
-            .findTopicWithItems(topicId)
-            .map(Topic::getItems)
-            .orElse(List.of())
-            .stream()
-            .filter(item -> item instanceof Exercise)
-            .map(item -> new ExerciseDTO((Exercise) item))
-            .toList();
+        .findTopicWithItems(topicId)
+        .map(Topic::getItems)
+        .orElse(List.of())
+        .stream()
+        .filter(item -> item instanceof Exercise)
+        .map(item -> new ExerciseDTO((Exercise) item))
+        .toList();
   }
 
-  public List<ExerciseDTO> getAllExercisesNotDraft (String topicId) {
+  public List<ExerciseDTO> getAllExercisesNotDraft(String topicId) {
     return topicRepository
-            .findTopicWithItems(topicId)
-            .map(Topic::getItems)
-            .orElse(List.of())
-            .stream()
-            .filter(item -> item instanceof Exercise && !((Exercise) item).isDraft())
-            .map(item -> new ExerciseDTO((Exercise) item))
-            .toList();
+        .findTopicWithItems(topicId)
+        .map(Topic::getItems)
+        .orElse(List.of())
+        .stream()
+        .filter(item -> item instanceof Exercise && !((Exercise) item).isDraft())
+        .map(item -> new ExerciseDTO((Exercise) item))
+        .toList();
   }
 
   /**
@@ -108,13 +108,13 @@ public class TopicService {
    */
   public List<Material> getAllMaterials(String topicId) {
     return topicRepository
-            .findTopicWithItems(topicId)
-            .map(Topic::getItems)
-            .orElse(List.of())
-            .stream()
-            .filter(item -> item instanceof Material)
-            .map(item -> (Material) item)
-            .toList();
+        .findTopicWithItems(topicId)
+        .map(Topic::getItems)
+        .orElse(List.of())
+        .stream()
+        .filter(item -> item instanceof Material)
+        .map(item -> (Material) item)
+        .toList();
   }
 
   /**
@@ -135,7 +135,7 @@ public class TopicService {
    * @spec.requires <code>topicId != null</code> and <code>createExerciseDTO != null</code>
    */
   public Optional<Exercise> createEmptyExercise(
-          String topicId, CreateExerciseDTO createExerciseDTO) {
+      String topicId, CreateExerciseDTO createExerciseDTO) {
     Optional<Topic> optTopic = this.getById(topicId);
     if (optTopic.isPresent()) {
       Topic topic = optTopic.get();
@@ -248,18 +248,18 @@ public class TopicService {
     if (optMaterial.isPresent()) {
       Material material = optMaterial.get();
       boolean removed =
-              topic
-                      .getItems()
-                      .removeIf(item -> item instanceof Material && item.getId().equals(material.getId()));
+          topic
+              .getItems()
+              .removeIf(item -> item instanceof Material && item.getId().equals(material.getId()));
       if (!removed) return ResponseEntity.notFound().build();
       topicRepository.save(topic);
       this.materialService.deleteMaterial(material.getId());
     } else {
       Exercise exercise = optExercise.get();
       boolean removed =
-              topic
-                      .getItems()
-                      .removeIf(item -> item instanceof Exercise && item.getId().equals(exercise.getId()));
+          topic
+              .getItems()
+              .removeIf(item -> item instanceof Exercise && item.getId().equals(exercise.getId()));
       if (!removed) return ResponseEntity.notFound().build();
       topicRepository.save(topic);
       this.exerciseService.deleteExercise(exercise.getId());

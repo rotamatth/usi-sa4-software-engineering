@@ -20,10 +20,7 @@ public record ShortAnswer(Set<String> value, String originalText) implements Ans
   public ShortAnswer(String originalText) {
     // sets the value of the answer to the set of unique words found in the original text submitted
     // by user
-    this(
-        new HashSet<>(
-            Arrays.asList(originalText.replaceAll("[.?!,]", "").toLowerCase().split("\\s+"))),
-        originalText);
+    this(new HashSet<>(Arrays.asList(originalText.toLowerCase().split("\\s+"))), originalText);
   }
 
   /**

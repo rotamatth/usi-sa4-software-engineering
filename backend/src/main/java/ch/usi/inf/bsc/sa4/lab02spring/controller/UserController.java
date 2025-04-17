@@ -88,7 +88,6 @@ public class UserController {
     }
   }
 
-
   /**
    * Retrieves the statistics for the currently authenticated user.
    *
