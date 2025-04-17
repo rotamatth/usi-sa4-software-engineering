@@ -26,6 +26,15 @@ public class ShortQuestion extends Question<Set<String>> {
         QuestionType.SHORT_ANSWER);
   }
 
+  private Set<String> normalizeAns(Set<String> answer) {
+    Set<String> prepositions =
+        Set.of("a", "an", "the", "is", "are", "of", "to", "in", "on", "for", "by");
+    return answer.stream()
+        .map(word -> word.replaceAll("[,.;!?]", "").toLowerCase())
+        .filter(word -> !word.isEmpty() && !prepositions.contains(word))
+        .collect(Collectors.toSet());
+  }
+
   /**
    * Checks if the student's answer contains all required keywords.
    *
@@ -34,6 +43,10 @@ public class ShortQuestion extends Question<Set<String>> {
    */
   @Override
   public boolean checkAnswer(Answer<Set<String>> studentAnswer) {
-    return studentAnswer.value().containsAll(getCorrectAnswerValue());
+
+    Set<String> normalizedAnswer = normalizeAns(studentAnswer.value());
+    Set<String> normalizedCorrectAnswer = normalizeAns(getCorrectAnswerValue());
+
+    return normalizedAnswer.containsAll(normalizedCorrectAnswer);
   }
 }
