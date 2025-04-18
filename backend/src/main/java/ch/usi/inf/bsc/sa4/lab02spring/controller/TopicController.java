@@ -8,22 +8,19 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialDtoConverter;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 /** REST controller for managing topics and their associated materials and exercises. */
 @CrossOrigin(origins = "http://localhost:3000")
@@ -123,7 +120,7 @@ public class TopicController {
       summary = "Get all materials from a topic",
       description = "Returns a list of all materials associated with the specified topic.")
   public List<MaterialDTO> getMaterialsFromTopic(@PathVariable String topicId) {
-    return this.topicService.getAllMaterials(topicId).stream().map(MaterialDTO::new).toList();
+    return this.topicService.getAllMaterials(topicId);
   }
 
   /**
@@ -141,9 +138,19 @@ public class TopicController {
       description =
           "Creates a specified material inside of the specified topic and throws if the topic does not exist.")
   public ResponseEntity<MaterialDTO> createMaterial(
-      @PathVariable String topicId, @RequestBody CreateMaterialDTO createMaterialDTO) {
+          @PathVariable String topicId,
+          @RequestParam(value = "title") String title,
+          @RequestParam(value = "description") String description,
+          @RequestParam(value = "file", required = false) MultipartFile file,
+          @RequestParam(value = "url", required = false) String url) {
+    CreateMaterialDTO createMaterialDTO = new CreateMaterialDTO(title, description, "", url, file);
+    System.out.println("=== createMaterial endpoint HIT ===");
+    System.out.println("title = " + title);
+    System.out.println("description = " + description);
+    System.out.println("file = " + (file != null ? file.getOriginalFilename() : "null"));
+    System.out.println("url = " + url);
     return ResponseEntity.of(
-        this.topicService.createMaterial(topicId, createMaterialDTO).map(MaterialDTO::new));
+        this.topicService.createMaterial(topicId, createMaterialDTO).map(MaterialDtoConverter::toDtoMain));
   }
 
   @GetMapping("/{uid}/topicStats")

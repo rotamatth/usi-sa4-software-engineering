@@ -7,7 +7,10 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
 import java.util.*;
+import java.util.stream.Collectors;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +24,7 @@ public class TopicService {
   private final ExerciseService exerciseService;
   private final MaterialService materialService;
   private final AttemptRepository attemptRepository;
+  private final GridFsTemplate gridFsTemplate;
 
   @Autowired
   public TopicService(
@@ -28,11 +32,12 @@ public class TopicService {
           ExerciseRepository exerciseRepository,
           MaterialRepository materialRepository,
           AttemptRepository attemptRepository,
-          UserService userService) {
+          UserService userService, GridFsTemplate gridFsTemplate) {
     this.topicRepository = topicRepository;
     this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository, userService);
-    this.materialService = new MaterialService(materialRepository);
+    this.materialService = new MaterialService(materialRepository, gridFsTemplate);
     this.attemptRepository = attemptRepository;
+    this.gridFsTemplate = gridFsTemplate;
   }
 
   /**
@@ -106,15 +111,18 @@ public class TopicService {
    * @param topicId string containing the topic's id.
    * @return list of Materials from a specified topic
    */
-  public List<Material> getAllMaterials(String topicId) {
-    return topicRepository
-            .findTopicWithItems(topicId)
+  public List<MaterialDTO> getAllMaterials(String topicId) {
+    return topicRepository.findById(topicId)
             .map(Topic::getItems)
-            .orElse(List.of())
+            .orElseGet(List::of)
             .stream()
-            .filter(item -> item instanceof Material)
-            .map(item -> (Material) item)
-            .toList();
+            // Safe filtering for concrete implementations
+            .filter(item -> item instanceof URLMaterial ||
+                    item instanceof PDFMaterial ||
+                    item instanceof MDMaterial)
+            .map(item -> (Material) item)  // Cast to Material (common parent type)
+            .map(MaterialDtoConverter::toDtoMain)  // Convert to MaterialDTO using the converter
+            .collect(Collectors.toList());  // Collect and return the result as a list
   }
 
   /**
@@ -154,20 +162,24 @@ public class TopicService {
    * @spec.requires <code>topicId != null</code>
    */
   public Optional<Material> createMaterial(String topicId, CreateMaterialDTO createMaterialDTO) {
-    Optional<Topic> optTopic = this.getById(topicId);
-    if (optTopic.isPresent()) {
-      Topic topic = optTopic.get();
-      Optional<Material> newMaterial = materialService.createMaterial(createMaterialDTO);
-      if (newMaterial.isPresent()) {
-        topic.addMaterial(newMaterial.get());
-        topicRepository.save(topic);
-        return newMaterial;
-      } else {
-        return Optional.empty();
-      }
-    }
-    return Optional.empty();
+    return topicRepository.findById(topicId)
+            .flatMap(topic -> {
+              // Delegate material creation to materialService, which will handle saving the material
+              Optional<Material> materialOpt = materialService.createMaterial(createMaterialDTO);
+
+              materialOpt.ifPresent(material -> {
+                // After the material is created and saved, associate it with the topic
+                // Add the material reference (ensure it's a DBRef or ID, not the whole object)
+                topic.addMaterial(material);  // Add material to topic (DBRef or ID)
+
+                // Save the updated topic with the new material reference
+                topicRepository.save(topic);
+              });
+
+              return materialOpt;
+            });
   }
+
 
   /**
    * Calculates the number of exercises in a topic that a user has successfully completed.

@@ -3,20 +3,29 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UpdateMaterialDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.MDMaterial;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
+import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
+import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
+//import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialDtoConverter;
+import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialDtoConverter;
 import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
+import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
+
+import jakarta.validation.Valid;
+import org.apache.catalina.Store;
+import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 
 /** REST controller for managing learning materials. */
 @CrossOrigin(origins = "http://localhost:3000")
@@ -27,11 +36,13 @@ import org.springframework.web.bind.annotation.RestController;
     description = "This is the controller for managing learning materials.")
 public class MaterialController {
 
+  private final GridFsTemplate gridFsTemplate;
   private MaterialService materialService;
 
   @Autowired
-  public MaterialController(MaterialService materialService) {
+  public MaterialController(MaterialService materialService, GridFsTemplate gridFsTemplate) {
     this.materialService = materialService;
+    this.gridFsTemplate = gridFsTemplate;
   }
 
   /**
@@ -45,7 +56,7 @@ public class MaterialController {
       summary = "Get material by ID",
       description = "Retrieves a specific material using its unique identifier.")
   public ResponseEntity<MaterialDTO> getMaterial(@PathVariable String id) {
-    return ResponseEntity.of(materialService.getMaterial(id).map(MaterialDTO::new));
+    return ResponseEntity.of(materialService.getMaterial(id).map(MaterialDtoConverter::toDto));
   }
 
   /**
@@ -67,15 +78,52 @@ public class MaterialController {
    * @param createMaterialDTO the DTO containing title, description, and content
    * @return the newly created material wrapped in a ResponseEntity
    */
-  @PostMapping
-  @Operation(
-      summary = "Create a new material",
-      description = "Creates a new material with the provided title, description, and content.")
+  @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @Operation(summary = "bla bla")
   public ResponseEntity<MaterialDTO> createMaterial(
-      @RequestBody CreateMaterialDTO createMaterialDTO) {
-    return ResponseEntity.of(
-        materialService.createMaterial(createMaterialDTO).map(MaterialDTO::new));
+          @ModelAttribute @Valid CreateMaterialDTO createMaterialDTO) {
+      return ResponseEntity.of(materialService.createMaterial(createMaterialDTO).map(MaterialDTO::new));
   }
+
+//  @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+//  @Operation(summary = "Create material with file upload")
+//  public ResponseEntity<MaterialDTO> createMaterialWithFile(
+//          @RequestPart String title,
+//          @RequestPart String description,
+//          @RequestPart(required = false) String url,
+//          @RequestPart(required = false) MultipartFile file) throws IOException {
+//
+//    Material material;
+//    if (file != null) {
+//      String contentType = file.getContentType();
+//      ObjectId fileId = gridFsTemplate.store(
+//              file.getInputStream(),
+//              file.getOriginalFilename(),
+//              contentType
+//      );
+//
+//      if ("application/pdf".equals(contentType)) {
+//        material = new PDFMaterial(
+//                title, description,
+//                fileId.toString(), file.getOriginalFilename(),
+//        );
+//      } else {
+//        material = new MDMaterial(
+//                title, description,
+//                fileId.toString(), file.getOriginalFilename()
+//        );
+//      }
+//    } else if (url != null) {
+//      material = new URLMaterial(title, description, url);
+//    } else {
+//      throw new IllegalArgumentException("Either URL or file must be provided");
+//    }
+//
+//    Material saved = materialService.save(material);
+//    return ResponseEntity.ok(dtoConverter.toDto(saved));
+//  }
+
+
 
   /**
    * Updates an existing material. Supports partial updates.
@@ -84,13 +132,15 @@ public class MaterialController {
    * @param updateMaterialDTO the new values for title, description, or content (can be partial)
    * @return the updated material, if it exists
    */
-  @PatchMapping("/{materialId}")
-  @Operation(
-      summary = "Update an existing material",
-      description = "Edits the specified material. Supports partial updates via UpdateMaterialDTO.")
-  public ResponseEntity<MaterialDTO> updateMaterial(
-      @PathVariable String materialId, @RequestBody UpdateMaterialDTO updateMaterialDTO) {
-    return ResponseEntity.of(
-        materialService.updateMaterial(materialId, updateMaterialDTO).map(MaterialDTO::new));
-  }
+//  @PatchMapping("/{materialId}")
+//  @Operation(
+//          summary = "Update an existing material",
+//          description = "Edits the specified material. Supports partial updates via UpdateMaterialDTO.")
+//  public ResponseEntity<MaterialDTO> updateMaterial(
+//          @PathVariable String materialId,
+//          @RequestBody UpdateMaterialDTO updateMaterialDTO) {
+//
+//    Optional<Material> updated = materialService.updateMaterial(materialId, updateMaterialDTO);
+//    return ResponseEntity.ok(updated.map(MaterialDTO::new));
+//  }
 }
