@@ -8,12 +8,16 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
+
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -104,23 +108,76 @@ public class MaterialService {
    * @param updateMaterialDTO full or partial UpdateMaterialDTO
    * @return Either the updated material if successful or empty if not
    */
-  public Optional<Material> updateMaterial(String id, UpdateMaterialDTO updateMaterialDTO) {
-    Optional<Material> optMaterial = materialRepository.findById(id);
-    if (optMaterial.isPresent()) {
-      Material material = optMaterial.get();
-      if (updateMaterialDTO.title() != null) {
-        material.setTitle(updateMaterialDTO.title());
+  public Optional<Material> updateMaterial(String id, UpdateMaterialDTO dto) {
+    Optional<Material> optionalMaterial = materialRepository.findById(id);
+    if (optionalMaterial.isEmpty()) return Optional.empty();
+
+    Material material = optionalMaterial.get();
+
+    // Use updated title/description, falling back to current ones if missing
+    String newTitle = dto.getTitle() != null ? dto.getTitle() : material.getTitle();
+    String newDescription = dto.getDescription() != null ? dto.getDescription() : material.getDescription();
+
+    MultipartFile file = dto.getFile();
+    if (file != null && !file.isEmpty()) {
+      try {
+        String contentType = file.getContentType();
+
+        // Delete old file if applicable
+        if (material instanceof PDFMaterial pdf) {
+          gridFsTemplate.delete(new Query(Criteria.where("_id").is(new ObjectId(pdf.getFileId()))));
+        } else if (material instanceof MDMaterial md) {
+          gridFsTemplate.delete(new Query(Criteria.where("_id").is(new ObjectId(md.getFileId()))));
+        }
+
+        ObjectId fileId = gridFsTemplate.store(file.getInputStream(), file.getOriginalFilename(), contentType);
+
+        Material updatedMaterial;
+        if ("application/pdf".equals(contentType)) {
+          updatedMaterial = new PDFMaterial(
+                  material.getId(),
+                  newTitle,
+                  newDescription,
+                  fileId.toString(),
+                  file.getOriginalFilename(),
+                  file.getSize()
+          );
+        } else {
+          updatedMaterial = new MDMaterial(
+                  material.getId(),
+                  newTitle,
+                  newDescription,
+                  fileId.toString(),
+                  file.getOriginalFilename()
+          );
+        }
+
+        return Optional.of(materialRepository.save(updatedMaterial));
+
+      } catch (IOException e) {
+        throw new RuntimeException("Failed to update file", e);
       }
-      if (updateMaterialDTO.description() != null) {
-        material.setDescription(updateMaterialDTO.description());
-      }
-      if (updateMaterialDTO.content() != null) {
-        material.setContent(updateMaterialDTO.content());
-      }
-      return Optional.of(this.materialRepository.save(material));
     }
-    return Optional.empty();
+
+    // If it's a URL material and URL is updated
+    if (dto.getUrl() != null && material instanceof URLMaterial) {
+      URLMaterial updatedUrl = new URLMaterial(
+              material.getId(),
+              newTitle,
+              newDescription,
+              dto.getUrl()
+      );
+      return Optional.of(materialRepository.save(updatedUrl));
+    }
+
+    // Fallback: title/description-only update (no file or URL)
+    material.setTitle(newTitle);
+    material.setDescription(newDescription);
+    return Optional.of(materialRepository.save(material));
   }
+
+
+
 
   /**
    * Deletes material from the database. Only the material collection for now, DBRefs need to be

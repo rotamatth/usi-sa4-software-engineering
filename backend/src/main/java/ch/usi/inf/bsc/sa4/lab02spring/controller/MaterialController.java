@@ -85,46 +85,6 @@ public class MaterialController {
       return ResponseEntity.of(materialService.createMaterial(createMaterialDTO).map(MaterialDTO::new));
   }
 
-//  @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-//  @Operation(summary = "Create material with file upload")
-//  public ResponseEntity<MaterialDTO> createMaterialWithFile(
-//          @RequestPart String title,
-//          @RequestPart String description,
-//          @RequestPart(required = false) String url,
-//          @RequestPart(required = false) MultipartFile file) throws IOException {
-//
-//    Material material;
-//    if (file != null) {
-//      String contentType = file.getContentType();
-//      ObjectId fileId = gridFsTemplate.store(
-//              file.getInputStream(),
-//              file.getOriginalFilename(),
-//              contentType
-//      );
-//
-//      if ("application/pdf".equals(contentType)) {
-//        material = new PDFMaterial(
-//                title, description,
-//                fileId.toString(), file.getOriginalFilename(),
-//        );
-//      } else {
-//        material = new MDMaterial(
-//                title, description,
-//                fileId.toString(), file.getOriginalFilename()
-//        );
-//      }
-//    } else if (url != null) {
-//      material = new URLMaterial(title, description, url);
-//    } else {
-//      throw new IllegalArgumentException("Either URL or file must be provided");
-//    }
-//
-//    Material saved = materialService.save(material);
-//    return ResponseEntity.ok(dtoConverter.toDto(saved));
-//  }
-
-
-
   /**
    * Updates an existing material. Supports partial updates.
    *
@@ -132,15 +92,16 @@ public class MaterialController {
    * @param updateMaterialDTO the new values for title, description, or content (can be partial)
    * @return the updated material, if it exists
    */
-//  @PatchMapping("/{materialId}")
-//  @Operation(
-//          summary = "Update an existing material",
-//          description = "Edits the specified material. Supports partial updates via UpdateMaterialDTO.")
-//  public ResponseEntity<MaterialDTO> updateMaterial(
-//          @PathVariable String materialId,
-//          @RequestBody UpdateMaterialDTO updateMaterialDTO) {
-//
-//    Optional<Material> updated = materialService.updateMaterial(materialId, updateMaterialDTO);
-//    return ResponseEntity.ok(updated.map(MaterialDTO::new));
-//  }
+  @PatchMapping(path = "/{materialId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  public ResponseEntity<MaterialDTO> updateMaterial(
+          @PathVariable String materialId,
+          @ModelAttribute UpdateMaterialDTO updateMaterialDTO) {
+
+    Optional<Material> updated = materialService.updateMaterial(materialId, updateMaterialDTO);
+
+    return updated
+            .map(MaterialDtoConverter::toDto)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
+  }
 }
