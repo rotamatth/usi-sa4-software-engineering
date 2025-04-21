@@ -45,7 +45,7 @@ public class UserService {
             createUserDTO.name(),
             createUserDTO.email(),
             createUserDTO.password(),
-            createUserDTO.UserType(),
+            createUserDTO.userType(),
             new Statistics(0, 0, 0, 0, 0.0));
     return this.userRepository.save(newUser);
   }
