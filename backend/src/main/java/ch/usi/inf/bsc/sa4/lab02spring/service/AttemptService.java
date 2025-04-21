@@ -42,19 +42,17 @@ public class AttemptService {
     if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
       Exercise exercise = exerciseOpt.get();
 
-      if(createAttemptDTO.answers() == null || createAttemptDTO.answers().isEmpty() ) {
+      if (createAttemptDTO.answers() == null || createAttemptDTO.answers().isEmpty()) {
         return Optional.empty();
       }
-        Attempt newAttempt =
-            new Attempt(
-                createAttemptDTO.userid(),
-                createAttemptDTO.exerciseid(),
-                createAttemptDTO.answers());
-        if (exercise.isValidAttempt(newAttempt)) {
-          boolean status = exercise.checkAttempt(newAttempt);
-          newAttempt.setSuccessful(status);
-          return Optional.of(this.attemptRepository.save(newAttempt));
-        }
+      Attempt newAttempt =
+          new Attempt(
+              createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
+      if (exercise.isValidAttempt(newAttempt)) {
+        boolean status = exercise.checkAttempt(newAttempt);
+        newAttempt.setSuccessful(status);
+        return Optional.of(this.attemptRepository.save(newAttempt));
+      }
     }
     return Optional.empty();
   }

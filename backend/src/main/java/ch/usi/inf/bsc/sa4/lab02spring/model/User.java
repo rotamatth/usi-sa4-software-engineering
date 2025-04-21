@@ -100,23 +100,6 @@ public class User {
   }
 
   /**
-   * Attempts to change the user's password.
-   *
-   * @param oldPassword the current password
-   * @param newPassword the new password to set
-   * @return this user with updated password
-   * @throws WrongPasswordException if the old password does not match
-   */
-  public User changePassword(String oldPassword, String newPassword) {
-    boolean isMatching = PasswordHashingUtils.passwordMatches(oldPassword, this.getPasswordHash());
-    if (!isMatching) {
-      throw new WrongPasswordException("password doesn't match");
-    }
-    this.password = PasswordHashingUtils.hashPassword(newPassword);
-    return this;
-  }
-
-  /**
    * Updates the statistics of the user.
    *
    * @param stats new statistics to assign

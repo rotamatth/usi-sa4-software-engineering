@@ -60,10 +60,10 @@ public class Topic {
    * @return the item at index, if it exists.
    */
   public Optional<Item> itemAtIndex(int itemIndex) {
-    if(itemIndex < 0 || itemIndex >= items.size()) {
-        return Optional.empty();
-        } else {
-        return Optional.of(items.get(itemIndex));
+    if (itemIndex < 0 || itemIndex >= items.size()) {
+      return Optional.empty();
+    } else {
+      return Optional.of(items.get(itemIndex));
     }
   }
 

@@ -20,6 +20,8 @@ public class StatisticService {
   private final UserService userService;
   private final AttemptService attemptService;
 
+  private static final int PERCERNTAGE = 100;
+
   @Autowired
   public StatisticService(
       ExerciseService exerciseService,
@@ -54,11 +56,10 @@ public class StatisticService {
       int incorrectExercises = totalAttempts - correctExercises;
       int totalExercisesAssigned = exerciseService.getAllExercises().size();
       // Total number of exercises assigned to the user (currently assumes all exercises apply)
-
-      double completionRate =
-          totalExercisesAssigned > 0
-              ? ((double) correctExercises / totalExercisesAssigned * 100)
-              : 0.0f;
+      double completionRate = 0.0;
+      if (totalExercisesAssigned > 0) {
+        completionRate = ((double) correctExercises / totalExercisesAssigned * PERCERNTAGE);
+      }
 
       userObject.updateStats(
           oldStats.newStats(

@@ -24,9 +24,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class ExerciseService {
 
-  private ExerciseRepository exerciseRepository;
-  private AttemptRepository attemptRepository;
-  private AttemptService attemptService;
+  private final ExerciseRepository exerciseRepository;
+  private final AttemptRepository attemptRepository;
+  private final AttemptService attemptService;
 
   @Autowired
   public ExerciseService(

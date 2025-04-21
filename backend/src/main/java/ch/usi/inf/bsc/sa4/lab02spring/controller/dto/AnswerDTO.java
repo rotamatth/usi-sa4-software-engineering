@@ -8,5 +8,4 @@ import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
  * @param frontendValue the value coming from the frontend (generic type)
  * @param questionType the type of question associated with the answer
  */
-public record AnswerDTO<T>(T frontendValue, QuestionType questionType) {
-}
+public record AnswerDTO<T>(T frontendValue, QuestionType questionType) {}

@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-
 /**
  * Represents an exercise composed of multiple questions. Tracks draft status, topic association,
  * and validation logic for student attempts.
