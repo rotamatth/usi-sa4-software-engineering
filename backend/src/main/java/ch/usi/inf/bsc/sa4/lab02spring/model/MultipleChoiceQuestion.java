@@ -8,7 +8,7 @@ import org.springframework.data.annotation.PersistenceConstructor;
 /** Represents a multiple choice question with a list of options and one or more correct answers. */
 public class MultipleChoiceQuestion extends Question<Set<Integer>> {
 
-  private List<String> options; // E.g., ["A) Java", "B) Python", "C) C#", "D) JavaScript"]
+  private final List<String> options; // E.g., ["A) Java", "B) Python", "C) C#", "D) JavaScript"]
 
   /**
    * Constructor for MultipleChoiceQuestion.

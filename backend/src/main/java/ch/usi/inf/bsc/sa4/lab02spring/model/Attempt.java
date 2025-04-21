@@ -15,7 +15,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class Attempt {
   @Id private String attemptid;
   private String userid;
-  private String exerciseid;
+  private final String exerciseid;
   private List<Answer> answers;
   private String feedback;
   private List<Boolean> checkedAnswers;
@@ -90,7 +90,7 @@ public class Attempt {
     return feedback;
   }
 
-  public boolean getSuccessful() {
+  public boolean isSuccessful() {
     return successful;
   }
 

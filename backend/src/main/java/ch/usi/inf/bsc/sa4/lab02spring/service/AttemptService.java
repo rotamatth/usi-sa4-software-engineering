@@ -41,27 +41,20 @@ public class AttemptService {
 
     if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
       Exercise exercise = exerciseOpt.get();
-      try {
-        // creating the attempt might fail if the creation data is invalid for any answer within the
-        // attempt
-        Attempt newAttempt =
-            new Attempt(
-                createAttemptDTO.userid(),
-                createAttemptDTO.exerciseid(),
-                createAttemptDTO.answers());
-        if (exercise.isValidAttempt(newAttempt)) {
-          boolean status = exercise.checkAttempt(newAttempt);
-          newAttempt.setSuccessful(status);
-          return Optional.of(this.attemptRepository.save(newAttempt));
-        } else {
-          return Optional.empty();
-        }
-      } catch (Exception e) {
+
+      if (createAttemptDTO.answers() == null || createAttemptDTO.answers().isEmpty()) {
         return Optional.empty();
       }
-    } else {
-      return Optional.empty();
+      Attempt newAttempt =
+          new Attempt(
+              createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
+      if (exercise.isValidAttempt(newAttempt)) {
+        boolean status = exercise.checkAttempt(newAttempt);
+        newAttempt.setSuccessful(status);
+        return Optional.of(this.attemptRepository.save(newAttempt));
+      }
     }
+    return Optional.empty();
   }
 
   /**

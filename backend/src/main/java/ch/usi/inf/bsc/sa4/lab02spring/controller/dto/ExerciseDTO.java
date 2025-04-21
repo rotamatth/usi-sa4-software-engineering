@@ -12,7 +12,7 @@ public class ExerciseDTO extends ItemDTO {
 
   private final List<Question> questions;
   private boolean draft;
-  private String topicid;
+  private final String topicid;
 
   /**
    * Constructs an ExerciseDTO from the given Exercise model.
@@ -40,7 +40,7 @@ public class ExerciseDTO extends ItemDTO {
    *
    * @return true if the exercise is a draft; false otherwise
    */
-  public boolean getDraft() {
+  public boolean isDraft() {
     return draft;
   }
 

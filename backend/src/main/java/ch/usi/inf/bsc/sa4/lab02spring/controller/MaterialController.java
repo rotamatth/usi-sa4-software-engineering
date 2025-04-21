@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
     description = "This is the controller for managing learning materials.")
 public class MaterialController {
 
-  private MaterialService materialService;
+  private final MaterialService materialService;
 
   @Autowired
   public MaterialController(MaterialService materialService) {

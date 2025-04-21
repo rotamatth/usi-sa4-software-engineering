@@ -27,8 +27,8 @@ import org.springframework.web.bind.annotation.RestController;
     name = "Attempt Controller",
     description = "Endpoints for retrieving, creating, and managing user attempts")
 public class AttemptController {
-  private AttemptService attemptService;
-  private StatisticService statisticService;
+  private final AttemptService attemptService;
+  private final StatisticService statisticService;
 
   @Autowired
   public AttemptController(AttemptService attemptService, StatisticService statisticService) {

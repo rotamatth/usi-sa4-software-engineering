@@ -1,12 +1,25 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
-import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateExerciseDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -185,7 +198,7 @@ public class TopicService {
     for (ExerciseDTO exercisedto : exerciseDTOs) {
       total++;
       for (Attempt attempt : attemptlst) {
-        if (attempt.getExerciseid().equals(exercisedto.getId()) && attempt.getSuccessful()) {
+        if (attempt.getExerciseid().equals(exercisedto.getId()) && attempt.isSuccessful()) {
           pass++;
           break;
         }
@@ -238,12 +251,13 @@ public class TopicService {
    */
   public ResponseEntity<String> deleteItem(String topicId, String itemId) {
     Optional<Topic> optTopic = this.getById(topicId);
-    if (optTopic.isEmpty()) return ResponseEntity.notFound().build();
-    Topic topic = optTopic.get();
+    if (optTopic.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
 
+    Topic topic = optTopic.get();
     Optional<Material> optMaterial = this.materialService.getMaterial(itemId);
     Optional<Exercise> optExercise = this.exerciseService.getExercise(itemId);
-    if (optMaterial.isEmpty() && optExercise.isEmpty()) return ResponseEntity.notFound().build();
 
     if (optMaterial.isPresent()) {
       Material material = optMaterial.get();
@@ -251,18 +265,22 @@ public class TopicService {
           topic
               .getItems()
               .removeIf(item -> item instanceof Material && item.getId().equals(material.getId()));
-      if (!removed) return ResponseEntity.notFound().build();
-      topicRepository.save(topic);
-      this.materialService.deleteMaterial(material.getId());
-    } else {
+      if (removed) {
+        topicRepository.save(topic);
+        this.materialService.deleteMaterial(material.getId());
+      }
+    } else if (optExercise.isPresent()) {
       Exercise exercise = optExercise.get();
       boolean removed =
           topic
               .getItems()
               .removeIf(item -> item instanceof Exercise && item.getId().equals(exercise.getId()));
-      if (!removed) return ResponseEntity.notFound().build();
-      topicRepository.save(topic);
-      this.exerciseService.deleteExercise(exercise.getId());
+      if (removed) {
+        topicRepository.save(topic);
+        this.exerciseService.deleteExercise(exercise.getId());
+      }
+    } else {
+      return ResponseEntity.notFound().build();
     }
 
     return ResponseEntity.ok().build();

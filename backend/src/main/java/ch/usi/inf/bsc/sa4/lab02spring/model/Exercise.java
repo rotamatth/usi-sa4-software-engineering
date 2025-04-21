@@ -15,6 +15,8 @@ public class Exercise extends Item {
   private List<Question> questions;
   private boolean draft;
   private String topicid;
+  private static final int TWO_CORRECT_ANSWERS = 2;
+  private static final int HALF = 2;
 
   /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
   @PersistenceConstructor
@@ -98,8 +100,8 @@ public class Exercise extends Item {
     return switch (countOfCorrectAnswers) {
       case 0 -> false;
       case 1 -> countOfCorrectAnswers == numberOfQuestions;
-      case 2 -> countOfCorrectAnswers >= numberOfQuestions - 1;
-      default -> countOfCorrectAnswers >= numberOfQuestions / 2 + 1;
+      case TWO_CORRECT_ANSWERS -> countOfCorrectAnswers >= numberOfQuestions - 1;
+      default -> countOfCorrectAnswers >= numberOfQuestions / HALF + 1;
     };
   }
 

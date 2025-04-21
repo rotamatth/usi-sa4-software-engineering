@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
         "this is the controller endpoint for the topics, it contains all the endpoints "
             + "for the topics, materials and exercises")
 public class TopicController {
-  private TopicService topicService;
+  private final TopicService topicService;
 
   @Autowired
   public TopicController(TopicService topicService) {
