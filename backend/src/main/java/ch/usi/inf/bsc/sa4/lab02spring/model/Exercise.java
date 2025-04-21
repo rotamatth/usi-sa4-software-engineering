@@ -84,15 +84,23 @@ public class Exercise extends Item {
     // checkAttempt is called once and only once from one place, so it can't be the case any ways
     List<Boolean> checkedAnswers = new ArrayList<>();
 
-    for (int i = 0; i < numOfQuestions(); i++) {
+    int countOfCorrectAnswers = 0;
+    int numberOfQuestions = numOfQuestions();
+
+    for (int i = 0; i < numberOfQuestions; i++) {
       Question question = questions.get(i);
       Answer answer = studentAttempt.getAnswers().get(i);
       checkedAnswers.add(question.checkAnswer(answer));
     }
-
     studentAttempt.setCheckedAnswers(checkedAnswers);
 
-    return checkedAnswers.stream().allMatch(b -> b);
+    countOfCorrectAnswers = (int) checkedAnswers.stream().filter(b -> b).count();
+    return switch (countOfCorrectAnswers) {
+      case 0 -> false;
+      case 1 -> countOfCorrectAnswers == numberOfQuestions;
+      case 2 -> countOfCorrectAnswers >= numberOfQuestions - 1;
+      default -> countOfCorrectAnswers >= numberOfQuestions / 2 + 1;
+    };
   }
 
   /**

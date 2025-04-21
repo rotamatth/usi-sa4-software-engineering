@@ -12,7 +12,9 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class Topic {
   @Id private String id;
   private final String name;
-  @DBRef private List<Item> items;
+
+  @DBRef(lazy = true)
+  private List<Item> items;
 
   /**
    * Constructor used by the persistence layer to rehydrate the object.
