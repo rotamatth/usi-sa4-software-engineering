@@ -97,7 +97,7 @@ public class ExerciseService {
 
       // Mark exercises as completed based on successful attempts
       for (Attempt attempt : attemptlst) {
-        if (attempt.getSuccessful()) {
+        if (attempt.isSuccessful()) {
           completedExerciseIds.put(attempt.getExerciseid(), true);
         }
       }

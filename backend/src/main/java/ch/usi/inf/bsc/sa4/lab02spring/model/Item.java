@@ -36,7 +36,7 @@ public abstract class Item {
    * @param icon the icon associated with the item
    */
   @PersistenceConstructor
-  public Item(String id, String title, String description, String icon) {
+  protected Item(String id, String title, String description, String icon) {
     this.id = id;
     this.title = title;
     this.description = description;
@@ -50,7 +50,7 @@ public abstract class Item {
    * @param description the description of the item
    * @param icon the icon associated with the item
    */
-  public Item(String title, String description, String icon) {
+  protected Item(String title, String description, String icon) {
     this.title = title;
     this.description = description;
     this.icon = icon;

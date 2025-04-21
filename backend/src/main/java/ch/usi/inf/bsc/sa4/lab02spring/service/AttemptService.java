@@ -41,9 +41,10 @@ public class AttemptService {
 
     if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
       Exercise exercise = exerciseOpt.get();
-      try {
-        // creating the attempt might fail if the creation data is invalid for any answer within the
-        // attempt
+
+      if(createAttemptDTO.answers() == null || createAttemptDTO.answers().isEmpty() ) {
+        return Optional.empty();
+      }
         Attempt newAttempt =
             new Attempt(
                 createAttemptDTO.userid(),
@@ -53,15 +54,9 @@ public class AttemptService {
           boolean status = exercise.checkAttempt(newAttempt);
           newAttempt.setSuccessful(status);
           return Optional.of(this.attemptRepository.save(newAttempt));
-        } else {
-          return Optional.empty();
         }
-      } catch (Exception e) {
-        return Optional.empty();
-      }
-    } else {
-      return Optional.empty();
     }
+    return Optional.empty();
   }
 
   /**

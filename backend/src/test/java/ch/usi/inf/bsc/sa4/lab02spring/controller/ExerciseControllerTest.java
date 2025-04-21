@@ -47,7 +47,7 @@ class ExerciseControllerTest {
     assertEquals(exercise.getTitle(), response.getBody().getTitle());
     assertEquals(exercise.getDescription(), response.getBody().getDescription());
     assertEquals(exercise.getQuestions(), response.getBody().getQuestions());
-    assertEquals(exercise.isDraft(), response.getBody().getDraft());
+    assertEquals(exercise.isDraft(), response.getBody().isDraft());
   }
 
   @Test
@@ -108,7 +108,7 @@ class ExerciseControllerTest {
     assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
     assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
     assertEquals(expectedDTO.getQuestions(), response.getBody().getQuestions());
-    assertEquals(expectedDTO.getDraft(), response.getBody().getDraft());
+    assertEquals(expectedDTO.isDraft(), response.getBody().isDraft());
   }
 
   @Test
@@ -129,7 +129,7 @@ class ExerciseControllerTest {
     assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
     assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
     assertEquals(expectedDTO.getQuestions(), response.getBody().getQuestions());
-    assertEquals(expectedDTO.getDraft(), response.getBody().getDraft());
+    assertEquals(expectedDTO.isDraft(), response.getBody().isDraft());
   }
 
   @Test

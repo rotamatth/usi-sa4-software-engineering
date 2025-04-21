@@ -32,8 +32,8 @@ import org.springframework.web.bind.annotation.RestController;
     description = "Everything that has to do with getting, creating and changing users")
 public class UserController {
 
-  private UserService userService;
-  private StatisticService statisticService;
+  private final UserService userService;
+  private final StatisticService statisticService;
 
   @Autowired
   public UserController(UserService userService, StatisticService statisticService) {

@@ -13,7 +13,7 @@ public class User {
   private final String name;
   private final String email;
   private String password;
-  private final UserType UserType;
+  private final UserType userType;
   private Statistics stats;
 
   /**
@@ -23,17 +23,17 @@ public class User {
    * @param name the user's name
    * @param email the user's email
    * @param password hashed password
-   * @param UserType the type of user (e.g., STUDENT, TEACHER)
+   * @param userType the type of user (e.g., STUDENT, TEACHER)
    * @param stats user statistics
    */
   @PersistenceConstructor
   public User(
-      String id, String name, String email, String password, UserType UserType, Statistics stats) {
+      String id, String name, String email, String password, UserType userType, Statistics stats) {
     this.id = id;
     this.name = name;
     this.email = email;
     this.password = password;
-    this.UserType = UserType;
+    this.userType = userType;
     this.stats = stats;
   }
 
@@ -43,14 +43,14 @@ public class User {
    * @param name the user's name
    * @param email the user's email
    * @param password plain text password to be hashed
-   * @param UserType the type of user
+   * @param userType the type of user
    * @param stats initial statistics
    */
-  public User(String name, String email, String password, UserType UserType, Statistics stats) {
+  public User(String name, String email, String password, UserType userType, Statistics stats) {
     this.name = name;
     this.email = email;
     this.password = PasswordHashingUtils.hashPassword(password);
-    this.UserType = UserType;
+    this.userType = userType;
     this.stats = stats;
   }
 
@@ -131,6 +131,6 @@ public class User {
    * @return user type
    */
   public UserType getUserType() {
-    return this.UserType;
+    return this.userType;
   }
 }

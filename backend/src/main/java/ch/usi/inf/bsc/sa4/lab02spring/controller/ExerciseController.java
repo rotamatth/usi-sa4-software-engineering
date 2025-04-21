@@ -37,8 +37,8 @@ import org.springframework.web.bind.annotation.RestController;
         "This is the controller for the exercise. It handles all the requests related to exercises.")
 public class ExerciseController {
 
-  private ExerciseService exerciseService;
-  private AttemptService attemptService;
+  private final ExerciseService exerciseService;
+  private final AttemptService attemptService;
 
   @Autowired
   public ExerciseController(ExerciseService exerciseService, AttemptService attemptService) {

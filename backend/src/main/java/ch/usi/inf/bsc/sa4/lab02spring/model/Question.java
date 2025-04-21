@@ -20,7 +20,7 @@ public abstract class Question<T> {
    * @param correctAnswerValue the correct answer for the question
    * @param questionType the type of the question
    */
-  public Question(String text, T correctAnswerValue, QuestionType questionType) {
+  protected Question(String text, T correctAnswerValue, QuestionType questionType) {
     this.text = text;
     this.correctAnswerValue = correctAnswerValue;
     this.questionType = questionType;

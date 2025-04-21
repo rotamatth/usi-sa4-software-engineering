@@ -15,6 +15,6 @@ public class SwaggerConfig {
                 .title("BananaPeel Backend API")
                 .version("1.0")
                 .description(
-                    "This documentation is generated automatically or with @Tag, @Operation and @Schema annotations, none of this is guaranteed to be correct right now, I put those descriptions there as placeholders."));
+                    "This documentation is generated automatically or with @Tag, @Operation and @Schema annotations"));
   }
 }
