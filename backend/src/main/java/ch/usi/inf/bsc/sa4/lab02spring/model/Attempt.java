@@ -14,9 +14,9 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Document(collection = "attempts")
 public class Attempt {
   @Id private String attemptid;
-  private String userid;
+  private final String userid;
   private final String exerciseid;
-  private List<Answer> answers;
+  private final List<Answer> answers;
   private String feedback;
   private List<Boolean> checkedAnswers;
   private boolean successful;

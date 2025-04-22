@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import static org.junit.jupiter.api.Assertions.*;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+import java.util.Locale;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,7 +32,7 @@ class ShortQuestionTests {
             "Tell us something about the capital of France",
             Set.of("Paris", "architecture", "culture"));
     ShortAnswer correctAnswer =
-        new ShortAnswer("Paris has beautiful architecture and rich culture.");
+        new ShortAnswer("Paris has beautiful architecture and rich culture.", Locale.US);
 
     boolean result = question.checkAnswer(correctAnswer);
 
@@ -45,7 +46,7 @@ class ShortQuestionTests {
         new ShortQuestion(
             "Tell us something about the capital of France",
             Set.of("Paris", "architecture", "culture"));
-    ShortAnswer incorrectAnswer = new ShortAnswer("Berlin is the capital of Germany.");
+    ShortAnswer incorrectAnswer = new ShortAnswer("Berlin is the capital of Germany.", Locale.US);
 
     boolean result = question.checkAnswer(incorrectAnswer);
 

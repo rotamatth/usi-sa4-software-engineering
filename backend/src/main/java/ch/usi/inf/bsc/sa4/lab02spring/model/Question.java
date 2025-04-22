@@ -10,7 +10,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 public abstract class Question<T> {
 
   private String text; // The question prompt
-  private T correctAnswerValue; // The correct answer
+  private final T correctAnswerValue; // The correct answer
   private final QuestionType questionType;
 
   /**

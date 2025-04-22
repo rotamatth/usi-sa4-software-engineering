@@ -12,7 +12,7 @@ public class User {
   @Id private String id;
   private final String name;
   private final String email;
-  private String password;
+  private final String password;
   private final UserType userType;
   private Statistics stats;
 

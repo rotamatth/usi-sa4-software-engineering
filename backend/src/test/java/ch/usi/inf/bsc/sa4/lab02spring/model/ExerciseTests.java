@@ -2,10 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -19,9 +16,11 @@ class ExerciseTests {
   class ConstructorTests {
     private Exercise exercise;
     private List<Question> questions;
+    Locale locale;
 
     @BeforeEach
     void setUp() {
+      locale = Locale.US;
       questions = new ArrayList<>();
       questions.add(new TrueFalseQuestion("Is Java a programming language?", true));
       Set<String> correctAnswers = new HashSet<>();
@@ -75,7 +74,7 @@ class ExerciseTests {
     void testCheckAttempt() {
       List<Answer> answers = new ArrayList<>();
       answers.add(new TrueFalseAnswer(true));
-      answers.add(new ShortAnswer("Paris"));
+      answers.add(new ShortAnswer("Paris", Locale.US));
       Attempt attempt =
           new Attempt(
               "test-user", exercise.getId(), answers.stream().map(Answer::getAnswerDTO).toList());
@@ -89,7 +88,7 @@ class ExerciseTests {
     void testInvalidAttempt() {
       List<Answer> answers = new ArrayList<>();
       answers.add(new TrueFalseAnswer(false));
-      answers.add(new ShortAnswer("London"));
+      answers.add(new ShortAnswer("London", Locale.US));
       Attempt attempt =
           new Attempt(
               "test-user", exercise.getId(), answers.stream().map(Answer::getAnswerDTO).toList());

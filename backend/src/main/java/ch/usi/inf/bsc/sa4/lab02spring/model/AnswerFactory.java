@@ -6,6 +6,7 @@ import static ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType.TRUE_FALSE;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Factory class for creating {@link Answer} objects based on the provided {@link AnswerDTO}. This
@@ -27,7 +28,7 @@ public class AnswerFactory {
       return new TrueFalseAnswer((Boolean) answerDTO.frontendValue());
     } else if (answerDTO.questionType() == SHORT_ANSWER) {
       // Cast the frontend value to String and return a ShortAnswer
-      return new ShortAnswer((String) answerDTO.frontendValue());
+      return new ShortAnswer((String) answerDTO.frontendValue(), Locale.US);
     } else if (answerDTO.questionType() == MULTIPLE_CHOICE) {
       // Cast the frontend value to List<Integer> and return a MultipleChoiceAnswer
       return new MultipleChoiceAnswer((List<Integer>) answerDTO.frontendValue());

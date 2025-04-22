@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.springframework.data.annotation.PersistenceConstructor;
 
@@ -26,11 +27,13 @@ public class ShortQuestion extends Question<Set<String>> {
         QuestionType.SHORT_ANSWER);
   }
 
+  private static final Pattern PUNCTUATION_PATTERN = Pattern.compile("[,.;!?]");
+
   private Set<String> normalizeAns(Set<String> answer) {
     Set<String> prepositions =
         Set.of("a", "an", "the", "is", "are", "of", "to", "in", "on", "for", "by");
     return answer.stream()
-        .map(word -> word.replaceAll("[,.;!?]", "").toLowerCase())
+        .map(word -> PUNCTUATION_PATTERN.matcher(word).replaceAll("").toLowerCase())
         .filter(word -> !word.isEmpty() && !prepositions.contains(word))
         .collect(Collectors.toSet());
   }
