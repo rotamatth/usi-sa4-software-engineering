@@ -15,7 +15,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -30,11 +30,35 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class TopicService {
+  /**
+   * Repository for managing Topic entities in the database.
+   */
   private final TopicRepository topicRepository;
+
+  /**
+   * Service for managing Exercise-related operations.
+   */
   private final ExerciseService exerciseService;
+
+  /**
+   * Service for managing Material-related operations.
+   */
   private final MaterialService materialService;
+
+  /**
+   * Repository for managing Attempt entities in the database.
+   */
   private final AttemptRepository attemptRepository;
 
+  /**
+   * Constructs a new TopicService with the required dependencies.
+   *
+   * @param topicRepository repository for managing Topic entities
+   * @param exerciseRepository repository for managing Exercise entities
+   * @param materialRepository repository for managing Material entities
+   * @param attemptRepository repository for managing Attempt entities
+   * @param userService service for managing User-related operations
+   */
   @Autowired
   public TopicService(
       TopicRepository topicRepository,
@@ -65,7 +89,7 @@ public class TopicService {
    * @spec.requires <code>createTopicDTO != null</code>
    */
   public Topic createTopic(CreateTopicDTO createTopicDTO) {
-    var topic = new Topic(createTopicDTO.name(), new ArrayList<>());
+    final var topic = new Topic(createTopicDTO.name(), new ArrayList<>());
     return this.topicRepository.save(topic);
   }
 
@@ -97,18 +121,25 @@ public class TopicService {
         .map(Topic::getItems)
         .orElse(List.of())
         .stream()
-        .filter(item -> item instanceof Exercise)
+        .filter(Exercise.class::isInstance)
         .map(item -> new ExerciseDTO((Exercise) item))
         .toList();
   }
 
+  /**
+   * Retrieves all non-draft exercises from a specific topic.
+   *
+   * @param topicId the ID of the topic
+   * @return a list of non-draft exercises in ExerciseDTO format from the specified topic
+   */
   public List<ExerciseDTO> getAllExercisesNotDraft(String topicId) {
     return topicRepository
         .findTopicWithItems(topicId)
         .map(Topic::getItems)
         .orElse(List.of())
         .stream()
-        .filter(item -> item instanceof Exercise && !((Exercise) item).isDraft())
+        .filter(Exercise.class::isInstance)
+        .filter(exercise -> !((Exercise) exercise).isDraft())
         .map(item -> new ExerciseDTO((Exercise) item))
         .toList();
   }
@@ -125,8 +156,8 @@ public class TopicService {
         .map(Topic::getItems)
         .orElse(List.of())
         .stream()
-        .filter(item -> item instanceof Material)
-        .map(item -> (Material) item)
+        .filter(Material.class::isInstance)
+        .map(Material.class::cast)
         .toList();
   }
 
@@ -149,10 +180,10 @@ public class TopicService {
    */
   public Optional<Exercise> createEmptyExercise(
       String topicId, CreateExerciseDTO createExerciseDTO) {
-    Optional<Topic> optTopic = this.getById(topicId);
+    final Optional<Topic> optTopic = this.getById(topicId);
     if (optTopic.isPresent()) {
-      Topic topic = optTopic.get();
-      Exercise newExercise = exerciseService.createEmptyExercise(topicId, createExerciseDTO);
+      final Topic topic = optTopic.get();
+      final Exercise newExercise = exerciseService.createEmptyExercise(topicId, createExerciseDTO);
       topic.addExercise(newExercise);
       topicRepository.save(topic);
       return Optional.of(newExercise);
@@ -167,10 +198,10 @@ public class TopicService {
    * @spec.requires <code>topicId != null</code>
    */
   public Optional<Material> createMaterial(String topicId, CreateMaterialDTO createMaterialDTO) {
-    Optional<Topic> optTopic = this.getById(topicId);
+    final Optional<Topic> optTopic = this.getById(topicId);
     if (optTopic.isPresent()) {
-      Topic topic = optTopic.get();
-      Optional<Material> newMaterial = materialService.createMaterial(createMaterialDTO);
+      final Topic topic = optTopic.get();
+      final Optional<Material> newMaterial = materialService.createMaterial(createMaterialDTO);
       if (newMaterial.isPresent()) {
         topic.addMaterial(newMaterial.get());
         topicRepository.save(topic);
@@ -190,14 +221,14 @@ public class TopicService {
    * @return a map with keys "pass" (number of successful attempts) and "total" (total exercises)
    */
   public Map<String, Integer> getCompletionStage(String topicId, String userId) {
-    Map<String, Integer> completionStage = new HashMap<>();
+    final Map<String, Integer> completionStage = new ConcurrentHashMap<>();
     int pass = 0;
     int total = 0;
-    List<ExerciseDTO> exerciseDTOs = this.getAllExercisesNotDraft(topicId);
-    List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userId);
-    for (ExerciseDTO exercisedto : exerciseDTOs) {
+    final List<ExerciseDTO> exerciseDTOs = this.getAllExercisesNotDraft(topicId);
+    final List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userId);
+    for (final ExerciseDTO exercisedto : exerciseDTOs) {
       total++;
-      for (Attempt attempt : attemptlst) {
+      for (final Attempt attempt : attemptlst) {
         if (attempt.getExerciseid().equals(exercisedto.getId()) && attempt.isSuccessful()) {
           pass++;
           break;
@@ -216,25 +247,25 @@ public class TopicService {
    * @return topicAttempts, a map with the completed topic and the total number of attempts
    */
   public Map<TopicDTO, Integer> getCompletedTopicAttempts(String userId) {
-    Map<TopicDTO, Integer> topicAttempts = new HashMap<>();
+    Map<TopicDTO, Integer> topicAttempts = new ConcurrentHashMap<>();
 
-    List<Topic> topics = this.topicRepository.findAll();
+    final List<Topic> topics = this.topicRepository.findAll();
 
-    for (Topic topic : topics) {
-      String tid = topic.getId();
-      var completionStage = this.getCompletionStage(tid, userId);
-      var total = completionStage.get("total");
-      var pass = completionStage.get("pass");
+    for (final Topic topic : topics) {
+      final String tid = topic.getId();
+      final var completionStage = this.getCompletionStage(tid, userId);
+      final var total = completionStage.get("total");
+      final var pass = completionStage.get("pass");
       int totalAttempts = 0;
       List<ExerciseDTO> exerciseList = this.getAllExercises(tid);
 
-      for (ExerciseDTO exercise : exerciseList) {
-        String eid = exercise.getId();
+      for (final ExerciseDTO exercise : exerciseList) {
+        final String eid = exercise.getId();
         totalAttempts += this.attemptRepository.findByUseridAndExerciseid(userId, eid).size();
       }
 
       if (Objects.equals(total, pass) && total != 0) {
-        TopicDTO topicDTO = new TopicDTO(topic);
+        final TopicDTO topicDTO = new TopicDTO(topic);
         topicAttempts.put(topicDTO, totalAttempts);
       }
     }
@@ -255,13 +286,13 @@ public class TopicService {
       return ResponseEntity.notFound().build();
     }
 
-    Topic topic = optTopic.get();
-    Optional<Material> optMaterial = this.materialService.getMaterial(itemId);
-    Optional<Exercise> optExercise = this.exerciseService.getExercise(itemId);
+    final Topic topic = optTopic.get();
+    final Optional<Material> optMaterial = this.materialService.getMaterial(itemId);
+    final Optional<Exercise> optExercise = this.exerciseService.getExercise(itemId);
 
     if (optMaterial.isPresent()) {
-      Material material = optMaterial.get();
-      boolean removed =
+      final Material material = optMaterial.get();
+      final boolean removed =
           topic
               .getItems()
               .removeIf(item -> item instanceof Material && item.getId().equals(material.getId()));
