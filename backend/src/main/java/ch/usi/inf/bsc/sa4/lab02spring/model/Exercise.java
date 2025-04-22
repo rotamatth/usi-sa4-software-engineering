@@ -10,9 +10,9 @@ import org.springframework.data.mongodb.core.mapping.Document;
  * and validation logic for student attempts.
  */
 @Document(collection = "exercises")
-public class Exercise extends Item {
+public class Exercise<T> extends Item {
 
-  private List<Question> questions;
+  private List<Question<T>> questions;
   private boolean draft;
   private String topicid;
   private static final int TWO_CORRECT_ANSWERS = 2;
@@ -26,7 +26,7 @@ public class Exercise extends Item {
       String title,
       String description,
       String icon,
-      List<Question> questions,
+      List<Question<T>> questions,
       boolean draft) {
     super(id, title, description, icon);
     this.questions = questions;
@@ -42,7 +42,7 @@ public class Exercise extends Item {
    * @param icon icon of the exercise
    * @param questions list of questions of the exercise
    */
-  public Exercise(String title, String description, String icon, List<Question> questions) {
+  public Exercise(String title, String description, String icon, List<Question<T>> questions) {
     super(title, description, icon);
     this.questions = questions;
     this.draft = true;
@@ -63,7 +63,7 @@ public class Exercise extends Item {
     this.topicid = topicid;
   }
 
-  public List<Question> getQuestions() {
+  public List<Question<T>> getQuestions() {
     return questions;
   }
 
@@ -90,8 +90,8 @@ public class Exercise extends Item {
     int numberOfQuestions = numOfQuestions();
 
     for (int i = 0; i < numberOfQuestions; i++) {
-      Question question = questions.get(i);
-      Answer answer = studentAttempt.getAnswers().get(i);
+      Question<T> question = questions.get(i);
+      Answer<T> answer = studentAttempt.getAnswers().get(i);
       checkedAnswers.add(question.checkAnswer(answer));
     }
     studentAttempt.setCheckedAnswers(checkedAnswers);
@@ -116,8 +116,8 @@ public class Exercise extends Item {
       return false;
     }
     for (int i = 0; i < numOfQuestions(); i++) {
-      Question question = questions.get(i);
-      Answer answer = studentAttempt.getAnswers().get(i);
+      Question<T> question = questions.get(i);
+      Answer<T> answer = studentAttempt.getAnswers().get(i);
       if (!question.isValidAnswer(answer)) {
         return false;
       }
@@ -169,7 +169,7 @@ public class Exercise extends Item {
    * @spec.requires isDraft()
    */
   public void swapQuestions(Integer first, Integer second) {
-    Question temp = questions.get(first);
+    Question<T> temp = questions.get(first);
     questions.set(first, questions.get(second));
     questions.set(second, temp);
   }
