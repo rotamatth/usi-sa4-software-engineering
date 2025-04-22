@@ -6,6 +6,8 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,7 +19,6 @@ import org.springframework.stereotype.Service;
  * - Creating new materials
  * - Updating existing materials
  * - Deleting materials
- * 
  * This class uses MaterialRepository to perform database operations.
  */
 @Service
@@ -27,6 +28,8 @@ public class MaterialService {
    * This field is final to ensure immutability after initialization.
    */
   private final MaterialRepository materialRepository;
+
+  private static final Logger logger = LoggerFactory.getLogger(MaterialService.class);
 
   /**
    * Constructs a new MaterialService with the specified MaterialRepository.
@@ -66,12 +69,13 @@ public class MaterialService {
    */
   public Optional<Material> createMaterial(CreateMaterialDTO createMaterialDTO) {
     try {
-      String title = createMaterialDTO.title();
-      String description = createMaterialDTO.description();
-      String content = createMaterialDTO.content();
-      Material newMaterial = new Material(title, description, content);
+      final String title = createMaterialDTO.title();
+      final String description = createMaterialDTO.description();
+      final String content = createMaterialDTO.content();
+      final Material newMaterial = new Material(title, description, content);
       return Optional.of(this.materialRepository.save(newMaterial));
     } catch (Exception e) {
+      logger.error("Failed to create material: {}", e.getMessage(), e);
       return Optional.empty();
     }
   }
@@ -84,9 +88,9 @@ public class MaterialService {
    * @return Either the updated material if successful or empty if not
    */
   public Optional<Material> updateMaterial(String id, UpdateMaterialDTO updateMaterialDTO) {
-    Optional<Material> optMaterial = materialRepository.findById(id);
+    final Optional<Material> optMaterial = materialRepository.findById(id);
     if (optMaterial.isPresent()) {
-      Material material = optMaterial.get();
+      final Material material = optMaterial.get();
       if (updateMaterialDTO.title() != null) {
         material.setTitle(updateMaterialDTO.title());
       }
