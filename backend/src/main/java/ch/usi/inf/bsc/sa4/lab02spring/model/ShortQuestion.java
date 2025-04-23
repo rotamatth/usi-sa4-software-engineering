@@ -1,7 +1,9 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.springframework.data.annotation.PersistenceConstructor;
 
@@ -9,7 +11,9 @@ import org.springframework.data.annotation.PersistenceConstructor;
  * Represents a short answer question where correctness is based on the presence of required
  * keywords.
  */
-public class ShortQuestion extends Question<Set<String>> {
+public class ShortQuestion extends AbstractQuestion<Set<String>> {
+  /* Pattern to match punctuation characters in the answer */
+  private static final Pattern PUNCTUATION_PATTERN = Pattern.compile("[,.;!?]");
 
   /**
    * Constructs a new ShortQuestion with the given text and required keywords. All keywords are
@@ -26,11 +30,11 @@ public class ShortQuestion extends Question<Set<String>> {
         QuestionType.SHORT_ANSWER);
   }
 
-  private Set<String> normalizeAns(Set<String> answer) {
-    Set<String> prepositions =
+  private static Set<String> normalizeAns(Set<String> answer) {
+    final Set<String> prepositions =
         Set.of("a", "an", "the", "is", "are", "of", "to", "in", "on", "for", "by");
     return answer.stream()
-        .map(word -> word.replaceAll("[,.;!?]", "").toLowerCase())
+        .map(word -> PUNCTUATION_PATTERN.matcher(word).replaceAll("").toLowerCase(Locale.US))
         .filter(word -> !word.isEmpty() && !prepositions.contains(word))
         .collect(Collectors.toSet());
   }
@@ -44,8 +48,8 @@ public class ShortQuestion extends Question<Set<String>> {
   @Override
   public boolean checkAnswer(Answer<Set<String>> studentAnswer) {
 
-    Set<String> normalizedAnswer = normalizeAns(studentAnswer.value());
-    Set<String> normalizedCorrectAnswer = normalizeAns(getCorrectAnswerValue());
+    final Set<String> normalizedAnswer = studentAnswer.value();
+    final Set<String> normalizedCorrectAnswer = normalizeAns(getCorrectAnswerValue());
 
     return normalizedAnswer.containsAll(normalizedCorrectAnswer);
   }

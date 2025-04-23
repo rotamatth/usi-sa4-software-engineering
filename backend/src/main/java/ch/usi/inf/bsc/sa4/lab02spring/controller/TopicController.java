@@ -8,6 +8,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -35,8 +36,15 @@ import org.springframework.web.bind.annotation.RestController;
         "this is the controller endpoint for the topics, it contains all the endpoints "
             + "for the topics, materials and exercises")
 public class TopicController {
+
+  /** The TopicService instance for managing topics. */
   private final TopicService topicService;
 
+  /**
+   * Constructor for TopicController. Used by Spring Boot to inject dependencies.
+   *
+   * @param topicService the TopicService instance
+   */
   @Autowired
   public TopicController(TopicService topicService) {
     this.topicService = topicService;
@@ -50,7 +58,7 @@ public class TopicController {
   @GetMapping
   @Operation(summary = "Get all topics", description = "Returns the list of existing topics.")
   public List<TopicDTO> getTopics() {
-    var topics = this.topicService.getAllTopics();
+    final List<Topic> topics = this.topicService.getAllTopics();
     return topics.stream().map(TopicDTO::new).toList();
   }
 
@@ -146,9 +154,15 @@ public class TopicController {
         this.topicService.createMaterial(topicId, createMaterialDTO).map(MaterialDTO::new));
   }
 
+  /**
+   * Retrieves topic stats for a specific user.
+   *
+   * @param uid the ID of the user
+   * @return an optional with a map of topic stats, or an empty optional if no stats are found
+   */
   @GetMapping("/{uid}/topicStats")
   public Optional<Map<TopicDTO, Integer>> getTopicStats(@PathVariable String uid) {
-    Map<TopicDTO, Integer> topicStats = topicService.getCompletedTopicAttempts(uid);
+    final Map<TopicDTO, Integer> topicStats = topicService.getCompletedTopicAttempts(uid);
     if (topicStats.isEmpty()) {
       return Optional.empty();
     } else {
@@ -199,7 +213,7 @@ public class TopicController {
       description = "Returns the completion progress of a user within a specific topic.")
   public ResponseEntity<Map<String, Integer>> getCompletionStage(
       @PathVariable String topicId, @PathVariable String userId) {
-    Map<String, Integer> completionStage = topicService.getCompletionStage(topicId, userId);
+    final Map<String, Integer> completionStage = topicService.getCompletionStage(topicId, userId);
     return ResponseEntity.ok(completionStage);
   }
 

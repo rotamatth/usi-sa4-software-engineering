@@ -1,7 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Question;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -10,8 +11,13 @@ import java.util.List;
  */
 public class ExerciseDTO extends ItemDTO {
 
-  private final List<Question> questions;
+  /** The questions contained in this exercise. */
+  private final List<AbstractQuestion> questions;
+
+  /** Indicates whether the exercise is in draft state. */
   private boolean draft;
+
+  /** The ID of the topic associated with this exercise. */
   private final String topicid;
 
   /**
@@ -31,8 +37,8 @@ public class ExerciseDTO extends ItemDTO {
    *
    * @return list of questions
    */
-  public List<Question> getQuestions() {
-    return questions;
+  public List<AbstractQuestion> getQuestions() {
+    return new ArrayList<>(questions);
   }
 
   /**

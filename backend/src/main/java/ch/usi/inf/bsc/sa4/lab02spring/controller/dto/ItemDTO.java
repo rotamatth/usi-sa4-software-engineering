@@ -7,9 +7,17 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Item;
  * icon.
  */
 public class ItemDTO {
+
+  /** Unique identifier for the item. */
   private final String id;
+
+  /** Title of the item. */
   private final String title;
+
+  /** Description of the item. */
   private final String description;
+
+  /** Icon associated with the item. */
   private final String icon;
 
   /**

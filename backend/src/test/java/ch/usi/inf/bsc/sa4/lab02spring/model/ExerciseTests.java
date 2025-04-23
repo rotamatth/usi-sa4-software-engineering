@@ -2,10 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -18,10 +15,12 @@ class ExerciseTests {
   @DisplayName("Constructor Tests")
   class ConstructorTests {
     private Exercise exercise;
-    private List<Question> questions;
+    private List<AbstractQuestion> questions;
+    Locale locale;
 
     @BeforeEach
     void setUp() {
+      locale = Locale.US;
       questions = new ArrayList<>();
       questions.add(new TrueFalseQuestion("Is Java a programming language?", true));
       Set<String> correctAnswers = new HashSet<>();
@@ -58,7 +57,7 @@ class ExerciseTests {
   @DisplayName("Attempt correction and validation tests")
   class AttemptTests {
     private Exercise exercise;
-    private List<Question> questions;
+    private List<AbstractQuestion> questions;
 
     @BeforeEach
     void setUp() {
@@ -75,7 +74,7 @@ class ExerciseTests {
     void testCheckAttempt() {
       List<Answer> answers = new ArrayList<>();
       answers.add(new TrueFalseAnswer(true));
-      answers.add(new ShortAnswer("Paris"));
+      answers.add(new ShortAnswer("Paris", Locale.US));
       Attempt attempt =
           new Attempt(
               "test-user", exercise.getId(), answers.stream().map(Answer::getAnswerDTO).toList());
@@ -89,7 +88,7 @@ class ExerciseTests {
     void testInvalidAttempt() {
       List<Answer> answers = new ArrayList<>();
       answers.add(new TrueFalseAnswer(false));
-      answers.add(new ShortAnswer("London"));
+      answers.add(new ShortAnswer("London", Locale.US));
       Attempt attempt =
           new Attempt(
               "test-user", exercise.getId(), answers.stream().map(Answer::getAnswerDTO).toList());
@@ -103,7 +102,7 @@ class ExerciseTests {
   @DisplayName("Question Management Tests")
   class QuestionManagementTests {
     private Exercise exercise;
-    private List<Question> questions;
+    private List<AbstractQuestion> questions;
 
     @BeforeEach
     void setUp() {
@@ -126,8 +125,8 @@ class ExerciseTests {
     @Test
     @DisplayName("Should swap questions at valid indices")
     void testSwapQuestions() {
-      Question firstQuestion = exercise.getQuestions().get(0);
-      Question secondQuestion = exercise.getQuestions().get(1);
+      AbstractQuestion firstQuestion = exercise.getQuestions().get(0);
+      AbstractQuestion secondQuestion = exercise.getQuestions().get(1);
 
       exercise.swapQuestions(0, 1);
 

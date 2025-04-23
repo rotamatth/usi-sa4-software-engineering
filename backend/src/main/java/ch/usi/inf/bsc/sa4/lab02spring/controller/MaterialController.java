@@ -27,8 +27,14 @@ import org.springframework.web.bind.annotation.RestController;
     description = "This is the controller for managing learning materials.")
 public class MaterialController {
 
+  /** The MaterialService instance for managing materials. */
   private final MaterialService materialService;
 
+  /**
+   * Constructor for MaterialController. Used by Spring Boot to inject dependencies.
+   *
+   * @param materialService the MaterialService instance
+   */
   @Autowired
   public MaterialController(MaterialService materialService) {
     this.materialService = materialService;

@@ -9,20 +9,24 @@ import org.springframework.data.annotation.PersistenceConstructor;
  * extended by concrete entities like Exercise and Material.
  */
 @Schema(description = "Base entity representing an item with a title, description, and icon.")
-public abstract class Item {
+public class Item {
 
   @Id
   @Schema(description = "Unique identifier of the item")
+  /* The id of the item object */
   private String id;
 
   // moodle inspired
   @Schema(description = "Title of the item")
+  /* The title of the item object */
   private String title;
 
   @Schema(description = "Description of the item")
+  /* The description of the item object */
   private String description;
 
   @Schema(description = "Icon URL or identifier associated with the item")
+  /* The icon of the item */
   private String icon;
 
   // private Boolean active; //idea
@@ -36,7 +40,7 @@ public abstract class Item {
    * @param icon the icon associated with the item
    */
   @PersistenceConstructor
-  protected Item(String id, String title, String description, String icon) {
+  public Item(String id, String title, String description, String icon) {
     this.id = id;
     this.title = title;
     this.description = description;
@@ -50,7 +54,7 @@ public abstract class Item {
    * @param description the description of the item
    * @param icon the icon associated with the item
    */
-  protected Item(String title, String description, String icon) {
+  public Item(String title, String description, String icon) {
     this.title = title;
     this.description = description;
     this.icon = icon;

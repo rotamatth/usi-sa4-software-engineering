@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import static org.junit.jupiter.api.Assertions.*;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+import java.util.Locale;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +37,7 @@ class QuestionTests {
   @DisplayName("the isValidAnswer method returns false for answers with different question type")
   void testIsValidAnswerDifferentType() {
     TrueFalseQuestion question = new TrueFalseQuestion("Is the sky blue?", true);
-    ShortAnswer answer = new ShortAnswer("Yes");
+    ShortAnswer answer = new ShortAnswer("Yes", Locale.US);
 
     assertFalse(question.isValidAnswer(answer));
   }

@@ -5,6 +5,7 @@ import static ch.usi.inf.bsc.sa4.lab02spring.utils.UserType.STUDENT;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
+import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.service.StatisticService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,9 +32,18 @@ import org.springframework.web.bind.annotation.RestController;
     description = "Everything that has to do with getting, creating and changing users")
 public class UserController {
 
+  /** The UserService instance for managing users. */
   private final UserService userService;
+
+  /** The StatisticService instance for managing user statistics. */
   private final StatisticService statisticService;
 
+  /**
+   * Constructor for UserController. Used by Spring Boot to inject dependencies.
+   *
+   * @param userService the UserService instance
+   * @param statisticService the StatisticService instance
+   */
   @Autowired
   public UserController(UserService userService, StatisticService statisticService) {
     this.userService = userService;
@@ -51,7 +61,7 @@ public class UserController {
       summary = "Update and return user statistics",
       description = "Updates statistics for the given user ID and returns the updated user info.")
   public UserDTO getUpdatedStatistics(@PathVariable String userId) {
-    var user = this.statisticService.updateStatistics(userId);
+    final User user = this.statisticService.updateStatistics(userId);
     if (user != null) {
       return new UserDTO(user);
     } else {
@@ -71,16 +81,13 @@ public class UserController {
       summary = "Get current user via OAuth2 login",
       description = "Retrieves or creates the current user based on OAuth2 authentication.")
   public List<UserDTO> getMe(OAuth2AuthenticationToken token) {
-    String userName = token.getPrincipal().getAttribute("given_name");
-    String userEmail =
-        token
-            .getPrincipal()
-            .getAttribute("preferred_username"); // This is how switch saves your email
+    final String userName = token.getPrincipal().getAttribute("given_name");
+    final String userEmail = token.getPrincipal().getAttribute("preferred_username");
     assert (userEmail != null && userName != null);
     if (this.userService.existsByEmail(userEmail) && this.userService.existsByName(userName)) {
       return this.userService.getByEmail(userEmail).stream().map(UserDTO::new).toList();
     } else {
-      CreateUserDTO createUserDTO =
+      final CreateUserDTO createUserDTO =
           new CreateUserDTO(
               userName, userEmail, "password", STUDENT, new Statistics(0, 0, 0, 0, 0.0));
       return List.of(new UserDTO(this.userService.createUser(createUserDTO)));
@@ -98,7 +105,7 @@ public class UserController {
       summary = "Get current user statistics",
       description = "Retrieves statistics for the authenticated user via OAuth2 token.")
   public ResponseEntity<Statistics> getUserStats(OAuth2AuthenticationToken token) {
-    String userEmail = token.getPrincipal().getAttribute("preferred_username");
+    final String userEmail = token.getPrincipal().getAttribute("preferred_username");
     return ResponseEntity.of(userService.getUserStats(userEmail));
   }
 
@@ -110,7 +117,7 @@ public class UserController {
   @GetMapping("/all")
   @Operation(summary = "Get all users", description = "Returns a list of all users in the system.")
   public List<UserDTO> getUsers() {
-    var users = this.userService.getAllUsers();
+    final List<User> users = this.userService.getAllUsers();
     return users.stream().map(UserDTO::new).toList();
   }
 

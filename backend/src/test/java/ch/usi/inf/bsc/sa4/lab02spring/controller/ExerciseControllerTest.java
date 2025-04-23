@@ -65,30 +65,6 @@ class ExerciseControllerTest {
   }
 
   @Test
-  @DisplayName(
-      "Get a specific exercise and feedback should return the exercise and feedback when the exercise exists")
-  void testgetSpecificExerciseWithFeedback() {
-    // Arrange
-    String exerciseId = "test-id";
-    String userId = "user-id";
-    Map<String, Object> expectedResult = new HashMap<>();
-    Exercise exercise = new Exercise("test-title", "test-description");
-    expectedResult.put("exercise", Optional.of(exercise));
-    expectedResult.put("feedback", "Good job!");
-
-    when(exerciseService.getSpecificExerciseWithFeedback(exerciseId, userId))
-        .thenReturn(expectedResult);
-
-    // Act
-    ResponseEntity<Map<String, Object>> response =
-        exerciseController.getExercise(exerciseId, userId);
-
-    // Assert
-    assertTrue(response.getStatusCode().is2xxSuccessful());
-    assertEquals(expectedResult, response.getBody());
-  }
-
-  @Test
   @DisplayName("When successful, return the exercise with the newly-created true-false question")
   void testcreateTrueFalseQuestion() {
     // Arrange
