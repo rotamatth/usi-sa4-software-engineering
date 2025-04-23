@@ -4,10 +4,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * DTO for creating new learning material.
- *
- * @param title the title of the material
- * @param description a brief summary or description of the material
- * @param content the full content or body of the material
  */
 public class CreateMaterialDTO {
 
@@ -22,8 +18,6 @@ public class CreateMaterialDTO {
     this.url = url;
     this.file = file;
   }
-
-  // === Getters ===
 
   public String getTitle() {
     return title;
@@ -40,8 +34,6 @@ public class CreateMaterialDTO {
   public MultipartFile getFile() {
     return file;
   }
-
-  // === Validation ===
 
   public boolean isValid() {
     int count = 0;

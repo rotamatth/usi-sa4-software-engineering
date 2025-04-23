@@ -4,10 +4,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * DTO for updating existing learning material.
- *
- * @param title the updated title of the material
- * @param description the updated description of the material
- * @param content the updated content/body of the material
  */
 public class UpdateMaterialDTO {
 
@@ -16,7 +12,6 @@ public class UpdateMaterialDTO {
   private String url;
   private MultipartFile file;
 
-  // Getters and setters
   public String getTitle() {
     return title;
   }

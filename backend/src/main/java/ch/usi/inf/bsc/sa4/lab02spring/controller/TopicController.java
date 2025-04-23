@@ -122,12 +122,10 @@ public class TopicController {
   }
 
   /**
-   * Creates a specified material (with createMaterialDTO) inside the specified topic and throws if
+   * Creates a specified material (with createMaterialDTO just split up because of the file system) inside the specified topic and throws if
    * the topic does not exist.
    *
    * @param topicId a path variable containing the target topic's id
-   * @param createMaterialDTO body containing information that should be stored in the newly created
-   *     material
    * @return
    */
   @PostMapping("/{topicId}/createMaterial")

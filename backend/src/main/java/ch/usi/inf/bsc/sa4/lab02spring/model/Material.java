@@ -27,7 +27,6 @@ public abstract class Material extends Item {
    * @param id the unique identifier of the material
    * @param title the title of the material
    * @param description the description of the material
-   * @param content the actual content of the material
    */
   @PersistenceConstructor
   public Material(String id, String title, String description) {
@@ -39,7 +38,6 @@ public abstract class Material extends Item {
    *
    * @param title the title of the material
    * @param description the description of the material
-   * @param content the actual content of the material
    */
   public Material(String title, String description) {
     super(title, description, "icon_placeholder");

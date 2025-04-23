@@ -99,7 +99,7 @@ public class MaterialService {
    * Updates the specified material. Does not change anything with the DBRef.
    *
    * @param id the ID of the material to be updated
-   * @param updateMaterialDTO full or partial UpdateMaterialDTO
+   * @param dto full or partial UpdateMaterialDTO
    * @return Either the updated material if successful or empty if not
    */
   public Optional<Material> updateMaterial(String id, UpdateMaterialDTO dto) {
