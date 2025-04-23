@@ -14,7 +14,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -82,29 +81,6 @@ public class ExerciseController {
   @Operation(summary = "Get exercise by ID", description = "Retrieves an exercise by its ID.")
   public ResponseEntity<ExerciseDTO> getExercise(@PathVariable String id) {
     return ResponseEntity.of(exerciseService.getExercise(id).map(ExerciseDTO::new));
-  }
-
-  /**
-   * Retrieves an exercise and feedback for a specific user.
-   *
-   * @param id the ID of the exercise
-   * @param userid the ID of the user
-   * @return map containing exercise and feedback data
-   */
-  @GetMapping("/{id}/{userid}")
-  @Operation(
-      summary = "Get exercise with feedback for user",
-      description = "Retrieves the exercise with ID and its feedback for the specified user.")
-  public ResponseEntity<Map<String, Object>> getExercise(
-      @PathVariable String id, @RequestParam String userid) {
-    final Map<String, Object> result = exerciseService.getSpecificExerciseWithFeedback(id, userid);
-    final Optional<Exercise> exerciseOpt = (Optional<Exercise>) result.get("exercise");
-
-    if (exerciseOpt.isPresent()) {
-      return ResponseEntity.ok(result);
-    } else {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(result);
-    }
   }
 
   /**
