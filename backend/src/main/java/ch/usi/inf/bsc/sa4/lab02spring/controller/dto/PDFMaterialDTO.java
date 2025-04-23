@@ -1,9 +1,9 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 public class PDFMaterialDTO extends MaterialDTO {
-  private String fileId;
-  private String originalFilename;
-  private long fileSize;
+  private final String fileId;
+  private final String originalFilename;
+  private final long fileSize;
 
   public PDFMaterialDTO(
       String id,

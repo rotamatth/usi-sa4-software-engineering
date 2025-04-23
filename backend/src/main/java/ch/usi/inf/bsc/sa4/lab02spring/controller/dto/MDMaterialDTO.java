@@ -1,8 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 public class MDMaterialDTO extends MaterialDTO {
-  private String fileId;
-  private String originalFilename;
+  private final String fileId;
+  private final String originalFilename;
 
   public MDMaterialDTO(
       String id, String title, String description, String fileId, String originalFilename) {
