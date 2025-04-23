@@ -6,10 +6,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-
-import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.ResponseEntity;
@@ -110,7 +109,6 @@ public class TopicService {
         .map(item -> new ExerciseDTO((Exercise) item))
         .toList();
   }
-
 
   /**
    * Retrieves all non-draft exercises from a specific topic.

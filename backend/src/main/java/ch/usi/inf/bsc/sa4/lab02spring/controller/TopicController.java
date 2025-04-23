@@ -9,8 +9,8 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
-import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
@@ -25,8 +25,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 /** REST controller for managing topics and their associated materials and exercises. */
@@ -138,8 +138,8 @@ public class TopicController {
   }
 
   /**
-   * Creates a specified material (with createMaterialDTO just split up because of the file system) inside the specified topic and throws if
-   * the topic does not exist.
+   * Creates a specified material (with createMaterialDTO just split up because of the file system)
+   * inside the specified topic and throws if the topic does not exist.
    *
    * @param topicId a path variable containing the target topic's id
    * @return

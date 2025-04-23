@@ -34,6 +34,7 @@ public class ItemDTO {
 
   /**
    * Constructs an ItemDTO from params.
+   *
    * @param id
    * @param title
    * @param description

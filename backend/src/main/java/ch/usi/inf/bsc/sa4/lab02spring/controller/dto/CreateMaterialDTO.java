@@ -2,35 +2,28 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import org.springframework.web.multipart.MultipartFile;
 
-/**
- * DTO for creating new learning material.
- */
+/** DTO for creating new learning material. */
 public class CreateMaterialDTO {
 
-  /**
-   * Title of the material.
-   */
+  /** Title of the material. */
   public String title;
-  /**
-   * Description of the material.
-   */
+
+  /** Description of the material. */
   public String description;
-  /**
-   * URL of the material. (optional)
-   */
+
+  /** URL of the material. (optional) */
   public String url;
-  /**
-   * File of the material. (optional)
-   */
+
+  /** File of the material. (optional) */
   public MultipartFile file;
 
   /**
    * Constructor for CreateMaterialDTO.
    *
-   * @param title       Title of the material.
+   * @param title Title of the material.
    * @param description Description of the material.
-   * @param url         URL of the material. (optional)
-   * @param file        File of the material. (optional)
+   * @param url URL of the material. (optional)
+   * @param file File of the material. (optional)
    */
   public CreateMaterialDTO(String title, String description, String url, MultipartFile file) {
     this.title = title;
@@ -41,6 +34,7 @@ public class CreateMaterialDTO {
 
   /**
    * Getter for title.
+   *
    * @return Title of the material.
    */
   public String getTitle() {
@@ -49,6 +43,7 @@ public class CreateMaterialDTO {
 
   /**
    * Getter for description.
+   *
    * @return Description of the material.
    */
   public String getDescription() {
@@ -57,6 +52,7 @@ public class CreateMaterialDTO {
 
   /**
    * Getter for URL.
+   *
    * @return URL of the material.
    */
   public String getUrl() {
@@ -65,6 +61,7 @@ public class CreateMaterialDTO {
 
   /**
    * Getter for file.
+   *
    * @return File of the material.
    */
   public MultipartFile getFile() {

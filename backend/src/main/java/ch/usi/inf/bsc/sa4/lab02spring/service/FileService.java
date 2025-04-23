@@ -8,19 +8,16 @@ import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-/**
- * A service class to support streaming of saved files
- */
+/** A service class to support streaming of saved files */
 @Service
 public class FileService {
 
-  /**
-   * GridFSBucket
-   */
+  /** GridFSBucket */
   @Autowired private GridFSBucket gridFSBucket;
 
   /**
    * Streams a file based on it's fileId saved in the database.
+   *
    * @param fileId
    * @param response
    * @throws IOException

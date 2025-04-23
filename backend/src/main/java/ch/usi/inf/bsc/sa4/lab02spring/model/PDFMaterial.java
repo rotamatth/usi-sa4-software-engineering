@@ -5,25 +5,26 @@ import org.springframework.data.annotation.TypeAlias;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 /**
- * Represents a PDF learning material resource. Inherits title and
- * description from {@link Item}.
+ * Represents a PDF learning material resource. Inherits title and description from {@link Item}.
  */
 @TypeAlias("pdfMaterial")
 @Document(collection = "materials")
 public class PDFMaterial extends Material {
   /** Size of KB for calculations */
   private static final long KBSIZE = 1024L;
+
   /** Id of the saved PDF in the DB */
   private final String fileId;
+
   /** Original filename of the PDF */
   private final String originalFilename;
+
   /** Size of the PDF file in bytes */
   private final long fileSize;
 
-  
-
   /**
    * Constructor used by MongoDB when loading persisted materials.
+   *
    * @param id the unique identifier of the material
    * @param title the title of the material
    * @param description the description of the material
@@ -47,6 +48,7 @@ public class PDFMaterial extends Material {
 
   /**
    * Constructor for creating a new material (without a known ID).
+   *
    * @param title the title of the material
    * @param description the description of the material
    * @param fileId the id of the file in the database
@@ -60,8 +62,10 @@ public class PDFMaterial extends Material {
     this.originalFilename = originalFilename;
     this.fileSize = fileSize;
   }
+
   /**
    * Returns a string representation of the file size in a human-readable format.
+   *
    * @return the file size as a string
    */
   private String formatFileSize(long size) {
@@ -76,6 +80,7 @@ public class PDFMaterial extends Material {
 
   /**
    * Returns the fileId.
+   *
    * @return the fileId
    */
   public String getFileId() {
@@ -84,13 +89,16 @@ public class PDFMaterial extends Material {
 
   /**
    * Returns the original filename.
+   *
    * @return the original filename
    */
   public String getOriginalFilename() {
     return originalFilename;
   }
+
   /**
    * Returns the file size.
+   *
    * @return the file size as a string
    */
   public long getFileSize() {

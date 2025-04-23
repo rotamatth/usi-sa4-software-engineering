@@ -1,17 +1,14 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
-/**
- * DTO representing URLMaterial
- */
+/** DTO representing URLMaterial */
 public class URLMaterialDTO extends MaterialDTO {
 
-  /**
-   * The link stored in the material
-   */
+  /** The link stored in the material */
   private final String url;
 
   /**
    * Constructor from params
+   *
    * @param id
    * @param title
    * @param description
@@ -24,6 +21,7 @@ public class URLMaterialDTO extends MaterialDTO {
 
   /**
    * Getter for the url. Currently, not in use.
+   *
    * @return url of the DTO
    */
   public String getUrl() {

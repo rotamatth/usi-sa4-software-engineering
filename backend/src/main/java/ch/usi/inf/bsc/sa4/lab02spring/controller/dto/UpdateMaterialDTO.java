@@ -3,9 +3,9 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * DTO (Data Transfer Object) for updating existing learning material.
- * This class encapsulates the new data for a learning material item
- * that is to be updated, such as its title, description, URL, or an attached file.
+ * DTO (Data Transfer Object) for updating existing learning material. This class encapsulates the
+ * new data for a learning material item that is to be updated, such as its title, description, URL,
+ * or an attached file.
  */
 public class UpdateMaterialDTO {
 
@@ -24,10 +24,10 @@ public class UpdateMaterialDTO {
   /**
    * Constructs a new UpdateMaterialDTO with the provided values.
    *
-   * @param title       the new title for the material
+   * @param title the new title for the material
    * @param description the new description for the material
-   * @param url         the new URL pointing to the material
-   * @param file        the new file associated with the material
+   * @param url the new URL pointing to the material
+   * @param file the new file associated with the material
    */
   public UpdateMaterialDTO(String title, String description, String url, MultipartFile file) {
     this.title = title;
@@ -108,4 +108,3 @@ public class UpdateMaterialDTO {
     this.file = file;
   }
 }
-

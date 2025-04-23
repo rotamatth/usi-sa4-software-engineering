@@ -4,8 +4,8 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UpdateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
-import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialService;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -17,12 +17,12 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.ModelAttribute;
 
 /** REST controller for managing learning materials. */
 @CrossOrigin(origins = "http://localhost:3000")
@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 public class MaterialController {
   /** Managing Files */
   private final GridFsTemplate gridFsTemplate;
+
   /** The MaterialService instance for managing materials. */
   private MaterialService materialService;
 
@@ -109,7 +110,8 @@ public class MaterialController {
   public ResponseEntity<MaterialDTO> updateMaterial(
       @PathVariable String materialId, @ModelAttribute UpdateMaterialDTO updateMaterialDTO) {
 
-    final Optional<Material> updated = materialService.updateMaterial(materialId, updateMaterialDTO);
+    final Optional<Material> updated =
+        materialService.updateMaterial(materialId, updateMaterialDTO);
 
     return updated
         .map(MaterialDtoConverter::toDto)

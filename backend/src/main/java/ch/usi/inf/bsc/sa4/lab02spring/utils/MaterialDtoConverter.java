@@ -12,8 +12,8 @@ import java.util.Optional;
 
 /**
  * Converts Material entities to their corresponding DTOs and vice versa.
- * <p>
- * This class provides methods to convert between different types of Material entities and their
+ *
+ * <p>This class provides methods to convert between different types of Material entities and their
  * corresponding DTOs. It handles the conversion logic based on the specific type of Material.
  */
 public class MaterialDtoConverter {
@@ -25,8 +25,8 @@ public class MaterialDtoConverter {
 
   /**
    * Converts an Optional Material to a MaterialDTO.
-   * <p>
-   * If the Optional is empty, an IllegalArgumentException is thrown.
+   *
+   * <p>If the Optional is empty, an IllegalArgumentException is thrown.
    *
    * @return the corresponding MaterialDTO
    * @throws IllegalArgumentException if the Optional is empty
@@ -39,8 +39,8 @@ public class MaterialDtoConverter {
 
   /**
    * Converts a Material entity to its corresponding DTO.
-   * <p>
-   * This method uses pattern matching to determine the specific type of Material and creates the
+   *
+   * <p>This method uses pattern matching to determine the specific type of Material and creates the
    * appropriate DTO.
    *
    * @param material the Material entity to convert
@@ -75,8 +75,8 @@ public class MaterialDtoConverter {
 
   /**
    * Converts a Material entity to its corresponding DTO, but only for the main properties.
-   * <p>
-   * This method is used when we want to convert a Material entity to a DTO without including the
+   *
+   * <p>This method is used when we want to convert a Material entity to a DTO without including the
    * specific content type details.
    *
    * @param material the Material entity to convert

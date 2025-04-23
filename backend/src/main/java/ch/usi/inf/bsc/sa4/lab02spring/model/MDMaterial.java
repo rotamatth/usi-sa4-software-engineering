@@ -4,14 +4,17 @@ import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.annotation.TypeAlias;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-/** Represents a Markdown learning material resource. 
- * Inherits title and description from {@link Item}. */
+/**
+ * Represents a Markdown learning material resource. Inherits title and description from {@link
+ * Item}.
+ */
 @TypeAlias("mdMaterial")
 @Document(collection = "materials")
 public class MDMaterial extends Material {
 
   /** Id of the file saved in the DB */
   private final String fileId;
+
   /** Original filename of the file saved in the DB */
   private final String originalFilename;
 
@@ -48,6 +51,7 @@ public class MDMaterial extends Material {
 
   /**
    * Getter for the fileId.
+   *
    * @return the fileId
    */
   public String getFileId() {
@@ -56,6 +60,7 @@ public class MDMaterial extends Material {
 
   /**
    * Getter for the originalFilename.
+   *
    * @return the originalFilename
    */
   public String getOriginalFilename() {

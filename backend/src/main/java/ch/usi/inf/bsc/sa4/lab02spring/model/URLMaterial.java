@@ -8,13 +8,12 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @TypeAlias("urlMaterial")
 @Document(collection = "materials")
 public class URLMaterial extends Material {
-  /**
-   * The link stored in the material
-   */
+  /** The link stored in the material */
   private final String url;
 
   /**
    * Persistence Constructor of the URLMaterial based on params
+   *
    * @param id
    * @param title
    * @param description
@@ -28,6 +27,7 @@ public class URLMaterial extends Material {
 
   /**
    * Constructor based on params without id.
+   *
    * @param title
    * @param description
    * @param url
@@ -39,6 +39,7 @@ public class URLMaterial extends Material {
 
   /**
    * Getter for the url. Currently, not in use.
+   *
    * @return url of the URLMaterial
    */
   public String getUrl() {

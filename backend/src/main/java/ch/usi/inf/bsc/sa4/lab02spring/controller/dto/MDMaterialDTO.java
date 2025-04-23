@@ -4,6 +4,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 public class MDMaterialDTO extends MaterialDTO {
   /** ID of the file in the storage system. */
   private final String fileId;
+
   /** Original filename of the file in the storage system. */
   private final String originalFilename;
 
@@ -25,6 +26,7 @@ public class MDMaterialDTO extends MaterialDTO {
 
   /**
    * Gets the ID of the file in the storage system.
+   *
    * @return ID of the file in the storage system
    */
   public String getFileId() {
@@ -33,6 +35,7 @@ public class MDMaterialDTO extends MaterialDTO {
 
   /**
    * Gets the original filename of the file in the storage system.
+   *
    * @return Original filename of the file in the storage system
    */
   public String getOriginalFilename() {

@@ -5,7 +5,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
 
-
 /** DTO for transferring learning material details. contentType can be "url", "md" or "pdf". */
 public class MaterialDTO extends ItemDTO {
 
@@ -14,6 +13,7 @@ public class MaterialDTO extends ItemDTO {
 
   /**
    * Constructor parent for all types of Material used when getting materials.
+   *
    * @param id
    * @param title
    * @param description
@@ -36,7 +36,9 @@ public class MaterialDTO extends ItemDTO {
       case URLMaterial urlMaterial -> this.contentType = "url";
       case PDFMaterial pdfMaterial -> this.contentType = "pdf";
       case MDMaterial mdMaterial -> this.contentType = "md";
-      default -> {this.contentType = null;}
+      default -> {
+        this.contentType = null;
+      }
     }
   }
 
