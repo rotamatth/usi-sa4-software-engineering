@@ -26,7 +26,7 @@ public class FileService {
    * @throws IOException
    */
   public void streamPdfFile(String fileId, HttpServletResponse response) throws IOException {
-    GridFSFile gridFSFile =
+    final GridFSFile gridFSFile =
         gridFSBucket.find(new org.bson.Document("_id", new ObjectId(fileId))).first();
 
     if (gridFSFile == null) {

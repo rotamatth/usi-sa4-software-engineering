@@ -36,7 +36,7 @@ public class MaterialDTO extends ItemDTO {
       case URLMaterial urlMaterial -> this.contentType = "url";
       case PDFMaterial pdfMaterial -> this.contentType = "pdf";
       case MDMaterial mdMaterial -> this.contentType = "md";
-      default -> {}
+      default -> {this.contentType = null;}
     }
   }
 

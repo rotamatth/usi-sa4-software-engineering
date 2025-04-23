@@ -37,6 +37,12 @@ public class MaterialController {
   /** The MaterialService instance for managing materials. */
   private MaterialService materialService;
 
+  /**
+   * Constructs a new MaterialController with the specified MaterialService and GridFsTemplate.
+   *
+   * @param materialService the service used to manage materials
+   * @param gridFsTemplate the template used for file handling
+   */
   @Autowired
   public MaterialController(MaterialService materialService, GridFsTemplate gridFsTemplate) {
     this.materialService = materialService;
@@ -97,11 +103,13 @@ public class MaterialController {
   @Operation(
       summary = "Update a material by it's ID",
       description =
-          "Updates a material with data from UpdateMaterialDTO, for now it is exactly the same as the CreateMaterialDTO.")
+          """
+           Updates a material with data from UpdateMaterialDTO,
+           for now it is exactly the same as the CreateMaterialDTO.""")
   public ResponseEntity<MaterialDTO> updateMaterial(
       @PathVariable String materialId, @ModelAttribute UpdateMaterialDTO updateMaterialDTO) {
 
-    Optional<Material> updated = materialService.updateMaterial(materialId, updateMaterialDTO);
+    final Optional<Material> updated = materialService.updateMaterial(materialId, updateMaterialDTO);
 
     return updated
         .map(MaterialDtoConverter::toDto)

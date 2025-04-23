@@ -11,6 +11,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @TypeAlias("pdfMaterial")
 @Document(collection = "materials")
 public class PDFMaterial extends Material {
+  /** Size of KB for calculations */
+  private static final long KBSIZE = 1024L;
   /** Id of the saved PDF in the DB */
   private final String fileId;
   /** Original filename of the PDF */
@@ -18,7 +20,7 @@ public class PDFMaterial extends Material {
   /** Size of the PDF file in bytes */
   private final long fileSize;
 
-  private static final long KBSIZE = 1024L;
+  
 
   /**
    * Constructor used by MongoDB when loading persisted materials.

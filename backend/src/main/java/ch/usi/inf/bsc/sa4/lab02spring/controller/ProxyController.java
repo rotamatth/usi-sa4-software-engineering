@@ -1,5 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,28 +9,50 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.regex.Pattern;
+
+/**
+ * ProxyController handles requests to proxy external URLs.
+ * It fetches the content of the given URL, rewrites relative links to absolute links,
+ * and returns the modified content with appropriate headers.
+ */
 @RestController
 public class ProxyController {
 
-  @GetMapping("/proxy")
-  public ResponseEntity<String> proxy(@RequestParam String url) {
-    try {
-      RestTemplate restTemplate = new RestTemplate();
-      String content = restTemplate.getForObject(url, String.class);
+    private static final Logger logger = LoggerFactory.getLogger(ProxyController.class);
+    private static final int HTTP_INTERNAL_SERVER_ERROR = 500;
+    private static final Pattern HREF_PATTERN = Pattern.compile("(?<=href=\")(/[^\"#]*)");
+    private static final Pattern SRC_PATTERN = Pattern.compile("(?<=src=\")(/[^\"#]*)");
 
-      // Rewrite relative links to absolute links
-      String baseUrl = url.substring(0, url.lastIndexOf("/") + 1);
-      content = content.replaceAll("(?<=href=\")(/[^\"#]*)", baseUrl + "$1");
-      content = content.replaceAll("(?<=src=\")(/[^\"#]*)", baseUrl + "$1");
+    /**
+     * Proxies the content of the given URL, rewrites relative links to absolute links,
+     * and returns the modified content with appropriate headers.
+     *
+     * @param url the URL to fetch and proxy
+     * @return a ResponseEntity containing the modified content or an error message
+     */
+    @GetMapping("/proxy")
+    public ResponseEntity<String> proxy(@RequestParam String url) {
+        try {
+            final RestTemplate restTemplate = new RestTemplate();
+            String content = restTemplate.getForObject(url, String.class);
 
-      HttpHeaders headers = new HttpHeaders();
-      headers.add("Content-Type", "text/html");
-      headers.add("X-Frame-Options", ""); // Remove X-Frame-Options
-      headers.add("Content-Security-Policy", "frame-ancestors *");
+            // Rewrite relative links to absolute links
+            final String baseUrl = url.substring(0, url.lastIndexOf('/') + 1);
+            content = HREF_PATTERN.matcher(content).replaceAll(baseUrl + "$1");
+            content = SRC_PATTERN.matcher(content).replaceAll(baseUrl + "$1");
 
-      return ResponseEntity.ok().headers(headers).body(content);
-    } catch (Exception e) {
-      return ResponseEntity.status(500).body("Failed to fetch the requested URL");
+            final HttpHeaders headers = new HttpHeaders();
+            headers.add("Content-Type", "text/html");
+            // Remove X-Frame-Options
+            headers.add("X-Frame-Options", "");
+            headers.add("Content-Security-Policy", "frame-ancestors *");
+
+            return ResponseEntity.ok().headers(headers).body(content);
+        } catch (Exception e) {
+            // Log the exception
+            logger.error("Failed to fetch the requested URL: {}", url, e);
+            return ResponseEntity.status(HTTP_INTERNAL_SERVER_ERROR).body("Failed to fetch the requested URL");
+        }
     }
-  }
 }
