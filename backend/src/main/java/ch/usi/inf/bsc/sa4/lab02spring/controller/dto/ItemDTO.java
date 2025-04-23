@@ -32,6 +32,13 @@ public class ItemDTO {
     this.icon = item.getIcon();
   }
 
+  /**
+   * Constructs an ItemDTO from params.
+   * @param id
+   * @param title
+   * @param description
+   * @param icon
+   */
   public ItemDTO(String id, String title, String description, String icon) {
     this.id = id;
     this.title = title;

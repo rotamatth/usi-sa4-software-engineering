@@ -9,8 +9,17 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
 /** DTO for transferring learning material details. contentType can be "url", "md" or "pdf". */
 public class MaterialDTO extends ItemDTO {
 
+  /** Content type of the material behind the DTO, either url, md or pdf. */
   private String contentType;
 
+  /**
+   * Constructor parent for all types of Material used when getting materials.
+   * @param id
+   * @param title
+   * @param description
+   * @param icon
+   * @param contentType
+   */
   public MaterialDTO(String id, String title, String description, String icon, String contentType) {
     super(id, title, description, icon);
     this.contentType = contentType;
