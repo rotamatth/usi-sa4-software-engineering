@@ -1,7 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
-
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -30,8 +29,6 @@ public class ShortQuestion extends AbstractQuestion<Set<String>> {
         correctAnswerValue.stream().map(String::toLowerCase).collect(Collectors.toSet()),
         QuestionType.SHORT_ANSWER);
   }
-
-
 
   private static Set<String> normalizeAns(Set<String> answer) {
     final Set<String> prepositions =

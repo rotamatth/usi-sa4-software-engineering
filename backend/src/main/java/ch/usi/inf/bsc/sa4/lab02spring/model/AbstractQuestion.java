@@ -13,7 +13,7 @@ public abstract class AbstractQuestion<T> {
   private String text;
   /* The correct answer */
   private final T correctAnswerValue;
-    /* The type of the question */
+  /* The type of the question */
   private final QuestionType questionType;
 
   /**

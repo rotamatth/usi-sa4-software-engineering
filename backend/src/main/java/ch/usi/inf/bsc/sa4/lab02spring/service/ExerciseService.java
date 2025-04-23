@@ -25,18 +25,19 @@ import org.springframework.stereotype.Service;
  * Service class responsible for managing exercises, including creating, modifying, and retrieving
  * exercises and their associated questions.
  */
-
 @Service
 public class ExerciseService {
   /** Repository for managing exercise data persistence operations. */
   private final ExerciseRepository exerciseRepository;
+
   /** Repository for managing attempt data persistence operations. */
   private final AttemptRepository attemptRepository;
+
   /** Service for managing user-related operations. */
   private final AttemptService attemptService;
 
-
-  /** Constructs a new ExerciseService with the specified repositories and user service.
+  /**
+   * Constructs a new ExerciseService with the specified repositories and user service.
    *
    * @param exerciseRepository the repository for managing exercise data persistence operations
    * @param attemptRepository the repository for managing attempt data persistence operations

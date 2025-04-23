@@ -16,9 +16,11 @@ import org.springframework.stereotype.Service;
 public class AttemptService {
   /** Repository for managing attempt data persistence operations. */
   private final AttemptRepository attemptRepository;
-    /** Repository for managing exercise data persistence operations. */
+
+  /** Repository for managing exercise data persistence operations. */
   private final ExerciseRepository exerciseRepository;
-    /** Service for managing user-related operations. */
+
+  /** Service for managing user-related operations. */
   private final UserService userService;
 
   /**
@@ -28,7 +30,6 @@ public class AttemptService {
    * @param exerciseRepository the repository for managing exercise data persistence operations
    * @param userService the service for managing user-related operations
    */
-
   @Autowired
   public AttemptService(
       AttemptRepository attemptRepository,
@@ -47,19 +48,20 @@ public class AttemptService {
    * @spec.requires <code>createAttemptDTO != null</code>
    */
   public Optional<Attempt> createAttempt(CreateAttemptDTO createAttemptDTO) {
-    final Optional<Exercise> exerciseOpt = exerciseRepository.findById(createAttemptDTO.exerciseid());
+    final Optional<Exercise> exerciseOpt =
+        exerciseRepository.findById(createAttemptDTO.exerciseid());
     final Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
 
-      if (createAttemptDTO.answers() == null || createAttemptDTO.answers().isEmpty()) {
-        return Optional.empty();
-      }
-      final Attempt newAttempt =
-          new Attempt(
-              createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
+    if (createAttemptDTO.answers() == null || createAttemptDTO.answers().isEmpty()) {
+      return Optional.empty();
+    }
+    final Attempt newAttempt =
+        new Attempt(
+            createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
     if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
       if (exercise.isValidAttempt(newAttempt)) {
-       final boolean status = exercise.checkAttempt(newAttempt);
+        final boolean status = exercise.checkAttempt(newAttempt);
         newAttempt.setSuccessful(status);
         return Optional.of(this.attemptRepository.save(newAttempt));
       }

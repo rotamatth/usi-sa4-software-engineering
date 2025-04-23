@@ -29,6 +29,6 @@ public record Statistics(
       int newTotalExercisesAssigned,
       double newCompletionRate) {
     return new Statistics(
-            newTotal, newCorrect, newIncorrect, newTotalExercisesAssigned, newCompletionRate);
+        newTotal, newCorrect, newIncorrect, newTotalExercisesAssigned, newCompletionRate);
   }
 }
