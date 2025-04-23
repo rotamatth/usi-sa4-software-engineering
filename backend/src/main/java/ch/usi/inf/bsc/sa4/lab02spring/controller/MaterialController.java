@@ -4,7 +4,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UpdateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
-// import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialDtoConverter;
 import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialDtoConverter;
 import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -16,7 +15,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.ModelAttribute;
 
 /** REST controller for managing learning materials. */
 @CrossOrigin(origins = "http://localhost:3000")
@@ -26,8 +32,9 @@ import org.springframework.web.bind.annotation.*;
     name = "Material Controller",
     description = "This is the controller for managing learning materials.")
 public class MaterialController {
-
+  /** Managing Files */
   private final GridFsTemplate gridFsTemplate;
+  /** The MaterialService instance for managing materials. */
   private MaterialService materialService;
 
   @Autowired

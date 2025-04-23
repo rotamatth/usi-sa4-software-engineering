@@ -8,6 +8,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialDtoConverter;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,7 +18,15 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
 /** REST controller for managing topics and their associated materials and exercises. */
@@ -30,8 +39,15 @@ import org.springframework.web.multipart.MultipartFile;
         "this is the controller endpoint for the topics, it contains all the endpoints "
             + "for the topics, materials and exercises")
 public class TopicController {
-  private TopicService topicService;
 
+  /** The TopicService instance for managing topics. */
+  private final TopicService topicService;
+
+  /**
+   * Constructor for TopicController. Used by Spring Boot to inject dependencies.
+   *
+   * @param topicService the TopicService instance
+   */
   @Autowired
   public TopicController(TopicService topicService) {
     this.topicService = topicService;
@@ -45,7 +61,7 @@ public class TopicController {
   @GetMapping
   @Operation(summary = "Get all topics", description = "Returns the list of existing topics.")
   public List<TopicDTO> getTopics() {
-    var topics = this.topicService.getAllTopics();
+    final List<Topic> topics = this.topicService.getAllTopics();
     return topics.stream().map(TopicDTO::new).toList();
   }
 
@@ -148,7 +164,7 @@ public class TopicController {
 
   @GetMapping("/{uid}/topicStats")
   public Optional<Map<TopicDTO, Integer>> getTopicStats(@PathVariable String uid) {
-    Map<TopicDTO, Integer> topicStats = topicService.getCompletedTopicAttempts(uid);
+    final Map<TopicDTO, Integer> topicStats = topicService.getCompletedTopicAttempts(uid);
     if (topicStats.isEmpty()) {
       return Optional.empty();
     } else {
@@ -199,7 +215,7 @@ public class TopicController {
       description = "Returns the completion progress of a user within a specific topic.")
   public ResponseEntity<Map<String, Integer>> getCompletionStage(
       @PathVariable String topicId, @PathVariable String userId) {
-    Map<String, Integer> completionStage = topicService.getCompletionStage(topicId, userId);
+    final Map<String, Integer> completionStage = topicService.getCompletionStage(topicId, userId);
     return ResponseEntity.ok(completionStage);
   }
 

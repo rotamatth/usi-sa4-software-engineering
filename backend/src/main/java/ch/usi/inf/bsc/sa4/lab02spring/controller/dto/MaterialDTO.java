@@ -1,6 +1,10 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
-import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.MDMaterial;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
+import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
+import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
+
 
 /** DTO for transferring learning material details. contentType can be "url", "md" or "pdf". */
 public class MaterialDTO extends ItemDTO {

@@ -17,6 +17,6 @@ public class MongoConfig {
 
   @Bean
   public GridFSBucket gridFSBucket() {
-    return GridFSBuckets.create(mongoClient.getDatabase("seworldlocal"));
+    return GridFSBuckets.create(mongoClient.getDatabase("seworld"));
   }
 }

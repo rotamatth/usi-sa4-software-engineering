@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import org.springframework.web.multipart.MultipartFile;
 
+
 /**
  * DTO for updating existing learning material.
  */

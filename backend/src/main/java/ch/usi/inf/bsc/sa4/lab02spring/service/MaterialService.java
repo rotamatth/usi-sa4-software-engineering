@@ -10,6 +10,8 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -20,9 +22,23 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class MaterialService {
+  /**
+   * The repository used to perform database operations on Material entities. This field is final to
+   * ensure immutability after initialization.
+   */
   private final MaterialRepository materialRepository;
+  /**
+   * File Handling system
+   */
   private final GridFsTemplate gridFsTemplate;
 
+  private static final Logger logger = LoggerFactory.getLogger(MaterialService.class);
+  /**
+   * Constructs a new MaterialService with the specified MaterialRepository. This constructor is
+   * used for dependency injection of the repository.
+   *
+   * @param materialRepository the repository to be used for database operations
+   */
   @Autowired
   public MaterialService(MaterialRepository materialRepository, GridFsTemplate gridFsTemplate) {
     this.materialRepository = materialRepository;
@@ -88,6 +104,7 @@ public class MaterialService {
 
       return Optional.of(this.materialRepository.save(newMaterial));
     } catch (Exception e) {
+      logger.error("Failed to create material: {}", e.getMessage(), e);
       return Optional.empty();
     }
   }
