@@ -12,8 +12,14 @@ import org.springframework.stereotype.Service;
 /** A service class to support user management. */
 @Service
 public class UserService {
+  /** Repository for managing user data persistence operations. */
   private final UserRepository userRepository;
 
+  /**
+   * Constructs a new UserService with the specified user repository.
+   *
+   * @param userRepository the repository for managing user data persistence operations
+   */
   @Autowired
   public UserService(UserRepository userRepository) {
     this.userRepository = userRepository;
@@ -28,6 +34,12 @@ public class UserService {
     return this.userRepository.findAll();
   }
 
+  /**
+   * Retrieves a user by their name.
+   *
+   * @param name the name of the user to find
+   * @return an Optional containing the user if found, otherwise an empty Optional
+   */
   public Optional<User> getByName(String name) {
     return this.userRepository.findByName(name);
   }
@@ -40,7 +52,7 @@ public class UserService {
    * @spec.requires <code>createUserDTO != null</code>
    */
   public User createUser(CreateUserDTO createUserDTO) {
-    User newUser =
+    final User newUser =
         new User(
             createUserDTO.name(),
             createUserDTO.email(),
@@ -73,14 +85,35 @@ public class UserService {
     return userRepository.findByNameContaining(partialName);
   }
 
+  /**
+   * Checks if a user with the specified email exists.
+   *
+   * @param email the email address to check
+   * @return true if a user with the given email exists, false otherwise
+   * @spec.requires email != null
+   */
   public boolean existsByEmail(String email) {
     return this.userRepository.existsByEmail(email);
   }
 
+  /**
+   * Checks if a user with the specified name exists.
+   *
+   * @param name the name to check
+   * @return true if a user with the given name exists, false otherwise
+   * @spec.requires name != null
+   */
   public boolean existsByName(String name) {
     return this.userRepository.existsByName(name);
   }
 
+  /**
+   * Retrieves a user by their email address.
+   *
+   * @param email the email address of the user to find
+   * @return an Optional containing the user if found, otherwise an empty Optional
+   * @spec.requires email != null
+   */
   public Optional<User> getByEmail(String email) {
     return this.userRepository.findByEmail(email);
   }
@@ -100,6 +133,13 @@ public class UserService {
     }
   }
 
+  /**
+   * Retrieves the statistics for a user by their email address.
+   *
+   * @param userEmail the email address of the user whose statistics to retrieve
+   * @return an Optional containing the user's statistics if the user is found, otherwise an empty Optional
+   * @spec.requires userEmail != null
+   */
   public Optional<Statistics> getUserStats(String userEmail) {
     return userRepository.findByEmail(userEmail).map(User::getStats);
   }
