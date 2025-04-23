@@ -27,8 +27,13 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class MaterialService {
 
+  /** Logger for logging messages and errors. */
   private static final Logger LOG = LoggerFactory.getLogger(MaterialService.class);
+
+  /** Name for conent type PDF */
   private static final String CONTENT_TYPE_PDF = "application/pdf";
+
+  /** Name for content type Markdown */
   private static final String CONTENT_TYPE_MARKDOWN = "text/markdown";
 
   /** The repository used to perform database operations on Material entities. */
@@ -145,7 +150,7 @@ public class MaterialService {
         final ObjectId fileId =
             gridFsTemplate.store(file.getInputStream(), file.getOriginalFilename(), contentType);
 
-        Material updatedMaterial;
+        final Material updatedMaterial;
         if (CONTENT_TYPE_PDF.equals(contentType)) {
           updatedMaterial =
               new PDFMaterial(
@@ -173,7 +178,7 @@ public class MaterialService {
     }
 
     if (dto.getUrl() != null && material instanceof URLMaterial) {
-      URLMaterial updatedUrl =
+      final URLMaterial updatedUrl =
           new URLMaterial(material.getId(), newTitle, newDescription, dto.getUrl());
       return Optional.of(materialRepository.save(updatedUrl));
     }

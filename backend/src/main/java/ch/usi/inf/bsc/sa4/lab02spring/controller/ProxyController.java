@@ -18,9 +18,16 @@ import org.springframework.web.client.RestTemplate;
 @RestController
 public class ProxyController {
 
-  private static final Logger logger = LoggerFactory.getLogger(ProxyController.class);
+  /** Logger for logging messages and errors. */
+  private static final Logger LOG = LoggerFactory.getLogger(ProxyController.class);
+
+  /** HTTP status code for internal server errors. */
   private static final int HTTP_INTERNAL_SERVER_ERROR = 500;
+
+  /** Regex pattern to match relative href links in HTML content. */
   private static final Pattern HREF_PATTERN = Pattern.compile("(?<=href=\")(/[^\"#]*)");
+
+  /** Regex pattern to match relative src links in HTML content. */
   private static final Pattern SRC_PATTERN = Pattern.compile("(?<=src=\")(/[^\"#]*)");
 
   /**
@@ -50,7 +57,7 @@ public class ProxyController {
       return ResponseEntity.ok().headers(headers).body(content);
     } catch (Exception e) {
       // Log the exception
-      logger.error("Failed to fetch the requested URL: {}", url, e);
+      LOG.error("Failed to fetch the requested URL: {}", url, e);
       return ResponseEntity.status(HTTP_INTERNAL_SERVER_ERROR)
           .body("Failed to fetch the requested URL");
     }

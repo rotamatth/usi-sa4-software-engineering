@@ -155,7 +155,8 @@ public class TopicController {
       @RequestParam(value = "description") String description,
       @RequestParam(value = "file", required = false) MultipartFile file,
       @RequestParam(value = "url", required = false) String url) {
-    CreateMaterialDTO createMaterialDTO = new CreateMaterialDTO(title, description, url, file);
+    final CreateMaterialDTO createMaterialDTO =
+        new CreateMaterialDTO(title, description, url, file);
     return ResponseEntity.of(
         this.topicService
             .createMaterial(topicId, createMaterialDTO)
