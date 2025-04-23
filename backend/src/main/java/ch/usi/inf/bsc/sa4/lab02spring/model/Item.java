@@ -11,22 +11,22 @@ import org.springframework.data.annotation.PersistenceConstructor;
 @Schema(description = "Base entity representing an item with a title, description, and icon.")
 public class Item {
 
+  /** The id of the item object */
   @Id
   @Schema(description = "Unique identifier of the item")
-  /* The id of the item object */
   private String id;
 
   // moodle inspired
+  /** The title of the item object */
   @Schema(description = "Title of the item")
-  /* The title of the item object */
   private String title;
 
+  /** The description of the item object */
   @Schema(description = "Description of the item")
-  /* The description of the item object */
   private String description;
 
+  /** The icon of the item */
   @Schema(description = "Icon URL or identifier associated with the item")
-  /* The icon of the item */
   private String icon;
 
   // private Boolean active; //idea

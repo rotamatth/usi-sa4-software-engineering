@@ -15,11 +15,11 @@ import java.util.regex.Pattern;
 public record ShortAnswer(Set<String> value, String originalText, Locale locale)
     implements Answer<Set<String>> {
 
-  /* Word split pattern for spaces*/
+  /** Word split pattern for spaces */
   private static final Pattern WORD_SPLIT_PATTERN =
       Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
 
-  /* Pattern for symbols to be removed */
+  /** Pattern for symbols to be removed */
   private static final Pattern SYMBOLS_PATTERN = Pattern.compile("[,.;!?]");
 
   /**

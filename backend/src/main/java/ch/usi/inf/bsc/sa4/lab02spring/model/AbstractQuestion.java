@@ -9,11 +9,13 @@ import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
  */
 public abstract class AbstractQuestion<T> {
 
-  /* The question prompt */
+  /** The question prompt */
   private String text;
-  /* The correct answer */
+
+  /** The correct answer */
   private final T correctAnswerValue;
-  /* The type of the question */
+
+  /** The type of the question */
   private final QuestionType questionType;
 
   /**

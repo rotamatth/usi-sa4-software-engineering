@@ -183,7 +183,6 @@ public class ExerciseService {
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
 
-      final String text = createMultipleChoiceQuestionDTO.text();
       final List<String> options = createMultipleChoiceQuestionDTO.options();
       final Set<Integer> correctOptions = createMultipleChoiceQuestionDTO.correctOptions();
 
@@ -192,6 +191,7 @@ public class ExerciseService {
           return Optional.empty();
         }
       }
+      final String text = createMultipleChoiceQuestionDTO.text();
       final Exercise exercise = exerciseOpt.get();
       final MultipleChoiceQuestion newQuestion =
           new MultipleChoiceQuestion(text, options, correctOptions);

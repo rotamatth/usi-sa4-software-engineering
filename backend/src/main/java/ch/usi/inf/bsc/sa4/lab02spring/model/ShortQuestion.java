@@ -12,7 +12,7 @@ import org.springframework.data.annotation.PersistenceConstructor;
  * keywords.
  */
 public class ShortQuestion extends AbstractQuestion<Set<String>> {
-  /* Pattern to match punctuation characters in the answer */
+  /** Pattern to match punctuation characters in the answer */
   private static final Pattern PUNCTUATION_PATTERN = Pattern.compile("[,.;!?]");
 
   /**
