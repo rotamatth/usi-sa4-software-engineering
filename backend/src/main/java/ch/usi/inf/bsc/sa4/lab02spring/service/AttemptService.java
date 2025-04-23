@@ -48,9 +48,6 @@ public class AttemptService {
    * @spec.requires <code>createAttemptDTO != null</code>
    */
   public Optional<Attempt> createAttempt(CreateAttemptDTO createAttemptDTO) {
-    final Optional<Exercise> exerciseOpt =
-        exerciseRepository.findById(createAttemptDTO.exerciseid());
-    final Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
 
     if (createAttemptDTO.answers() == null || createAttemptDTO.answers().isEmpty()) {
       return Optional.empty();
@@ -58,6 +55,9 @@ public class AttemptService {
     final Attempt newAttempt =
         new Attempt(
             createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
+    final Optional<Exercise> exerciseOpt =
+        exerciseRepository.findById(createAttemptDTO.exerciseid());
+    final Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
     if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
       if (exercise.isValidAttempt(newAttempt)) {

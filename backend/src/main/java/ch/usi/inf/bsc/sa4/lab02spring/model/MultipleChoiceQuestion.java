@@ -9,7 +9,7 @@ import org.springframework.data.annotation.PersistenceConstructor;
 /** Represents a multiple-choice question with a list of options and one or more correct answers. */
 public class MultipleChoiceQuestion extends AbstractQuestion<Set<Integer>> {
 
-  // List of answer options for the question
+  /* List of answer options for the question */
   private final List<String> options;
 
   /**

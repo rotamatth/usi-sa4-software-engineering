@@ -15,16 +15,18 @@ import java.util.regex.Pattern;
 public record ShortAnswer(Set<String> value, String originalText, Locale locale)
     implements Answer<Set<String>> {
 
+  /* Word split pattern for spaces*/
+  private static final Pattern WORD_SPLIT_PATTERN =
+      Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
+
+  /* Pattern for symbols to be removed */
+  private static final Pattern SYMBOLS_PATTERN = Pattern.compile("[,.;!?]");
+
   /**
    * Constructs a ShortAnswer by extracting a set of lowercase words from the original text.
    *
    * @param originalText the full response submitted by the user
    */
-  private static final Pattern WORD_SPLIT_PATTERN =
-      Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
-
-  private static final Pattern SYMBOLS_PATTERN = Pattern.compile("[,.;!?]");
-
   public ShortAnswer(String originalText, Locale locale) {
     this(
         new HashSet<>(

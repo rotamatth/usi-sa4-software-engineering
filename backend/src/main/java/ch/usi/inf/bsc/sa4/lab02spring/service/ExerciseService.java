@@ -213,7 +213,6 @@ public class ExerciseService {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
-      final Exercise exercise = exerciseOpt.get();
 
       final String text = createMultipleChoiceQuestionDTO.text();
       final List<String> options = createMultipleChoiceQuestionDTO.options();
@@ -224,7 +223,7 @@ public class ExerciseService {
           return Optional.empty();
         }
       }
-
+      final Exercise exercise = exerciseOpt.get();
       final MultipleChoiceQuestion newQuestion =
           new MultipleChoiceQuestion(text, options, correctOptions);
 

@@ -62,7 +62,6 @@ public class StatisticService {
       return null;
     }
     final User userObject = user.get();
-    final Statistics oldStats = userObject.getStats();
 
     // Number of total attempts
     final int totalAttempts = attemptService.getByUserId(userObject.getId()).size();
