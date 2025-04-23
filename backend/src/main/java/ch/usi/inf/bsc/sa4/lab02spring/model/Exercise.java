@@ -19,12 +19,12 @@ public class Exercise extends Item {
   private static final int HALF = 2;
 
   /** The list of questions in the exercise */
-  private List<Question> questions;
+  private List<AbstractQuestion> questions;
 
   /** Indicates if the exercise is a draft */
   private boolean draft;
 
-  /** The ID of topic associated with the exercise */
+  /** The ID of a topic associated with the exercise */
   private String topicid;
 
   /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
@@ -35,7 +35,7 @@ public class Exercise extends Item {
       String title,
       String description,
       String icon,
-      List<Question> questions,
+      List<AbstractQuestion> questions,
       boolean draft) {
     super(id, title, description, icon);
     this.questions = new ArrayList<>(questions);
@@ -51,7 +51,7 @@ public class Exercise extends Item {
    * @param icon icon of the exercise
    * @param questions list of questions of the exercise
    */
-  public Exercise(String title, String description, String icon, List<Question> questions) {
+  public Exercise(String title, String description, String icon, List<AbstractQuestion> questions) {
     super(title, description, icon);
     this.questions = new ArrayList<>(questions);
     this.draft = true;
@@ -72,7 +72,7 @@ public class Exercise extends Item {
     this.topicid = topicid;
   }
 
-  public List<Question> getQuestions() {
+  public List<AbstractQuestion> getQuestions() {
     return new ArrayList<>(questions);
   }
 
@@ -99,7 +99,7 @@ public class Exercise extends Item {
     final int numberOfQuestions = numOfQuestions();
 
     for (int i = 0; i < numberOfQuestions; i++) {
-      final Question question = questions.get(i);
+      final AbstractQuestion question = questions.get(i);
       final Answer answer = studentAttempt.getAnswers().get(i);
       checkedAnswers.add(question.checkAnswer(answer));
     }
@@ -125,7 +125,7 @@ public class Exercise extends Item {
       return false;
     }
     for (int i = 0; i < numOfQuestions(); i++) {
-      final Question question = questions.get(i);
+      final AbstractQuestion question = questions.get(i);
       final Answer answer = studentAttempt.getAnswers().get(i);
       if (!question.isValidAnswer(answer)) {
         return false;
@@ -178,7 +178,7 @@ public class Exercise extends Item {
    * @spec.requires isDraft()
    */
   public void swapQuestions(Integer first, Integer second) {
-    final Question temp = questions.get(first);
+    final AbstractQuestion temp = questions.get(first);
     questions.set(first, questions.get(second));
     questions.set(second, temp);
   }
@@ -203,7 +203,7 @@ public class Exercise extends Item {
    * @spec.modifies this
    * @spec.requires isDraft()
    */
-  public void addQuestion(Question newQuestion) {
+  public void addQuestion(AbstractQuestion newQuestion) {
     questions.add(newQuestion);
   }
 }

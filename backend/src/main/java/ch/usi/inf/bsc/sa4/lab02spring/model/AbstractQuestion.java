@@ -7,10 +7,13 @@ import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
  *
  * @param <T> the type of the answer value
  */
-public abstract class Question<T> {
+public abstract class AbstractQuestion<T> {
 
-  private String text; // The question prompt
-  private final T correctAnswerValue; // The correct answer
+  /* The question prompt */
+  private String text;
+  /* The correct answer */
+  private final T correctAnswerValue;
+    /* The type of the question */
   private final QuestionType questionType;
 
   /**
@@ -20,7 +23,7 @@ public abstract class Question<T> {
    * @param correctAnswerValue the correct answer for the question
    * @param questionType the type of the question
    */
-  protected Question(String text, T correctAnswerValue, QuestionType questionType) {
+  protected AbstractQuestion(String text, T correctAnswerValue, QuestionType questionType) {
     this.text = text;
     this.correctAnswerValue = correctAnswerValue;
     this.questionType = questionType;

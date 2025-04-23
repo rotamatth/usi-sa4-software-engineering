@@ -9,11 +9,17 @@ import org.springframework.data.mongodb.core.mapping.Document;
 /** Represents a user in the system, storing credentials, user type, and statistics. */
 @Document(collection = "users")
 public class User {
+    /** The unique identifier for the user. */
   @Id private String id;
+    /** The user's name. */
   private final String name;
+    /** The user's email address. */
   private final String email;
+    /** The hashed password of the user. */
   private final String password;
+    /** The type of user (e.g., STUDENT, TEACHER). */
   private final UserType userType;
+    /** The statistics associated with the user. */
   private Statistics stats;
 
   /**

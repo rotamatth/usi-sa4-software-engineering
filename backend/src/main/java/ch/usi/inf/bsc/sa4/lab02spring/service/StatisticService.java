@@ -79,7 +79,7 @@ public class StatisticService {
     }
 
     userObject.updateStats(
-        oldStats.newStats(
+        Statistics.newStats(
             totalAttempts,
             correctExercises,
             incorrectExercises,

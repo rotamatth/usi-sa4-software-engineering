@@ -1,14 +1,16 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.springframework.data.annotation.PersistenceConstructor;
 
-/** Represents a multiple choice question with a list of options and one or more correct answers. */
-public class MultipleChoiceQuestion extends Question<Set<Integer>> {
+/** Represents a multiple-choice question with a list of options and one or more correct answers. */
+public class MultipleChoiceQuestion extends AbstractQuestion<Set<Integer>> {
 
-  private final List<String> options; // E.g., ["A) Java", "B) Python", "C) C#", "D) JavaScript"]
+  // List of answer options for the question
+  private final List<String> options;
 
   /**
    * Constructor for MultipleChoiceQuestion.
@@ -16,13 +18,13 @@ public class MultipleChoiceQuestion extends Question<Set<Integer>> {
    * @param text the question text
    * @param options the list of options
    * @param correctAnswerValue the set of correct answer values (indices of the correct options)
-   * @spec.requires correctAnswerValue contains only valid indices of the options list
+   * @spec.requires correctAnswerValue contains only valid indices of the option list
    */
   @PersistenceConstructor
   public MultipleChoiceQuestion(
       String text, List<String> options, Set<Integer> correctAnswerValue) {
     super(text, correctAnswerValue, QuestionType.MULTIPLE_CHOICE);
-    this.options = options;
+    this.options = new ArrayList<>(options);
   }
 
   /**
@@ -31,7 +33,7 @@ public class MultipleChoiceQuestion extends Question<Set<Integer>> {
    * @return the list of options
    */
   public List<String> getOptions() {
-    return options;
+    return new ArrayList<>(this.options);
   }
 
   /**

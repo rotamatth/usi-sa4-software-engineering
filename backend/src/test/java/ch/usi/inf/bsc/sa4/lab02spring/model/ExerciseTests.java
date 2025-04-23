@@ -15,7 +15,7 @@ class ExerciseTests {
   @DisplayName("Constructor Tests")
   class ConstructorTests {
     private Exercise exercise;
-    private List<Question> questions;
+    private List<AbstractQuestion> questions;
     Locale locale;
 
     @BeforeEach
@@ -57,7 +57,7 @@ class ExerciseTests {
   @DisplayName("Attempt correction and validation tests")
   class AttemptTests {
     private Exercise exercise;
-    private List<Question> questions;
+    private List<AbstractQuestion> questions;
 
     @BeforeEach
     void setUp() {
@@ -102,7 +102,7 @@ class ExerciseTests {
   @DisplayName("Question Management Tests")
   class QuestionManagementTests {
     private Exercise exercise;
-    private List<Question> questions;
+    private List<AbstractQuestion> questions;
 
     @BeforeEach
     void setUp() {
@@ -125,8 +125,8 @@ class ExerciseTests {
     @Test
     @DisplayName("Should swap questions at valid indices")
     void testSwapQuestions() {
-      Question firstQuestion = exercise.getQuestions().get(0);
-      Question secondQuestion = exercise.getQuestions().get(1);
+      AbstractQuestion firstQuestion = exercise.getQuestions().get(0);
+      AbstractQuestion secondQuestion = exercise.getQuestions().get(1);
 
       exercise.swapQuestions(0, 1);
 
