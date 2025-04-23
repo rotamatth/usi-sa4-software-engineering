@@ -17,7 +17,7 @@ public class Topic {
   /** The name of the topic */
   private final String name;
 
-  /* The list of exercises and materials associated with this topic */
+  /** The list of exercises and materials associated with this topic */
   @DBRef(lazy = true)
   private List<Item> items;
 
