@@ -61,13 +61,11 @@ public class MaterialService {
 
       Material newMaterial;
 
-      // Check for valid URL
       if (createMaterialDTO.getUrl() != null
           && !createMaterialDTO.getUrl().isEmpty()
           && !"null".equals(createMaterialDTO.getUrl())) {
         newMaterial = new URLMaterial(title, description, createMaterialDTO.getUrl());
       }
-      // Check for file upload
       else if (createMaterialDTO.getFile() != null && !createMaterialDTO.getFile().isEmpty()) {
         MultipartFile file = createMaterialDTO.getFile();
         String contentType = file.getContentType();
@@ -90,7 +88,6 @@ public class MaterialService {
 
       return Optional.of(this.materialRepository.save(newMaterial));
     } catch (Exception e) {
-      e.printStackTrace(); // Log exception to understand the issue
       return Optional.empty();
     }
   }
@@ -108,7 +105,6 @@ public class MaterialService {
 
     Material material = optionalMaterial.get();
 
-    // Use updated title/description, falling back to current ones if missing
     String newTitle = dto.getTitle() != null ? dto.getTitle() : material.getTitle();
     String newDescription =
         dto.getDescription() != null ? dto.getDescription() : material.getDescription();
@@ -155,14 +151,12 @@ public class MaterialService {
       }
     }
 
-    // If it's a URL material and URL is updated
     if (dto.getUrl() != null && material instanceof URLMaterial) {
       URLMaterial updatedUrl =
           new URLMaterial(material.getId(), newTitle, newDescription, dto.getUrl());
       return Optional.of(materialRepository.save(updatedUrl));
     }
 
-    // Fallback: title/description-only update (no file or URL)
     material.setTitle(newTitle);
     material.setDescription(newDescription);
     return Optional.of(materialRepository.save(material));

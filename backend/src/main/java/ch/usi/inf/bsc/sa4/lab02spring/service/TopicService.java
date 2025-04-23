@@ -23,7 +23,6 @@ public class TopicService {
   private final ExerciseService exerciseService;
   private final MaterialService materialService;
   private final AttemptRepository attemptRepository;
-  private final GridFsTemplate gridFsTemplate;
 
   @Autowired
   public TopicService(
@@ -37,7 +36,6 @@ public class TopicService {
     this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository, userService);
     this.materialService = new MaterialService(materialRepository, gridFsTemplate);
     this.attemptRepository = attemptRepository;
-    this.gridFsTemplate = gridFsTemplate;
   }
 
   /**
@@ -119,9 +117,9 @@ public class TopicService {
                 item instanceof URLMaterial
                     || item instanceof PDFMaterial
                     || item instanceof MDMaterial)
-        .map(item -> (Material) item) // Cast to Material (common parent type)
-        .map(MaterialDtoConverter::toDtoMain) // Convert to MaterialDTO using the converter
-        .collect(Collectors.toList()); // Collect and return the result as a list
+        .map(item -> (Material) item)
+        .map(MaterialDtoConverter::toDtoMain)
+        .collect(Collectors.toList());
   }
 
   /**
@@ -165,17 +163,11 @@ public class TopicService {
         .findById(topicId)
         .flatMap(
             topic -> {
-              // Delegate material creation to materialService, which will handle saving the
-              // material
               Optional<Material> materialOpt = materialService.createMaterial(createMaterialDTO);
 
               materialOpt.ifPresent(
                   material -> {
-                    // After the material is created and saved, associate it with the topic
-                    // Add the material reference (ensure it's a DBRef or ID, not the whole object)
-                    topic.addMaterial(material); // Add material to topic (DBRef or ID)
-
-                    // Save the updated topic with the new material reference
+                    topic.addMaterial(material);
                     topicRepository.save(topic);
                   });
 
