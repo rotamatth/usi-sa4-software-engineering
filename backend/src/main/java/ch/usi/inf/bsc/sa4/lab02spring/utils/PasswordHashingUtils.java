@@ -4,9 +4,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
- * Utility class for password hashing and verification.
- * Uses BCrypt algorithm for password encryption, providing secure password storage and verification.
- * This class is thread-safe and all methods are static.
+ * Utility class for password hashing and verification. Uses BCrypt algorithm for password
+ * encryption, providing secure password storage and verification. This class is thread-safe and all
+ * methods are static.
  */
 public final class PasswordHashingUtils {
   /** BCrypt password encoder instance used for password encryption and verification */

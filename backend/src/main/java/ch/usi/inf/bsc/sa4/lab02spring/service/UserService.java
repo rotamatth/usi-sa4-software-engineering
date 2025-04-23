@@ -137,7 +137,8 @@ public class UserService {
    * Retrieves the statistics for a user by their email address.
    *
    * @param userEmail the email address of the user whose statistics to retrieve
-   * @return an Optional containing the user's statistics if the user is found, otherwise an empty Optional
+   * @return an Optional containing the user's statistics if the user is found, otherwise an empty
+   *     Optional
    * @spec.requires userEmail != null
    */
   public Optional<Statistics> getUserStats(String userEmail) {

@@ -12,28 +12,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * The MaterialService class provides business logic operations for Material entities.
- * This class handles all service layer operations related to materials, including:
- * - Retrieving all materials
- * - Finding specific materials by ID
- * - Creating new materials
- * - Updating existing materials
- * - Deleting materials
- * This class uses MaterialRepository to perform database operations.
+ * The MaterialService class provides business logic operations for Material entities. This class
+ * handles all service layer operations related to materials, including: - Retrieving all materials
+ * - Finding specific materials by ID - Creating new materials - Updating existing materials -
+ * Deleting materials This class uses MaterialRepository to perform database operations.
  */
 @Service
 public class MaterialService {
   /**
-   * The repository used to perform database operations on Material entities.
-   * This field is final to ensure immutability after initialization.
+   * The repository used to perform database operations on Material entities. This field is final to
+   * ensure immutability after initialization.
    */
   private final MaterialRepository materialRepository;
 
   private static final Logger logger = LoggerFactory.getLogger(MaterialService.class);
 
   /**
-   * Constructs a new MaterialService with the specified MaterialRepository.
-   * This constructor is used for dependency injection of the repository.
+   * Constructs a new MaterialService with the specified MaterialRepository. This constructor is
+   * used for dependency injection of the repository.
    *
    * @param materialRepository the repository to be used for database operations
    */

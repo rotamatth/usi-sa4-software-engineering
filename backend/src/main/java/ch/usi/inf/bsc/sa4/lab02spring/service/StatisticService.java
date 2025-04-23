@@ -79,13 +79,13 @@ public class StatisticService {
     }
 
     userObject.updateStats(
-            oldStats.newStats(
-              totalAttempts,
-              correctExercises,
-              incorrectExercises,
-              totalExercisesAssigned,
-              completionRate));
-      this.userRepository.save(userObject);
-      return userObject;
+        oldStats.newStats(
+            totalAttempts,
+            correctExercises,
+            incorrectExercises,
+            totalExercisesAssigned,
+            completionRate));
+    this.userRepository.save(userObject);
+    return userObject;
   }
 }

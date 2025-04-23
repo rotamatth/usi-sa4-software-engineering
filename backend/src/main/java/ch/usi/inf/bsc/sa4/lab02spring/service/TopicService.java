@@ -15,11 +15,11 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
 import java.util.ArrayList;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -30,24 +30,16 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class TopicService {
-  /**
-   * Repository for managing Topic entities in the database.
-   */
+  /** Repository for managing Topic entities in the database. */
   private final TopicRepository topicRepository;
 
-  /**
-   * Service for managing Exercise-related operations.
-   */
+  /** Service for managing Exercise-related operations. */
   private final ExerciseService exerciseService;
 
-  /**
-   * Service for managing Material-related operations.
-   */
+  /** Service for managing Material-related operations. */
   private final MaterialService materialService;
 
-  /**
-   * Repository for managing Attempt entities in the database.
-   */
+  /** Repository for managing Attempt entities in the database. */
   private final AttemptRepository attemptRepository;
 
   /**
