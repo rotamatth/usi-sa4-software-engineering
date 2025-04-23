@@ -14,10 +14,22 @@ import org.springframework.stereotype.Service;
 /** A service class to support attempt management. */
 @Service
 public class AttemptService {
+  /** Repository for managing attempt data persistence operations. */
   private final AttemptRepository attemptRepository;
+
+  /** Repository for managing exercise data persistence operations. */
   private final ExerciseRepository exerciseRepository;
+
+  /** Service for managing user-related operations. */
   private final UserService userService;
 
+  /**
+   * Constructs a new AttemptService with the specified repositories and user service.
+   *
+   * @param attemptRepository the repository for managing attempt data persistence operations
+   * @param exerciseRepository the repository for managing exercise data persistence operations
+   * @param userService the service for managing user-related operations
+   */
   @Autowired
   public AttemptService(
       AttemptRepository attemptRepository,
@@ -36,32 +48,25 @@ public class AttemptService {
    * @spec.requires <code>createAttemptDTO != null</code>
    */
   public Optional<Attempt> createAttempt(CreateAttemptDTO createAttemptDTO) {
-    Optional<Exercise> exerciseOpt = exerciseRepository.findById(createAttemptDTO.exerciseid());
-    Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
 
-    if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
-      Exercise exercise = exerciseOpt.get();
-      try {
-        // creating the attempt might fail if the creation data is invalid for any answer within the
-        // attempt
-        Attempt newAttempt =
-            new Attempt(
-                createAttemptDTO.userid(),
-                createAttemptDTO.exerciseid(),
-                createAttemptDTO.answers());
-        if (exercise.isValidAttempt(newAttempt)) {
-          boolean status = exercise.checkAttempt(newAttempt);
-          newAttempt.setSuccessful(status);
-          return Optional.of(this.attemptRepository.save(newAttempt));
-        } else {
-          return Optional.empty();
-        }
-      } catch (Exception e) {
-        return Optional.empty();
-      }
-    } else {
+    if (createAttemptDTO.answers() == null || createAttemptDTO.answers().isEmpty()) {
       return Optional.empty();
     }
+    final Attempt newAttempt =
+        new Attempt(
+            createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
+    final Optional<Exercise> exerciseOpt =
+        exerciseRepository.findById(createAttemptDTO.exerciseid());
+    final Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
+    if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
+      final Exercise exercise = exerciseOpt.get();
+      if (exercise.isValidAttempt(newAttempt)) {
+        final boolean status = exercise.checkAttempt(newAttempt);
+        newAttempt.setSuccessful(status);
+        return Optional.of(this.attemptRepository.save(newAttempt));
+      }
+    }
+    return Optional.empty();
   }
 
   /**
@@ -122,8 +127,8 @@ public class AttemptService {
    * @param exerciseId the id of the exercise
    */
   public void deleteAttemptsOfExercise(String exerciseId) {
-    List<Attempt> attempts = attemptRepository.findByExerciseidContaining(exerciseId);
-    for (Attempt attempt : attempts) {
+    final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(exerciseId);
+    for (final Attempt attempt : attempts) {
       attemptRepository.delete(attempt);
     }
   }

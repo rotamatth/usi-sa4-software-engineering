@@ -60,48 +60,6 @@ class ExerciseServiceTest {
   }
 
   @Test
-  @DisplayName("Should return exercise with feedback when exercise and attempt exist")
-  void testgetSpecificExerciseWithFeedback() {
-    // Arrange
-    String exerciseId = "test-id";
-    String userId = "user-id";
-    Exercise exercise = new Exercise("test-title", "test-description");
-    Attempt attempt = new Attempt(userId, exerciseId, new ArrayList<>());
-    attempt.setSuccessful(true);
-    attempt.setFeedback("Good job!");
-
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
-    when(attemptRepository.findByUseridContaining(userId)).thenReturn(List.of(attempt));
-
-    // Act
-    Map<String, Object> result =
-        exerciseService.getSpecificExerciseWithFeedback(exerciseId, userId);
-
-    // Assert
-    assertEquals(Optional.of(exercise), result.get("exercise"));
-    assertEquals("Good job!", result.get("feedback"));
-  }
-
-  @Test
-  @DisplayName(
-      "Should return empty exercise and error message when exercise not found or not completed successfully")
-  void testgetSpecificExerciseWithFeedbackNotFound() {
-    // Arrange
-    String exerciseId = "non-existent-id";
-    String userId = "user-id";
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());
-    when(attemptRepository.findByUseridContaining(userId)).thenReturn(new ArrayList<>());
-
-    // Act
-    Map<String, Object> result =
-        exerciseService.getSpecificExerciseWithFeedback(exerciseId, userId);
-
-    // Assert
-    assertEquals(Optional.empty(), result.get("exercise"));
-    assertEquals("Exercise not found or not completed successfully", result.get("feedback"));
-  }
-
-  @Test
   @DisplayName("Should return modified exercise when adding true/false question to draft exercise")
   void testaddTrueFalseQuestion() {
     // Arrange
@@ -235,8 +193,8 @@ class ExerciseServiceTest {
     Exercise exercise = new Exercise("test-title", "test-description");
     TrueFalseQuestion question1 = new TrueFalseQuestion("Q1", true);
     TrueFalseQuestion question2 = new TrueFalseQuestion("Q2", false);
-    exercise.getQuestions().add(question1);
-    exercise.getQuestions().add(question2);
+    exercise.addQuestion(question1);
+    exercise.addQuestion(question2);
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
@@ -257,7 +215,7 @@ class ExerciseServiceTest {
     String exerciseId = "test-id";
     Exercise exercise = new Exercise("test-title", "test-description");
     TrueFalseQuestion question = new TrueFalseQuestion("Q1", true);
-    exercise.getQuestions().add(question);
+    exercise.addQuestion(question);
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);

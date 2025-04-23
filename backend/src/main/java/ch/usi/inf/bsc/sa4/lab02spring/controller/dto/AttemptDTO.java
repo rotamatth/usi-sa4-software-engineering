@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * DTO representing an attempt made by a user to solve an exercise.
  *
- * @param Attemptid Unique identifier of the attempt
+ * @param attemptid Unique identifier of the attempt
  * @param userid ID of the user who made the attempt
  * @param exerciseid ID of the exercise being attempted
  * @param answers List of answers submitted in this attempt
@@ -15,7 +15,7 @@ import java.util.List;
  * @param checkedAnswers List indicating which answers were correct
  */
 public record AttemptDTO(
-    String Attemptid,
+    String attemptid,
     String userid,
     String exerciseid,
     List<AnswerDTO> answers,
@@ -33,7 +33,7 @@ public record AttemptDTO(
         attempt.getUserid(),
         attempt.getExerciseid(),
         attempt.getAnswersDTOs(),
-        attempt.getSuccessful(),
+        attempt.isSuccessful(),
         attempt.getFeedback(),
         attempt.getCheckedAnswers());
   }

@@ -5,7 +5,7 @@ import java.util.Objects;
 import org.springframework.data.annotation.PersistenceConstructor;
 
 /** Represents a true/false question with a boolean correct answer. */
-public class TrueFalseQuestion extends Question<Boolean> {
+public class TrueFalseQuestion extends AbstractQuestion<Boolean> {
 
   /**
    * Constructs a TrueFalseQuestion with the given prompt and correct answer.

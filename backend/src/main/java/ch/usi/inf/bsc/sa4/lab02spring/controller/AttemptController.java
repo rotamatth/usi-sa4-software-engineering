@@ -19,7 +19,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The controller for attempts. */
+/**
+ * The AttemptController class handles HTTP requests related to attempts. It provides endpoints for
+ * retrieving, creating, and managing user attempts.
+ */
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/attempts")
@@ -27,9 +30,19 @@ import org.springframework.web.bind.annotation.RestController;
     name = "Attempt Controller",
     description = "Endpoints for retrieving, creating, and managing user attempts")
 public class AttemptController {
-  private AttemptService attemptService;
-  private StatisticService statisticService;
 
+  /** The AttemptService instance for managing attempts. */
+  private final AttemptService attemptService;
+
+  /** The StatisticService instance for managing user statistics. */
+  private final StatisticService statisticService;
+
+  /**
+   * Constructor for AttemptController. Used by Spring Boot to inject dependencies.
+   *
+   * @param attemptService the attempt service
+   * @param statisticService the statistic service
+   */
   @Autowired
   public AttemptController(AttemptService attemptService, StatisticService statisticService) {
     this.attemptService = attemptService;
@@ -61,7 +74,7 @@ public class AttemptController {
       summary = "Get all attempts by an user",
       description = "Returns all attempts made by the user with the given ID.")
   public List<AttemptDTO> getAttempts(@PathVariable String userid) {
-    var attempts = this.attemptService.getByUserId(userid);
+    final List<Attempt> attempts = this.attemptService.getByUserId(userid);
     return attempts.stream().map(AttemptDTO::new).toList();
   }
 
@@ -75,7 +88,7 @@ public class AttemptController {
       summary = "Get all student attempts",
       description = "Retrieves a list of all attempts in the system.")
   public List<AttemptDTO> getStuAttempts() {
-    var attempts = this.attemptService.getAllAttempts();
+    final List<Attempt> attempts = this.attemptService.getAllAttempts();
     return attempts.stream().map(AttemptDTO::new).toList();
   }
 
@@ -91,13 +104,13 @@ public class AttemptController {
       description = "Creates and saves a new attempt. Updates user statistics on success.")
   public ResponseEntity<AttemptDTO> createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
 
-    Optional<Attempt> attempt = attemptService.createAttempt(createAttemptDTO);
+    final Optional<Attempt> attempt = attemptService.createAttempt(createAttemptDTO);
 
     if (attempt.isEmpty()) {
       return ResponseEntity.notFound().build();
     } else {
-      Attempt actualAttempt = attempt.get();
-      var uid = actualAttempt.getUserid();
+      final Attempt actualAttempt = attempt.get();
+      final String uid = actualAttempt.getUserid();
       this.statisticService.updateStatistics(uid);
       return ResponseEntity.of(attempt.map(AttemptDTO::new));
     }

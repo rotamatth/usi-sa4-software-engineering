@@ -15,20 +15,20 @@ public record Statistics(
   /**
    * Creates a new Statistics instance with updated values.
    *
-   * @param new_total new total count
-   * @param new_correct new count of correct answers
-   * @param new_incorrect new count of incorrect answers
-   * @param new_totalExercisesAssigned new count of assigned exercises
-   * @param new_completionRate new completion rate value
+   * @param newTotal new total count
+   * @param newCorrect new count of correct answers
+   * @param newIncorrect new count of incorrect answers
+   * @param newTotalExercisesAssigned new count of assigned exercises
+   * @param newCompletionRate new completion rate value
    * @return a new Statistics instance with the specified values
    */
-  public Statistics newStats(
-      Integer new_total,
-      int new_correct,
-      int new_incorrect,
-      int new_totalExercisesAssigned,
-      double new_completionRate) {
+  public static Statistics newStats(
+      Integer newTotal,
+      int newCorrect,
+      int newIncorrect,
+      int newTotalExercisesAssigned,
+      double newCompletionRate) {
     return new Statistics(
-        new_total, new_correct, new_incorrect, new_totalExercisesAssigned, new_completionRate);
+        newTotal, newCorrect, newIncorrect, newTotalExercisesAssigned, newCompletionRate);
   }
 }

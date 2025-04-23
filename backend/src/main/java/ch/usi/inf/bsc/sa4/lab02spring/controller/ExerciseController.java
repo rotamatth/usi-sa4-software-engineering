@@ -6,13 +6,14 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDT
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SwapQuestionsDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,18 +29,30 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * The ExerciseController class handles HTTP requests related to exercises. It provides endpoints
+ * for retrieving and managing exercises and their questions.
+ */
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/exercises")
 @Tag(
     name = "Exercise Controller",
-    description =
-        "This is the controller for the exercise. It handles all the requests related to exercises.")
+    description = "Endpoints for retrieving and managing exercises and their questions.")
 public class ExerciseController {
 
-  private ExerciseService exerciseService;
-  private AttemptService attemptService;
+  /** The ExerciseService instance for managing exercises. */
+  private final ExerciseService exerciseService;
 
+  /** The AttemptService instance for managing attempts. */
+  private final AttemptService attemptService;
+
+  /**
+   * Constructor for ExerciseController. Used by Spring Boot to inject dependencies.
+   *
+   * @param exerciseService the ExerciseService instance
+   * @param attemptService the AttemptService instance
+   */
   @Autowired
   public ExerciseController(ExerciseService exerciseService, AttemptService attemptService) {
     this.exerciseService = exerciseService;
@@ -54,7 +67,7 @@ public class ExerciseController {
   @GetMapping
   @Operation(summary = "Get all exercises", description = "Retrieves a list of all exercises.")
   public List<ExerciseDTO> getAllExercises() {
-    var exercises = exerciseService.getAllExercises();
+    final Collection<Exercise> exercises = exerciseService.getAllExercises();
     return exercises.stream().map(ExerciseDTO::new).toList();
   }
 
@@ -71,29 +84,6 @@ public class ExerciseController {
   }
 
   /**
-   * Retrieves an exercise and feedback for a specific user.
-   *
-   * @param id the ID of the exercise
-   * @param userid the ID of the user
-   * @return map containing exercise and feedback data
-   */
-  @GetMapping("/{id}/{userid}")
-  @Operation(
-      summary = "Get exercise with feedback for user",
-      description = "Retrieves the exercise with ID and its feedback for the specified user.")
-  public ResponseEntity<Map<String, Object>> getExercise(
-      @PathVariable String id, @RequestParam String userid) {
-    Map<String, Object> result = exerciseService.getSpecificExerciseWithFeedback(id, userid);
-    Optional<Exercise> exerciseOpt = (Optional<Exercise>) result.get("exercise");
-
-    if (exerciseOpt.isPresent()) {
-      return ResponseEntity.ok(result);
-    } else {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(result);
-    }
-  }
-
-  /**
    * Retrieves all attempts by a user for a specific exercise.
    *
    * @param eid the ID of the exercise
@@ -106,7 +96,7 @@ public class ExerciseController {
       description = "Retrieves all attempts made by a specific user on a given exercise.")
   public ResponseEntity<List<AttemptDTO>> getAttemptsSpecific(
       @PathVariable String eid, @PathVariable String uid) {
-    var attempts = this.attemptService.getAttemptsByUserIdAndExerciseId(eid, uid);
+    final List<Attempt> attempts = this.attemptService.getAttemptsByUserIdAndExerciseId(eid, uid);
     if (attempts.isEmpty()) {
       return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
@@ -126,7 +116,7 @@ public class ExerciseController {
       description = "Retrieves all exercises completed by the specified user.")
   public List<ExerciseDTO> getCompletedExercise(@PathVariable String userid) {
 
-    var exercise = this.exerciseService.getCompletedExercise(userid);
+    final List<Exercise> exercise = this.exerciseService.getCompletedExercise(userid);
     return exercise.stream().map(ExerciseDTO::new).collect(Collectors.toList());
   }
 
@@ -178,7 +168,7 @@ public class ExerciseController {
       summary = "Get statistics for an exercise",
       description = "Returns all attempts for the exercise, useful for teachers.")
   public ResponseEntity<List<AttemptDTO>> getExerciseStats(@PathVariable String id) {
-    var exercise = this.exerciseService.getExercise(id);
+    final Optional<Exercise> exercise = this.exerciseService.getExercise(id);
     if (exercise.isPresent()) {
       return ResponseEntity.ok(
           attemptService.getAttemptsByExerciseId(id).stream().map(AttemptDTO::new).toList());

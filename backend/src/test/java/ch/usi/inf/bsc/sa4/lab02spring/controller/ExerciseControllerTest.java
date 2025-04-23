@@ -47,7 +47,7 @@ class ExerciseControllerTest {
     assertEquals(exercise.getTitle(), response.getBody().getTitle());
     assertEquals(exercise.getDescription(), response.getBody().getDescription());
     assertEquals(exercise.getQuestions(), response.getBody().getQuestions());
-    assertEquals(exercise.isDraft(), response.getBody().getDraft());
+    assertEquals(exercise.isDraft(), response.getBody().isDraft());
   }
 
   @Test
@@ -62,30 +62,6 @@ class ExerciseControllerTest {
 
     // Assert
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-  }
-
-  @Test
-  @DisplayName(
-      "Get a specific exercise and feedback should return the exercise and feedback when the exercise exists")
-  void testgetSpecificExerciseWithFeedback() {
-    // Arrange
-    String exerciseId = "test-id";
-    String userId = "user-id";
-    Map<String, Object> expectedResult = new HashMap<>();
-    Exercise exercise = new Exercise("test-title", "test-description");
-    expectedResult.put("exercise", Optional.of(exercise));
-    expectedResult.put("feedback", "Good job!");
-
-    when(exerciseService.getSpecificExerciseWithFeedback(exerciseId, userId))
-        .thenReturn(expectedResult);
-
-    // Act
-    ResponseEntity<Map<String, Object>> response =
-        exerciseController.getExercise(exerciseId, userId);
-
-    // Assert
-    assertTrue(response.getStatusCode().is2xxSuccessful());
-    assertEquals(expectedResult, response.getBody());
   }
 
   @Test
@@ -108,7 +84,7 @@ class ExerciseControllerTest {
     assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
     assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
     assertEquals(expectedDTO.getQuestions(), response.getBody().getQuestions());
-    assertEquals(expectedDTO.getDraft(), response.getBody().getDraft());
+    assertEquals(expectedDTO.isDraft(), response.getBody().isDraft());
   }
 
   @Test
@@ -129,7 +105,7 @@ class ExerciseControllerTest {
     assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
     assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
     assertEquals(expectedDTO.getQuestions(), response.getBody().getQuestions());
-    assertEquals(expectedDTO.getDraft(), response.getBody().getDraft());
+    assertEquals(expectedDTO.isDraft(), response.getBody().isDraft());
   }
 
   @Test

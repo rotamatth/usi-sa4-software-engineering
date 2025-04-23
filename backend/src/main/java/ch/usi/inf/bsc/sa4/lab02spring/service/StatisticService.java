@@ -14,12 +14,29 @@ import org.springframework.stereotype.Service;
 @Service
 public class StatisticService {
 
+  /** Constant representing 100 for percentage calculations */
+  private static final int PERCERNTAGE = 100;
+
+  /** Repository for managing user data persistence */
   private final UserRepository userRepository;
 
+  /** Service for managing exercise-related operations */
   private final ExerciseService exerciseService;
+
+  /** Service for managing user-related operations */
   private final UserService userService;
+
+  /** Service for managing attempt-related operations */
   private final AttemptService attemptService;
 
+  /**
+   * Constructs a new StatisticService with the required dependencies.
+   *
+   * @param exerciseService service for managing exercise-related operations
+   * @param userService service for managing user-related operations
+   * @param attemptService service for managing attempt-related operations
+   * @param userRepository repository for managing user data persistence
+   */
   @Autowired
   public StatisticService(
       ExerciseService exerciseService,
@@ -40,36 +57,34 @@ public class StatisticService {
    * @return the updated User object if found, null otherwise
    */
   public User updateStatistics(String id) {
-    Optional<User> user = userService.getById(id);
-    if (user.isPresent()) {
-      User userObject = user.get();
-      Statistics oldStats = userObject.getStats();
-
-      // Number of total attempts
-      int totalAttempts = attemptService.getByUserId(userObject.getId()).size();
-
-      // Number correct Exercises
-      int correctExercises = exerciseService.getCompletedExercise(userObject.getId()).size();
-
-      int incorrectExercises = totalAttempts - correctExercises;
-      int totalExercisesAssigned = exerciseService.getAllExercises().size();
-      // Total number of exercises assigned to the user (currently assumes all exercises apply)
-
-      double completionRate =
-          totalExercisesAssigned > 0
-              ? ((double) correctExercises / totalExercisesAssigned * 100)
-              : 0.0f;
-
-      userObject.updateStats(
-          oldStats.newStats(
-              totalAttempts,
-              correctExercises,
-              incorrectExercises,
-              totalExercisesAssigned,
-              completionRate));
-      this.userRepository.save(userObject);
-      return userObject;
+    final Optional<User> user = userService.getById(id);
+    if (!user.isPresent()) {
+      return null;
     }
-    return null;
+    final User userObject = user.get();
+
+    // Number of total attempts
+    final int totalAttempts = attemptService.getByUserId(userObject.getId()).size();
+
+    // Number correct Exercises
+    final int correctExercises = exerciseService.getCompletedExercise(userObject.getId()).size();
+
+    final int incorrectExercises = totalAttempts - correctExercises;
+    final int totalExercisesAssigned = exerciseService.getAllExercises().size();
+    // Total number of exercises assigned to the user (currently assumes all exercises apply)
+    double completionRate = 0.0;
+    if (totalExercisesAssigned > 0) {
+      completionRate = ((double) correctExercises / totalExercisesAssigned * PERCERNTAGE);
+    }
+
+    userObject.updateStats(
+        Statistics.newStats(
+            totalAttempts,
+            correctExercises,
+            incorrectExercises,
+            totalExercisesAssigned,
+            completionRate));
+    this.userRepository.save(userObject);
+    return userObject;
   }
 }

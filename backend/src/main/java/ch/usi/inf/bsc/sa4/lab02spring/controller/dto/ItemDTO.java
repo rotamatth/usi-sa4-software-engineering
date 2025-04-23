@@ -7,10 +7,18 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Item;
  * icon.
  */
 public class ItemDTO {
-  private String id;
-  private String title;
-  private String description;
-  private String icon;
+
+  /** Unique identifier for the item. */
+  private final String id;
+
+  /** Title of the item. */
+  private final String title;
+
+  /** Description of the item. */
+  private final String description;
+
+  /** Icon associated with the item. */
+  private final String icon;
 
   /**
    * Constructs an ItemDTO from a given Item entity.
@@ -23,15 +31,6 @@ public class ItemDTO {
     this.description = item.getDescription();
     this.icon = item.getIcon();
   }
-
-  public ItemDTO(String id, String title, String description, String icon) {
-    this.id = id;
-    this.title = title;
-    this.description = description;
-    this.icon = icon;
-  }
-
-  public ItemDTO() {}
 
   /**
    * Returns the unique identifier of the item.

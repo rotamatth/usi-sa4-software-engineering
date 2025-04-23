@@ -12,8 +12,19 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Document(collection = "exercises")
 public class Exercise extends Item {
 
-  private List<Question> questions;
+  /** Constant for 2 */
+  private static final int TWO_CORRECT_ANSWERS = 2;
+
+  /** Constant for 2 */
+  private static final int HALF = 2;
+
+  /** The list of questions in the exercise */
+  private List<AbstractQuestion> questions;
+
+  /** Indicates if the exercise is a draft */
   private boolean draft;
+
+  /** The ID of a topic associated with the exercise */
   private String topicid;
 
   /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
@@ -24,10 +35,10 @@ public class Exercise extends Item {
       String title,
       String description,
       String icon,
-      List<Question> questions,
+      List<AbstractQuestion> questions,
       boolean draft) {
     super(id, title, description, icon);
-    this.questions = questions;
+    this.questions = new ArrayList<>(questions);
     this.draft = draft;
     this.topicid = topicid;
   }
@@ -40,9 +51,9 @@ public class Exercise extends Item {
    * @param icon icon of the exercise
    * @param questions list of questions of the exercise
    */
-  public Exercise(String title, String description, String icon, List<Question> questions) {
+  public Exercise(String title, String description, String icon, List<AbstractQuestion> questions) {
     super(title, description, icon);
-    this.questions = questions;
+    this.questions = new ArrayList<>(questions);
     this.draft = true;
   }
 
@@ -61,8 +72,8 @@ public class Exercise extends Item {
     this.topicid = topicid;
   }
 
-  public List<Question> getQuestions() {
-    return questions;
+  public List<AbstractQuestion> getQuestions() {
+    return new ArrayList<>(questions);
   }
 
   /**
@@ -82,17 +93,25 @@ public class Exercise extends Item {
     // always of the same size as the number of answers
     // Threre will never be a case of duplicating the size of the list. Furthermore, the method
     // checkAttempt is called once and only once from one place, so it can't be the case any ways
-    List<Boolean> checkedAnswers = new ArrayList<>();
+    final List<Boolean> checkedAnswers = new ArrayList<>();
 
-    for (int i = 0; i < numOfQuestions(); i++) {
-      Question question = questions.get(i);
-      Answer answer = studentAttempt.getAnswers().get(i);
+    int countOfCorrectAnswers = 0;
+    final int numberOfQuestions = numOfQuestions();
+
+    for (int i = 0; i < numberOfQuestions; i++) {
+      final AbstractQuestion question = questions.get(i);
+      final Answer answer = studentAttempt.getAnswers().get(i);
       checkedAnswers.add(question.checkAnswer(answer));
     }
-
     studentAttempt.setCheckedAnswers(checkedAnswers);
 
-    return checkedAnswers.stream().allMatch(b -> b);
+    countOfCorrectAnswers = (int) checkedAnswers.stream().filter(b -> b).count();
+    return switch (countOfCorrectAnswers) {
+      case 0 -> false;
+      case 1 -> countOfCorrectAnswers == numberOfQuestions;
+      case TWO_CORRECT_ANSWERS -> countOfCorrectAnswers >= numberOfQuestions - 1;
+      default -> countOfCorrectAnswers >= numberOfQuestions / HALF + 1;
+    };
   }
 
   /**
@@ -106,8 +125,8 @@ public class Exercise extends Item {
       return false;
     }
     for (int i = 0; i < numOfQuestions(); i++) {
-      Question question = questions.get(i);
-      Answer answer = studentAttempt.getAnswers().get(i);
+      final AbstractQuestion question = questions.get(i);
+      final Answer answer = studentAttempt.getAnswers().get(i);
       if (!question.isValidAnswer(answer)) {
         return false;
       }
@@ -159,7 +178,7 @@ public class Exercise extends Item {
    * @spec.requires isDraft()
    */
   public void swapQuestions(Integer first, Integer second) {
-    Question temp = questions.get(first);
+    final AbstractQuestion temp = questions.get(first);
     questions.set(first, questions.get(second));
     questions.set(second, temp);
   }
@@ -169,10 +188,22 @@ public class Exercise extends Item {
    *
    * @param questionIndex index of the question to remove
    * @spec.modifies this
+   * @spec.requires isDraft()
    */
   public void deleteQuestion(int questionIndex) {
     if (isValidQuestionIndex(questionIndex)) {
       questions.remove(questionIndex);
     }
+  }
+
+  /**
+   * Adds a new question to the exercise.
+   *
+   * @param newQuestion the question to add
+   * @spec.modifies this
+   * @spec.requires isDraft()
+   */
+  public void addQuestion(AbstractQuestion newQuestion) {
+    questions.add(newQuestion);
   }
 }
