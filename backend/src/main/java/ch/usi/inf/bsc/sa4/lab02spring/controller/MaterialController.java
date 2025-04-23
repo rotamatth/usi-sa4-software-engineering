@@ -4,7 +4,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UpdateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
-import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialDtoConverter;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

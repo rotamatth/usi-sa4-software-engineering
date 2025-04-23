@@ -1,4 +1,4 @@
-package ch.usi.inf.bsc.sa4.lab02spring.service;
+package ch.usi.inf.bsc.sa4.lab02spring.utils;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MDMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
@@ -9,7 +9,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
 import java.util.Optional;
-import org.springframework.stereotype.Service;
 
 /**
  * Converts Material entities to their corresponding DTOs and vice versa.
@@ -17,14 +16,18 @@ import org.springframework.stereotype.Service;
  * This class provides methods to convert between different types of Material entities and their
  * corresponding DTOs. It handles the conversion logic based on the specific type of Material.
  */
-@Service
 public class MaterialDtoConverter {
+
+  /** Make sure not used outside its purpose. */
+  private MaterialDtoConverter() {
+    throw new IllegalStateException("Utility class");
+  }
+
   /**
-   * Converts an Optional<Material> to a MaterialDTO.
+   * Converts an Optional Material to a MaterialDTO.
    * <p>
    * If the Optional is empty, an IllegalArgumentException is thrown.
    *
-   * @param materialOpt the Optional<Material> to convert
    * @return the corresponding MaterialDTO
    * @throws IllegalArgumentException if the Optional is empty
    */

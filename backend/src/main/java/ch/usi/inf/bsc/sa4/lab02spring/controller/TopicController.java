@@ -9,7 +9,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
-import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialDtoConverter;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
