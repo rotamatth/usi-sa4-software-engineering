@@ -6,19 +6,16 @@ import com.mongodb.client.gridfs.GridFSBuckets;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Configuration for MongoDB needed for file handling.
- */
+/** Configuration for MongoDB needed for file handling. */
 @Configuration
 public class MongoConfig {
 
-  /**
-   * MongoClient
-   */
+  /** MongoClient */
   private final MongoClient mongoClient;
 
   /**
    * Setter for mongoClient
+   *
    * @param mongoClient
    */
   public MongoConfig(MongoClient mongoClient) {
@@ -27,6 +24,7 @@ public class MongoConfig {
 
   /**
    * Bean for gridFSBucket needed for file handling
+   *
    * @return
    */
   @Bean
