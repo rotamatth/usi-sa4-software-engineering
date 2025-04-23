@@ -65,37 +65,6 @@ public class ExerciseService {
   }
 
   /**
-   * Retrieves a specific exercise and feedback for the given user. Feedback is taken from the
-   * user's attempt on the specified exercise.
-   *
-   * @param id the ID of the exercise
-   * @param userid the ID of the user
-   * @return a map containing the exercise (as Optional) and feedback text
-   */
-  public Map<String, Object> getSpecificExerciseWithFeedback(String id, String userid) {
-    final Map<String, Object> result = new HashMap<>();
-    String feedback = "";
-
-    final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
-    final List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userid);
-
-    if (exerciseOpt.isPresent() && !attemptlst.isEmpty()) {
-      for (final Attempt attempt : attemptlst) {
-        if (attempt.getExerciseid().equals(id)) {
-          result.put("exercise", exerciseOpt);
-          result.put("feedback", attempt.getFeedback());
-        }
-      }
-    } else {
-
-      result.put("exercise", Optional.empty());
-      feedback = "Exercise not found or not completed successfully";
-      result.put("feedback", feedback);
-    }
-    return result;
-  }
-
-  /**
    * Retrieves all exercises that the user has successfully completed. *
    *
    * @param userid the ID of the user
