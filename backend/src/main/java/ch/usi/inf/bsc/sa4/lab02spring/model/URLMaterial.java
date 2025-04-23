@@ -1,7 +1,5 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
-import java.net.URI;
-import java.net.URISyntaxException;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.annotation.TypeAlias;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -13,39 +11,25 @@ public class URLMaterial extends Material {
 
   @PersistenceCreator
   public URLMaterial(String id, String title, String description, String url) {
-    super(id, title, description, "link");
+    super(id, title, description);
     this.url = url;
   }
 
   public URLMaterial(String title, String description, String url) {
-    super(title, description, "link");
+    super(title, description);
     this.url = url;
   }
 
-  @Override
-  public String getContentForDisplay() {
-    return url;
-  }
-
-  @Override
-  public String getContentType() {
-    return "url";
-  }
-
-  @Override
-  public String getPreviewText() {
-    return "External link: " + url;
-  }
-
-  // URL-specific methods
-  public String getDomain() {
-    try {
-      URI uri = new URI(url);
-      return uri.getHost();
-    } catch (URISyntaxException e) {
-      return "";
-    }
-  }
+  //  Decided not to use it for now, but leaving it here for later. If spotless/sonarqube won't tell
+  // us to delete it of course.
+  //  public String getDomain() {
+  //    try {
+  //      URI uri = new URI(url);
+  //      return uri.getHost();
+  //    } catch (URISyntaxException e) {
+  //      return "";
+  //    }
+  //  }
 
   public String getUrl() {
     return url;

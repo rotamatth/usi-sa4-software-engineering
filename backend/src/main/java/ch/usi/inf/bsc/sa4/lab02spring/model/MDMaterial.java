@@ -13,37 +13,16 @@ public class MDMaterial extends Material {
   @PersistenceCreator
   public MDMaterial(
       String id, String title, String description, String fileId, String originalFilename) {
-    super(id, title, description, "text_snippet");
+    super(id, title, description);
     this.fileId = fileId;
     this.originalFilename = originalFilename;
   }
 
   public MDMaterial(String title, String description, String fileId, String originalFilename) {
-    super(title, description, "text_snippet");
+    super(title, description);
     this.fileId = fileId;
     this.originalFilename = originalFilename;
   }
-
-  @Override
-  public String getContentForDisplay() {
-    return fileId; // Or could return download URL
-  }
-
-  @Override
-  public String getContentType() {
-    return "md";
-  }
-
-  @Override
-  public String getPreviewText() {
-    return "Markdown: " + originalFilename;
-  }
-
-  //    TODO: Fix this
-  //    Markdown-specific methods
-  //    public boolean containsCodeBlocks() {
-  //        return firstFewLines.contains("```");
-  //    }
 
   public String getFileId() {
     return fileId;

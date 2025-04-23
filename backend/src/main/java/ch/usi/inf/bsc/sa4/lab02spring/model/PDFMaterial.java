@@ -19,7 +19,7 @@ public class PDFMaterial extends Material {
       String fileId,
       String originalFilename,
       long fileSize) {
-    super(id, title, description, "picture_as_pdf");
+    super(id, title, description);
     this.fileId = fileId;
     this.originalFilename = originalFilename;
     this.fileSize = fileSize;
@@ -27,25 +27,10 @@ public class PDFMaterial extends Material {
 
   public PDFMaterial(
       String title, String description, String fileId, String originalFilename, long fileSize) {
-    super(title, description, "picture_as_pdf");
+    super(title, description);
     this.fileId = fileId;
     this.originalFilename = originalFilename;
     this.fileSize = fileSize;
-  }
-
-  @Override
-  public String getContentForDisplay() {
-    return fileId; // Or could return download URL
-  }
-
-  @Override
-  public String getContentType() {
-    return "pdf";
-  }
-
-  @Override
-  public String getPreviewText() {
-    return "PDF: " + originalFilename + " (" + formatFileSize(fileSize) + ")";
   }
 
   private String formatFileSize(long size) {
@@ -53,7 +38,6 @@ public class PDFMaterial extends Material {
     return (size / 1024) + " KB";
   }
 
-  // PDF-specific methods
   public String getFileExtension() {
     return originalFilename.substring(originalFilename.lastIndexOf(".") + 1);
   }
