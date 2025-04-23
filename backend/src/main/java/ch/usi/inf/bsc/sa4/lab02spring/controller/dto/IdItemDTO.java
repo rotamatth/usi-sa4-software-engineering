@@ -10,9 +10,17 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Item;
  * <p>It contains the title, description, icon, and id of an item.
  */
 public class IdItemDTO {
+
+  /** Title of the item. */
   private final String title;
+
+  /** Description of the item. */
   private final String description;
+
+  /** Icon associated with the item. */
   private final String icon;
+
+  /** Unique identifier for the item. */
   private final String id;
 
   /**

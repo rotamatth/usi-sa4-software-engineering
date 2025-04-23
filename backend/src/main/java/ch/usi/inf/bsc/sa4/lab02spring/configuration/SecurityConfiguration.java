@@ -8,9 +8,23 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * Security configuration for the application.
+ *
+ * <p>This class configures the security settings for the application, including CSRF protection,
+ * CORS support, and OAuth2 login.
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
+
+  /**
+   * Configures the security filter chain for the application.
+   *
+   * @param http the HttpSecurity object to configure
+   * @return the configured SecurityFilterChain
+   * @throws Exception if an error occurs during configuration
+   */
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     return http.csrf(AbstractHttpConfigurer::disable)
