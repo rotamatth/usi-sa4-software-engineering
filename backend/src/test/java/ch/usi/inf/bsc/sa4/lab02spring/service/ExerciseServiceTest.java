@@ -235,8 +235,8 @@ class ExerciseServiceTest {
     Exercise exercise = new Exercise("test-title", "test-description");
     TrueFalseQuestion question1 = new TrueFalseQuestion("Q1", true);
     TrueFalseQuestion question2 = new TrueFalseQuestion("Q2", false);
-    exercise.getQuestions().add(question1);
-    exercise.getQuestions().add(question2);
+    exercise.addQuestion(question1);
+    exercise.addQuestion(question2);
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
@@ -257,7 +257,7 @@ class ExerciseServiceTest {
     String exerciseId = "test-id";
     Exercise exercise = new Exercise("test-title", "test-description");
     TrueFalseQuestion question = new TrueFalseQuestion("Q1", true);
-    exercise.getQuestions().add(question);
+    exercise.addQuestion(question);
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
