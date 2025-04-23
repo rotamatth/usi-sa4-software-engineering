@@ -20,7 +20,8 @@ public record ShortAnswer(Set<String> value, String originalText, Locale locale)
    *
    * @param originalText the full response submitted by the user
    */
-  private static final Pattern WORD_SPLIT_PATTERN = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
+  private static final Pattern WORD_SPLIT_PATTERN =
+      Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
 
   private static final Pattern SYMBOLS_PATTERN = Pattern.compile("[,.;!?]");
 

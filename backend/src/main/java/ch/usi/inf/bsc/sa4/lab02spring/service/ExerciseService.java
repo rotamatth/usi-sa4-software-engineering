@@ -147,7 +147,7 @@ public class ExerciseService {
       boolean correctAnswerValue = createTrueFalseQuestionDTO.correctAnswerValue();
       TrueFalseQuestion newQuestion = new TrueFalseQuestion(text, correctAnswerValue);
 
-      exercise.getQuestions().add(newQuestion);
+      exercise.addQuestion(newQuestion);
       return Optional.of(this.exerciseRepository.save(exercise));
     } else {
       return Optional.empty();
@@ -175,7 +175,7 @@ public class ExerciseService {
       Set<String> correctAnswerValue = createShortAnswerQuestionDTO.requiredKeywords();
       ShortQuestion newQuestion = new ShortQuestion(text, correctAnswerValue);
 
-      exercise.getQuestions().add(newQuestion);
+      exercise.addQuestion(newQuestion);
       return Optional.of(this.exerciseRepository.save(exercise));
     } else {
       return Optional.empty();
@@ -213,7 +213,7 @@ public class ExerciseService {
       MultipleChoiceQuestion newQuestion =
           new MultipleChoiceQuestion(text, options, correctOptions);
 
-      exercise.getQuestions().add(newQuestion);
+      exercise.addQuestion(newQuestion);
       return Optional.of(this.exerciseRepository.save(exercise));
     } else {
       return Optional.empty();
