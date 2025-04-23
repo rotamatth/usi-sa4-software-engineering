@@ -11,38 +11,41 @@ import org.springframework.web.multipart.MultipartFile;
  */
 public class UpdateMaterialDTO {
 
-    private String title;
-    private String description;
-    private String url;
-    private MultipartFile file;
+  private String title;
+  private String description;
+  private String url;
+  private MultipartFile file;
 
-    // Getters and setters
-    public String getTitle() {
-        return title;
-    }
-    public void setTitle(String title) {
-        this.title = title;
-    }
-    public String getDescription() {
-        return description;
-    }
-    public void setDescription(String description) {
-        this.description = description;
-    }
+  // Getters and setters
+  public String getTitle() {
+    return title;
+  }
 
-    public String getUrl() {
-        return url;
-    }
+  public void setTitle(String title) {
+    this.title = title;
+  }
 
-    public void setUrl(String url) {
-        this.url = url;
-    }
+  public String getDescription() {
+    return description;
+  }
 
-    public MultipartFile getFile() {
-        return file;
-    }
+  public void setDescription(String description) {
+    this.description = description;
+  }
 
-    public void setFile(MultipartFile file) {
-        this.file = file;
-    }
+  public String getUrl() {
+    return url;
+  }
+
+  public void setUrl(String url) {
+    this.url = url;
+  }
+
+  public MultipartFile getFile() {
+    return file;
+  }
+
+  public void setFile(MultipartFile file) {
+    this.file = file;
+  }
 }

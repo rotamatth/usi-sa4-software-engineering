@@ -1,23 +1,20 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UpdateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.MDMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
-
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.mongodb.gridfs.GridFsTemplate;
-import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -65,7 +62,9 @@ public class MaterialService {
       Material newMaterial;
 
       // Check for valid URL
-      if (createMaterialDTO.getUrl() != null && !createMaterialDTO.getUrl().isEmpty() && !"null".equals(createMaterialDTO.getUrl())) {
+      if (createMaterialDTO.getUrl() != null
+          && !createMaterialDTO.getUrl().isEmpty()
+          && !"null".equals(createMaterialDTO.getUrl())) {
         newMaterial = new URLMaterial(title, description, createMaterialDTO.getUrl());
       }
       // Check for file upload
@@ -76,11 +75,7 @@ public class MaterialService {
         long fileSize = file.getSize();
 
         // Store file in GridFS
-        ObjectId fileId = gridFsTemplate.store(
-                file.getInputStream(),
-                filename,
-                contentType
-        );
+        ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, contentType);
 
         if ("application/pdf".equals(contentType)) {
           newMaterial = new PDFMaterial(title, description, fileId.toString(), filename, fileSize);
@@ -95,11 +90,10 @@ public class MaterialService {
 
       return Optional.of(this.materialRepository.save(newMaterial));
     } catch (Exception e) {
-      e.printStackTrace();  // Log exception to understand the issue
+      e.printStackTrace(); // Log exception to understand the issue
       return Optional.empty();
     }
   }
-
 
   /**
    * Updates the specified material. Does not change anything with the DBRef.
@@ -116,7 +110,8 @@ public class MaterialService {
 
     // Use updated title/description, falling back to current ones if missing
     String newTitle = dto.getTitle() != null ? dto.getTitle() : material.getTitle();
-    String newDescription = dto.getDescription() != null ? dto.getDescription() : material.getDescription();
+    String newDescription =
+        dto.getDescription() != null ? dto.getDescription() : material.getDescription();
 
     MultipartFile file = dto.getFile();
     if (file != null && !file.isEmpty()) {
@@ -130,26 +125,27 @@ public class MaterialService {
           gridFsTemplate.delete(new Query(Criteria.where("_id").is(new ObjectId(md.getFileId()))));
         }
 
-        ObjectId fileId = gridFsTemplate.store(file.getInputStream(), file.getOriginalFilename(), contentType);
+        ObjectId fileId =
+            gridFsTemplate.store(file.getInputStream(), file.getOriginalFilename(), contentType);
 
         Material updatedMaterial;
         if ("application/pdf".equals(contentType)) {
-          updatedMaterial = new PDFMaterial(
+          updatedMaterial =
+              new PDFMaterial(
                   material.getId(),
                   newTitle,
                   newDescription,
                   fileId.toString(),
                   file.getOriginalFilename(),
-                  file.getSize()
-          );
+                  file.getSize());
         } else {
-          updatedMaterial = new MDMaterial(
+          updatedMaterial =
+              new MDMaterial(
                   material.getId(),
                   newTitle,
                   newDescription,
                   fileId.toString(),
-                  file.getOriginalFilename()
-          );
+                  file.getOriginalFilename());
         }
 
         return Optional.of(materialRepository.save(updatedMaterial));
@@ -161,12 +157,8 @@ public class MaterialService {
 
     // If it's a URL material and URL is updated
     if (dto.getUrl() != null && material instanceof URLMaterial) {
-      URLMaterial updatedUrl = new URLMaterial(
-              material.getId(),
-              newTitle,
-              newDescription,
-              dto.getUrl()
-      );
+      URLMaterial updatedUrl =
+          new URLMaterial(material.getId(), newTitle, newDescription, dto.getUrl());
       return Optional.of(materialRepository.save(updatedUrl));
     }
 
@@ -175,9 +167,6 @@ public class MaterialService {
     material.setDescription(newDescription);
     return Optional.of(materialRepository.save(material));
   }
-
-
-
 
   /**
    * Deletes material from the database. Only the material collection for now, DBRefs need to be

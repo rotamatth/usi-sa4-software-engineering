@@ -10,25 +10,25 @@ import org.springframework.web.client.RestTemplate;
 @RestController
 public class ProxyController {
 
-    @GetMapping("/proxy")
-    public ResponseEntity<String> proxy(@RequestParam String url) {
-        try {
-            RestTemplate restTemplate = new RestTemplate();
-            String content = restTemplate.getForObject(url, String.class);
+  @GetMapping("/proxy")
+  public ResponseEntity<String> proxy(@RequestParam String url) {
+    try {
+      RestTemplate restTemplate = new RestTemplate();
+      String content = restTemplate.getForObject(url, String.class);
 
-            // Rewrite relative links to absolute links
-            String baseUrl = url.substring(0, url.lastIndexOf("/") + 1);
-            content = content.replaceAll("(?<=href=\")(/[^\"#]*)", baseUrl + "$1");
-            content = content.replaceAll("(?<=src=\")(/[^\"#]*)", baseUrl + "$1");
+      // Rewrite relative links to absolute links
+      String baseUrl = url.substring(0, url.lastIndexOf("/") + 1);
+      content = content.replaceAll("(?<=href=\")(/[^\"#]*)", baseUrl + "$1");
+      content = content.replaceAll("(?<=src=\")(/[^\"#]*)", baseUrl + "$1");
 
-            HttpHeaders headers = new HttpHeaders();
-            headers.add("Content-Type", "text/html");
-            headers.add("X-Frame-Options", ""); // Remove X-Frame-Options
-            headers.add("Content-Security-Policy", "frame-ancestors *");
+      HttpHeaders headers = new HttpHeaders();
+      headers.add("Content-Type", "text/html");
+      headers.add("X-Frame-Options", ""); // Remove X-Frame-Options
+      headers.add("Content-Security-Policy", "frame-ancestors *");
 
-            return ResponseEntity.ok().headers(headers).body(content);
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body("Failed to fetch the requested URL");
-        }
+      return ResponseEntity.ok().headers(headers).body(content);
+    } catch (Exception e) {
+      return ResponseEntity.status(500).body("Failed to fetch the requested URL");
     }
+  }
 }

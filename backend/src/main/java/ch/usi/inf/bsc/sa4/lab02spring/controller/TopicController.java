@@ -15,8 +15,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -138,19 +136,16 @@ public class TopicController {
       description =
           "Creates a specified material inside of the specified topic and throws if the topic does not exist.")
   public ResponseEntity<MaterialDTO> createMaterial(
-          @PathVariable String topicId,
-          @RequestParam(value = "title") String title,
-          @RequestParam(value = "description") String description,
-          @RequestParam(value = "file", required = false) MultipartFile file,
-          @RequestParam(value = "url", required = false) String url) {
-    CreateMaterialDTO createMaterialDTO = new CreateMaterialDTO(title, description, "", url, file);
-    System.out.println("=== createMaterial endpoint HIT ===");
-    System.out.println("title = " + title);
-    System.out.println("description = " + description);
-    System.out.println("file = " + (file != null ? file.getOriginalFilename() : "null"));
-    System.out.println("url = " + url);
+      @PathVariable String topicId,
+      @RequestParam(value = "title") String title,
+      @RequestParam(value = "description") String description,
+      @RequestParam(value = "file", required = false) MultipartFile file,
+      @RequestParam(value = "url", required = false) String url) {
+    CreateMaterialDTO createMaterialDTO = new CreateMaterialDTO(title, description, url, file);
     return ResponseEntity.of(
-        this.topicService.createMaterial(topicId, createMaterialDTO).map(MaterialDtoConverter::toDtoMain));
+        this.topicService
+            .createMaterial(topicId, createMaterialDTO)
+            .map(MaterialDtoConverter::toDtoMain));
   }
 
   @GetMapping("/{uid}/topicStats")

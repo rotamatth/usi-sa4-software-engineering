@@ -9,15 +9,14 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class MongoConfig {
 
-    private final MongoClient mongoClient;
+  private final MongoClient mongoClient;
 
-    public MongoConfig(MongoClient mongoClient) {
-        this.mongoClient = mongoClient;
-    }
+  public MongoConfig(MongoClient mongoClient) {
+    this.mongoClient = mongoClient;
+  }
 
-    @Bean
-    public GridFSBucket gridFSBucket() {
-        return GridFSBuckets.create(mongoClient.getDatabase("seworld"));
-    }
+  @Bean
+  public GridFSBucket gridFSBucket() {
+    return GridFSBuckets.create(mongoClient.getDatabase("seworldlocal"));
+  }
 }
-

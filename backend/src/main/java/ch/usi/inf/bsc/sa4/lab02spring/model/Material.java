@@ -1,20 +1,19 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
-import org.springframework.data.annotation.PersistenceConstructor;
-import org.springframework.data.mongodb.core.mapping.Document;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @JsonTypeInfo(
-        use = JsonTypeInfo.Id.NAME,
-        include = JsonTypeInfo.As.PROPERTY,
-        property = "type" // this field will be saved in MongoDB
-)
+    use = JsonTypeInfo.Id.NAME,
+    include = JsonTypeInfo.As.PROPERTY,
+    property = "type" // this field will be saved in MongoDB
+    )
 @JsonSubTypes({
-        @JsonSubTypes.Type(value = PDFMaterial.class, name = "pdf"),
-        @JsonSubTypes.Type(value = URLMaterial.class, name = "url"),
-        @JsonSubTypes.Type(value = MDMaterial.class, name = "md")
+  @JsonSubTypes.Type(value = PDFMaterial.class, name = "pdf"),
+  @JsonSubTypes.Type(value = URLMaterial.class, name = "url"),
+  @JsonSubTypes.Type(value = MDMaterial.class, name = "md")
 })
 /**
  * Represents a learning material resource that contains a body of content. Inherits title and
@@ -71,6 +70,8 @@ public abstract class Material extends Item {
   }
 
   public abstract String getContentForDisplay();
+
   public abstract String getContentType();
+
   public abstract String getPreviewText();
 }

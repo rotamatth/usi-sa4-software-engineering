@@ -3,29 +3,20 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UpdateMaterialDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.MDMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
-import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
-import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
-//import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialDtoConverter;
+// import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialDtoConverter;
 import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialDtoConverter;
 import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-
-import java.io.IOException;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Optional;
-
-import jakarta.validation.Valid;
-import org.apache.catalina.Store;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 
 /** REST controller for managing learning materials. */
 @CrossOrigin(origins = "http://localhost:3000")
@@ -79,10 +70,13 @@ public class MaterialController {
    * @return the newly created material wrapped in a ResponseEntity
    */
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  @Operation(summary = "bla bla")
+  @Operation(
+      summary = "Create a new material",
+      description = "Creates a new material based on the CreateMaterialDTO")
   public ResponseEntity<MaterialDTO> createMaterial(
-          @ModelAttribute @Valid CreateMaterialDTO createMaterialDTO) {
-      return ResponseEntity.of(materialService.createMaterial(createMaterialDTO).map(MaterialDTO::new));
+      @ModelAttribute @Valid CreateMaterialDTO createMaterialDTO) {
+    return ResponseEntity.of(
+        materialService.createMaterial(createMaterialDTO).map(MaterialDTO::new));
   }
 
   /**
@@ -93,15 +87,18 @@ public class MaterialController {
    * @return the updated material, if it exists
    */
   @PatchMapping(path = "/{materialId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @Operation(
+      summary = "Update a material by it's ID",
+      description =
+          "Updates a material with data from UpdateMaterialDTO, for now it is exactly the same as the CreateMaterialDTO.")
   public ResponseEntity<MaterialDTO> updateMaterial(
-          @PathVariable String materialId,
-          @ModelAttribute UpdateMaterialDTO updateMaterialDTO) {
+      @PathVariable String materialId, @ModelAttribute UpdateMaterialDTO updateMaterialDTO) {
 
     Optional<Material> updated = materialService.updateMaterial(materialId, updateMaterialDTO);
 
     return updated
-            .map(MaterialDtoConverter::toDto)
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.notFound().build());
+        .map(MaterialDtoConverter::toDto)
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
   }
 }

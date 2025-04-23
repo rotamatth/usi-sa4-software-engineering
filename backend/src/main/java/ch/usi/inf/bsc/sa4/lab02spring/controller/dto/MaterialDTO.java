@@ -17,26 +17,25 @@ public class MaterialDTO extends ItemDTO {
    * @param material the Material entity to convert into a DTO
    */
   private String contentType; // "url", "pdf", or "md"
+
   // Constructors
   public MaterialDTO() {
     super();
   }
 
-  public MaterialDTO(String id, String title, String description,
-                     String icon, String contentType) {
+  public MaterialDTO(String id, String title, String description, String icon, String contentType) {
     super(id, title, description, icon);
     this.contentType = contentType;
   }
 
   public MaterialDTO(Material material) {
     super(material);
-      switch (material) {
-          case URLMaterial urlMaterial -> this.contentType = "url";
-          case PDFMaterial pdfMaterial -> this.contentType = "pdf";
-          case MDMaterial mdMaterial -> this.contentType = "md";
-          default -> {
-          }
-      }
+    switch (material) {
+      case URLMaterial urlMaterial -> this.contentType = "url";
+      case PDFMaterial pdfMaterial -> this.contentType = "pdf";
+      case MDMaterial mdMaterial -> this.contentType = "md";
+      default -> {}
+    }
   }
 
   public String getContentType() {
