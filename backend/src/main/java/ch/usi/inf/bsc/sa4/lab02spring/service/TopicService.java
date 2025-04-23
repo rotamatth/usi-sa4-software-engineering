@@ -199,7 +199,7 @@ public class TopicService {
     for (ExerciseDTO exercisedto : exerciseDTOs) {
       total++;
       for (Attempt attempt : attemptlst) {
-        if (attempt.getExerciseid().equals(exercisedto.getId()) && attempt.getSuccessful()) {
+        if (attempt.getExerciseid().equals(exercisedto.getId()) && attempt.isSuccessful()) {
           pass++;
           break;
         }

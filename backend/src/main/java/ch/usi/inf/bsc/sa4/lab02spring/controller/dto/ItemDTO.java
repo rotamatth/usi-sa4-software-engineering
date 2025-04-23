@@ -32,6 +32,13 @@ public class ItemDTO {
     this.icon = item.getIcon();
   }
 
+  public ItemDTO(String id, String title, String description, String icon) {
+    this.id = id;
+    this.title = title;
+    this.description = description;
+    this.icon = icon;
+  }
+
   /**
    * Returns the unique identifier of the item.
    *

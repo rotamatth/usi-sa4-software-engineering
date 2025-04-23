@@ -5,13 +5,6 @@ public class PDFMaterialDTO extends MaterialDTO {
   private String originalFilename;
   private long fileSize;
 
-  public PDFMaterialDTO() {
-    super();
-    this.setContentType("pdf");
-  }
-
-  private void setContentType(String pdf) {}
-
   public PDFMaterialDTO(
       String id,
       String title,
@@ -36,6 +29,4 @@ public class PDFMaterialDTO extends MaterialDTO {
   public long getFileSize() {
     return fileSize;
   }
-
-  // Getters and setters...
 }

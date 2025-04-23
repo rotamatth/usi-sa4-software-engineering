@@ -18,11 +18,6 @@ public class MaterialDTO extends ItemDTO {
    */
   private String contentType; // "url", "pdf", or "md"
 
-  // Constructors
-  public MaterialDTO() {
-    super();
-  }
-
   public MaterialDTO(String id, String title, String description, String icon, String contentType) {
     super(id, title, description, icon);
     this.contentType = contentType;
