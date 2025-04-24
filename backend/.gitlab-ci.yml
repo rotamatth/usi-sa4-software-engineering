@@ -9,6 +9,7 @@ variables:
 stages:
   - build
   - test
+  - format
   - quality
   - deploy
 
@@ -45,6 +46,26 @@ test_job:
     expire_in: 1 hour
   dependencies:
     - compile_job
+
+spotless-apply:
+  stage: format
+  script:
+    - gradle spotlessApply
+  artifacts:
+      when: always
+      paths:
+        - build/reports/spotless/*
+      expire_in: 1 hour
+
+spotless-check:
+    stage: format
+    script:
+        - gradle spotlessCheck
+    artifacts:
+        when: always
+        paths:
+        - build/reports/spotless/*
+        expire_in: 1 hour
 
 .sonarqube-check:
   stage: quality
