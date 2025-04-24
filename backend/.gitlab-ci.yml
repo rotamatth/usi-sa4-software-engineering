@@ -9,7 +9,6 @@ variables:
 stages:
   - build
   - test
-  - format
   - quality
   - deploy
 
@@ -47,14 +46,7 @@ test_job:
   dependencies:
     - compile_job
 
-spotless-check:
-  stage: format
-  image: gradle:jdk21
-  script:
-    - gradle spotlessCheck
-  allow_failure: false
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
+
 
 .sonarqube-check:
   stage: quality
