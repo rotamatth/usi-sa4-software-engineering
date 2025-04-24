@@ -7,7 +7,7 @@ import java.util.Set;
 import org.springframework.data.annotation.PersistenceConstructor;
 
 /** Represents a multiple-choice question with a list of options and one or more correct answers. */
-public class MultipleChoiceQuestion extends AbstractQuestion<Set<Integer>> {
+public class MultipleChoiceQuestion extends AbstractQuestion<Set<Integer>, List<Integer>> {
 
   /** List of answer options for the question */
   private final List<String> options;
@@ -43,7 +43,7 @@ public class MultipleChoiceQuestion extends AbstractQuestion<Set<Integer>> {
    * @return true if the answer matches the correct answer, false otherwise
    */
   @Override
-  public boolean checkAnswer(Answer<Set<Integer>> studentAnswer) {
+  public boolean checkAnswer(Answer<Set<Integer>, List<Integer>> studentAnswer) {
     return studentAnswer.value().equals(getCorrectAnswerValue());
   }
 }

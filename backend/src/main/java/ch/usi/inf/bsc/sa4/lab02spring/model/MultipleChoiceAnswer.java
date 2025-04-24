@@ -8,7 +8,8 @@ import java.util.List;
 import java.util.Set;
 
 /** Represents a multiple choice answer where the selected option indices are stored in a Set. */
-public record MultipleChoiceAnswer(Set<Integer> value) implements Answer<Set<Integer>> {
+public record MultipleChoiceAnswer(Set<Integer> value)
+    implements Answer<Set<Integer>, List<Integer>> {
   /**
    * Constructs a MultipleChoiceAnswer from a list of selected option indices.
    *
@@ -32,7 +33,7 @@ public record MultipleChoiceAnswer(Set<Integer> value) implements Answer<Set<Int
    *
    * @return the corresponding AnswerDTO
    */
-  public AnswerDTO getAnswerDTO() {
-    return new AnswerDTO(new ArrayList<>(this.value), QuestionType.MULTIPLE_CHOICE);
+  public AnswerDTO<List<Integer>> getAnswerDTO() {
+    return new AnswerDTO<>(new ArrayList<>(this.value), QuestionType.MULTIPLE_CHOICE);
   }
 }

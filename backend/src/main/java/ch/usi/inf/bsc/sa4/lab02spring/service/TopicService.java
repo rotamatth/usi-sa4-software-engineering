@@ -248,7 +248,7 @@ public class TopicService {
    * @return topicAttempts, a map with the completed topic and the total number of attempts
    */
   public Map<TopicDTO, Integer> getCompletedTopicAttempts(String userId) {
-    Map<TopicDTO, Integer> topicAttempts = new ConcurrentHashMap<>();
+    final Map<TopicDTO, Integer> topicAttempts = new ConcurrentHashMap<>();
 
     final List<Topic> topics = this.topicRepository.findAll();
 
@@ -258,7 +258,7 @@ public class TopicService {
       final var total = completionStage.get("total");
       final var pass = completionStage.get("pass");
       int totalAttempts = 0;
-      List<ExerciseDTO> exerciseList = this.getAllExercises(tid);
+      final List<ExerciseDTO> exerciseList = this.getAllExercises(tid);
 
       for (final ExerciseDTO exercise : exerciseList) {
         final String eid = exercise.getId();
@@ -301,8 +301,8 @@ public class TopicService {
       topicRepository.save(topic);
       this.materialService.deleteMaterial(material.getId());
     } else if (optExercise.isPresent()) {
-      Exercise exercise = optExercise.get();
-      boolean removed =
+      final Exercise exercise = optExercise.get();
+      final boolean removed =
           topic
               .getItems()
               .removeIf(item -> item instanceof Exercise && item.getId().equals(exercise.getId()));
