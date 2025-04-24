@@ -1,14 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.utils;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MDMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.PDFMaterialDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.URLMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractMaterial;
-import ch.usi.inf.bsc.sa4.lab02spring.model.MDMaterial;
-import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
-import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
-import java.util.Optional;
 
 /**
  * Converts Material entities to their corresponding DTOs and vice versa.

@@ -41,6 +41,7 @@ public class URLMaterial extends AbstractMaterial {
 
   /**
    * Returns the content type of itself
+   *
    * @return contentType String
    */
   @Override
@@ -50,6 +51,7 @@ public class URLMaterial extends AbstractMaterial {
 
   /**
    * Convert this material to main Material DTO
+   *
    * @return MaterialDTO
    */
   @Override

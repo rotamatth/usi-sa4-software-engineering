@@ -57,6 +57,7 @@ public class MDMaterial extends AbstractMaterial {
 
   /**
    * Returns the content type of itself
+   *
    * @return contentType String
    */
   @Override
@@ -66,15 +67,18 @@ public class MDMaterial extends AbstractMaterial {
 
   /**
    * Convert this material to main Material DTO
+   *
    * @return MaterialDTO
    */
   @Override
   public MaterialDTO toDto() {
-    return new MDMaterialDTO(getId(), getTitle(), getDescription(), getFileId(), getOriginalFilename());
+    return new MDMaterialDTO(
+        getId(), getTitle(), getDescription(), getFileId(), getOriginalFilename());
   }
 
   /**
    * Deletes the file from this material
+   *
    * @param gridFsTemplate the GridFsTemplate to interact with the database
    */
   @Override

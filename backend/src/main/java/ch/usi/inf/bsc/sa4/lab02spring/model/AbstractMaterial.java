@@ -11,17 +11,16 @@ import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.PROPERTY,
-    property = AbstractMaterial.TYPE_PROPERTY
-    )
+    property = AbstractMaterial.TYPE_PROPERTY)
 @JsonSubTypes({
   @JsonSubTypes.Type(value = PDFMaterial.class, name = AbstractMaterial.TYPE_PDF),
   @JsonSubTypes.Type(value = URLMaterial.class, name = AbstractMaterial.TYPE_URL),
   @JsonSubTypes.Type(value = MDMaterial.class, name = AbstractMaterial.TYPE_MD)
 })
 /**
- * AbstractMaterial represents a learning material resource that contains a body of content. It serves as a
- * base class for specific material types like PDF, URL, and Markdown materials. Inherits title and
- * description from {@link Item}.
+ * AbstractMaterial represents a learning material resource that contains a body of content. It
+ * serves as a base class for specific material types like PDF, URL, and Markdown materials.
+ * Inherits title and description from {@link Item}.
  */
 public abstract class AbstractMaterial extends Item {
 

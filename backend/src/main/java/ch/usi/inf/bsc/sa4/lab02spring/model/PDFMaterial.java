@@ -2,13 +2,14 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.PDFMaterialDTO;
+import org.bson.types.ObjectId;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.annotation.TypeAlias;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
-import org.bson.types.ObjectId;
+import org.springframework.data.mongodb.gridfs.GridFsTemplate;
+
 /**
  * Represents a PDF learning material resource. Inherits title and description from {@link Item}.
  */
@@ -68,6 +69,7 @@ public class PDFMaterial extends AbstractMaterial {
 
   /**
    * Returns the content type of itself
+   *
    * @return contentType String
    */
   @Override
@@ -77,15 +79,18 @@ public class PDFMaterial extends AbstractMaterial {
 
   /**
    * Convert this material to main Material DTO
+   *
    * @return MaterialDTO
    */
   @Override
   public MaterialDTO toDto() {
-    return new PDFMaterialDTO(getId(), getTitle(), getDescription(), getFileId(), getOriginalFilename(), getFileSize());
+    return new PDFMaterialDTO(
+        getId(), getTitle(), getDescription(), getFileId(), getOriginalFilename(), getFileSize());
   }
 
   /**
    * Deletes the file from this material
+   *
    * @param gridFsTemplate the GridFsTemplate to interact with the database
    */
   @Override

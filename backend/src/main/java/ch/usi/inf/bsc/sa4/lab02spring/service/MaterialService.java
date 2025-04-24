@@ -14,8 +14,6 @@ import org.bson.types.ObjectId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -148,7 +146,8 @@ public class MaterialService {
     }
 
     try {
-      final AbstractMaterial updatedMaterial = processUpdate(material, dto, newTitle, newDescription);
+      final AbstractMaterial updatedMaterial =
+          processUpdate(material, dto, newTitle, newDescription);
       return Optional.of(materialRepository.save(updatedMaterial));
     } catch (IOException e) {
       LOGGER.error("Failed to update material: {}", e.getMessage(), e);
@@ -180,9 +179,10 @@ public class MaterialService {
       deleteOldFile(material);
 
       final ObjectId fileId =
-              gridFsTemplate.store(file.getInputStream(), file.getOriginalFilename(), contentType);
+          gridFsTemplate.store(file.getInputStream(), file.getOriginalFilename(), contentType);
 
-      updatedMaterial = createMaterialFromFile(
+      updatedMaterial =
+          createMaterialFromFile(
               material.getId(), newTitle, newDescription, fileId.toString(), file, contentType);
     } else if (dto.getUrl() != null && material.getContentType().equals("url")) {
       updatedMaterial = new URLMaterial(material.getId(), newTitle, newDescription, dto.getUrl());
@@ -232,9 +232,9 @@ public class MaterialService {
    */
   private void deleteOldFile(AbstractMaterial material) {
     try {
-        material.deleteFile(gridFsTemplate);
+      material.deleteFile(gridFsTemplate);
     } catch (UnsupportedOperationException e) {
-        LOGGER.warn("No file deletion required for material type: {}", material.getClass().getName());
+      LOGGER.warn("No file deletion required for material type: {}", material.getClass().getName());
     }
   }
 
