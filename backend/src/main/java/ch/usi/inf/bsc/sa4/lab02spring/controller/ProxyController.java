@@ -30,6 +30,9 @@ public class ProxyController {
   /** Regex pattern to match relative src links in HTML content. */
   private static final Pattern SRC_PATTERN = Pattern.compile("(?<=src=\")(/[^\"#]*)");
 
+  /** Regex pattern to match <base> tags in HTML content. */
+  private static final Pattern BASE_TAG_PATTERN = Pattern.compile("(?i)<base[^>]*>");
+
   /**
    * Proxies the content of the given URL, rewrites relative links to absolute links, and returns
    * the modified content with appropriate headers.
@@ -49,15 +52,10 @@ public class ProxyController {
       content = SRC_PATTERN.matcher(content).replaceAll(baseUrl + "$1");
 
       // Remove <base> tags
-      content = content.replaceAll("(?i)<base[^>]*>", "");
+      content = BASE_TAG_PATTERN.matcher(content).replaceAll("");
 
-      final HttpHeaders headers = new HttpHeaders();
-      headers.add("Content-Type", "text/html; charset=UTF-8");
-      headers.add("Access-Control-Allow-Origin", "*");
-      headers.add("Access-Control-Allow-Methods", "GET, OPTIONS");
-      headers.add("Access-Control-Allow-Headers", "Content-Type");
-      headers.add("X-Frame-Options", "");
-      headers.add("Content-Security-Policy", "frame-ancestors *");
+      // Set response headers
+      final HttpHeaders headers = createHeaders();
 
       return ResponseEntity.ok().headers(headers).body(content);
     } catch (Exception e) {
@@ -66,5 +64,21 @@ public class ProxyController {
       return ResponseEntity.status(HTTP_INTERNAL_SERVER_ERROR)
           .body("Failed to fetch the requested URL");
     }
+  }
+
+  /**
+   * Creates and returns the HTTP headers for the proxy response.
+   *
+   * @return HttpHeaders containing the response headers
+   */
+  private HttpHeaders createHeaders() {
+    final HttpHeaders headers = new HttpHeaders();
+    headers.add("Content-Type", "text/html; charset=UTF-8");
+    headers.add("Access-Control-Allow-Origin", "*");
+    headers.add("Access-Control-Allow-Methods", "GET, OPTIONS");
+    headers.add("Access-Control-Allow-Headers", "Content-Type");
+    headers.add("X-Frame-Options", "");
+    headers.add("Content-Security-Policy", "frame-ancestors *");
+    return headers;
   }
 }
