@@ -163,6 +163,13 @@ public class TopicController {
             .map(MaterialDtoConverter::toDtoMain));
   }
 
+    /**
+     * Retrieves the statistics of completed topics for a specific user.
+     *
+     * @param uid the ID of the user
+     * @return a map of topic statistics
+     */
+
   @GetMapping("/{uid}/topicStats")
   public Optional<Map<TopicDTO, Integer>> getTopicStats(@PathVariable String uid) {
     final Map<TopicDTO, Integer> topicStats = topicService.getCompletedTopicAttempts(uid);

@@ -10,6 +10,11 @@ import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 
+/**
+ * Abstract class representing a material that can be associated with an exercise.
+ * This class serves as a base for different types of materials (e.g., PDF, URL, Markdown).
+ */
+
 @Document(collection = "materials")
 @JsonTypeInfo(use = NAME, include = PROPERTY, property = AbstractMaterial.TYPE_PROPERTY)
 @JsonSubTypes({
@@ -17,22 +22,6 @@ import org.springframework.data.mongodb.gridfs.GridFsTemplate;
   @JsonSubTypes.Type(value = URLMaterial.class, name = AbstractMaterial.TYPE_URL),
   @JsonSubTypes.Type(value = MDMaterial.class, name = AbstractMaterial.TYPE_MD)
 })
-/**
- * AbstractMaterial represents a learning material resource that contains a body of content.
- *
- * <p>This class serves as a base class for specific material types such as:
- *
- * <ul>
- *   <li>{@link PDFMaterial} - Represents materials in PDF format.
- *   <li>{@link URLMaterial} - Represents materials accessible via a URL.
- *   <li>{@link MDMaterial} - Represents materials in Markdown format.
- * </ul>
- *
- * <p>Each subclass must implement methods to define its content type, convert itself to a DTO, and
- * handle file deletion if applicable.
- *
- * <p>The class inherits common properties like title and description from the {@link Item} class.
- */
 public abstract class AbstractMaterial extends Item {
 
   /** Encapsulated constants for type names */

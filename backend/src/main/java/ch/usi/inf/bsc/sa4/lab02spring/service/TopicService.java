@@ -117,13 +117,13 @@ public class TopicService {
    */
   public List<ExerciseDTO> getAllExercises(String topicId) {
     return topicRepository
-        .findTopicWithItems(topicId)
-        .map(Topic::getItems)
-        .orElse(List.of())
-        .stream()
-        .filter(item -> item instanceof Exercise)
-        .map(item -> new ExerciseDTO((Exercise) item))
-        .toList();
+            .findTopicWithItems(topicId)
+            .map(Topic::getItems)
+            .orElse(List.of())
+            .stream()
+            .filter(Exercise.class::isInstance)
+            .map(item -> new ExerciseDTO((Exercise) item))
+            .toList();
   }
 
   /**
@@ -134,13 +134,14 @@ public class TopicService {
    */
   public List<ExerciseDTO> getAllExercisesNotDraft(String topicId) {
     return topicRepository
-        .findTopicWithItems(topicId)
-        .map(Topic::getItems)
-        .orElse(List.of())
-        .stream()
-        .filter(item -> item instanceof Exercise && !((Exercise) item).isDraft())
-        .map(item -> new ExerciseDTO((Exercise) item))
-        .toList();
+            .findTopicWithItems(topicId)
+            .map(Topic::getItems)
+            .orElse(List.of())
+            .stream()
+            .filter(Exercise.class::isInstance)
+            .filter(exercise -> !((Exercise) exercise).isDraft())
+            .map(item -> new ExerciseDTO((Exercise) item))
+            .toList();
   }
 
   /**
@@ -254,7 +255,7 @@ public class TopicService {
 
     final List<Topic> topics = this.topicRepository.findAll();
 
-    for (Topic topic : topics) {
+    for (final Topic topic : topics) {
       final String tid = topic.getId();
       final var completionStage = this.getCompletionStage(tid, userId);
       final var total = completionStage.get("total");
