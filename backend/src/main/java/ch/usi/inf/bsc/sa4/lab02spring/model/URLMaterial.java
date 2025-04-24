@@ -5,6 +5,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.URLMaterialDTO;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.annotation.TypeAlias;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 
 /** Represents a Material that contains URL content */
 @TypeAlias("urlMaterial")
@@ -57,6 +58,12 @@ public class URLMaterial extends AbstractMaterial {
   @Override
   public MaterialDTO toDto() {
     return new URLMaterialDTO(getId(), getTitle(), getDescription(), getUrl());
+  }
+
+  /** Throws because there is no file to be deleted here */
+  @Override
+  public void deleteFile(GridFsTemplate gridFsTemplate) {
+    throw new UnsupportedOperationException("This material does not have a file to be deleted");
   }
 
   /**

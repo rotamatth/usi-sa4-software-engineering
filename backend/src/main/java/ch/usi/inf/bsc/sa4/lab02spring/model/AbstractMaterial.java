@@ -77,7 +77,5 @@ public abstract class AbstractMaterial extends Item {
    *
    * @param gridFsTemplate the GridFsTemplate to interact with the database
    */
-  public void deleteFile(GridFsTemplate gridFsTemplate) {
-    throw new UnsupportedOperationException("This material type does not support file deletion");
-  }
+  public abstract void deleteFile(GridFsTemplate gridFsTemplate);
 }

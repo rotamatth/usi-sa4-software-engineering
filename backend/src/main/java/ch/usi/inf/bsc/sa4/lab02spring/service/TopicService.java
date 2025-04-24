@@ -288,10 +288,12 @@ public class TopicService {
     if (optTopic.isEmpty()) {
       return ResponseEntity.notFound().build();
     }
-    final Topic topic = optTopic.get();
 
+    final Topic topic = optTopic.get();
     final Optional<AbstractMaterial> optMaterial = this.materialService.getMaterial(itemId);
     final Optional<Exercise> optExercise = this.exerciseService.getExercise(itemId);
+
+    ResponseEntity<String> response;
 
     if (optMaterial.isPresent()) {
       final AbstractMaterial material = optMaterial.get();
@@ -301,23 +303,32 @@ public class TopicService {
               .removeIf(
                   item ->
                       item instanceof AbstractMaterial && item.getId().equals(material.getId()));
-      if (!removed) return ResponseEntity.notFound().build();
-      topicRepository.save(topic);
-      this.materialService.deleteMaterial(material.getId());
+
+      if (removed) {
+        topicRepository.save(topic);
+        this.materialService.deleteMaterial(material.getId());
+        response = ResponseEntity.ok().build();
+      } else {
+        response = ResponseEntity.notFound().build();
+      }
     } else if (optExercise.isPresent()) {
       final Exercise exercise = optExercise.get();
       final boolean removed =
           topic
               .getItems()
               .removeIf(item -> item instanceof Exercise && item.getId().equals(exercise.getId()));
+
       if (removed) {
         topicRepository.save(topic);
         this.exerciseService.deleteExercise(exercise.getId());
+        response = ResponseEntity.ok().build();
+      } else {
+        response = ResponseEntity.notFound().build();
       }
     } else {
-      return ResponseEntity.notFound().build();
+      response = ResponseEntity.notFound().build();
     }
 
-    return ResponseEntity.ok().build();
+    return response;
   }
 }
