@@ -66,7 +66,6 @@ public class MDMaterial extends AbstractMaterial {
 
   /**
    * Convert this material to main Material DTO
-   * @param material
    * @return MaterialDTO
    */
   @Override
