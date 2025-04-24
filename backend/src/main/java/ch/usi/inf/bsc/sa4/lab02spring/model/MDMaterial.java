@@ -1,8 +1,14 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MDMaterialDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
+import org.bson.types.ObjectId;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.annotation.TypeAlias;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 
 /**
  * Represents a Markdown learning material resource. Inherits title and description from {@link
@@ -47,6 +53,34 @@ public class MDMaterial extends AbstractMaterial {
     super(title, description);
     this.fileId = fileId;
     this.originalFilename = originalFilename;
+  }
+
+  /**
+   * Returns the content type of itself
+   * @return contentType String
+   */
+  @Override
+  public String getContentType() {
+    return "md";
+  }
+
+  /**
+   * Convert this material to main Material DTO
+   * @param material
+   * @return MaterialDTO
+   */
+  @Override
+  public MaterialDTO toDto() {
+    return new MDMaterialDTO(getId(), getTitle(), getDescription(), getFileId(), getOriginalFilename());
+  }
+
+  /**
+   * Deletes the file from this material
+   * @param gridFsTemplate the GridFsTemplate to interact with the database
+   */
+  @Override
+  public void deleteFile(GridFsTemplate gridFsTemplate) {
+    gridFsTemplate.delete(new Query(Criteria.where("_id").is(new ObjectId(fileId))));
   }
 
   /**

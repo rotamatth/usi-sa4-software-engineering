@@ -24,20 +24,6 @@ public class MaterialDtoConverter {
   }
 
   /**
-   * Converts an Optional Material to a MaterialDTO.
-   *
-   * <p>If the Optional is empty, an IllegalArgumentException is thrown.
-   *
-   * @return the corresponding MaterialDTO
-   * @throws IllegalArgumentException if the Optional is empty
-   */
-  public static MaterialDTO toDto(Optional<AbstractMaterial> materialOpt) {
-    return materialOpt
-        .map(MaterialDtoConverter::toDto) // unwrap and call the non-optional version
-        .orElseThrow(() -> new IllegalArgumentException("Material not found"));
-  }
-
-  /**
    * Converts a Material entity to its corresponding DTO.
    *
    * <p>This method uses pattern matching to determine the specific type of Material and creates the
@@ -48,29 +34,11 @@ public class MaterialDtoConverter {
    * @throws IllegalArgumentException if the material type is unknown
    */
   public static MaterialDTO toDto(AbstractMaterial material) {
-    if (material instanceof URLMaterial urlMaterial) {
-      return new URLMaterialDTO(
-          urlMaterial.getId(),
-          urlMaterial.getTitle(),
-          urlMaterial.getDescription(),
-          urlMaterial.getUrl());
-    } else if (material instanceof PDFMaterial pdfMaterial) {
-      return new PDFMaterialDTO(
-          pdfMaterial.getId(),
-          pdfMaterial.getTitle(),
-          pdfMaterial.getDescription(),
-          pdfMaterial.getFileId(),
-          pdfMaterial.getOriginalFilename(),
-          pdfMaterial.getFileSize());
-    } else if (material instanceof MDMaterial mdMaterial) {
-      return new MDMaterialDTO(
-          mdMaterial.getId(),
-          mdMaterial.getTitle(),
-          mdMaterial.getDescription(),
-          mdMaterial.getFileId(),
-          mdMaterial.getOriginalFilename());
+    try {
+      return material.toDto();
+    } catch (Exception e) {
+      throw new IllegalArgumentException(e);
     }
-    throw new IllegalArgumentException("Unknown material type");
   }
 
   /**
@@ -84,14 +52,11 @@ public class MaterialDtoConverter {
    * @throws IllegalArgumentException if the material type is unknown
    */
   public static MaterialDTO toDtoMain(AbstractMaterial material) {
-    if (material instanceof URLMaterial) {
-      return new MaterialDTO(material);
-    } else if (material instanceof PDFMaterial) {
-      return new MaterialDTO(material);
-    } else if (material instanceof MDMaterial) {
-      return new MaterialDTO(material);
+    final String materialType = material.getContentType();
+    if (materialType == null) {
+      throw new IllegalArgumentException("Material type not found");
     } else {
-      throw new IllegalArgumentException("Unknown material type");
+      return new MaterialDTO(material);
     }
   }
 }

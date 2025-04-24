@@ -1,17 +1,20 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.PDFMaterialDTO;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.annotation.TypeAlias;
 import org.springframework.data.mongodb.core.mapping.Document;
-
+import org.springframework.data.mongodb.gridfs.GridFsTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.bson.types.ObjectId;
 /**
  * Represents a PDF learning material resource. Inherits title and description from {@link Item}.
  */
 @TypeAlias("pdfMaterial")
 @Document(collection = "materials")
 public class PDFMaterial extends AbstractMaterial {
-  /** Size of KB for calculations */
-  private static final long KBSIZE = 1024L;
 
   /** Id of the saved PDF in the DB */
   private final String fileId;
@@ -61,6 +64,33 @@ public class PDFMaterial extends AbstractMaterial {
     this.fileId = fileId;
     this.originalFilename = originalFilename;
     this.fileSize = fileSize;
+  }
+
+  /**
+   * Returns the content type of itself
+   * @return contentType String
+   */
+  @Override
+  public String getContentType() {
+    return "pdf";
+  }
+
+  /**
+   * Convert this material to main Material DTO
+   * @return MaterialDTO
+   */
+  @Override
+  public MaterialDTO toDto() {
+    return new PDFMaterialDTO(getId(), getTitle(), getDescription(), getFileId(), getOriginalFilename(), getFileSize());
+  }
+
+  /**
+   * Deletes the file from this material
+   * @param gridFsTemplate the GridFsTemplate to interact with the database
+   */
+  @Override
+  public void deleteFile(GridFsTemplate gridFsTemplate) {
+    gridFsTemplate.delete(new Query(Criteria.where("_id").is(new ObjectId(fileId))));
   }
 
   /**

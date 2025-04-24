@@ -126,21 +126,21 @@ public class MaterialService {
    * @return Either the updated material if successful or empty if not
    */
   public Optional<AbstractMaterial> updateMaterial(String id, UpdateMaterialDTO dto) {
-    Optional<AbstractMaterial> optionalMaterial = materialRepository.findById(id);
+    final Optional<AbstractMaterial> optionalMaterial = materialRepository.findById(id);
     if (optionalMaterial.isEmpty()) {
       return Optional.empty();
     }
 
-    AbstractMaterial material = optionalMaterial.get();
+    final AbstractMaterial material = optionalMaterial.get();
 
-    String newTitle;
+    final String newTitle;
     if (dto.getTitle() != null) {
       newTitle = dto.getTitle();
     } else {
       newTitle = material.getTitle();
     }
 
-    String newDescription;
+    final String newDescription;
     if (dto.getDescription() != null) {
       newDescription = dto.getDescription();
     } else {
@@ -148,7 +148,7 @@ public class MaterialService {
     }
 
     try {
-      AbstractMaterial updatedMaterial = processUpdate(material, dto, newTitle, newDescription);
+      final AbstractMaterial updatedMaterial = processUpdate(material, dto, newTitle, newDescription);
       return Optional.of(materialRepository.save(updatedMaterial));
     } catch (IOException e) {
       LOGGER.error("Failed to update material: {}", e.getMessage(), e);
@@ -172,22 +172,27 @@ public class MaterialService {
   private AbstractMaterial processUpdate(
       AbstractMaterial material, UpdateMaterialDTO dto, String newTitle, String newDescription)
       throws IOException {
-    MultipartFile file = dto.getFile();
+    AbstractMaterial updatedMaterial = null;
+
+    final MultipartFile file = dto.getFile();
     if (file != null && !file.isEmpty()) {
-      String contentType = file.getContentType();
+      final String contentType = file.getContentType();
       deleteOldFile(material);
 
-      ObjectId fileId =
-          gridFsTemplate.store(file.getInputStream(), file.getOriginalFilename(), contentType);
-      return createMaterialFromFile(
-          material.getId(), newTitle, newDescription, fileId.toString(), file, contentType);
-    } else if (dto.getUrl() != null && material instanceof URLMaterial) {
-      return new URLMaterial(material.getId(), newTitle, newDescription, dto.getUrl());
+      final ObjectId fileId =
+              gridFsTemplate.store(file.getInputStream(), file.getOriginalFilename(), contentType);
+
+      updatedMaterial = createMaterialFromFile(
+              material.getId(), newTitle, newDescription, fileId.toString(), file, contentType);
+    } else if (dto.getUrl() != null && material.getContentType().equals("url")) {
+      updatedMaterial = new URLMaterial(material.getId(), newTitle, newDescription, dto.getUrl());
     } else {
       material.setTitle(newTitle);
       material.setDescription(newDescription);
-      return material;
+      updatedMaterial = material;
     }
+
+    return updatedMaterial;
   }
 
   /**
@@ -226,14 +231,10 @@ public class MaterialService {
    * @param material the material whose old file is to be deleted
    */
   private void deleteOldFile(AbstractMaterial material) {
-    if (material instanceof PDFMaterial pdf) {
-      gridFsTemplate.delete(new Query(Criteria.where("_id").is(new ObjectId(pdf.getFileId()))));
-    } else if (material instanceof MDMaterial md) {
-      gridFsTemplate.delete(new Query(Criteria.where("_id").is(new ObjectId(md.getFileId()))));
-    } else {
-      LOGGER.error("Unsupported Material type: {}", material.getClass().getName());
-      throw new IllegalArgumentException(
-          "Unsupported Material type: " + material.getClass().getName());
+    try {
+        material.deleteFile(gridFsTemplate);
+    } catch (UnsupportedOperationException e) {
+        LOGGER.warn("No file deletion required for material type: {}", material.getClass().getName());
     }
   }
 

@@ -9,7 +9,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
 public class MaterialDTO extends ItemDTO {
 
   /** Content type of the material behind the DTO, either url, md or pdf. */
-  private String contentType;
+  final private String contentType;
 
   /**
    * Constructor parent for all types of Material used when getting materials.
@@ -32,16 +32,7 @@ public class MaterialDTO extends ItemDTO {
    */
   public MaterialDTO(AbstractMaterial material) {
     super(material);
-    if (material instanceof URLMaterial) {
-      this.contentType = "url";
-    } else if (material instanceof PDFMaterial) {
-      this.contentType = "pdf";
-    } else if (material instanceof MDMaterial) {
-      this.contentType = "md";
-    } else {
-      throw new IllegalArgumentException(
-          "Unknown material type when converting to DTO: " + material.getClass().getName());
-    }
+    this.contentType = material.getContentType();
   }
 
   /**

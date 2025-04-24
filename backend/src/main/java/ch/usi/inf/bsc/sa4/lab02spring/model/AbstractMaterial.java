@@ -1,15 +1,17 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 
 @Document(collection = "materials")
 @JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME, // Use type name for polymorphic serialization
-    include = JsonTypeInfo.As.PROPERTY, // Include type as a property in JSON
-    property = AbstractMaterial.TYPE_PROPERTY // Encapsulated property name
+    use = JsonTypeInfo.Id.NAME,
+    include = JsonTypeInfo.As.PROPERTY,
+    property = AbstractMaterial.TYPE_PROPERTY
     )
 @JsonSubTypes({
   @JsonSubTypes.Type(value = PDFMaterial.class, name = AbstractMaterial.TYPE_PDF),
@@ -17,13 +19,13 @@ import org.springframework.data.mongodb.core.mapping.Document;
   @JsonSubTypes.Type(value = MDMaterial.class, name = AbstractMaterial.TYPE_MD)
 })
 /**
- * Material represents a learning material resource that contains a body of content. It serves as a
+ * AbstractMaterial represents a learning material resource that contains a body of content. It serves as a
  * base class for specific material types like PDF, URL, and Markdown materials. Inherits title and
  * description from {@link Item}.
  */
 public abstract class AbstractMaterial extends Item {
 
-  // Encapsulated constants for type names
+  /** Encapsulated constants for type names */
   public static final String TYPE_PROPERTY = "type";
 
   /** PDF type name */
@@ -55,5 +57,28 @@ public abstract class AbstractMaterial extends Item {
    */
   protected AbstractMaterial(String title, String description) {
     super(title, description, "icon_placeholder");
+  }
+
+  /**
+   * Returns the content type of the material.
+   *
+   * @return the content type (e.g., "url", "pdf", "md")
+   */
+  public abstract String getContentType();
+
+  /**
+   * Converts this material to its corresponding DTO.
+   *
+   * @return the DTO representation of this material
+   */
+  public abstract MaterialDTO toDto();
+
+  /**
+   * Deletes the file associated with this material.
+   *
+   * @param gridFsTemplate the GridFsTemplate to interact with the database
+   */
+  public void deleteFile(GridFsTemplate gridFsTemplate) {
+    throw new UnsupportedOperationException("This material type does not support file deletion");
   }
 }
