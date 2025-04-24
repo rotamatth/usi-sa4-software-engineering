@@ -9,7 +9,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
  */
 @TypeAlias("pdfMaterial")
 @Document(collection = "materials")
-public class PDFMaterial extends Material {
+public class PDFMaterial extends AbstractMaterial {
   /** Size of KB for calculations */
   private static final long KBSIZE = 1024L;
 
@@ -61,21 +61,6 @@ public class PDFMaterial extends Material {
     this.fileId = fileId;
     this.originalFilename = originalFilename;
     this.fileSize = fileSize;
-  }
-
-  /**
-   * Returns a string representation of the file size in a human-readable format.
-   *
-   * @return the file size as a string
-   */
-  private String formatFileSize(long size) {
-    if (size < KBSIZE) {
-      return size + " B";
-    } else if (size < KBSIZE * KBSIZE) {
-      return (size / KBSIZE) + " KB";
-    } else {
-      return (size / (KBSIZE * KBSIZE)) + " MB";
-    }
   }
 
   /**

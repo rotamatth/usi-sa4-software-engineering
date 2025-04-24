@@ -2,8 +2,8 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UpdateMaterialDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.MDMaterial;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
@@ -28,7 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class MaterialService {
 
   /** Logger for logging messages and errors. */
-  private static final Logger LOG = LoggerFactory.getLogger(MaterialService.class);
+  private static final Logger LOGGER = LoggerFactory.getLogger(MaterialService.class);
 
   /** Name for conent type PDF */
   private static final String CONTENT_TYPE_PDF = "application/pdf";
@@ -60,7 +60,7 @@ public class MaterialService {
    *
    * @return a list of all materials
    */
-  public List<Material> getAllMaterials() {
+  public List<AbstractMaterial> getAllMaterials() {
     return materialRepository.findAll();
   }
 
@@ -70,7 +70,7 @@ public class MaterialService {
    * @param id the ID of the material to retrieve
    * @return optional containing the material if found, empty otherwise
    */
-  public Optional<Material> getMaterial(String id) {
+  public Optional<AbstractMaterial> getMaterial(String id) {
     return materialRepository.findById(id);
   }
 
@@ -80,12 +80,12 @@ public class MaterialService {
    * @param createMaterialDTO the data to create a new material
    * @return the newly created material
    */
-  public Optional<Material> createMaterial(CreateMaterialDTO createMaterialDTO) {
+  public Optional<AbstractMaterial> createMaterial(CreateMaterialDTO createMaterialDTO) {
     try {
       final String title = createMaterialDTO.getTitle();
       final String description = createMaterialDTO.getDescription();
 
-      final Material newMaterial;
+      final AbstractMaterial newMaterial;
 
       if (createMaterialDTO.getUrl() != null
           && !createMaterialDTO.getUrl().isEmpty()
@@ -113,7 +113,7 @@ public class MaterialService {
 
       return Optional.of(this.materialRepository.save(newMaterial));
     } catch (Exception e) {
-      LOG.error("Failed to create material: {}", e.getMessage(), e);
+      LOGGER.error("Failed to create material: {}", e.getMessage(), e);
       return Optional.empty();
     }
   }
@@ -125,67 +125,116 @@ public class MaterialService {
    * @param dto full or partial UpdateMaterialDTO
    * @return Either the updated material if successful or empty if not
    */
-  public Optional<Material> updateMaterial(String id, UpdateMaterialDTO dto) {
-    Optional<Material> optionalMaterial = materialRepository.findById(id);
-    if (optionalMaterial.isEmpty()) return Optional.empty();
+  public Optional<AbstractMaterial> updateMaterial(String id, UpdateMaterialDTO dto) {
+    Optional<AbstractMaterial> optionalMaterial = materialRepository.findById(id);
+    if (optionalMaterial.isEmpty()) {
+      return Optional.empty();
+    }
 
-    Material material = optionalMaterial.get();
+    AbstractMaterial material = optionalMaterial.get();
 
-    String newTitle = dto.getTitle() != null ? dto.getTitle() : material.getTitle();
-    String newDescription =
-        dto.getDescription() != null ? dto.getDescription() : material.getDescription();
+    String newTitle;
+    if (dto.getTitle() != null) {
+      newTitle = dto.getTitle();
+    } else {
+      newTitle = material.getTitle();
+    }
 
+    String newDescription;
+    if (dto.getDescription() != null) {
+      newDescription = dto.getDescription();
+    } else {
+      newDescription = material.getDescription();
+    }
+
+    try {
+      AbstractMaterial updatedMaterial = processUpdate(material, dto, newTitle, newDescription);
+      return Optional.of(materialRepository.save(updatedMaterial));
+    } catch (IOException e) {
+      LOGGER.error("Failed to update material: {}", e.getMessage(), e);
+      return Optional.empty();
+    }
+  }
+
+  /**
+   * Processes the update of a material. This method handles the file upload and updates the title
+   * and description. If a file is provided, it will replace the existing file in the database. If a
+   * URL is provided, it will update the material to be a URLMaterial. If neither is provided, it
+   * will only update the title and description.
+   *
+   * @param material the material to be updated
+   * @param dto the DTO containing the new data
+   * @param newTitle the new title for the material
+   * @param newDescription the new description for the material
+   * @return the updated material
+   * @throws IOException if an error occurs while processing the file
+   */
+  private AbstractMaterial processUpdate(
+      AbstractMaterial material, UpdateMaterialDTO dto, String newTitle, String newDescription)
+      throws IOException {
     MultipartFile file = dto.getFile();
     if (file != null && !file.isEmpty()) {
-      try {
-        String contentType = file.getContentType();
+      String contentType = file.getContentType();
+      deleteOldFile(material);
 
-        // Delete old file if applicable
-        if (material instanceof PDFMaterial pdf) {
-          gridFsTemplate.delete(new Query(Criteria.where("_id").is(new ObjectId(pdf.getFileId()))));
-        } else if (material instanceof MDMaterial md) {
-          gridFsTemplate.delete(new Query(Criteria.where("_id").is(new ObjectId(md.getFileId()))));
-        }
-
-        final ObjectId fileId =
-            gridFsTemplate.store(file.getInputStream(), file.getOriginalFilename(), contentType);
-
-        final Material updatedMaterial;
-        if (CONTENT_TYPE_PDF.equals(contentType)) {
-          updatedMaterial =
-              new PDFMaterial(
-                  material.getId(),
-                  newTitle,
-                  newDescription,
-                  fileId.toString(),
-                  file.getOriginalFilename(),
-                  file.getSize());
-        } else {
-          updatedMaterial =
-              new MDMaterial(
-                  material.getId(),
-                  newTitle,
-                  newDescription,
-                  fileId.toString(),
-                  file.getOriginalFilename());
-        }
-
-        return Optional.of(materialRepository.save(updatedMaterial));
-
-      } catch (IOException e) {
-        LOG.error("Failed to update file: {}", e.getMessage(), e);
-      }
+      ObjectId fileId =
+          gridFsTemplate.store(file.getInputStream(), file.getOriginalFilename(), contentType);
+      return createMaterialFromFile(
+          material.getId(), newTitle, newDescription, fileId.toString(), file, contentType);
+    } else if (dto.getUrl() != null && material instanceof URLMaterial) {
+      return new URLMaterial(material.getId(), newTitle, newDescription, dto.getUrl());
+    } else {
+      material.setTitle(newTitle);
+      material.setDescription(newDescription);
+      return material;
     }
+  }
 
-    if (dto.getUrl() != null && material instanceof URLMaterial) {
-      final URLMaterial updatedUrl =
-          new URLMaterial(material.getId(), newTitle, newDescription, dto.getUrl());
-      return Optional.of(materialRepository.save(updatedUrl));
+  /**
+   * Creates a new material from the provided file and other details.
+   *
+   * @param id the ID of the material
+   * @param title the title of the material
+   * @param description the description of the material
+   * @param fileId the ID of the file in the database
+   * @param file the file to be associated with the material
+   * @param contentType the content type of the file
+   * @return the created material
+   * @throws IllegalArgumentException if the content type is not supported
+   */
+  private AbstractMaterial createMaterialFromFile(
+      String id,
+      String title,
+      String description,
+      String fileId,
+      MultipartFile file,
+      String contentType) {
+    if (CONTENT_TYPE_PDF.equals(contentType)) {
+      return new PDFMaterial(
+          id, title, description, fileId, file.getOriginalFilename(), file.getSize());
+    } else if (CONTENT_TYPE_MARKDOWN.equals(contentType)) {
+      return new MDMaterial(id, title, description, fileId, file.getOriginalFilename());
+    } else {
+      throw new IllegalArgumentException("Unsupported file type: " + contentType);
     }
+  }
 
-    material.setTitle(newTitle);
-    material.setDescription(newDescription);
-    return Optional.of(materialRepository.save(material));
+  /**
+   * Deletes the old file associated with the material. This is used when updating a material to
+   * replace the old file with a new one.
+   *
+   * @param material the material whose old file is to be deleted
+   */
+  private void deleteOldFile(AbstractMaterial material) {
+    if (material instanceof PDFMaterial pdf) {
+      gridFsTemplate.delete(new Query(Criteria.where("_id").is(new ObjectId(pdf.getFileId()))));
+    } else if (material instanceof MDMaterial md) {
+      gridFsTemplate.delete(new Query(Criteria.where("_id").is(new ObjectId(md.getFileId()))));
+    } else {
+      LOGGER.error("Unsupported Material type: {}", material.getClass().getName());
+      throw new IllegalArgumentException(
+          "Unsupported Material type: " + material.getClass().getName());
+    }
   }
 
   /**

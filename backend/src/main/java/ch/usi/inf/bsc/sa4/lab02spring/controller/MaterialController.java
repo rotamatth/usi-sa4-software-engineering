@@ -3,7 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UpdateMaterialDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.service.MaterialService;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,7 +12,6 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -32,22 +31,18 @@ import org.springframework.web.bind.annotation.RestController;
     name = "Material Controller",
     description = "This is the controller for managing learning materials.")
 public class MaterialController {
-  /** Managing Files */
-  private final GridFsTemplate gridFsTemplate;
 
   /** The MaterialService instance for managing materials. */
-  private MaterialService materialService;
+  private final MaterialService materialService;
 
   /**
    * Constructs a new MaterialController with the specified MaterialService and GridFsTemplate.
    *
    * @param materialService the service used to manage materials
-   * @param gridFsTemplate the template used for file handling
    */
   @Autowired
-  public MaterialController(MaterialService materialService, GridFsTemplate gridFsTemplate) {
+  public MaterialController(MaterialService materialService) {
     this.materialService = materialService;
-    this.gridFsTemplate = gridFsTemplate;
   }
 
   /**
@@ -110,7 +105,7 @@ public class MaterialController {
   public ResponseEntity<MaterialDTO> updateMaterial(
       @PathVariable String materialId, @ModelAttribute UpdateMaterialDTO updateMaterialDTO) {
 
-    final Optional<Material> updated =
+    final Optional<AbstractMaterial> updated =
         materialService.updateMaterial(materialId, updateMaterialDTO);
 
     return updated

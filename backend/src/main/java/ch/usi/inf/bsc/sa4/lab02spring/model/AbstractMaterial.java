@@ -5,19 +5,35 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
+@Document(collection = "materials")
+@JsonTypeInfo(
+    use = JsonTypeInfo.Id.NAME, // Use type name for polymorphic serialization
+    include = JsonTypeInfo.As.PROPERTY, // Include type as a property in JSON
+    property = AbstractMaterial.TYPE_PROPERTY // Encapsulated property name
+    )
 @JsonSubTypes({
-  @JsonSubTypes.Type(value = PDFMaterial.class, name = "pdf"),
-  @JsonSubTypes.Type(value = URLMaterial.class, name = "url"),
-  @JsonSubTypes.Type(value = MDMaterial.class, name = "md")
+  @JsonSubTypes.Type(value = PDFMaterial.class, name = AbstractMaterial.TYPE_PDF),
+  @JsonSubTypes.Type(value = URLMaterial.class, name = AbstractMaterial.TYPE_URL),
+  @JsonSubTypes.Type(value = MDMaterial.class, name = AbstractMaterial.TYPE_MD)
 })
 /**
  * Material represents a learning material resource that contains a body of content. It serves as a
  * base class for specific material types like PDF, URL, and Markdown materials. Inherits title and
  * description from {@link Item}.
  */
-@Document(collection = "materials")
-public abstract class Material extends Item {
+public abstract class AbstractMaterial extends Item {
+
+  // Encapsulated constants for type names
+  public static final String TYPE_PROPERTY = "type";
+
+  /** PDF type name */
+  public static final String TYPE_PDF = "pdf";
+
+  /** URL type name */
+  public static final String TYPE_URL = "url";
+
+  /** Markdown type name */
+  public static final String TYPE_MD = "md";
 
   /**
    * Constructor used by MongoDB when loading persisted materials.
@@ -27,7 +43,7 @@ public abstract class Material extends Item {
    * @param description the description of the material
    */
   @PersistenceConstructor
-  protected Material(String id, String title, String description) {
+  protected AbstractMaterial(String id, String title, String description) {
     super(id, title, description, "icon_placeholder");
   }
 
@@ -37,7 +53,7 @@ public abstract class Material extends Item {
    * @param title the title of the material
    * @param description the description of the material
    */
-  protected Material(String title, String description) {
+  protected AbstractMaterial(String title, String description) {
     super(title, description, "icon_placeholder");
   }
 }

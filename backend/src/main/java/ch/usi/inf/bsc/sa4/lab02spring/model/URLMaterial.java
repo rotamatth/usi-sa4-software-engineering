@@ -7,7 +7,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 /** Represents a Material that contains URL content */
 @TypeAlias("urlMaterial")
 @Document(collection = "materials")
-public class URLMaterial extends Material {
+public class URLMaterial extends AbstractMaterial {
   /** The link stored in the material */
   private final String url;
 

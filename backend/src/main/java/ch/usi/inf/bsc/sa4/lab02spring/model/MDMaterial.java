@@ -10,7 +10,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
  */
 @TypeAlias("mdMaterial")
 @Document(collection = "materials")
-public class MDMaterial extends Material {
+public class MDMaterial extends AbstractMaterial {
 
   /** Id of the file saved in the DB */
   private final String fileId;

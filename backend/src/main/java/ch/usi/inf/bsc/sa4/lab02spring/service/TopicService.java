@@ -7,10 +7,10 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.MDMaterial;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
 import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
@@ -156,7 +156,7 @@ public class TopicService {
                 item instanceof URLMaterial
                     || item instanceof PDFMaterial
                     || item instanceof MDMaterial)
-        .map(Material.class::cast)
+        .map(AbstractMaterial.class::cast)
         .map(MaterialDtoConverter::toDtoMain)
         .toList();
   }
@@ -197,12 +197,14 @@ public class TopicService {
    *
    * @spec.requires <code>topicId != null</code>
    */
-  public Optional<Material> createMaterial(String topicId, CreateMaterialDTO createMaterialDTO) {
+  public Optional<AbstractMaterial> createMaterial(
+      String topicId, CreateMaterialDTO createMaterialDTO) {
     return topicRepository
         .findById(topicId)
         .flatMap(
             topic -> {
-              Optional<Material> materialOpt = materialService.createMaterial(createMaterialDTO);
+              Optional<AbstractMaterial> materialOpt =
+                  materialService.createMaterial(createMaterialDTO);
 
               materialOpt.ifPresent(
                   material -> {
@@ -288,15 +290,17 @@ public class TopicService {
     }
     final Topic topic = optTopic.get();
 
-    final Optional<Material> optMaterial = this.materialService.getMaterial(itemId);
+    final Optional<AbstractMaterial> optMaterial = this.materialService.getMaterial(itemId);
     final Optional<Exercise> optExercise = this.exerciseService.getExercise(itemId);
 
     if (optMaterial.isPresent()) {
-      final Material material = optMaterial.get();
+      final AbstractMaterial material = optMaterial.get();
       final boolean removed =
           topic
               .getItems()
-              .removeIf(item -> item instanceof Material && item.getId().equals(material.getId()));
+              .removeIf(
+                  item ->
+                      item instanceof AbstractMaterial && item.getId().equals(material.getId()));
       if (!removed) return ResponseEntity.notFound().build();
       topicRepository.save(topic);
       this.materialService.deleteMaterial(material.getId());

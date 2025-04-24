@@ -6,16 +6,16 @@ import org.springframework.web.multipart.MultipartFile;
 public class CreateMaterialDTO {
 
   /** Title of the material. */
-  public String title;
+  private final String title;
 
   /** Description of the material. */
-  public String description;
+  private final String description;
 
   /** URL of the material. (optional) */
-  public String url;
+  private final String url;
 
   /** File of the material. (optional) */
-  public MultipartFile file;
+  private final MultipartFile file;
 
   /**
    * Constructor for CreateMaterialDTO.
