@@ -9,9 +9,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractMaterial;
  * <p>This class provides methods to convert between different types of Material entities and their
  * corresponding DTOs. It handles the conversion logic based on the specific type of Material.
  */
-public class MaterialDtoConverter {
+public final class MaterialDtoConverter {
 
-  /** Make sure not used outside its purpose. */
+  /** Private constructor to prevent instantiation of this utility class. */
   private MaterialDtoConverter() {
     throw new IllegalStateException("Utility class");
   }
@@ -19,18 +19,18 @@ public class MaterialDtoConverter {
   /**
    * Converts a Material entity to its corresponding DTO.
    *
-   * <p>This method uses pattern matching to determine the specific type of Material and creates the
+   * <p>This method uses polymorphism to determine the specific type of Material and creates the
    * appropriate DTO.
    *
    * @param material the Material entity to convert
    * @return the corresponding MaterialDTO
-   * @throws IllegalArgumentException if the material type is unknown
+   * @throws IllegalArgumentException if the material type is unknown or conversion fails
    */
   public static MaterialDTO toDto(AbstractMaterial material) {
     try {
       return material.toDto();
-    } catch (Exception e) {
-      throw new IllegalArgumentException(e);
+    } catch (IllegalArgumentException | NullPointerException e) {
+      throw new IllegalArgumentException("Failed to convert material to DTO: " + e.getMessage(), e);
     }
   }
 

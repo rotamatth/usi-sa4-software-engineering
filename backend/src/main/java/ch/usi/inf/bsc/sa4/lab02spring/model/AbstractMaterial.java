@@ -3,7 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import org.springframework.data.annotation.PersistenceConstructor;
+import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 
@@ -43,7 +43,7 @@ public abstract class AbstractMaterial extends Item {
    * @param title the title of the material
    * @param description the description of the material
    */
-  @PersistenceConstructor
+  @PersistenceCreator
   protected AbstractMaterial(String id, String title, String description) {
     super(id, title, description, "icon_placeholder");
   }

@@ -202,12 +202,12 @@ public class TopicService {
     return topicRepository
         .findById(topicId)
         .flatMap(
-            topic -> {
-              Optional<AbstractMaterial> materialOpt =
+            (Topic topic) -> {
+              final Optional<AbstractMaterial> materialOpt =
                   materialService.createMaterial(createMaterialDTO);
 
               materialOpt.ifPresent(
-                  material -> {
+                  (AbstractMaterial material) -> {
                     topic.addMaterial(material);
                     topicRepository.save(topic);
                   });

@@ -34,6 +34,9 @@ public class MaterialService {
   /** Name for content type Markdown */
   private static final String CONTENT_TYPE_MARKDOWN = "text/markdown";
 
+  /** Name for content type URL */
+  private static final String CONTENT_TYPE_URL = "url";
+
   /** The repository used to perform database operations on Material entities. */
   private final MaterialRepository materialRepository;
 
@@ -184,7 +187,7 @@ public class MaterialService {
       updatedMaterial =
           createMaterialFromFile(
               material.getId(), newTitle, newDescription, fileId.toString(), file, contentType);
-    } else if (dto.getUrl() != null && material.getContentType().equals("url")) {
+    } else if (CONTENT_TYPE_URL.equals(material.getContentType()) && dto.getUrl() != null) {
       updatedMaterial = new URLMaterial(material.getId(), newTitle, newDescription, dto.getUrl());
     } else {
       material.setTitle(newTitle);
@@ -235,6 +238,7 @@ public class MaterialService {
       material.deleteFile(gridFsTemplate);
     } catch (UnsupportedOperationException e) {
       LOGGER.warn("No file deletion required for material type: {}", material.getClass().getName());
+      throw new IllegalStateException("File deletion not supported for this material type", e);
     }
   }
 
