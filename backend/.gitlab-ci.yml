@@ -9,6 +9,7 @@ variables:
 stages:
   - build
   - test
+  - format
   - quality
   - deploy
 
@@ -47,7 +48,7 @@ test_job:
     - compile_job
 
 spotless-check:
-  stage: quality
+  stage: format
   image: gradle:jdk21
   script:
     - gradle spotlessCheck
