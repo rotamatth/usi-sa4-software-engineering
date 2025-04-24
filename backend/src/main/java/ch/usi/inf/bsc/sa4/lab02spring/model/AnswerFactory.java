@@ -13,7 +13,7 @@ import java.util.Locale;
  * encapsulates the logic for translating data-transfer representations into domain-specific answer
  * implementations depending on question type.
  */
-public class AnswerFactory {
+public final class AnswerFactory {
 
   /** Private constructor to prevent instantiation of the factory class. */
   private AnswerFactory() {}
