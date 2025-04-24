@@ -1,5 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
+import static com.fasterxml.jackson.annotation.JsonTypeInfo.As.PROPERTY;
+import static com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME;
+
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
@@ -7,14 +10,8 @@ import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 
-import static com.fasterxml.jackson.annotation.JsonTypeInfo.As.PROPERTY;
-import static com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME;
-
 @Document(collection = "materials")
-@JsonTypeInfo(
-    use = NAME,
-    include = PROPERTY,
-    property = AbstractMaterial.TYPE_PROPERTY)
+@JsonTypeInfo(use = NAME, include = PROPERTY, property = AbstractMaterial.TYPE_PROPERTY)
 @JsonSubTypes({
   @JsonSubTypes.Type(value = PDFMaterial.class, name = AbstractMaterial.TYPE_PDF),
   @JsonSubTypes.Type(value = URLMaterial.class, name = AbstractMaterial.TYPE_URL),
