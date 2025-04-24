@@ -56,8 +56,6 @@ spotless-apply:
       paths:
         - build/reports/spotless/*
       expire_in: 1 hour
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
 
 spotless-check:
     stage: format
