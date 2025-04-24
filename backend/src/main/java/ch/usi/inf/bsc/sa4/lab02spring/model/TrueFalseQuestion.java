@@ -5,7 +5,7 @@ import java.util.Objects;
 import org.springframework.data.annotation.PersistenceConstructor;
 
 /** Represents a true/false question with a boolean correct answer. */
-public class TrueFalseQuestion extends AbstractQuestion<Boolean> {
+public class TrueFalseQuestion extends AbstractQuestion<Boolean, Boolean> {
 
   /**
    * Constructs a TrueFalseQuestion with the given prompt and correct answer.
@@ -23,11 +23,9 @@ public class TrueFalseQuestion extends AbstractQuestion<Boolean> {
    *
    * @param studentAnswer the student's submitted answer
    * @return true if the answer is correct, false otherwise
-   * @throws NullPointerException if the answer is null
    */
   @Override
-  public boolean checkAnswer(Answer<Boolean> studentAnswer) {
-    Objects.requireNonNull(studentAnswer, "Student answers should not be null");
-    return studentAnswer.value().equals(getCorrectAnswerValue());
+  public boolean checkAnswer(Answer<Boolean, Boolean> studentAnswer) {
+    return getCorrectAnswerValue().equals(studentAnswer.value());
   }
 }

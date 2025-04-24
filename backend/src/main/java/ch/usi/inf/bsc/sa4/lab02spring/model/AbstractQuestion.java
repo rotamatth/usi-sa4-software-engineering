@@ -6,8 +6,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
  * Abstract base class representing a generic question with a correct answer.
  *
  * @param <T> the type of the answer value
+ * @param <R> the type of the answer data transfer object's value
  */
-public abstract class AbstractQuestion<T> {
+public abstract class AbstractQuestion<T, R> {
 
   /** The question prompt */
   private String text;
@@ -50,7 +51,7 @@ public abstract class AbstractQuestion<T> {
    * @return true if the answer is correct, false otherwise
    * @spec.requires the provided answer is valid for this question
    */
-  public abstract boolean checkAnswer(Answer<T> studentAnswer);
+  public abstract boolean checkAnswer(Answer<T, R> studentAnswer);
 
   /**
    * Validates whether the given answer matches the expected question type.

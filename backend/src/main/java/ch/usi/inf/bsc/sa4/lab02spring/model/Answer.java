@@ -7,8 +7,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
  * Represents a generic answer to a question.
  *
  * @param <T> the type of the answer's value
+ * @param <R> the type of the answer data transfer object's value
  */
-public interface Answer<T> {
+public interface Answer<T, R> {
 
   /**
    * Returns the actual value of the answer.
@@ -29,5 +30,5 @@ public interface Answer<T> {
    *
    * @return the answer DTO
    */
-  AnswerDTO getAnswerDTO();
+  AnswerDTO<R> getAnswerDTO();
 }
