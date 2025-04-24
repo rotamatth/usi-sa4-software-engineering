@@ -1,4 +1,3 @@
-<!-- filepath: src/components/PdfViewer.vue -->
 <template>
     <iframe
         :src="`/pdfjs/web/viewer.html?file=${encodeURIComponent(

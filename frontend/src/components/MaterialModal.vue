@@ -1,0 +1,325 @@
+<template>
+    <div v-if="show" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>{{ isEditing ? "Edit Material" : "Add New Material" }}</h2>
+                <button class="close-button" @click="closeModal">
+                    <i class="pi pi-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form @submit.prevent="submitMaterial">
+                    <div v-if="isMaterialPage && !isEditing" class="form-group">
+                        <label for="topic">Topic</label>
+                        <select
+                            id="topic"
+                            v-model="material.topicId"
+                            required
+                            class="form-select"
+                        >
+                            <option value="" disabled>Select a topic</option>
+                            <option
+                                v-for="topic in topics"
+                                :key="topic.id"
+                                :value="topic.id"
+                            >
+                                {{ topic.name }}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="title">Title</label>
+                        <input
+                            id="title"
+                            v-model="material.title"
+                            type="text"
+                            required
+                            placeholder="Enter material title"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea
+                            id="description"
+                            v-model="material.description"
+                            rows="3"
+                            placeholder="Enter material description"
+                        ></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Content Type</label>
+                        <div class="content-type-toggle">
+                            <button
+                                type="button"
+                                :class="{
+                                    active: material.contentType === 'url',
+                                }"
+                                @click="material.contentType = 'url'"
+                            >
+                                URL
+                            </button>
+                            <button
+                                type="button"
+                                :class="{
+                                    active: material.contentType === 'file',
+                                }"
+                                @click="material.contentType = 'file'"
+                            >
+                                File
+                            </button>
+                        </div>
+                    </div>
+                    <div
+                        v-if="material.contentType === 'url'"
+                        class="form-group"
+                    >
+                        <label for="content">Content (URL)</label>
+                        <input
+                            id="content"
+                            v-model="material.url"
+                            type="text"
+                            placeholder="Enter material content or URL"
+                        />
+                    </div>
+                    <div
+                        v-if="material.contentType === 'file'"
+                        class="form-group"
+                    >
+                        <label for="file">Upload File (.pdf or .md)</label>
+                        <input
+                            id="file"
+                            type="file"
+                            @change="handleFileUpload"
+                            accept=".pdf, .md"
+                        />
+                    </div>
+                    <div class="form-actions">
+                        <button
+                            type="button"
+                            class="cancel-button"
+                            @click="closeModal"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            class="submit-button"
+                            :disabled="
+                                isLoading ||
+                                !material.title ||
+                                (!material.file && !material.url)
+                            "
+                        >
+                            {{
+                                isLoading
+                                    ? isEditing
+                                        ? "Saving..."
+                                        : "Adding..."
+                                    : isEditing
+                                    ? "Save Changes"
+                                    : "Add"
+                            }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "MaterialModal",
+    props: {
+        show: {
+            type: Boolean,
+            required: true,
+        },
+        isEditing: {
+            type: Boolean,
+            default: false,
+        },
+        material: {
+            type: Object,
+            required: true,
+        },
+        topics: {
+            type: Array,
+            required: false,
+        },
+        isLoading: {
+            type: Boolean,
+            default: false,
+        },
+        isMaterialPage: {
+            type: Boolean,
+            default: false,
+        },
+    },
+    emits: ["close", "submit"],
+    methods: {
+        closeModal() {
+            this.$emit("close");
+        },
+        submitMaterial() {
+            this.$emit("submit", this.material);
+        },
+        handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                this.material.file = file; // Attach the file to the material object
+            }
+        },
+    },
+};
+</script>
+
+<style scoped>
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: white;
+    padding: 30px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    color: #2b2d42;
+    font-size: 24px;
+}
+
+.close-button {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #6c757d;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.close-button:hover {
+    background-color: #f8f9fa;
+    color: #dc3545;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #495057;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #4361ee;
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.cancel-button {
+    background-color: #e9ecef;
+    color: #495057;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.cancel-button:hover {
+    background-color: #dee2e6;
+}
+
+.submit-button {
+    background-color: #4361ee;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.submit-button:hover {
+    background-color: #3a0ca3;
+    transform: translateY(-2px);
+}
+
+.content-type-toggle {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.content-type-toggle button {
+    flex: 1;
+    padding: 10px 20px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.content-type-toggle button.active {
+    background-color: #4361ee;
+    color: white;
+    border-color: #4361ee;
+}
+
+.content-type-toggle button:hover {
+    background-color: #e2e6ea;
+    color: #495057;
+}
+</style>

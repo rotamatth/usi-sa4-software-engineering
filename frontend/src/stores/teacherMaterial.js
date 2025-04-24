@@ -302,22 +302,25 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
                     materialData
                 );
 
-                // Use the general material API for updates
+                const formData = new FormData();
+                if (materialData.title)
+                    formData.append("title", materialData.title);
+                if (materialData.description)
+                    formData.append("description", materialData.description);
+                if (materialData.url) formData.append("url", materialData.url); // for URLMaterial
+                if (materialData.file instanceof File)
+                    formData.append("file", materialData.file); // for file uploads
+
                 const res = await fetch(
                     `http://localhost:8080/materials/${materialId}`,
                     {
                         method: "PATCH",
                         mode: "cors",
                         credentials: "include",
+                        body: formData,
                         headers: {
                             Accept: "application/json",
-                            "Content-Type": "application/json",
                         },
-                        body: JSON.stringify({
-                            title: materialData.title,
-                            description: materialData.description,
-                            content: materialData.content,
-                        }),
                     }
                 );
 
@@ -345,7 +348,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
                     topicId: topicId,
                 };
 
-                // Update the corresponding item in the all materials list
+                // Update locally stored materials
                 const index = this.materials.findIndex(
                     (m) => m.id === materialId
                 );
@@ -353,7 +356,6 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
                     this.materials[index] = formattedMaterial;
                 }
 
-                // Update materials organized by topic
                 if (this.materialsByTopic[topicId]) {
                     const topicIndex = this.materialsByTopic[topicId].findIndex(
                         (m) => m.id === materialId

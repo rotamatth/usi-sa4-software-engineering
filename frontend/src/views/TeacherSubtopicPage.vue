@@ -77,94 +77,15 @@
 
         <!-- Add Material Modal -->
         <div v-if="showAddMaterialModal" class="modal-overlay">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2>Add Material</h2>
-                    <button class="close-button" @click="closeAddMaterialModal">
-                        <i class="pi pi-times"></i>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <form @submit.prevent="submitNewMaterial">
-                        <div class="form-group">
-                            <label for="title">Title</label>
-                            <input
-                                id="title"
-                                v-model="newMaterial.title"
-                                type="text"
-                                required
-                                placeholder="Enter material title"
-                            />
-                        </div>
-                        <div class="form-group">
-                            <label for="description">Description</label>
-                            <textarea
-                                id="description"
-                                v-model="newMaterial.description"
-                                rows="3"
-                                placeholder="Enter material description"
-                            ></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label>Content Type</label>
-                            <div class="switch-container">
-                                <label>
-                                    <input
-                                        type="radio"
-                                        value="url"
-                                        v-model="newMaterial.contentType"
-                                    />
-                                    URL
-                                </label>
-                                <label>
-                                    <input
-                                        type="radio"
-                                        value="file"
-                                        v-model="newMaterial.contentType"
-                                    />
-                                    File
-                                </label>
-                            </div>
-                        </div>
-                        <div
-                            v-if="newMaterial.contentType === 'url'"
-                            class="form-group"
-                        >
-                            <label for="content">Content (URL)</label>
-                            <input
-                                id="content"
-                                v-model="newMaterial.url"
-                                type="text"
-                                placeholder="Enter material content or URL"
-                            />
-                        </div>
-                        <div
-                            v-if="newMaterial.contentType === 'file'"
-                            class="form-group"
-                        >
-                            <label for="file">Upload File (.pdf or .md)</label>
-                            <input
-                                id="file"
-                                type="file"
-                                @change="handleFileUpload"
-                                accept=".pdf, .md"
-                            />
-                        </div>
-                        <div class="form-actions">
-                            <button
-                                type="button"
-                                class="cancel-button"
-                                @click="closeAddMaterialModal"
-                            >
-                                Cancel
-                            </button>
-                            <button type="submit" class="submit-button">
-                                {{ loading ? "Adding..." : "Add" }}
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+            <MaterialModal
+                :show="showAddMaterialModal"
+                :isEditing="isEditingMaterial"
+                :material="currentMaterial"
+                :isMaterialPage="false"
+                :isLoading="false"
+                @close="closeAddMaterialModal"
+                @submit="submitNewMaterial"
+            />
         </div>
 
         <!-- Add Exercise Modal -->
@@ -324,16 +245,18 @@
 <script>
 import NavigationBar from "../components/NavigationBar.vue";
 import TeacherSubtopic from "../components/TeacherSubtopic.vue";
-import { useTopicsStore } from "@/stores/topics";
+import { useTopicsStore } from "../stores/topics";
 import { useTeacherMaterialStore } from "@/stores/teacherMaterial";
 import { useUsersStore } from "@/stores/users";
 import { onMounted, ref, reactive, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import MaterialModal from "@/components/MaterialModal.vue";
 
 export default {
     components: {
         NavigationBar,
         TeacherSubtopic,
+        MaterialModal,
     },
     setup() {
         const route = useRoute();
@@ -350,9 +273,19 @@ export default {
 
         // Modal states
         const showAddMaterialModal = ref(false);
+        const showMaterialModal = ref(false);
         const showAddExerciseModal = ref(false);
         const showDeleteConfirmation = ref(false);
-
+        const isEditingMaterial = ref(false); // Flag to check if editing
+        const currentMaterial = reactive({
+            id: "",
+            title: "",
+            description: "",
+            content: "",
+            file: null,
+            url: "",
+            topicId: topicId,
+        });
         // Item to be deleted
         const itemToDelete = ref(null);
 
@@ -373,7 +306,7 @@ export default {
 
         const handleFileUpload = (event) => {
             const file = event.target.files[0];
-            newMaterial.file = file;
+            currentMaterial.file = file;
             console.log("File uploaded:", file); // Check if the file is being set
         };
 
@@ -485,9 +418,14 @@ export default {
         const handleItemSelection = async (item) => {
             if (item.type === "material") {
                 // For materials, show in reading mode
-                selectedItem.value = item;
-                showViewModal.value = true;
-                document.body.style.overflow = "hidden";
+                router.push({
+                    name: "MaterialDetailView",
+                    params: {
+                        materialId: item.id,
+                        contentType: item.contentType,
+                        content: item.content,
+                    },
+                });
             } else if (item.type === "exercise") {
                 if (item.progress === 100) {
                     try {
@@ -639,19 +577,19 @@ export default {
 
         // Open add material modal
         const openAddMaterialModal = () => {
-            showAddMaterialModal.value = true;
+            showAddMaterialModal.value = true; // Use the correct variable name
         };
 
         // Close add material modal
         const closeAddMaterialModal = () => {
             showAddMaterialModal.value = false;
-            // Reset form
-            newMaterial.title = "";
-            newMaterial.description = "";
-            newMaterial.content = "";
-            newMaterial.contentType = "url"; // Reset to default
-            newMaterial.file = null; // Reset file input
-            newMaterial.url = ""; // Reset URL input
+            resetMaterialForm();
+        };
+
+        const resetMaterialForm = () => {
+            Object.keys(currentMaterial).forEach((key) => {
+                currentMaterial[key] = "";
+            });
         };
 
         // Submit new material
@@ -665,34 +603,37 @@ export default {
                 loading.value = true;
 
                 const formData = new FormData();
-                formData.append("title", newMaterial.title);
-                formData.append("description", newMaterial.description || "");
-                formData.append("content", newMaterial.content || ""); // Deprecated, but included just in case
+                formData.append("title", currentMaterial.title);
+                formData.append(
+                    "description",
+                    currentMaterial.description || ""
+                );
+                formData.append("content", currentMaterial.content || ""); // Deprecated, but included just in case
                 formData.append("valid", true); // Assuming you want to set this to true
 
                 // Either append file or url
-                if (newMaterial.file) {
+                if (currentMaterial.file) {
                     if (
-                        newMaterial.file &&
-                        newMaterial.file.name.endsWith(".md")
+                        currentMaterial.file &&
+                        currentMaterial.file.name.endsWith(".md")
                     ) {
-                        const content = await newMaterial.file.text();
+                        const content = await currentMaterial.file.text();
                         const mdBlob = new Blob([content], {
                             type: "text/markdown",
                         });
                         const mdFile = new File(
                             [mdBlob],
-                            newMaterial.file.name,
+                            currentMaterial.file.name,
                             { type: "text/markdown" }
                         );
                         formData.append("file", mdFile);
                     } else {
-                        formData.append("file", newMaterial.file);
+                        formData.append("file", currentMaterial.file);
                     }
 
                     formData.append("url", null); // Ensure URL is null if file is provided
-                } else if (newMaterial.url) {
-                    formData.append("url", newMaterial.url);
+                } else if (currentMaterial.url) {
+                    formData.append("url", currentMaterial.url);
                     formData.append("file", null); // Ensure file is null if URL is provided
                 }
 
@@ -716,13 +657,15 @@ export default {
                 error.value = `Failed to add material: ${err.message}`;
             } finally {
                 loading.value = false;
-                console.log("error in submitNewMaterial:", error.value); // Check if error is set
+                console.log("error in submitcurrentMaterial:", error.value); // Check if error is set
             }
         };
 
         // Add exercise method - show dialog
         const openAddExerciseModal = () => {
             // Show add exercise modal
+            currentMaterial.topicId = topicId;
+            resetMaterialForm();
             showAddExerciseModal.value = true;
         };
 
@@ -836,6 +779,8 @@ export default {
             closeViewModal,
             formatContent,
             handleFileUpload,
+            isEditingMaterial,
+            currentMaterial,
         };
     },
 };

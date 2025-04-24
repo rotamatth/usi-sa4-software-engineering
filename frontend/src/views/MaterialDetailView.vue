@@ -46,6 +46,34 @@
                                     v-html="renderedMarkdown"
                                 ></div>
 
+                                <div
+                                    v-else-if="isWikipediaContent"
+                                    class="wikipedia-content"
+                                >
+                                    <!-- Button to open the link in a new tab -->
+                                    <div class="new-link-button-container">
+                                        <a
+                                            :href="material.url"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="new-styled-link-button"
+                                        >
+                                            Open Link
+                                        </a>
+                                    </div>
+
+                                    <!-- Display the actual link below the button -->
+                                    <div class="link-text-container">
+                                        <span class="link-text">{{
+                                            material.url
+                                        }}</span>
+                                    </div>
+
+                                    <!-- Divider Line -->
+                                    <div class="divider-line"></div>
+                                    <div v-html="wikipediaContent"></div>
+                                </div>
+
                                 <!-- Render Website Link -->
                                 <div
                                     v-else-if="isUrlContent && material.url"
@@ -120,6 +148,7 @@ import markdownItContainer from "markdown-it-container"; // Custom containers
 import markdownItIns from "markdown-it-ins"; // Inserted text
 import markdownItMark from "markdown-it-mark"; // Highlighted text
 import markdownItAnchor from "markdown-it-anchor";
+import wtf from "wtf_wikipedia";
 
 import slugify from "slugify"; // Anchors for headings
 const md = new MarkdownIt({
@@ -210,6 +239,7 @@ export default {
         const loading = ref(false);
         const error = ref(null);
         const material = ref(null);
+        const wikipediaContent = ref("");
 
         // Determine the icon based on the material type
         const getResourceIcon = (icon) => {
@@ -232,6 +262,37 @@ export default {
         const isUrlContent = computed(
             () => material.value?.contentType === "url"
         );
+        const isWikipediaContent = computed(() => {
+            return material.value?.url?.includes("wikipedia.org");
+        });
+        const getLanguageFromUrl = (url) => {
+            const match = url.match(/https?:\/\/([a-z]{2})\.wikipedia\.org/);
+            return match ? match[1] : "en"; // Default to "en" if no match
+        };
+
+        const fetchWikipediaContent = async (url) => {
+            try {
+                const language = getLanguageFromUrl(url); // Extract language code
+                const pageTitle = url.split("/").pop(); // Extract the page title from the URL
+                const apiUrl = `https://${language}.wikipedia.org/api/rest_v1/page/html/${encodeURIComponent(
+                    pageTitle
+                )}`;
+
+                const response = await fetch(apiUrl);
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Failed to fetch Wikipedia content: ${response.statusText}`
+                    );
+                }
+
+                const htmlContent = await response.text();
+                wikipediaContent.value = htmlContent; // Render the full HTML content
+            } catch (err) {
+                error.value = err.message;
+                console.error("Error fetching Wikipedia content:", err);
+            }
+        };
 
         // Render Markdown content
         const renderedMarkdown = computed(() => {
@@ -281,6 +342,10 @@ export default {
 
                 material.value = data;
 
+                if (isWikipediaContent.value) {
+                    await fetchWikipediaContent(data.url);
+                }
+
                 // If the material is a Markdown file, fetch its content
                 if (data.contentType === "md" && data.fileId) {
                     const markdownResponse = await fetch(
@@ -328,6 +393,8 @@ export default {
             isUrlContent,
             renderedMarkdown,
             canEmbedUrl,
+            isWikipediaContent,
+            wikipediaContent,
         };
     },
 };
@@ -715,6 +782,7 @@ export default {
     align-items: center;
     margin-top: 20px;
     margin-bottom: 20px; /* Add spacing below the button */
+    color: white;
 }
 
 .new-styled-link-button {
@@ -722,7 +790,7 @@ export default {
     padding: 20px 40px; /* Increase padding for a larger button */
     font-size: 22px; /* Increase font size */
     font-weight: bold; /* Make the text bold */
-    color: #ffffff; /* Ensure text color is always white */
+    color: #ffffff !important; /* Ensure text color is always white */
     background-color: #007bff; /* Blue background */
     border: none;
     border-radius: 12px; /* Slightly larger border radius */
@@ -795,6 +863,188 @@ export default {
     height: 1px; /* Thin line */
     background-color: #e0e0e0; /* Light gray color */
     margin: 20px 0; /* Add spacing above and below the line */
+}
+
+.wikipedia-content {
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    line-height: 1.8;
+    font-family: Arial, sans-serif;
+    color: #333;
+    overflow-y: auto;
+}
+
+.wikipedia-content h1,
+.wikipedia-content h2,
+.wikipedia-content h3 {
+    color: #2c3e50;
+    margin-top: 20px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 5px;
+}
+
+.wikipedia-content h1 {
+    font-size: 2em;
+}
+
+.wikipedia-content h2 {
+    font-size: 1.75em;
+}
+
+.wikipedia-content h3 {
+    font-size: 1.5em;
+}
+
+.wikipedia-content p {
+    margin-bottom: 15px;
+    color: #555;
+}
+
+.wikipedia-content a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.wikipedia-content a:hover {
+    text-decoration: underline;
+}
+
+.wikipedia-content ul,
+.wikipedia-content ol {
+    margin-left: 20px;
+    margin-bottom: 15px;
+}
+
+.wikipedia-content ul {
+    list-style-type: disc;
+}
+
+.wikipedia-content ol {
+    list-style-type: decimal;
+}
+
+.wikipedia-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.wikipedia-content table th,
+.wikipedia-content table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+.wikipedia-content table th {
+    background-color: #f8f9fa;
+    font-weight: bold;
+}
+
+.wikipedia-content img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 10px 0;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.wikipedia-content blockquote {
+    margin: 20px 0;
+    padding: 10px 20px;
+    background-color: #f9f9f9;
+    border-left: 4px solid #ccc;
+    font-style: italic;
+    color: #555;
+}
+
+.wikipedia-content code {
+    background-color: #f8f9fa;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-family: "Courier New", Courier, monospace;
+    color: #e74c3c;
+}
+
+.wikipedia-content pre {
+    background-color: #f8f9fa;
+    padding: 10px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: "Courier New", Courier, monospace;
+    margin-bottom: 20px;
+}
+
+.wikipedia-content caption {
+    caption-side: bottom;
+    text-align: center;
+    font-size: 0.9em;
+    color: #666;
+    margin-top: 5px;
+}
+
+.wikipedia-content .infobox {
+    width: 100%; /* Full width for smaller screens */
+    max-width: 300px; /* Limit the width for larger screens */
+    margin: 20px auto; /* Center the infobox */
+    background-color: #f8f9fa; /* Light background for contrast */
+    border: 1px solid #ddd; /* Subtle border */
+    border-radius: 8px; /* Rounded corners */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    color: #333;
+    overflow: hidden; /* Prevent overflow */
+}
+
+.wikipedia-content .infobox th {
+    background-color: #007bff; /* Blue background for headers */
+    color: #ffffff; /* White text for headers */
+    font-weight: bold;
+    text-align: left;
+    padding: 10px;
+    border-bottom: 1px solid #ddd; /* Add a border below the header */
+}
+
+.wikipedia-content .infobox td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd; /* Add a border below each cell */
+    vertical-align: top; /* Align text to the top */
+}
+
+.wikipedia-content .infobox tr:last-child td {
+    border-bottom: none; /* Remove border for the last row */
+}
+
+.wikipedia-content .infobox caption {
+    caption-side: top;
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.wikipedia-content .infobox img {
+    max-width: 100%; /* Ensure images fit within the infobox */
+    height: auto;
+    display: block;
+    margin: 10px auto; /* Center the image */
+    border-radius: 4px; /* Optional: Add rounded corners */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+}
+
+.wikipedia-content .infobox a {
+    color: #007bff; /* Blue links */
+    text-decoration: none;
+}
+
+.wikipedia-content .infobox a:hover {
+    text-decoration: underline; /* Underline on hover */
 }
 
 @media (max-width: 768px) {

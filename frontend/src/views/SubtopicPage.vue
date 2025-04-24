@@ -226,10 +226,15 @@ export default {
             }
 
             if (item.type === "material") {
-                // For materials, show in reading mode
-                selectedItem.value = item;
-                showViewModal.value = true;
-                document.body.style.overflow = "hidden";
+                // Navigate to MaterialDetailView
+                router.push({
+                    name: "MaterialDetailView",
+                    params: {
+                        materialId: item.id,
+                        contentType: item.contentType,
+                        content: item.content,
+                    },
+                });
             } else if (item.type === "exercise") {
                 if (item.progress === 100) {
                     try {
