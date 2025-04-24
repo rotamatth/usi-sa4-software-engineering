@@ -1,7 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
-import java.util.Objects;
 import org.springframework.data.annotation.PersistenceConstructor;
 
 /** Represents a true/false question with a boolean correct answer. */
