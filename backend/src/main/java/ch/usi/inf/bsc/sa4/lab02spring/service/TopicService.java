@@ -293,7 +293,7 @@ public class TopicService {
     final Optional<AbstractMaterial> optMaterial = this.materialService.getMaterial(itemId);
     final Optional<Exercise> optExercise = this.exerciseService.getExercise(itemId);
 
-    ResponseEntity<String> response;
+    final ResponseEntity<String> response;
 
     if (optMaterial.isPresent()) {
       final AbstractMaterial material = optMaterial.get();

@@ -18,9 +18,20 @@ import org.springframework.data.mongodb.gridfs.GridFsTemplate;
   @JsonSubTypes.Type(value = MDMaterial.class, name = AbstractMaterial.TYPE_MD)
 })
 /**
- * AbstractMaterial represents a learning material resource that contains a body of content. It
- * serves as a base class for specific material types like PDF, URL, and Markdown materials.
- * Inherits title and description from {@link Item}.
+ * AbstractMaterial represents a learning material resource that contains a body of content.
+ *
+ * <p>This class serves as a base class for specific material types such as:
+ *
+ * <ul>
+ *   <li>{@link PDFMaterial} - Represents materials in PDF format.
+ *   <li>{@link URLMaterial} - Represents materials accessible via a URL.
+ *   <li>{@link MDMaterial} - Represents materials in Markdown format.
+ * </ul>
+ *
+ * <p>Each subclass must implement methods to define its content type, convert itself to a DTO, and
+ * handle file deletion if applicable.
+ *
+ * <p>The class inherits common properties like title and description from the {@link Item} class.
  */
 public abstract class AbstractMaterial extends Item {
 
