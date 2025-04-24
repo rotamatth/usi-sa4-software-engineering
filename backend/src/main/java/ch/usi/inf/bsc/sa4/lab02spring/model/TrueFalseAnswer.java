@@ -4,7 +4,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 
 /** Represents a true/false type answer submitted by a user. */
-public record TrueFalseAnswer(Boolean value) implements Answer<Boolean> {
+public record TrueFalseAnswer(Boolean value) implements Answer<Boolean, Boolean> {
 
   /**
    * Returns the question type this answer corresponds to.
@@ -20,7 +20,7 @@ public record TrueFalseAnswer(Boolean value) implements Answer<Boolean> {
    *
    * @return the corresponding AnswerDTO
    */
-  public AnswerDTO getAnswerDTO() {
-    return new AnswerDTO(this.value, QuestionType.TRUE_FALSE);
+  public AnswerDTO<Boolean> getAnswerDTO() {
+    return new AnswerDTO<>(this.value, QuestionType.TRUE_FALSE);
   }
 }

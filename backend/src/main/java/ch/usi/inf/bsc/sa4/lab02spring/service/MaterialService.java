@@ -19,13 +19,15 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class MaterialService {
+
+  /** Logger for logging messages related to MaterialService operations. */
+  private static final Logger LOGGER = LoggerFactory.getLogger(MaterialService.class);
+
   /**
    * The repository used to perform database operations on Material entities. This field is final to
    * ensure immutability after initialization.
    */
   private final MaterialRepository materialRepository;
-
-  private static final Logger logger = LoggerFactory.getLogger(MaterialService.class);
 
   /**
    * Constructs a new MaterialService with the specified MaterialRepository. This constructor is
@@ -71,7 +73,7 @@ public class MaterialService {
       final Material newMaterial = new Material(title, description, content);
       return Optional.of(this.materialRepository.save(newMaterial));
     } catch (Exception e) {
-      logger.error("Failed to create material: {}", e.getMessage(), e);
+      LOGGER.error("Failed to create material: {}", e.getMessage(), e);
       return Optional.empty();
     }
   }
