@@ -11,10 +11,9 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 
 /**
- * Abstract class representing a material that can be associated with an exercise.
- * This class serves as a base for different types of materials (e.g., PDF, URL, Markdown).
+ * Abstract class representing a material that can be associated with an exercise. This class serves
+ * as a base for different types of materials (e.g., PDF, URL, Markdown).
  */
-
 @Document(collection = "materials")
 @JsonTypeInfo(use = NAME, include = PROPERTY, property = AbstractMaterial.TYPE_PROPERTY)
 @JsonSubTypes({
