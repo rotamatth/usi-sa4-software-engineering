@@ -29,7 +29,7 @@ public final class MaterialDtoConverter {
   public static MaterialDTO toDto(AbstractMaterial material) {
     try {
       return material.toDto();
-    } catch (IllegalArgumentException | NullPointerException e) {
+    } catch (IllegalArgumentException e) {
       throw new IllegalArgumentException("Failed to convert material to DTO: " + e.getMessage(), e);
     }
   }

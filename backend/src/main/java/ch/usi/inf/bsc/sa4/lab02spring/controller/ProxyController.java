@@ -48,9 +48,14 @@ public class ProxyController {
       content = HREF_PATTERN.matcher(content).replaceAll(baseUrl + "$1");
       content = SRC_PATTERN.matcher(content).replaceAll(baseUrl + "$1");
 
+      // Remove <base> tags
+      content = content.replaceAll("(?i)<base[^>]*>", "");
+
       final HttpHeaders headers = new HttpHeaders();
-      headers.add("Content-Type", "text/html");
-      // Remove X-Frame-Options
+      headers.add("Content-Type", "text/html; charset=UTF-8");
+      headers.add("Access-Control-Allow-Origin", "*");
+      headers.add("Access-Control-Allow-Methods", "GET, OPTIONS");
+      headers.add("Access-Control-Allow-Headers", "Content-Type");
       headers.add("X-Frame-Options", "");
       headers.add("Content-Security-Policy", "frame-ancestors *");
 
