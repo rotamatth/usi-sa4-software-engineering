@@ -5,15 +5,20 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Material;
+import ch.usi.inf.bsc.sa4.lab02spring.model.MDMaterial;
+import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
+import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +26,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -50,6 +56,7 @@ public class TopicService {
    * @param materialRepository repository for managing Material entities
    * @param attemptRepository repository for managing Attempt entities
    * @param userService service for managing User-related operations
+   * @param gridFsTemplate for file saving and management
    */
   @Autowired
   public TopicService(
@@ -57,10 +64,11 @@ public class TopicService {
       ExerciseRepository exerciseRepository,
       MaterialRepository materialRepository,
       AttemptRepository attemptRepository,
-      UserService userService) {
+      UserService userService,
+      GridFsTemplate gridFsTemplate) {
     this.topicRepository = topicRepository;
     this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository, userService);
-    this.materialService = new MaterialService(materialRepository);
+    this.materialService = new MaterialService(materialRepository, gridFsTemplate);
     this.attemptRepository = attemptRepository;
   }
 
@@ -142,14 +150,15 @@ public class TopicService {
    * @param topicId string containing the topic's id.
    * @return list of Materials from a specified topic
    */
-  public List<Material> getAllMaterials(String topicId) {
-    return topicRepository
-        .findTopicWithItems(topicId)
-        .map(Topic::getItems)
-        .orElse(List.of())
-        .stream()
-        .filter(Material.class::isInstance)
-        .map(Material.class::cast)
+  public List<MaterialDTO> getAllMaterials(String topicId) {
+    return topicRepository.findById(topicId).map(Topic::getItems).orElseGet(List::of).stream()
+        .filter(
+            item ->
+                item instanceof URLMaterial
+                    || item instanceof PDFMaterial
+                    || item instanceof MDMaterial)
+        .map(AbstractMaterial.class::cast)
+        .map(MaterialDtoConverter::toDtoMain)
         .toList();
   }
 
@@ -189,20 +198,23 @@ public class TopicService {
    *
    * @spec.requires <code>topicId != null</code>
    */
-  public Optional<Material> createMaterial(String topicId, CreateMaterialDTO createMaterialDTO) {
-    final Optional<Topic> optTopic = this.getById(topicId);
-    if (optTopic.isPresent()) {
-      final Topic topic = optTopic.get();
-      final Optional<Material> newMaterial = materialService.createMaterial(createMaterialDTO);
-      if (newMaterial.isPresent()) {
-        topic.addMaterial(newMaterial.get());
-        topicRepository.save(topic);
-        return newMaterial;
-      } else {
-        return Optional.empty();
-      }
-    }
-    return Optional.empty();
+  public Optional<AbstractMaterial> createMaterial(
+      String topicId, CreateMaterialDTO createMaterialDTO) {
+    return topicRepository
+        .findById(topicId)
+        .flatMap(
+            (Topic topic) -> {
+              final Optional<AbstractMaterial> materialOpt =
+                  materialService.createMaterial(createMaterialDTO);
+
+              materialOpt.ifPresent(
+                  (AbstractMaterial material) -> {
+                    topic.addMaterial(material);
+                    topicRepository.save(topic);
+                  });
+
+              return materialOpt;
+            });
   }
 
   /**
@@ -279,18 +291,26 @@ public class TopicService {
     }
 
     final Topic topic = optTopic.get();
-    final Optional<Material> optMaterial = this.materialService.getMaterial(itemId);
+    final Optional<AbstractMaterial> optMaterial = this.materialService.getMaterial(itemId);
     final Optional<Exercise> optExercise = this.exerciseService.getExercise(itemId);
 
+    final ResponseEntity<String> response;
+
     if (optMaterial.isPresent()) {
-      final Material material = optMaterial.get();
+      final AbstractMaterial material = optMaterial.get();
       final boolean removed =
           topic
               .getItems()
-              .removeIf(item -> item instanceof Material && item.getId().equals(material.getId()));
+              .removeIf(
+                  item ->
+                      item instanceof AbstractMaterial && item.getId().equals(material.getId()));
+
       if (removed) {
         topicRepository.save(topic);
         this.materialService.deleteMaterial(material.getId());
+        response = ResponseEntity.ok().build();
+      } else {
+        response = ResponseEntity.notFound().build();
       }
     } else if (optExercise.isPresent()) {
       final Exercise exercise = optExercise.get();
@@ -298,14 +318,18 @@ public class TopicService {
           topic
               .getItems()
               .removeIf(item -> item instanceof Exercise && item.getId().equals(exercise.getId()));
+
       if (removed) {
         topicRepository.save(topic);
         this.exerciseService.deleteExercise(exercise.getId());
+        response = ResponseEntity.ok().build();
+      } else {
+        response = ResponseEntity.notFound().build();
       }
     } else {
-      return ResponseEntity.notFound().build();
+      response = ResponseEntity.notFound().build();
     }
 
-    return ResponseEntity.ok().build();
+    return response;
   }
 }

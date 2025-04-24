@@ -90,7 +90,7 @@ public class Topic {
    *
    * @param newMaterial the material to add
    */
-  public void addMaterial(Material newMaterial) {
+  public void addMaterial(AbstractMaterial newMaterial) {
     items.add(newMaterial);
   }
 }
