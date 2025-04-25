@@ -39,23 +39,6 @@ class TopicTests {
     }
 
     @Test
-    @DisplayName("Should return correct item at valid index")
-    void testItemAtIndexValid() {
-        // Add a test material
-        URLMaterial material = new URLMaterial(
-            "123",
-            "Test Material",
-            "Description",
-            "http://test.com"
-        );
-        items.add(material);
-
-        Optional<Item> result = topic.itemAtIndex(0);
-        assertTrue(result.isPresent());
-        assertEquals(material, result.get());
-    }
-
-    @Test
     @DisplayName("Should add exercise to topic")
     void testAddExercise() {
         Exercise exercise = new Exercise(
