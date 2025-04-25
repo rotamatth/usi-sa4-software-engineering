@@ -223,7 +223,7 @@ export default {
         const router = useRouter();
         const loading = ref(false);
         const error = ref(null);
-        const loadingTopics = ref(false);
+
         // State variables
         const showMaterialModal = ref(false);
         const isEditingMaterial = ref(false);
@@ -301,75 +301,37 @@ export default {
         };
 
         const submitMaterial = async (material) => {
-            if (isEditingMaterial.value) {
-                await materialsStore.updateMaterial(material.id, material);
-            } else {
-                console.log("submitMaterial triggered"); // Debugging
+            try {
+                loading.value = true;
+                error.value = null;
 
-                try {
-                    loading.value = true;
-
-                    const formData = new FormData();
-                    formData.append("title", material.title);
-                    formData.append("description", material.description || "");
-                    formData.append("content", material.content || ""); // Deprecated, but included just in case
-                    formData.append("valid", true); // Assuming you want to set this to true
-
-                    // Either append file or URL
-                    if (material.file) {
-                        if (material.file.name.endsWith(".md")) {
-                            const content = await material.file.text();
-                            const mdBlob = new Blob([content], {
-                                type: "text/markdown",
-                            });
-                            const mdFile = new File(
-                                [mdBlob],
-                                material.file.name,
-                                {
-                                    type: "text/markdown",
-                                }
-                            );
-                            formData.append("file", mdFile);
-                        } else {
-                            formData.append("file", material.file);
-                        }
-                        formData.append("url", null); // Ensure URL is null if file is provided
-                    } else if (material.url) {
-                        formData.append("url", material.url);
-                        formData.append("file", null); // Ensure file is null if URL is provided
-                    }
-
-                    // Fetch call to add material
-                    const response = await fetch(
-                        `http://localhost:8080/topics/${material.topicId}/createMaterial`,
-                        {
-                            method: "POST",
-                            body: formData,
-                            credentials: "include",
-                            headers: {
-                                Accept: "application/json",
-                            },
-                        }
+                if (isEditingMaterial.value) {
+                    // Use the store's updateMaterial function for editing
+                    await materialsStore.updateMaterial(material.id, {
+                        title: material.title,
+                        description: material.description,
+                        content: material.content,
+                        file: material.file,
+                        url: material.url,
+                        topicId: material.topicId,
+                    });
+                } else {
+                    // Use the store's addMaterial function for new materials
+                    await materialsStore.addMaterial(
+                        material.topicId,
+                        material
                     );
-
-                    if (!response.ok) {
-                        throw new Error(
-                            `Failed to add material: ${response.statusText}`
-                        );
-                    }
-
-                    // Reload resources and close modal
-                    await loadInitialData();
-                    closeMaterialModal();
-                } catch (err) {
-                    console.error("Failed to add material:", err);
-                    error.value = `Failed to add material: ${err.message}`;
-                } finally {
-                    loading.value = false;
-                    console.log("Error in submitMaterial:", error.value); // Debugging
                 }
+
+                // Reload the materials after successful submission
+                await loadInitialData();
+                closeMaterialModal();
+            } catch (err) {
+                console.error("Failed to submit material:", err);
+                error.value = `Failed to submit material: ${err.message}`;
+            } finally {
+                loading.value = false;
             }
-            closeMaterialModal();
         };
 
         const confirmDelete = (material, topicId) => {

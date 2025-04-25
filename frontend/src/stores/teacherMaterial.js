@@ -164,10 +164,9 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             }
         },
 
-        async addMaterial(materialData) {
+        async addMaterial(topicId, materialData) {
             this.loading = true;
             try {
-                const topicId = materialData.topicId;
                 if (!topicId) {
                     throw new Error("Topic ID is required");
                 }
@@ -176,7 +175,37 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
                     `Starting to add material to topic ${topicId}, using API path: /topics/${topicId}/createMaterial`
                 );
 
-                // Using the correct API path: /topics/{topicId}/createMaterial
+                const formData = new FormData();
+                formData.append("title", materialData.title);
+                formData.append("description", materialData.description || "");
+                formData.append("content", materialData.content || ""); // Deprecated, but included just in case
+                formData.append("valid", true); // Assuming you want to set this to true
+
+                // Either append file or URL
+                if (materialData.file) {
+                    if (materialData.file.name.endsWith(".md")) {
+                        const content = await materialData.file.text();
+                        const mdBlob = new Blob([content], {
+                            type: "text/markdown",
+                        });
+                        const mdFile = new File(
+                            [mdBlob],
+                            materialData.file.name,
+                            {
+                                type: "text/markdown",
+                            }
+                        );
+                        formData.append("file", mdFile);
+                    } else {
+                        formData.append("file", materialData.file);
+                    }
+                    formData.append("url", null); // Ensure URL is null if file is provided
+                } else if (materialData.url) {
+                    formData.append("url", materialData.url);
+                    formData.append("file", null); // Ensure file is null if URL is provided
+                }
+
+                // API call
                 const res = await fetch(
                     `http://localhost:8080/topics/${topicId}/createMaterial`,
                     {
@@ -185,74 +214,22 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
                         credentials: "include",
                         headers: {
                             Accept: "application/json",
-                            "Content-Type": "application/json",
                         },
-                        body: JSON.stringify({
-                            title: materialData.title,
-                            description: materialData.description,
-                            content: materialData.content,
-                        }),
+                        body: formData,
                     }
-                );
-
-                // Log the original response
-                console.log(
-                    "Server response status:",
-                    res.status,
-                    res.statusText
                 );
 
                 if (!res.ok) {
-                    let errorText = "Unknown error";
-                    try {
-                        errorText = await res.text();
-                    } catch (e) {
-                        console.error("Failed to read error response:", e);
-                    }
+                    const errorText = await res.text();
                     console.error("Server error response:", errorText);
-                    throw new Error(
-                        `Failed to add material: ${res.status} ${res.statusText}`
-                    );
+                    throw new Error(`Failed to add material: ${res.status}`);
                 }
 
-                // Try to parse JSON response, record raw data
-                let rawResponse = null;
-                try {
-                    rawResponse = await res.text();
-                    console.log("Server raw response:", rawResponse);
+                const newMaterial = await res.json();
+                console.log("Material added successfully:", newMaterial);
 
-                    // If the response is empty, return a mock success response
-                    if (!rawResponse || rawResponse.trim() === "") {
-                        console.warn(
-                            "Server returned an empty response, creating mock response..."
-                        );
-                        const mockResponse = {
-                            _id: `temp_${Date.now()}`,
-                            title: materialData.title,
-                            description: materialData.description,
-                            content: materialData.content,
-                        };
-                        return this.processMaterialResponse(
-                            mockResponse,
-                            topicId
-                        );
-                    }
-
-                    const newMaterial = JSON.parse(rawResponse);
-                    console.log(
-                        "Material added successfully, server returned JSON:",
-                        newMaterial
-                    );
-                    return this.processMaterialResponse(newMaterial, topicId);
-                } catch (error) {
-                    console.error(
-                        "Failed to parse server response:",
-                        error,
-                        "Raw response:",
-                        rawResponse
-                    );
-                    throw new Error("Cannot parse server response");
-                }
+                // Process and store the new material
+                return this.processMaterialResponse(newMaterial, topicId);
             } catch (error) {
                 console.error("Failed to add material:", error);
                 this.error = error.message || "Failed to add material";
@@ -288,85 +265,70 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
         async updateMaterial(materialId, materialData) {
             this.loading = true;
             try {
-                if (!materialId) {
-                    throw new Error("Material ID is required");
-                }
-
-                const topicId = materialData.topicId;
-                if (!topicId) {
-                    throw new Error("Topic ID is required");
-                }
-
-                console.log(
-                    `Updating material: materialId=${materialId}, topicId=${topicId}`,
-                    materialData
-                );
+                console.log(`Updating material with ID ${materialId}`);
 
                 const formData = new FormData();
-                if (materialData.title)
-                    formData.append("title", materialData.title);
-                if (materialData.description)
-                    formData.append("description", materialData.description);
-                if (materialData.url) formData.append("url", materialData.url); // for URLMaterial
-                if (materialData.file instanceof File)
-                    formData.append("file", materialData.file); // for file uploads
+                formData.append("title", materialData.title);
+                formData.append("description", materialData.description || "");
+                formData.append("content", materialData.content || "");
+                formData.append("valid", true);
 
+                // Either append file or URL
+                if (materialData.file) {
+                    if (materialData.file.name.endsWith(".md")) {
+                        const content = await materialData.file.text();
+                        const mdBlob = new Blob([content], {
+                            type: "text/markdown",
+                        });
+                        const mdFile = new File(
+                            [mdBlob],
+                            materialData.file.name,
+                            {
+                                type: "text/markdown",
+                            }
+                        );
+                        formData.append("file", mdFile);
+                    } else {
+                        formData.append("file", materialData.file);
+                    }
+                    formData.append("url", null); // Ensure URL is null if file is provided
+                } else if (materialData.url) {
+                    formData.append("url", materialData.url);
+                    formData.append("file", null); // Ensure file is null if URL is provided
+                }
+
+                // API call to update material
                 const res = await fetch(
                     `http://localhost:8080/materials/${materialId}`,
                     {
                         method: "PATCH",
                         mode: "cors",
                         credentials: "include",
-                        body: formData,
                         headers: {
                             Accept: "application/json",
                         },
+                        body: formData,
                     }
                 );
 
                 if (!res.ok) {
                     const errorText = await res.text();
                     console.error("Server error response:", errorText);
-                    throw new Error("Failed to update material");
+                    throw new Error(`Failed to update material: ${res.status}`);
                 }
 
                 const updatedMaterial = await res.json();
-                console.log(
-                    "Material updated successfully, server returned:",
-                    updatedMaterial
-                );
+                console.log("Material updated successfully:", updatedMaterial);
 
-                const formattedMaterial = {
-                    id: updatedMaterial._id || updatedMaterial.id,
-                    title: updatedMaterial.title || "Untitled",
-                    description:
-                        updatedMaterial.description || "No description",
-                    content: updatedMaterial.content || "",
-                    type: this.getTypeFromContent(
-                        updatedMaterial.content || ""
-                    ),
-                    topicId: topicId,
-                };
-
-                // Update locally stored materials
-                const index = this.materials.findIndex(
+                // Update the material in the store
+                const topicMaterials =
+                    this.materialsByTopic[materialData.topicId] || [];
+                const index = topicMaterials.findIndex(
                     (m) => m.id === materialId
                 );
                 if (index !== -1) {
-                    this.materials[index] = formattedMaterial;
+                    topicMaterials[index] = updatedMaterial;
                 }
-
-                if (this.materialsByTopic[topicId]) {
-                    const topicIndex = this.materialsByTopic[topicId].findIndex(
-                        (m) => m.id === materialId
-                    );
-                    if (topicIndex !== -1) {
-                        this.materialsByTopic[topicId][topicIndex] =
-                            formattedMaterial;
-                    }
-                }
-
-                return formattedMaterial;
             } catch (error) {
                 console.error("Failed to update material:", error);
                 this.error = error.message || "Failed to update material";

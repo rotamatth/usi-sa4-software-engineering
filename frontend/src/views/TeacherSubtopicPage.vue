@@ -594,70 +594,29 @@ export default {
 
         // Submit new material
         const submitNewMaterial = async () => {
-            console.log("submitNewMaterial triggered"); // Add this for debugging
-            // if (!newMaterial.title || (!newMaterial.file && !newMaterial.url)) {
-            //     return;
-            // }
+            console.log("submitNewMaterial triggered"); // Debugging log
 
             try {
                 loading.value = true;
 
-                const formData = new FormData();
-                formData.append("title", currentMaterial.title);
-                formData.append(
-                    "description",
-                    currentMaterial.description || ""
-                );
-                formData.append("content", currentMaterial.content || ""); // Deprecated, but included just in case
-                formData.append("valid", true); // Assuming you want to set this to true
+                const materialData = {
+                    title: currentMaterial.title,
+                    description: currentMaterial.description,
+                    content: currentMaterial.content,
+                    file: currentMaterial.file,
+                    url: currentMaterial.url,
+                };
 
-                // Either append file or url
-                if (currentMaterial.file) {
-                    if (
-                        currentMaterial.file &&
-                        currentMaterial.file.name.endsWith(".md")
-                    ) {
-                        const content = await currentMaterial.file.text();
-                        const mdBlob = new Blob([content], {
-                            type: "text/markdown",
-                        });
-                        const mdFile = new File(
-                            [mdBlob],
-                            currentMaterial.file.name,
-                            { type: "text/markdown" }
-                        );
-                        formData.append("file", mdFile);
-                    } else {
-                        formData.append("file", currentMaterial.file);
-                    }
-
-                    formData.append("url", null); // Ensure URL is null if file is provided
-                } else if (currentMaterial.url) {
-                    formData.append("url", currentMaterial.url);
-                    formData.append("file", null); // Ensure file is null if URL is provided
-                }
-
-                // Corrected fetch call
-                const response = await fetch(
-                    `http://localhost:8080/topics/${topicId}/createMaterial`,
-                    {
-                        method: "POST",
-                        body: formData,
-                        credentials: "include",
-                        headers: {
-                            Accept: "application/json",
-                        },
-                    }
-                );
+                const materialsStore = useTeacherMaterialStore();
+                await materialsStore.addMaterial(topicId, materialData);
 
                 closeAddMaterialModal();
-                await loadResources();
+                await loadResources(); // Reload resources after successful submission
             } catch (err) {
                 console.error("Failed to add material:", err);
                 error.value = `Failed to add material: ${err.message}`;
             } finally {
                 loading.value = false;
-                console.log("error in submitcurrentMaterial:", error.value); // Check if error is set
             }
         };
 
