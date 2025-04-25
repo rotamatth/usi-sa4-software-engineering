@@ -109,6 +109,7 @@ public class MaterialService {
           throw new IllegalArgumentException("Unsupported file type: " + contentType);
         }
       } else {
+        LOGGER.error("Both file and URL are missing or invalid.");
         throw new IllegalArgumentException("Both file and URL are missing or invalid.");
       }
 

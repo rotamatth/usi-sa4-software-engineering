@@ -52,23 +52,19 @@ public class TopicService {
    * Constructs a new TopicService with the required dependencies.
    *
    * @param topicRepository repository for managing Topic entities
-   * @param exerciseRepository repository for managing Exercise entities
-   * @param materialRepository repository for managing Material entities
+   * @param exerciseService service for managing Exercise operations
+   * @param materialService service for managing Material operations
    * @param attemptRepository repository for managing Attempt entities
-   * @param userService service for managing User-related operations
-   * @param gridFsTemplate for file saving and management
    */
   @Autowired
   public TopicService(
       TopicRepository topicRepository,
-      ExerciseRepository exerciseRepository,
-      MaterialRepository materialRepository,
-      AttemptRepository attemptRepository,
-      UserService userService,
-      GridFsTemplate gridFsTemplate) {
+      ExerciseService exerciseService,
+      MaterialService materialService,
+      AttemptRepository attemptRepository) {
     this.topicRepository = topicRepository;
-    this.exerciseService = new ExerciseService(exerciseRepository, attemptRepository, userService);
-    this.materialService = new MaterialService(materialRepository, gridFsTemplate);
+    this.exerciseService = exerciseService;
+    this.materialService = materialService;
     this.attemptRepository = attemptRepository;
   }
 

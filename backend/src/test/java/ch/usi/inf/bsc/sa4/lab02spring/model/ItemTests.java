@@ -5,15 +5,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("Item Superclass Tests")
+@DisplayName("Item Base Class Tests")
 class ItemTests {
 
-    // Concrete test subclass
-    static class TestItem extends Item {
+    // Test implementation of Item for testing abstract class
+    private static class TestItem extends Item {
         public TestItem(String id, String title, String description, String icon) {
             super(id, title, description, icon);
         }
-
+        
         public TestItem(String title, String description, String icon) {
             super(title, description, icon);
         }
@@ -21,38 +21,59 @@ class ItemTests {
 
     @Test
     @DisplayName("Should construct Item with all fields including ID")
-    void testFullConstructor() {
-        TestItem item = new TestItem("id123", "Test Title", "Test Description", "test-icon.png");
+    void testItemConstructorWithId() {
+        TestItem item = new TestItem("123", "Test Item", "Test Description", "test_icon");
 
-        assertEquals("id123", item.getId());
-        assertEquals("Test Title", item.getTitle());
+        assertEquals("123", item.getId());
+        assertEquals("Test Item", item.getTitle());
         assertEquals("Test Description", item.getDescription());
-        assertEquals("test-icon.png", item.getIcon());
+        assertEquals("test_icon", item.getIcon());
     }
 
     @Test
     @DisplayName("Should construct Item without ID")
-    void testConstructorWithoutId() {
-        TestItem item = new TestItem("Title Only", "Just a desc", "icon.svg");
+    void testItemConstructorWithoutId() {
+        TestItem item = new TestItem("Test Item", "Test Description", "test_icon");
 
         assertNull(item.getId());
-        assertEquals("Title Only", item.getTitle());
-        assertEquals("Just a desc", item.getDescription());
-        assertEquals("icon.svg", item.getIcon());
+        assertEquals("Test Item", item.getTitle());
+        assertEquals("Test Description", item.getDescription());
+        assertEquals("test_icon", item.getIcon());
     }
 
     @Test
-    @DisplayName("Should set and get all fields")
-    void testSettersAndGetters() {
-        TestItem item = new TestItem("Old Title", "Old Desc", "old-icon.png");
-        item.setId("xyz789");
-        item.setTitle("New Title");
-        item.setDescription("New Description");
-        item.setIcon("new-icon.png");
+    @DisplayName("Should allow setting ID")
+    void testSetId() {
+        TestItem item = new TestItem("Test Item", "Test Description", "test_icon");
+        item.setId("new_id");
 
-        assertEquals("xyz789", item.getId());
+        assertEquals("new_id", item.getId());
+    }
+
+    @Test
+    @DisplayName("Should allow setting title")
+    void testSetTitle() {
+        TestItem item = new TestItem("Test Item", "Test Description", "test_icon");
+        item.setTitle("New Title");
+
         assertEquals("New Title", item.getTitle());
+    }
+
+    @Test
+    @DisplayName("Should allow setting description")
+    void testSetDescription() {
+        TestItem item = new TestItem("Test Item", "Test Description", "test_icon");
+        item.setDescription("New Description");
+
         assertEquals("New Description", item.getDescription());
-        assertEquals("new-icon.png", item.getIcon());
+    }
+
+    @Test
+    @DisplayName("Should allow setting icon")
+    void testSetIcon() {
+        TestItem item = new TestItem("Test Item", "Test Description", "test_icon");
+        item.setIcon("new_icon");
+
+        assertEquals("new_icon", item.getIcon());
     }
 }
