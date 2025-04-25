@@ -1,7 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateFeedbackDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
@@ -15,10 +14,22 @@ import org.springframework.stereotype.Service;
 /** A service class to support attempt management. */
 @Service
 public class AttemptService {
+  /** Repository for managing attempt data persistence operations. */
   private final AttemptRepository attemptRepository;
+
+  /** Repository for managing exercise data persistence operations. */
   private final ExerciseRepository exerciseRepository;
+
+  /** Service for managing user-related operations. */
   private final UserService userService;
 
+  /**
+   * Constructs a new AttemptService with the specified repositories and user service.
+   *
+   * @param attemptRepository the repository for managing attempt data persistence operations
+   * @param exerciseRepository the repository for managing exercise data persistence operations
+   * @param userService the service for managing user-related operations
+   */
   @Autowired
   public AttemptService(
       AttemptRepository attemptRepository,
@@ -32,52 +43,30 @@ public class AttemptService {
   /**
    * If createAttemptDTO data is valid, creates a new attempt and persists it in the DB.
    *
-   * @param createAttemptDTO the data to create a new user.
+   * @param createAttemptDTO the data to create a new attempt.
    * @return optional with the newly created attempt if data was valid, empty optional otherwise.
-   * @spec.requires <code>createUserDTO != null</code>
+   * @spec.requires <code>createAttemptDTO != null</code>
    */
   public Optional<Attempt> createAttempt(CreateAttemptDTO createAttemptDTO) {
-    Optional<Exercise> exerciseOpt = exerciseRepository.findById(createAttemptDTO.exerciseid());
-    Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
 
+    if (createAttemptDTO.answers() == null || createAttemptDTO.answers().isEmpty()) {
+      return Optional.empty();
+    }
+    final Attempt newAttempt =
+        new Attempt(
+            createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
+    final Optional<Exercise> exerciseOpt =
+        exerciseRepository.findById(createAttemptDTO.exerciseid());
+    final Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
     if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
-      Exercise exercise = exerciseOpt.get();
-      try {
-        // creating the attempt might fail if the creation data is invalid for any answer within the
-        // attempt
-        Attempt newAttempt =
-            new Attempt(
-                createAttemptDTO.userid(),
-                createAttemptDTO.exerciseid(),
-                createAttemptDTO.answers());
-        if (exercise.isValidAttempt(newAttempt)) {
-          boolean status = exercise.checkAttempt(newAttempt);
-          newAttempt.setSuccessful(status);
-          return Optional.of(this.attemptRepository.save(newAttempt));
-        } else {
-          return Optional.empty();
-        }
-      } catch (Exception e) {
-        return Optional.empty();
+      final Exercise exercise = exerciseOpt.get();
+      if (exercise.isValidAttempt(newAttempt)) {
+        final boolean status = exercise.checkAttempt(newAttempt);
+        newAttempt.setSuccessful(status);
+        return Optional.of(this.attemptRepository.save(newAttempt));
       }
-    } else {
-      return Optional.empty();
     }
-  }
-
-  public Optional<Attempt> createFeedback(String id, CreateFeedbackDTO createFeedbackDTO) {
-    Optional<Attempt> attemptOpt = attemptRepository.findById(id);
-    if (attemptOpt.isPresent()) {
-      Attempt attempt = attemptOpt.get();
-      try {
-        attempt.setFeedback(createFeedbackDTO.feedback());
-        return Optional.of(this.attemptRepository.save(attempt));
-      } catch (Exception e) {
-        return Optional.empty();
-      }
-    } else {
-      return Optional.empty();
-    }
+    return Optional.empty();
   }
 
   /**
@@ -92,12 +81,35 @@ public class AttemptService {
     return attemptRepository.findById(attemptid);
   }
 
+  /**
+   * Retrieves all attempts submitted by a specific user.
+   *
+   * @param userid the ID of the user
+   * @return list of attempts by the user
+   */
   public List<Attempt> getByUserId(String userid) {
     return attemptRepository.findByUseridContaining(userid);
   }
 
+  /**
+   * Retrieves all attempts for a specific exercise.
+   *
+   * @param exerciseid the ID of the exercise
+   * @return list of attempts for the exercise
+   */
   public List<Attempt> getAttemptsByExerciseId(String exerciseid) {
     return attemptRepository.findByExerciseidContaining(exerciseid);
+  }
+
+  /**
+   * Retrieves all attempts by a specific user on a specific exercise.
+   *
+   * @param userid the ID of the user
+   * @param exerciseid the ID of the exercise
+   * @return list of matching attempts
+   */
+  public List<Attempt> getAttemptsByUserIdAndExerciseId(String userid, String exerciseid) {
+    return attemptRepository.findByUseridAndExerciseid(userid, exerciseid);
   }
 
   /**
@@ -115,8 +127,8 @@ public class AttemptService {
    * @param exerciseId the id of the exercise
    */
   public void deleteAttemptsOfExercise(String exerciseId) {
-    List<Attempt> attempts = attemptRepository.findByExerciseidContaining(exerciseId);
-    for (Attempt attempt : attempts) {
+    final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(exerciseId);
+    for (final Attempt attempt : attempts) {
       attemptRepository.delete(attempt);
     }
   }

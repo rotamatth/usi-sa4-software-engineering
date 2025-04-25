@@ -5,13 +5,29 @@ import java.util.List;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+/**
+ * Represents an exercise composed of multiple questions. Tracks draft status, topic association,
+ * and validation logic for student attempts.
+ */
 @Document(collection = "exercises")
 public class Exercise extends Item {
 
-  private List<Question> questions;
+  /** Constant for 2 */
+  private static final int TWO_CORRECT_ANSWERS = 2;
+
+  /** Constant for 2 */
+  private static final int HALF = 2;
+
+  /** The list of questions in the exercise */
+  private List<AbstractQuestion> questions;
+
+  /** Indicates if the exercise is a draft */
   private boolean draft;
+
+  /** The ID of a topic associated with the exercise */
   private String topicid;
 
+  /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
   @PersistenceConstructor
   public Exercise(
       String id,
@@ -19,11 +35,12 @@ public class Exercise extends Item {
       String title,
       String description,
       String icon,
-      List<Question> questions,
+      List<AbstractQuestion> questions,
       boolean draft) {
     super(id, title, description, icon);
-    this.questions = questions;
+    this.questions = new ArrayList<>(questions);
     this.draft = draft;
+    this.topicid = topicid;
   }
 
   /**
@@ -34,57 +51,82 @@ public class Exercise extends Item {
    * @param icon icon of the exercise
    * @param questions list of questions of the exercise
    */
-  public Exercise(String title, String description, String icon, List<Question> questions) {
+  public Exercise(String title, String description, String icon, List<AbstractQuestion> questions) {
     super(title, description, icon);
-    this.questions = questions;
+    this.questions = new ArrayList<>(questions);
     this.draft = true;
   }
 
-  /** Constructor for a new empty exercise */
+  /** Constructor for a new empty exercise. */
   public Exercise(String title, String description) {
     super(title, description, "");
     this.questions = new ArrayList<>();
-    this.topicid = null;
     this.draft = true;
   }
 
-  public List<Question> getQuestions() {
-    return questions;
+  public String getTopicid() {
+    return topicid;
+  }
+
+  public void setTopicid(String topicid) {
+    this.topicid = topicid;
+  }
+
+  public List<AbstractQuestion> getQuestions() {
+    return new ArrayList<>(questions);
   }
 
   /**
-   * Returns whether the student attempt is fully correct, i.e. all answers are correct
+   * Validates and evaluates a student's attempt. Updates the attempt with a list of checked
+   * answers.
    *
    * @param studentAttempt the attempt to check
-   * @return true if the attempt is correct, false otherwise
-   * @spec.requires the attempt is valid for this exercise, i.e.
-   *     exercise.isValidAttempt(studentAttempt)
+   * @return true if all answers are correct, false otherwise
+   * @spec.requires the attempt is valid for this exercise
    */
   public boolean checkAttempt(Attempt studentAttempt) {
     if (numOfQuestions() != studentAttempt.numOfAnswers()) {
       return false;
     }
-    for (int i = 0; i < numOfQuestions(); i++) {
-      Question question = questions.get(i);
-      Answer answer = studentAttempt.getAnswers().get(i);
-      if (!question.checkAnswer(answer)) {
-        return false;
-      }
+
+    // Having a new list of booleans that starts empty ensures that the checkedAnswers list is
+    // always of the same size as the number of answers
+    // Threre will never be a case of duplicating the size of the list. Furthermore, the method
+    // checkAttempt is called once and only once from one place, so it can't be the case any ways
+    final List<Boolean> checkedAnswers = new ArrayList<>();
+
+    int countOfCorrectAnswers = 0;
+    final int numberOfQuestions = numOfQuestions();
+
+    for (int i = 0; i < numberOfQuestions; i++) {
+      final AbstractQuestion question = questions.get(i);
+      final Answer answer = studentAttempt.getAnswers().get(i);
+      checkedAnswers.add(question.checkAnswer(answer));
     }
-    return true;
+    studentAttempt.setCheckedAnswers(checkedAnswers);
+
+    countOfCorrectAnswers = (int) checkedAnswers.stream().filter(b -> b).count();
+    return switch (countOfCorrectAnswers) {
+      case 0 -> false;
+      case 1 -> countOfCorrectAnswers == numberOfQuestions;
+      case TWO_CORRECT_ANSWERS -> countOfCorrectAnswers >= numberOfQuestions - 1;
+      default -> countOfCorrectAnswers >= numberOfQuestions / HALF + 1;
+    };
   }
 
   /**
-   * Returns whether the provided attempt is valid, i.e. contains the right number of answers and
-   * the answers are valid for respective questions
+   * Validates whether the given attempt has the right number and type of answers.
+   *
+   * @param studentAttempt the attempt to validate
+   * @return true if the attempt is valid for this exercise
    */
   public boolean isValidAttempt(Attempt studentAttempt) {
     if (numOfQuestions() != studentAttempt.numOfAnswers()) {
       return false;
     }
     for (int i = 0; i < numOfQuestions(); i++) {
-      Question question = questions.get(i);
-      Answer answer = studentAttempt.getAnswers().get(i);
+      final AbstractQuestion question = questions.get(i);
+      final Answer answer = studentAttempt.getAnswers().get(i);
       if (!question.isValidAnswer(answer)) {
         return false;
       }
@@ -100,14 +142,14 @@ public class Exercise extends Item {
   }
 
   /**
-   * @return whether the exercise is a draft
+   * @return true if the exercise is currently a draft
    */
   public boolean isDraft() {
     return draft;
   }
 
   /**
-   * Finalizes the exercise, i.e. makes it not a draft so it cannot be modified anymore
+   * Finalizes the exercise, preventing further modifications.
    *
    * @spec.modifies this
    */
@@ -116,38 +158,52 @@ public class Exercise extends Item {
   }
 
   /**
-   * Returns whether the given index is valid index of a question in the exercise
+   * Checks if the provided index is valid for the question list.
    *
-   * @param index the index to check
-   * @return true if the index is valid, false otherwise
+   * @param index index to validate
+   * @return true if index is within range
    */
   public boolean isValidQuestionIndex(Integer index) {
     return index >= 0 && index < questions.size();
   }
 
   /**
-   * Swaps two questions in the exercise
+   * Swaps two questions within the exercise.
    *
-   * @param first the index of the first question
-   * @param second the index of the second question
+   * @param first index of the first question
+   * @param second index of the second question
    * @spec.modifies this
-   * @spec.requires isValidQuestionIndex(first) and isValidQuestionIndex(second) and isDraft()
+   * @spec.requires isValidQuestionIndex(first)
+   * @spec.requires isValidQuestionIndex(second)
+   * @spec.requires isDraft()
    */
   public void swapQuestions(Integer first, Integer second) {
-    Question temp = questions.get(first);
+    final AbstractQuestion temp = questions.get(first);
     questions.set(first, questions.get(second));
     questions.set(second, temp);
   }
 
   /**
-   * Deletes a question from the exercise. If the provided index is invalid, does nothing.
+   * Deletes a question by index. Does nothing if the index is invalid.
    *
-   * @param questionIndex the index of the question to delete
+   * @param questionIndex index of the question to remove
    * @spec.modifies this
+   * @spec.requires isDraft()
    */
   public void deleteQuestion(int questionIndex) {
     if (isValidQuestionIndex(questionIndex)) {
       questions.remove(questionIndex);
     }
+  }
+
+  /**
+   * Adds a new question to the exercise.
+   *
+   * @param newQuestion the question to add
+   * @spec.modifies this
+   * @spec.requires isDraft()
+   */
+  public void addQuestion(AbstractQuestion newQuestion) {
+    questions.add(newQuestion);
   }
 }

@@ -7,35 +7,80 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+/**
+ * Represents an attempt by a user to complete an exercise. Stores answers, feedback, and evaluation
+ * status.
+ */
 @Document(collection = "attempts")
 public class Attempt {
+  /** Unique identifier for the attempt. */
   @Id private String attemptid;
-  private String userid;
-  private String exerciseid;
-  private List<Answer> answers;
+
+  /** ID of the user who made the attempt. */
+  private final String userid;
+
+  /** ID of the exercise being attempted. */
+  private final String exerciseid;
+
+  /** List of answers submitted by the user. */
+  private final List<Answer> answers;
+
+  /** Feedback provided for the attempt. */
   private String feedback;
+
+  /** List of booleans indicating whether each answer is correct. */
+  private List<Boolean> checkedAnswers;
+
+  /** Indicates whether the attempt was successful. */
   private boolean successful;
 
-  // Search an attempt
+  /**
+   * Constructor used by MongoDB when loading persisted attempts (searching an attempt).
+   *
+   * @param attemptid unique identifier of the attempt
+   * @param userid ID of the user who made the attempt
+   * @param exerciseid ID of the exercise
+   * @param answers list of answers submitted
+   * @param successful whether the attempt was successful
+   * @param feedback feedback provided for the attempt
+   * @param checkedAnswers list of booleans indicating correct answers
+   */
   @PersistenceConstructor
   public Attempt(
-      String attemptid, String userid, String exerciseid, List<Answer> answers, String feedback) {
+      String attemptid,
+      String userid,
+      String exerciseid,
+      List<Answer> answers,
+      boolean successful,
+      String feedback,
+      List<Boolean> checkedAnswers) {
     this.attemptid = attemptid;
     this.userid = userid;
     this.exerciseid = exerciseid;
-    this.answers = answers;
+    this.answers = new ArrayList<>(answers);
     this.feedback = feedback;
+    this.successful = successful;
+    this.checkedAnswers = new ArrayList<>(checkedAnswers);
   }
 
-  // Create a new attempt
+  /**
+   * Constructor to create a new attempt from a list of AnswerDTOs. Initializes feedback as empty
+   * and sets successful to false.
+   *
+   * @param userid ID of the user
+   * @param exerciseid ID of the exercise
+   * @param answers list of answers submitted as DTOs
+   */
   public Attempt(String userid, String exerciseid, List<AnswerDTO> answers) {
     this.userid = userid;
     this.exerciseid = exerciseid;
     this.answers = new ArrayList<>();
-    for (AnswerDTO answerDTO : answers) {
+    for (final AnswerDTO answerDTO : answers) {
       this.answers.add(AnswerFactory.createAnswer(answerDTO));
     }
     this.feedback = "";
+    this.successful = false;
+    this.checkedAnswers = new ArrayList<>();
   }
 
   public String getAttemptid() {
@@ -51,14 +96,14 @@ public class Attempt {
   }
 
   public List<Answer> getAnswers() {
-    return answers;
+    return new ArrayList<>(answers);
   }
 
   public String getFeedback() {
     return feedback;
   }
 
-  public boolean getSuccessful() {
+  public boolean isSuccessful() {
     return successful;
   }
 
@@ -70,6 +115,14 @@ public class Attempt {
     this.feedback = feedback;
   }
 
+  public List<Boolean> getCheckedAnswers() {
+    return new ArrayList<>(checkedAnswers);
+  }
+
+  public void setCheckedAnswers(List<Boolean> checkedAnswers) {
+    this.checkedAnswers = new ArrayList<>(checkedAnswers);
+  }
+
   /**
    * @return the number of answers in the attempt
    */
@@ -78,7 +131,9 @@ public class Attempt {
   }
 
   /**
-   * @return the answers in the attempt as a list of AnswerDTOs
+   * Converts answers in this attempt to a list of AnswerDTOs.
+   *
+   * @return list of AnswerDTOs
    */
   public List<AnswerDTO> getAnswersDTOs() {
     return answers.stream().map(Answer::getAnswerDTO).toList();

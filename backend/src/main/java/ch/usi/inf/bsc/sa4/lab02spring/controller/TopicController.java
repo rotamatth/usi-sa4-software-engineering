@@ -8,10 +8,14 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -21,75 +25,81 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+/** REST controller for managing topics and their associated materials and exercises. */
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/topics")
 @Tag(
     name = "Topic Controller",
-    description = "Everything that has to do with getting, creating and changing topics")
+    description =
+        "this is the controller endpoint for the topics, it contains all the endpoints "
+            + "for the topics, materials and exercises")
 public class TopicController {
-  private TopicService topicService;
 
+  /** The TopicService instance for managing topics. */
+  private final TopicService topicService;
+
+  /**
+   * Constructor for TopicController. Used by Spring Boot to inject dependencies.
+   *
+   * @param topicService the TopicService instance
+   */
   @Autowired
   public TopicController(TopicService topicService) {
     this.topicService = topicService;
   }
 
   /**
-   * Returns the list of existing topics.
+   * Retrieves all existing topics.
    *
-   * @return a list of existing topics.
+   * @return list of topic DTOs
    */
   @GetMapping
-  @Operation(
-      summary = "Returns the list of existing topics.",
-      description = "Returns the list of existing topics.")
+  @Operation(summary = "Get all topics", description = "Returns the list of existing topics.")
   public List<TopicDTO> getTopics() {
-    var topics = this.topicService.getAllTopics();
+    final List<Topic> topics = this.topicService.getAllTopics();
     return topics.stream().map(TopicDTO::new).toList();
   }
 
   /**
-   * Adds a new topic.
+   * Creates a new topic.
    *
-   * @param createTopicDTO the information needed to create a topic.
-   * @return a 200 OK with the newly created topic DTO.
-   * @spec.modifies the list of topics in the system.
-   * @spec.requires nothing
+   * @param createTopicDTO the topic creation details
+   * @return the newly created topic
    */
   @PostMapping
-  @Operation(summary = "Adds a new topic", description = "Adds a new topic.")
+  @Operation(summary = "Add a new topic", description = "Creates and adds a new topic.")
   public TopicDTO createTopic(@RequestBody CreateTopicDTO createTopicDTO) {
     return new TopicDTO(this.topicService.createTopic(createTopicDTO));
   }
 
   /**
-   * Returns the topic dto with the given id.
+   * Retrieves a topic by ID.
    *
-   * @param id a path variable containing the topic's id.
-   * @return a 200 OK if the topic exists, a 404 NOT FOUND otherwise.
+   * @param id the ID of the topic
+   * @return 200 OK with the topic, or 404 NOT FOUND if not found
    */
   @GetMapping("/{id}")
-  @Operation(
-      summary = "Returns the topic dto with the given id",
-      description = "Returns the topic dto with the given id.")
+  @Operation(summary = "Get topic by ID", description = "Retrieves a topic by its ID.")
   public ResponseEntity<TopicDTO> getTopic(@PathVariable String id) {
     return ResponseEntity.of(this.topicService.getById(id).map(TopicDTO::new));
   }
 
   /**
-   * Returns the item dto with the given id within a topic of the given id.
+   * Retrieves a specific item from a topic by index.
    *
-   * @param topicId a path variable containing the topic's id.
-   * @param itemIndex a path variable containing the item's index.
-   * @return a 200 OK if the item exists, a 404 NOT FOUND otherwise.
+   * @param topicId the ID of the topic
+   * @param itemIndex the index of the item
+   * @return the item, or 404 if not found
    */
   @GetMapping("/{topicId}/{itemIndex}")
   @Operation(
-      summary = "Returns the item dto with the given id within a topic of the given id",
-      description = "Returns the item dto with the given id within a topic of the given id.")
+      summary = "Get specific item from a topic by index",
+      description = "Returns the item within the topic at the specified index.")
   public ResponseEntity<ItemDTO> getItemFromTopic(
       @PathVariable String topicId, @PathVariable int itemIndex) {
     return ResponseEntity.of(
@@ -100,42 +110,38 @@ public class TopicController {
   }
 
   /**
-   * Returns all items of a topic as IdItemDTOs. Not standard ItemDTO because id might be needed for
-   * the routing for the frontend, to be discussed.
+   * Retrieves all items from a topic as ID-based DTOs.
    *
-   * @param topicId a path variable containing the topic's id.
-   * @return List of IdItemDTOs for a specified topic.
+   * @param topicId the ID of the topic
+   * @return list of IdItemDTOs
    */
   @GetMapping("/{topicId}/items")
   @Operation(
-      summary = "Returns all items of a topic as IdItemDTOs.",
-      description =
-          "Returns all items of a topic as IdItemDTOs. Not standard ItemDTO because id might be needed for the routing for the frontend, to be discussed.")
+      summary = "Get all items from a topic",
+      description = "Returns all items of a topic as IdItemDTOs. Useful for routing in frontend.")
   public List<IdItemDTO> getItemsFromTopic(@PathVariable String topicId) {
     return this.topicService.getAllItems(topicId);
   }
 
   /**
-   * Returns list of all materials of a specified topic. No DTO.
+   * Retrieves all materials from a topic.
    *
-   * @param topicId a path variable containing the topic's id.
-   * @return List of all materials of a specified topic
+   * @param topicId the ID of the topic
+   * @return list of materials
    */
   @GetMapping("/{topicId}/materials")
   @Operation(
-      summary = "Returns list of all materials of a specified topic.",
-      description = "Returns list of all materials of a specified topic. No DTO.")
+      summary = "Get all materials from a topic",
+      description = "Returns a list of all materials associated with the specified topic.")
   public List<MaterialDTO> getMaterialsFromTopic(@PathVariable String topicId) {
-    return this.topicService.getAllMaterials(topicId).stream().map(MaterialDTO::new).toList();
+    return this.topicService.getAllMaterials(topicId);
   }
 
   /**
-   * Creates a specified material (with createMaterialDTO) inside the specified topic and throws if
-   * the topic does not exist.
+   * Creates a specified material (with createMaterialDTO just split up because of the file system)
+   * inside the specified topic and throws if the topic does not exist.
    *
    * @param topicId a path variable containing the target topic's id
-   * @param createMaterialDTO body containing information that should be stored in the newly created
-   *     material
    * @return
    */
   @PostMapping("/{topicId}/createMaterial")
@@ -144,54 +150,93 @@ public class TopicController {
       description =
           "Creates a specified material inside of the specified topic and throws if the topic does not exist.")
   public ResponseEntity<MaterialDTO> createMaterial(
-      @PathVariable String topicId, @RequestBody CreateMaterialDTO createMaterialDTO) {
+      @PathVariable String topicId,
+      @RequestParam(value = "title") String title,
+      @RequestParam(value = "description") String description,
+      @RequestParam(value = "file", required = false) MultipartFile file,
+      @RequestParam(value = "url", required = false) String url) {
+    final CreateMaterialDTO createMaterialDTO =
+        new CreateMaterialDTO(title, description, url, file);
     return ResponseEntity.of(
-        this.topicService.createMaterial(topicId, createMaterialDTO).map(MaterialDTO::new));
+        this.topicService
+            .createMaterial(topicId, createMaterialDTO)
+            .map(MaterialDtoConverter::toDtoMain));
   }
 
   /**
-   * Deletes a specified material or exercise.
+   * Retrieves the statistics of completed topics for a specific user.
    *
-   * @param topicId id of the topic where the material or exercise is located
-   * @param itemId id of the material or exercise to be deleted
-   * @return 200 if deleted, else if not successful
+   * @param uid the ID of the user
+   * @return a map of topic statistics
+   */
+  @GetMapping("/{uid}/topicStats")
+  public Optional<Map<TopicDTO, Integer>> getTopicStats(@PathVariable String uid) {
+    final Map<TopicDTO, Integer> topicStats = topicService.getCompletedTopicAttempts(uid);
+    if (topicStats.isEmpty()) {
+      return Optional.empty();
+    } else {
+      return Optional.of(topicStats);
+    }
+  }
+
+  /**
+   * Deletes a specific item (material or exercise) from a topic.
+   *
+   * @param topicId the ID of the topic
+   * @param itemId the ID of the item to delete
+   * @return status message
    */
   @DeleteMapping("/{topicId}/{itemId}")
   @Operation(
-      summary = "Deletes the specified material or exercise.",
-      description = "Deletes the specified material or exercise.")
+      summary = "Delete a material or exercise",
+      description = "Deletes a specific material or exercise from the specified topic.")
   public ResponseEntity<String> deleteItem(
       @PathVariable String topicId, @PathVariable String itemId) {
     return this.topicService.deleteItem(topicId, itemId);
   }
 
   /**
-   * Returns a list of all exercises as DTOs of a specified topic.
+   * Retrieves all exercises from a specific topic.
    *
-   * @param topicId a path variable containing the topic's id.
-   * @return List of all exercises of a specified topic
+   * @param topicId the ID of the topic
+   * @return list of exercises
    */
   @GetMapping("/{topicId}/exercises")
   @Operation(
-      summary = "List of all exercises of a specified topic",
-      description = "Returns a list of all exercises as DTOs of a specified topic.")
+      summary = "Get all exercises from a topic",
+      description = "Returns a list of all exercises associated with the specified topic.")
   public List<ExerciseDTO> getExercisesFromTopic(@PathVariable String topicId) {
     return this.topicService.getAllExercises(topicId);
   }
 
   /**
-   * Adds a new empty exercise to a topic.
+   * Retrieves completion stats for a topic and user.
    *
-   * @param topicId a path variable containing the topic's id.
-   * @param createExerciseDTO the information needed to create an exercise.
-   * @spec.modifies the list of items of the topic with the given id.
-   * @return a 200 OK with the newly created exercise DTO, if the topic exists. A 404 NOT FOUND
-   *     otherwise.
+   * @param topicId the ID of the topic
+   * @param userId the ID of the user
+   * @return a map containing completion data
+   */
+  @GetMapping("/{topicId}/{userId}/completionStage")
+  @Operation(
+      summary = "Get completion stage for topic and user",
+      description = "Returns the completion progress of a user within a specific topic.")
+  public ResponseEntity<Map<String, Integer>> getCompletionStage(
+      @PathVariable String topicId, @PathVariable String userId) {
+    final Map<String, Integer> completionStage = topicService.getCompletionStage(topicId, userId);
+    return ResponseEntity.ok(completionStage);
+  }
+
+  /**
+   * Creates a new empty exercise inside a topic.
+   *
+   * @param topicId the ID of the topic
+   * @param createExerciseDTO the exercise creation details
+   * @return the newly created exercise, or 404 if topic doesn't exist
    */
   @PostMapping("/{topicId}/createEmptyExercise")
   @Operation(
-      summary = " Adds a new empty exercise to a topic.",
-      description = "Adds a new empty exercise to a topic.")
+      summary = "Create empty exercise under topic",
+      description = "Adds a new empty exercise to the specified topic.")
   public ResponseEntity<ExerciseDTO> createEmptyExercise(
       @PathVariable String topicId, @RequestBody CreateExerciseDTO createExerciseDTO) {
     return ResponseEntity.of(

@@ -2,11 +2,13 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AttemptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateFeedbackDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
+import ch.usi.inf.bsc.sa4.lab02spring.service.StatisticService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -17,70 +19,100 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The controller for attempts. */
+/**
+ * The AttemptController class handles HTTP requests related to attempts. It provides endpoints for
+ * retrieving, creating, and managing user attempts.
+ */
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/attempts")
 @Tag(
     name = "Attempt Controller",
-    description = "Everything that has to do with getting, creating and changing attempts")
+    description = "Endpoints for retrieving, creating, and managing user attempts")
 public class AttemptController {
-  private AttemptService attemptService;
 
+  /** The AttemptService instance for managing attempts. */
+  private final AttemptService attemptService;
+
+  /** The StatisticService instance for managing user statistics. */
+  private final StatisticService statisticService;
+
+  /**
+   * Constructor for AttemptController. Used by Spring Boot to inject dependencies.
+   *
+   * @param attemptService the attempt service
+   * @param statisticService the statistic service
+   */
   @Autowired
-  public AttemptController(AttemptService attemptService) {
+  public AttemptController(AttemptService attemptService, StatisticService statisticService) {
     this.attemptService = attemptService;
+    this.statisticService = statisticService;
   }
 
   /**
-   * Returns the attempt dto with the given id.
+   * Retrieves an attempt by its ID.
    *
-   * @param attemptid a path variable containing the attempt's id.
-   * @return a 200 OK if the attempt exists, a 404 NOT FOUND otherwise.
+   * @param attemptid the ID of the attempt
+   * @return 200 OK with the attempt data, or 404 Not Found if not found
    */
   @GetMapping("/{attemptid}")
   @Operation(
-      summary = "Returns the attempt dto with the given id",
-      description = "Returns the attempt dto with the given id.")
+      summary = "Get attempt by ID",
+      description = "Retrieves an attempt based on its unique identifier.")
   public ResponseEntity<AttemptDTO> getAttempt(@PathVariable String attemptid) {
     return ResponseEntity.of(this.attemptService.getByAttemptId(attemptid).map(AttemptDTO::new));
   }
 
+  /**
+   * Retrieves all attempts made by a specific user.
+   *
+   * @param userid the ID of the user
+   * @return a list of attempts made by the user
+   */
   @GetMapping("/myattempts/{userid}")
   @Operation(
-      summary = "Returns the attempts of user of userid",
-      description = "Returns the attempts of user of userid.")
+      summary = "Get all attempts by an user",
+      description = "Returns all attempts made by the user with the given ID.")
   public List<AttemptDTO> getAttempts(@PathVariable String userid) {
-    var attempts = this.attemptService.getByUserId(userid);
-    return attempts.stream().map(AttemptDTO::new).toList();
-  }
-
-  @GetMapping("/stuattempts")
-  @Operation(summary = "gets all attempts i guess", description = "gets all attempts i guess")
-  public List<AttemptDTO> getStuAttempts() {
-    var attempts = this.attemptService.getAllAttempts();
+    final List<Attempt> attempts = this.attemptService.getByUserId(userid);
     return attempts.stream().map(AttemptDTO::new).toList();
   }
 
   /**
-   * Adds a new attempt.
+   * Retrieves all student attempts in the system.
    *
-   * @param createAttemptDTO the information needed to create an attempt.
-   * @return a 200 OK with data of the newly created attempt if attempt data is valid, 404
-   *     otherwise.
-   * @spec.modifies the list of attempts in the system.
-   * @spec.requires nothing
+   * @return a list of all attempts
    */
-  @PostMapping
-  @Operation(summary = "Adds a new attempt", description = "Adds a new attempt.")
-  public ResponseEntity<AttemptDTO> createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
-    return ResponseEntity.of(attemptService.createAttempt(createAttemptDTO).map(AttemptDTO::new));
+  @GetMapping("/stuattempts")
+  @Operation(
+      summary = "Get all student attempts",
+      description = "Retrieves a list of all attempts in the system.")
+  public List<AttemptDTO> getStuAttempts() {
+    final List<Attempt> attempts = this.attemptService.getAllAttempts();
+    return attempts.stream().map(AttemptDTO::new).toList();
   }
 
-  @PostMapping("/{id}/addFeedback")
-  public ResponseEntity<AttemptDTO> createFeedback(
-      @PathVariable String id, @RequestBody CreateFeedbackDTO createFeedbackDTO) {
-    return ResponseEntity.of(
-        attemptService.createFeedback(id, createFeedbackDTO).map(AttemptDTO::new));
+  /**
+   * Creates a new attempt.
+   *
+   * @param createAttemptDTO the attempt data
+   * @return 200 OK with the created attempt, or 404 if creation fails
+   */
+  @PostMapping
+  @Operation(
+      summary = "Create a new attempt",
+      description = "Creates and saves a new attempt. Updates user statistics on success.")
+  public ResponseEntity<AttemptDTO> createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
+
+    final Optional<Attempt> attempt = attemptService.createAttempt(createAttemptDTO);
+
+    if (attempt.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    } else {
+      final Attempt actualAttempt = attempt.get();
+      final String uid = actualAttempt.getUserid();
+      this.statisticService.updateStatistics(uid);
+      return ResponseEntity.of(attempt.map(AttemptDTO::new));
+    }
   }
 }

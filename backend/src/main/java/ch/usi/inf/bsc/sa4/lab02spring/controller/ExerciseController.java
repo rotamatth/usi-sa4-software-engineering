@@ -6,13 +6,14 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDT
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SwapQuestionsDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,69 +29,108 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * The ExerciseController class handles HTTP requests related to exercises. It provides endpoints
+ * for retrieving and managing exercises and their questions.
+ */
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/exercises")
 @Tag(
     name = "Exercise Controller",
-    description = "Everything that has to do with getting, creating and changing exercises")
+    description = "Endpoints for retrieving and managing exercises and their questions.")
 public class ExerciseController {
 
-  private ExerciseService exerciseService;
-  private AttemptService attemptService;
+  /** The ExerciseService instance for managing exercises. */
+  private final ExerciseService exerciseService;
 
+  /** The AttemptService instance for managing attempts. */
+  private final AttemptService attemptService;
+
+  /**
+   * Constructor for ExerciseController. Used by Spring Boot to inject dependencies.
+   *
+   * @param exerciseService the ExerciseService instance
+   * @param attemptService the AttemptService instance
+   */
   @Autowired
   public ExerciseController(ExerciseService exerciseService, AttemptService attemptService) {
     this.exerciseService = exerciseService;
     this.attemptService = attemptService;
   }
 
+  /**
+   * Retrieves all exercises.
+   *
+   * @return a list of all exercises
+   */
   @GetMapping
+  @Operation(summary = "Get all exercises", description = "Retrieves a list of all exercises.")
   public List<ExerciseDTO> getAllExercises() {
-    var exercises = exerciseService.getAllExercises();
+    final Collection<Exercise> exercises = exerciseService.getAllExercises();
     return exercises.stream().map(ExerciseDTO::new).toList();
   }
 
+  /**
+   * Retrieves a specific exercise by its ID.
+   *
+   * @param id the ID of the exercise
+   * @return the exercise if found, otherwise 404
+   */
   @GetMapping("/{id}")
-  @Operation(summary = "Gets exercise by id", description = "Gets exercise by id.")
+  @Operation(summary = "Get exercise by ID", description = "Retrieves an exercise by its ID.")
   public ResponseEntity<ExerciseDTO> getExercise(@PathVariable String id) {
     return ResponseEntity.of(exerciseService.getExercise(id).map(ExerciseDTO::new));
   }
 
-  @GetMapping("/{id}/{userid}")
-  public ResponseEntity<Map<String, Object>> getExercise(
-      @PathVariable String id, @RequestParam String userid) {
-    Map<String, Object> result = exerciseService.getSpecificExerciseWithFeedback(id, userid);
-    Optional<Exercise> exerciseOpt = (Optional<Exercise>) result.get("exercise");
-
-    if (exerciseOpt.isPresent()) {
-      return ResponseEntity.ok(result);
-    } else {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(result);
+  /**
+   * Retrieves all attempts by a user for a specific exercise.
+   *
+   * @param eid the ID of the exercise
+   * @param uid the ID of the user
+   * @return list of attempts or 404 if none exist
+   */
+  @GetMapping("/{eid}/{uid}/attempts")
+  @Operation(
+      summary = "Get attempts for a user and exercise",
+      description = "Retrieves all attempts made by a specific user on a given exercise.")
+  public ResponseEntity<List<AttemptDTO>> getAttemptsSpecific(
+      @PathVariable String eid, @PathVariable String uid) {
+    final List<Attempt> attempts = this.attemptService.getAttemptsByUserIdAndExerciseId(eid, uid);
+    if (attempts.isEmpty()) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
+
+    return ResponseEntity.ok(attempts.stream().map(AttemptDTO::new).toList());
   }
 
   /**
-   * all completed exercises by specific user
+   * Retrieves all completed exercises by a specific user.
    *
-   * @param userid the id of the specific user
-   * @return all completed exercise with the specific user.
+   * @param userid the ID of the user
+   * @return list of completed exercises
    */
   @GetMapping("/completed/{userid}")
+  @Operation(
+      summary = "Get completed exercises by user",
+      description = "Retrieves all exercises completed by the specified user.")
   public List<ExerciseDTO> getCompletedExercise(@PathVariable String userid) {
 
-    var exercise = this.exerciseService.getCompletedExercise(userid);
+    final List<Exercise> exercise = this.exerciseService.getCompletedExercise(userid);
     return exercise.stream().map(ExerciseDTO::new).collect(Collectors.toList());
   }
 
   /**
-   * Adds a new true/false question.
+   * Adds a new true/false question to an exercise.
    *
-   * @param id the id of the exercise
-   * @param createTrueFalseQuestionDTO the DTO containing the data for the new question
-   * @return the exercise with the question added, if it exists
+   * @param id the ID of the exercise
+   * @param createTrueFalseQuestionDTO the new question details
+   * @return updated exercise with the new question
    */
   @PostMapping("/{id}/addTrueFalseQuestion")
+  @Operation(
+      summary = "Add a true/false question",
+      description = "Adds a new true/false question to the specified exercise.")
   public ResponseEntity<ExerciseDTO> createTrueFalseQuestion(
       @PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
     return ResponseEntity.of(
@@ -98,13 +138,16 @@ public class ExerciseController {
   }
 
   /**
-   * Adds a new short answer question.
+   * Adds a new short answer question to an exercise.
    *
-   * @param id the id of the exercise
-   * @param createShortAnswerQuestionDTO the DTO containing the data for the new question
-   * @return the exercise with the question added, if it exists
+   * @param id the ID of the exercise
+   * @param createShortAnswerQuestionDTO the new question details
+   * @return updated exercise with the new question
    */
   @PostMapping("/{id}/addShortAnswerQuestion")
+  @Operation(
+      summary = "Add a short answer question",
+      description = "Adds a new short answer question to the specified exercise.")
   public ResponseEntity<ExerciseDTO> createShortAnswerQuestion(
       @PathVariable String id,
       @RequestBody CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
@@ -114,12 +157,18 @@ public class ExerciseController {
             .map(ExerciseDTO::new));
   }
 
+  /**
+   * Retrieves all attempts of an exercise and displays statistics.
+   *
+   * @param id the ID of the exercise
+   * @return list of attempts for that exercise
+   */
   @GetMapping("/{id}/stats")
   @Operation(
-      summary = "Gets exercise by id and shows stats",
-      description = "Gets exercise by id and shows stats for teacher POV. Trigger change")
+      summary = "Get statistics for an exercise",
+      description = "Returns all attempts for the exercise, useful for teachers.")
   public ResponseEntity<List<AttemptDTO>> getExerciseStats(@PathVariable String id) {
-    var exercise = this.exerciseService.getExercise(id);
+    final Optional<Exercise> exercise = this.exerciseService.getExercise(id);
     if (exercise.isPresent()) {
       return ResponseEntity.ok(
           attemptService.getAttemptsByExerciseId(id).stream().map(AttemptDTO::new).toList());
@@ -129,14 +178,16 @@ public class ExerciseController {
   }
 
   /**
-   * Adds a new multiple choice question.
+   * Adds a new multiple choice question to an exercise.
    *
-   * @param id the id of the exercise
-   * @param createMultipleChoiceQuestionDTO the DTO containing the data for the new question
-   * @return the exercise with the question added, if it exists and the correctOptions are valid
-   *     indices for the options
+   * @param id the ID of the exercise
+   * @param createMultipleChoiceQuestionDTO the new question details
+   * @return updated exercise with the new question
    */
   @PostMapping("/{id}/addMultipleChoiceQuestion")
+  @Operation(
+      summary = "Add a multiple choice question",
+      description = "Adds a new multiple choice question to the specified exercise.")
   public ResponseEntity<ExerciseDTO> createMultipleChoiceQuestion(
       @PathVariable String id,
       @RequestBody CreateMultipleChoiceQuestionDTO createMultipleChoiceQuestionDTO) {
@@ -147,13 +198,16 @@ public class ExerciseController {
   }
 
   /**
-   * Deletes a question from exercise.
+   * Deletes a question from an exercise by index.
    *
-   * @param id the id of the exercise
+   * @param id the ID of the exercise
    * @param questionIndex the index of the question to delete
-   * @return the exercise with the question deleted, if it exists and the index is valid
+   * @return updated exercise without the deleted question
    */
   @DeleteMapping("/{id}/deleteQuestion/{questionIndex}")
+  @Operation(
+      summary = "Delete question from exercise",
+      description = "Deletes a question at the given index from the specified exercise.")
   public ResponseEntity<ExerciseDTO> deleteQuestion(
       @PathVariable String id, @PathVariable int questionIndex) {
     return ResponseEntity.of(
@@ -161,24 +215,30 @@ public class ExerciseController {
   }
 
   /**
-   * Disables the draft mode of an exercise so it cannot be changed anymore.
+   * Disables draft mode of an exercise, finalizing it.
    *
-   * @param id the id of the exercise
-   * @return the exercise with the draft mode disabled
+   * @param id the ID of the exercise
+   * @return the updated exercise with draft mode disabled
    */
   @PostMapping("/{id}/closeDraftMode")
+  @Operation(
+      summary = "Close draft mode",
+      description = "Disables draft mode of the exercise so it cannot be modified further.")
   public ResponseEntity<ExerciseDTO> closeDraftMode(@PathVariable String id) {
     return ResponseEntity.of(exerciseService.closeDraftMode(id).map(ExerciseDTO::new));
   }
 
   /**
-   * Swaps two questions in the exercise.
+   * Swaps two questions within an exercise.
    *
-   * @param id the id of the exercise
-   * @param swapQuestionsDTO the DTO containing the indices of the questions to swap
-   * @return the exercise with the questions swapped, if it exists and the indices are valid
+   * @param id the ID of the exercise
+   * @param swapQuestionsDTO DTO containing indices of questions to be swapped
+   * @return updated exercise with questions swapped
    */
   @PostMapping("/{id}/swapQuestions")
+  @Operation(
+      summary = "Swap two questions",
+      description = "Swaps the positions of two questions in the specified exercise.")
   public ResponseEntity<ExerciseDTO> swapQuestions(
       @PathVariable String id, @RequestBody SwapQuestionsDTO swapQuestionsDTO) {
     return ResponseEntity.of(
@@ -188,26 +248,32 @@ public class ExerciseController {
   }
 
   /**
-   * Change the title of the exercise.
+   * Changes the title of an exercise.
    *
-   * @param id the id of the exercise
-   * @param title the new title for the exercise
-   * @return the exercise with the title changed, if it exists
+   * @param id the ID of the exercise
+   * @param title the new title
+   * @return updated exercise with the new title
    */
   @PostMapping("/{id}/changeTitle")
+  @Operation(
+      summary = "Change exercise title",
+      description = "Changes the title of the specified exercise.")
   public ResponseEntity<ExerciseDTO> changeName(
       @PathVariable String id, @RequestParam String title) {
     return ResponseEntity.of(exerciseService.changeTitle(id, title).map(ExerciseDTO::new));
   }
 
   /**
-   * Change the description of the exercise.
+   * Changes the description of an exercise.
    *
-   * @param id the id of the exercise
-   * @param description the new description for the exercise
-   * @return the exercise with the description changed, if it exists
+   * @param id the ID of the exercise
+   * @param description the new description
+   * @return updated exercise with the new description
    */
   @PostMapping("/{id}/changeDescription")
+  @Operation(
+      summary = "Change exercise description",
+      description = "Changes the description of the specified exercise.")
   public ResponseEntity<ExerciseDTO> changeDescription(
       @PathVariable String id, @RequestParam String description) {
     return ResponseEntity.of(

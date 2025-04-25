@@ -6,68 +6,125 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+/** Represents a user in the system, storing credentials, user type, and statistics. */
 @Document(collection = "users")
 public class User {
+  /** The unique identifier for the user. */
   @Id private String id;
+
+  /** The user's name. */
   private final String name;
+
+  /** The user's email address. */
   private final String email;
-  private String password;
-  private final UserType UserType;
+
+  /** The hashed password of the user. */
+  private final String password;
+
+  /** The type of user (e.g., STUDENT, TEACHER). */
+  private final UserType userType;
+
+  /** The statistics associated with the user. */
   private Statistics stats;
 
+  /**
+   * Constructor used by the persistence framework to restore a user.
+   *
+   * @param id the unique identifier of the user
+   * @param name the user's name
+   * @param email the user's email
+   * @param password hashed password
+   * @param userType the type of user (e.g., STUDENT, TEACHER)
+   * @param stats user statistics
+   */
   @PersistenceConstructor
   public User(
-      String id, String name, String email, String password, UserType UserType, Statistics stats) {
+      String id, String name, String email, String password, UserType userType, Statistics stats) {
     this.id = id;
     this.name = name;
     this.email = email;
     this.password = password;
-    this.UserType = UserType;
+    this.userType = userType;
     this.stats = stats;
   }
 
-  public User(String name, String email, String password, UserType UserType, Statistics stats) {
+  /**
+   * Creates a new user instance with password hashing.
+   *
+   * @param name the user's name
+   * @param email the user's email
+   * @param password plain text password to be hashed
+   * @param userType the type of user
+   * @param stats initial statistics
+   */
+  public User(String name, String email, String password, UserType userType, Statistics stats) {
     this.name = name;
     this.email = email;
     this.password = PasswordHashingUtils.hashPassword(password);
-    this.UserType = UserType;
+    this.userType = userType;
     this.stats = stats;
   }
 
+  /**
+   * Returns the unique identifier of the user.
+   *
+   * @return user ID
+   */
   public String getId() {
     return id;
   }
 
+  /**
+   * Returns the email of the user.
+   *
+   * @return user email
+   */
   public String getEmail() {
     return email;
   }
 
+  /**
+   * Returns the name of the user.
+   *
+   * @return user name
+   */
   public String getName() {
     return name;
   }
 
+  /**
+   * Returns the hashed password of the user.
+   *
+   * @return hashed password
+   */
   public String getPasswordHash() {
     return password;
   }
 
+  /**
+   * Returns the statistics associated with the user.
+   *
+   * @return user statistics
+   */
   public Statistics getStats() {
     return this.stats;
   }
 
-  public User changePassword(String oldPassword, String newPassword) {
-    boolean isMatching = PasswordHashingUtils.passwordMatches(oldPassword, this.getPasswordHash());
-    if (!isMatching) {
-      throw new WrongPasswordException("password doesn't match");
-    }
-    this.password = PasswordHashingUtils.hashPassword(newPassword);
-    return this;
-  }
-
+  /**
+   * Updates the statistics of the user.
+   *
+   * @param stats new statistics to assign
+   */
   public void updateStats(Statistics stats) {
     this.stats = stats;
   }
 
+  /**
+   * Returns the user type.
+   *
+   * @return user type
+   */
   public UserType getUserType() {
-    return this.UserType;
+    return this.userType;
   }
 }
