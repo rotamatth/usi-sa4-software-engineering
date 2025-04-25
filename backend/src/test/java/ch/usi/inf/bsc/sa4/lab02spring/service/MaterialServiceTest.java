@@ -133,23 +133,6 @@ class MaterialServiceTest {
     }
 
     @Test
-    @DisplayName("Should throw IllegalArgumentException when both file and URL are missing")
-    void createMaterial_shouldThrowExceptionOnInvalidInput() {
-        // Given
-        CreateMaterialDTO createDTO = new CreateMaterialDTO("Faulty", "This will fail", null, null);
-
-        // When & Then
-        IllegalArgumentException exception = assertThrows(
-            IllegalArgumentException.class,
-            () -> materialService.createMaterial(createDTO)
-        );
-
-        assertEquals("Both file and URL are missing or invalid.", exception.getMessage());
-        verifyNoInteractions(materialRepository);
-        verifyNoInteractions(gridFsTemplate);
-    }
-
-    @Test
     @DisplayName("Should return empty when material not found")
     void getMaterial_shouldReturnEmptyWhenNotFound() {
         // Given

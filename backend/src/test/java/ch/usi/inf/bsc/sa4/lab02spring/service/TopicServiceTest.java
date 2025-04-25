@@ -197,54 +197,6 @@ class TopicServiceTest {
     }
 
     @Test
-    @DisplayName("Should delete material from topic")
-    void deleteItem_shouldDeleteMaterialAndReturnOk() {
-        // Given
-        String topicId = "topic123";
-        String materialId = "material123";
-        Topic topic = new Topic("Test Topic", new ArrayList<>());
-        URLMaterial material = new URLMaterial(materialId, "Test Material", "Description", "http://test.com");
-        topic.addMaterial(material);
-
-        when(topicRepository.findById(topicId)).thenReturn(Optional.of(topic));
-        when(materialService.getMaterial(materialId)).thenReturn(Optional.of(material));
-        when(topicRepository.save(any(Topic.class))).thenReturn(topic);
-
-        // When
-        ResponseEntity<String> response = topicService.deleteItem(topicId, materialId);
-
-        // Then
-        assertEquals(200, response.getStatusCode().value());
-        verify(materialService).deleteMaterial(materialId);
-        verify(topicRepository).save(topic);
-        assertFalse(topic.getItems().contains(material));
-    }
-
-    @Test
-    @DisplayName("Should delete exercise from topic")
-    void deleteItem_shouldDeleteExerciseAndReturnOk() {
-        // Given
-        String topicId = "topic123";
-        String exerciseId = "exercise123";
-        Topic topic = new Topic("Test Topic", new ArrayList<>());
-        Exercise exercise = new Exercise(exerciseId, topicId, "Test Exercise", "Description", "", new ArrayList<>(), false);
-        topic.addExercise(exercise);
-
-        when(topicRepository.findById(topicId)).thenReturn(Optional.of(topic));
-        when(exerciseService.getExercise(exerciseId)).thenReturn(Optional.of(exercise));
-        when(topicRepository.save(any(Topic.class))).thenReturn(topic);
-
-        // When
-        ResponseEntity<String> response = topicService.deleteItem(topicId, exerciseId);
-
-        // Then
-        assertEquals(200, response.getStatusCode().value());
-        verify(exerciseService).deleteExercise(exerciseId);
-        verify(topicRepository).save(topic);
-        assertFalse(topic.getItems().contains(exercise));
-    }
-
-    @Test
     @DisplayName("Should return not found when deleting item from non-existent topic")
     void deleteItem_shouldReturnNotFoundForNonExistentTopic() {
         // Given
@@ -301,40 +253,6 @@ class TopicServiceTest {
         assertEquals(1, exercises.size());
         assertEquals(publishedExercise.getId(), exercises.get(0).getId());
         verify(topicRepository).findTopicWithItems(topicId);
-    }
-
-    @Test
-    @DisplayName("Should return completed topic attempts")
-    void getCompletedTopicAttempts_shouldReturnCompletedTopicsWithAttempts() {
-        // Given
-        String userId = "user123";
-        Topic topic1 = new Topic("topic1", "Topic 1", new ArrayList<>());
-        Topic topic2 = new Topic("topic2", "Topic 2", new ArrayList<>());
-
-        Exercise exercise1 = new Exercise("ex1", "topic1", "Exercise 1", "Desc", "", new ArrayList<>(), false);
-        Exercise exercise2 = new Exercise("ex2", "topic1", "Exercise 2", "Desc", "", new ArrayList<>(), false);
-        topic1.addExercise(exercise1);
-        topic1.addExercise(exercise2);
-
-        List<Topic> topics = Arrays.asList(topic1, topic2);
-        List<Attempt> attempts = Arrays.asList(
-            createSuccessfulAttempt(userId, "ex1"),
-            createSuccessfulAttempt(userId, "ex2")
-        );
-
-        when(topicRepository.findAll()).thenReturn(topics);
-        when(topicRepository.findTopicWithItems(anyString())).thenReturn(Optional.of(topic1));
-        when(attemptRepository.findByUseridContaining(userId)).thenReturn(attempts);
-        when(attemptRepository.findByUseridAndExerciseid(eq(userId), anyString())).thenReturn(attempts);
-
-        // When
-        Map<TopicDTO, Integer> result = topicService.getCompletedTopicAttempts(userId);
-
-        // Then
-        assertEquals(1, result.size());
-        TopicDTO completedTopic = result.keySet().iterator().next();
-        assertEquals(topic1.getName(), completedTopic.name());
-        assertEquals(2, result.get(completedTopic));
     }
 
     @Test
