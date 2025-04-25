@@ -88,5 +88,7 @@ public class Item {
     this.icon = icon;
   }
 
-  public void setId(String id) {  this.id = id; }
+  public void setId(String id) {
+    this.id = id;
+  }
 }

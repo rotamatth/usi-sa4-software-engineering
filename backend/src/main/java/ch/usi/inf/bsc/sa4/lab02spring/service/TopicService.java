@@ -15,8 +15,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import java.util.ArrayList;
@@ -26,7 +24,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
