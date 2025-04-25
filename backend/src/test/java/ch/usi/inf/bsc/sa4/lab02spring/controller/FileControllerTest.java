@@ -16,25 +16,22 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class FileControllerTest {
 
-    @Mock
-    private FileService fileService;
+  @Mock private FileService fileService;
 
-    @Mock
-    private HttpServletResponse response;
+  @Mock private HttpServletResponse response;
 
-    @InjectMocks
-    private FileController fileController;
+  @InjectMocks private FileController fileController;
 
-    @Test
-    @DisplayName("Should handle file download request")
-    void getPdfFile_shouldHandleDownload() throws IOException {
-        // Given
-        String fileId = "123";
+  @Test
+  @DisplayName("Should handle file download request")
+  void getPdfFile_shouldHandleDownload() throws IOException {
+    // Given
+    String fileId = "123";
 
-        // When
-        fileController.getPdfFile(fileId, response);
+    // When
+    fileController.getPdfFile(fileId, response);
 
-        // Then
-        verify(fileService).streamPdfFile(fileId, response);
-    }
+    // Then
+    verify(fileService).streamPdfFile(fileId, response);
+  }
 }
