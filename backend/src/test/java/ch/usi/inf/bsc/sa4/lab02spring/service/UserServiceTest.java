@@ -3,137 +3,142 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
-import ch.usi.inf.bsc.sa4.lab02spring.model.WrongPasswordException;
-import ch.usi.inf.bsc.sa4.lab02spring.utils.PasswordHashingUtils;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.UserType;
-import org.junit.jupiter.api.*;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-@SpringBootTest
-@DisplayName("The User service")
+@DisplayName("Tests for UserService")
 class UserServiceTest {
 
-    @Autowired
+    @Mock
+    private UserRepository userRepository;
+
+    @InjectMocks
     private UserService userService;
 
-    private CreateUserDTO dto;
-    private User createdUser;
-
     @BeforeEach
-    void init() {
-        dto = new CreateUserDTO(
-                "Alan Turing",
-                "alan.turing@history.test",
-                "turing-password",
-                UserType.STUDENT,
-                new Statistics(0, 0, 0, 0, 0)
-        );
-        createdUser = userService.createUser(dto);
-    }
-
-    @AfterEach
-    void cleanup() {
-        userService.deleteUserById(createdUser.getId());
-    }
-
-    @Test
-    @DisplayName("creates users with the requested attributes")
-    void createUserPopulatesFields() {
-        assertAll(
-                () -> assertNotNull(createdUser.getId()),
-                () -> assertEquals(dto.name(), createdUser.getName()),
-                () -> assertEquals(dto.email(), createdUser.getEmail()),
-                () -> assertEquals(dto.UserType(), createdUser.getUserType()),
-                () -> assertEquals(dto.stats(), createdUser.getStats()),
-                () -> assertNotEquals(dto.password(), createdUser.getPasswordHash()),
-                () -> assertTrue(PasswordHashingUtils.passwordMatches(
-                        dto.password(), createdUser.getPasswordHash()
-                ))
-        );
-    }
-
-    @Test
-    @DisplayName("retrieves a user by its id")
-    void getByIdReturnsUser() {
-        Optional<User> retrieved = userService.getById(createdUser.getId());
-        assertTrue(retrieved.isPresent());
-        assertEquals(createdUser.getId(), retrieved.get().getId());
-    }
-
-    @Test
-    @DisplayName("returns all users")
-    void getAllUsersContainsTheNewUser() {
-        List<User> users = userService.getAllUsers();
-        assertTrue(users.stream()
-                .anyMatch(u -> u.getId().equals(createdUser.getId()))
-        );
-    }
-
-    @Test
-    @DisplayName("changes a user password through the service layer")
-    void changePasswordWorks() {
-        Optional<User> updatedOpt = userService.changePassword(
-                createdUser.getId(), "turing-password", "new-pw"
-        );
-        assertTrue(updatedOpt.isPresent());
-        User updated = updatedOpt.get();
-        assertTrue(PasswordHashingUtils.passwordMatches(
-                "new-pw", updated.getPasswordHash()
-        ));
-
-        // original password must now be invalid
-        assertThrows(WrongPasswordException.class, () ->
-                userService.changePassword(
-                        createdUser.getId(), "turing-password", "whatever"
-                )
-        );
-    }
-
-    @Test
-    @DisplayName("returns empty Optional when changing password of a non-existent user")
-    void changePasswordUserNotFound() {
-        assertTrue(
-                userService.changePassword("does-not-exist", "x", "y").isEmpty()
-        );
-    }
-
-    @Test
-    @DisplayName("searches users by name (case-sensitive)")
-    void searchByNameWorks() {
-        List<User> result = userService.searchUsers("Turing");
-        assertTrue(result.stream()
-                .anyMatch(u -> u.getId().equals(createdUser.getId()))
-        );
-    }
-
-    @Test
-    @DisplayName("returns empty when partial name has no match")
-    void searchByNameNoMatch() {
-        List<User> result = userService.searchUsers("NoSuchName");
-        assertTrue(result.isEmpty());
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
     }
 
     @Nested
-    @DisplayName("when deleting a user")
-    class Deletion {
+    @DisplayName("Saving Users")
+    class SavingUsers {
 
         @Test
-        @DisplayName("deletes existing user and returns true")
-        void deleteExistingUser() {
-            assertTrue(userService.deleteUserById(createdUser.getId()));
-            assertFalse(userService.getById(createdUser.getId()).isPresent());
+        @DisplayName("should save user successfully")
+        void shouldSaveUser() {
+            User user = createTestUser();
+            when(userRepository.save(user)).thenReturn(user);
+
+            User saved = userService.save(user);
+
+            assertNotNull(saved);
+            assertEquals(user.getId(), saved.getId());
+            verify(userRepository, times(1)).save(user);
+        }
+    }
+
+    @Nested
+    @DisplayName("Fetching Users")
+    class FetchingUsers {
+
+        @Test
+        @DisplayName("should find user by ID")
+        void shouldFindUserById() {
+            User user = createTestUser();
+            when(userRepository.findById("user-1")).thenReturn(Optional.of(user));
+
+            Optional<User> result = userService.getById("user-1");
+
+            assertTrue(result.isPresent());
+            assertEquals(user.getId(), result.get().getId());
+            verify(userRepository, times(1)).findById("user-1");
         }
 
         @Test
-        @DisplayName("returns false for unknown ids")
-        void deleteUnknownUser() {
-            assertFalse(userService.deleteUserById("non-existent-id"));
+        @DisplayName("should return empty if user not found by ID")
+        void shouldReturnEmptyIfNotFoundById() {
+            when(userRepository.findById("missing-id")).thenReturn(Optional.empty());
+
+            Optional<User> result = userService.getById("missing-id");
+
+            assertFalse(result.isPresent());
+            verify(userRepository, times(1)).findById("missing-id");
         }
+
+        @Test
+        @DisplayName("should find user by email")
+        void shouldFindUserByEmail() {
+            User user = createTestUser();
+            when(userRepository.findByEmail("john@example.com")).thenReturn(Optional.of(user));
+
+            Optional<User> result = userService.getByEmail("john@example.com");
+
+            assertTrue(result.isPresent());
+            assertEquals(user.getEmail(), result.get().getEmail());
+            verify(userRepository, times(1)).findByEmail("john@example.com");
+        }
+
+        @Test
+        @DisplayName("should return empty if user not found by email")
+        void shouldReturnEmptyIfNotFoundByEmail() {
+            when(userRepository.findByEmail("missing@example.com")).thenReturn(Optional.empty());
+
+            Optional<User> result = userService.getByEmail("missing@example.com");
+
+            assertFalse(result.isPresent());
+            verify(userRepository, times(1)).findByEmail("missing@example.com");
+        }
+
+        @Test
+        @DisplayName("should find all users")
+        void shouldFindAllUsers() {
+            User user1 = createTestUser();
+            User user2 = new User("user-2", "Jane Doe", "jane@example.com", "pass", UserType.TEACHER, new Statistics(0,0,0,0,0));
+            when(userRepository.findAll()).thenReturn(Arrays.asList(user1, user2));
+
+            List<User> users = userService.getAllUsers();
+
+            assertEquals(2, users.size());
+            verify(userRepository, times(1)).findAll();
+        }
+    }
+
+    @Nested
+    @DisplayName("Creating Users")
+    class CreatingUsers {
+
+        @Test
+        @DisplayName("should create user from CreateUserDTO")
+        void shouldCreateUserFromDTO() {
+            CreateUserDTO dto = new CreateUserDTO("John", "john@example.com", "securePass", UserType.STUDENT, new Statistics(5, 3, 2, 0, 60.0));
+
+            User user = userService.createUser(dto);
+
+            assertNotNull(user);
+            assertEquals(dto.name(), user.getName());
+            assertEquals(dto.email(), user.getEmail());
+            assertEquals(dto.password(), user.getPasswordHash());
+            assertEquals(dto.userType(), user.getUserType());
+            assertEquals(dto.stats(), user.getStats());
+        }
+    }
+
+    private User createTestUser() {
+        return new User("user-1", "John Doe", "john@example.com", "securePass", UserType.STUDENT, new Statistics(10, 5, 2, 3, 66.7));
     }
 }

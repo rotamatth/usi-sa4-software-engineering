@@ -65,7 +65,7 @@ public class UserService {
   /**
    * Looks for a user by its id.
    *
-   * @param userId
+   * @param userId the ID of the user to find
    * @return an optional which contains the user with the given id if it exists, otherwise an empty
    *     optional.
    * @spec.requires <code>userId != null</code>

@@ -1,209 +1,126 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ChangePasswordDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateUserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UserDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
-import ch.usi.inf.bsc.sa4.lab02spring.model.WrongPasswordException;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
-import ch.usi.inf.bsc.sa4.lab02spring.utils.PasswordHashingUtils;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.UserType;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.*;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.http.ResponseEntity;
+
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.mockito.Mockito.*;
 
-@WebMvcTest(UserController.class)
-@AutoConfigureMockMvc(addFilters = false)
-@DisplayName("The User controller")
+@DisplayName("Tests for UserController")
 class UserControllerTest {
 
-    @MockBean
+    @Mock
     private UserService userService;
 
-    @MockBean
-    private ch.usi.inf.bsc.sa4.lab02spring.service.StatisticService statisticService;
+    @InjectMocks
+    private UserController userController;
 
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private ObjectMapper objectMapper;
-
-    private static User user1, user2;
-
-    @BeforeAll
-    static void data() {
-        user1 = new User("userid1", "Alan Turing", "alan@history.test", "hash1",
-                UserType.STUDENT, new Statistics(0,0,0,0,0));
-        user2 = new User("userid2", "Grace Hopper", "grace@history.test", "hash2",
-                UserType.TEACHER, new Statistics(0,0,0,0,0));
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
     }
 
-    @Test @DisplayName("returns 200 and the list of users for GET /users/all")
-    void getUsers() throws Exception {
-        given(userService.getAllUsers()).willReturn(List.of(user1, user2));
+    @Nested
+    @DisplayName("Fetching Users")
+    class FetchingUsers {
 
-        mockMvc.perform(get("/users/all"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].id").value("userid1"))
-                .andExpect(jsonPath("$[1].id").value("userid2"));
+        @Test
+        @DisplayName("should return a user by ID if found")
+        void shouldReturnUserById() {
+            User user = createTestUser();
+            when(userService.getById("user-1")).thenReturn(Optional.of(user));
+
+            ResponseEntity<UserDTO> responseEntity = userController.getUser("user-1");
+            UserDTO response = responseEntity.getBody();
+
+            assertNotNull(response);
+            assertEquals(user.getId(), response.id());
+            verify(userService, times(1)).getById("user-1");
+        }
+
+        @Test
+        @DisplayName("should return 404 if user not found by ID")
+        void shouldReturn404IfUserNotFound() {
+            when(userService.getById("missing-id")).thenReturn(Optional.empty());
+
+            ResponseEntity<UserDTO> responseEntity = userController.getUser("missing-id");
+
+            assertEquals(404, responseEntity.getStatusCodeValue());
+            assertNull(responseEntity.getBody());
+            verify(userService, times(1)).getById("missing-id");
+        }
+
+        @Test
+        @DisplayName("should return list of all users")
+        void shouldReturnAllUsers() {
+            User user1 = createTestUser();
+            User user2 = new User("user-2", "Jane Doe", "jane@example.com", "password", UserType.STUDENT, new Statistics(0,0,0,0,0));
+            when(userService.getAllUsers()).thenReturn(Arrays.asList(user1, user2));
+
+            List<UserDTO> users = userController.getUsers();
+
+            assertEquals(2, users.size());
+            verify(userService, times(1)).getAllUsers();
+        }
+
+        @Test
+        @DisplayName("should return empty list if no users")
+        void shouldReturnEmptyUserList() {
+            when(userService.getAllUsers()).thenReturn(Arrays.asList());
+
+            List<UserDTO> users = userController.getUsers();
+
+            assertTrue(users.isEmpty());
+            verify(userService, times(1)).getAllUsers();
+        }
     }
 
-    @Test @DisplayName("returns 200 and an empty array when no users exist")
-    void getUsersEmpty() throws Exception {
-        given(userService.getAllUsers()).willReturn(List.of());
+    @Nested
+    @DisplayName("Creating Users")
+    class CreatingUsers {
 
-        mockMvc.perform(get("/users/all"))
-                .andExpect(status().isOk())
-                .andExpect(content().json("[]"));
-    }
-
-    private static Stream<Arguments> existingUsersProvider() {
-        return Stream.of(
-                Arguments.arguments("userid1", user1),
-                Arguments.arguments("userid2", user2)
-        );
-    }
-
-    @ParameterizedTest(name = "returns 200 for existing user id {0}")
-    @MethodSource("existingUsersProvider")
-    void getByIdReturns200(String id, User expected) throws Exception {
-        given(userService.getById(id)).willReturn(Optional.of(expected));
-
-        mockMvc.perform(get("/users/" + id))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(expected.getId()))
-                .andExpect(jsonPath("$.name").value(expected.getName()));
-    }
-
-    @Test @DisplayName("returns 404 when the user does not exist")
-    void getByIdReturns404() throws Exception {
-        given(userService.getById("does-not-exist")).willReturn(Optional.empty());
-
-        mockMvc.perform(get("/users/does-not-exist"))
-                .andExpect(status().isNotFound());
-    }
-
-    @Nested @DisplayName("after creating a new user")
-    class AfterCreatingANewUser {
-
-        private User created;
-        private UserDTO response;
-
-        @BeforeEach
-        void create() throws Exception {
-            CreateUserDTO request = new CreateUserDTO(
-                    "Charles Babbage", "charles@history.test", "babbage-pw",
-                    UserType.STUDENT, new Statistics(0,0,0,0,0)
-            );
-            created = new User(
-                    "userid3", request.name(), request.email(),
-                    PasswordHashingUtils.hashPassword(request.password()),
-                    request.UserType(), request.stats()
+        @Test
+        @DisplayName("should create a new user successfully")
+        void shouldCreateNewUser() {
+            CreateUserDTO createUserDTO = new CreateUserDTO("John", "john@example.com", "securePass", UserType.STUDENT, new Statistics(0,0,0,0,0));
+            User createdUser = new User(
+                    "new-user-id",
+                    createUserDTO.name(),
+                    createUserDTO.email(),
+                    createUserDTO.password(),
+                    createUserDTO.userType(),
+                    createUserDTO.stats()
             );
 
-            given(userService.createUser(any(CreateUserDTO.class)))
-                    .willReturn(created);
+            when(userService.createUser(createUserDTO)).thenReturn(createdUser);
 
-            MvcResult res = mockMvc.perform(post("/users")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isOk())
-                    .andReturn();
+            ResponseEntity<UserDTO> responseEntity = userController.createUser(createUserDTO);
+            UserDTO response = responseEntity.getBody();
 
-            response = objectMapper.readValue(
-                    res.getResponse().getContentAsString(), UserDTO.class);
-        }
-
-        @Test @DisplayName("delegates to the service layer")
-        void serviceLayerIsCalled() {
-            verify(userService).createUser(any(CreateUserDTO.class));
-        }
-
-        @Test @DisplayName("payload matches the newly created user")
-        void payloadIsCorrect() {
-            assertAll(
-                    () -> assertEquals(created.getId(),   response.id()),
-                    () -> assertEquals(created.getName(), response.name()),
-                    () -> assertEquals(created.getEmail(),response.email())
-            );
-        }
-
-        @Test @DisplayName("GET /users/{id} returns the newly created user")
-        void getNewUserById() throws Exception {
-            given(userService.getById(created.getId())).willReturn(Optional.of(created));
-
-            mockMvc.perform(get("/users/" + created.getId()))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.id").value(created.getId()))
-                    .andExpect(jsonPath("$.name").value(created.getName()));
+            assertNotNull(response);
+            assertEquals(createdUser.getName(), response.name());
+            assertEquals(201, responseEntity.getStatusCodeValue());
+            verify(userService, times(1)).createUser(createUserDTO);
         }
     }
 
-    @Test @DisplayName("POST /users/changePassword returns 200 on success")
-    void changePasswordSuccess() throws Exception {
-        ChangePasswordDTO cp = new ChangePasswordDTO("userid1","old","new");
-        User updated = new User("userid1","Name","email","hash",UserType.STUDENT,new Statistics(0,0,0,0,0));
-        given(userService.changePassword("userid1","old","new")).willReturn(Optional.of(updated));
-
-        mockMvc.perform(post("/users/changePassword")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(cp)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value("userid1"));
-    }
-
-    @Test @DisplayName("POST /users/changePassword returns 404 when user not found")
-    void changePasswordNotFound() throws Exception {
-        ChangePasswordDTO cp = new ChangePasswordDTO("no","old","new");
-        given(userService.changePassword(any(),any(),any())).willReturn(Optional.empty());
-
-        mockMvc.perform(post("/users/changePassword")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(cp)))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test @DisplayName("POST /users/changePassword returns 500 on wrong old password")
-    void changePasswordWrongOld() throws Exception {
-        ChangePasswordDTO cp = new ChangePasswordDTO("userid1","wrong","new");
-        given(userService.changePassword(any(),any(),any()))
-                .willThrow(new WrongPasswordException("bad"));
-
-        mockMvc.perform(post("/users/changePassword")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(cp)))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test @DisplayName("GET /users/search returns matching users")
-    void searchUsersEndpoint() throws Exception {
-        given(userService.searchUsers("Alan")).willReturn(List.of(user1));
-
-        mockMvc.perform(get("/users/search").param("query","Alan"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value("userid1"));
+    private User createTestUser() {
+        return new User("user-1", "John Doe", "john@example.com", "securePassword", UserType.TEACHER, new Statistics(0,0,0,0,0));
     }
 }

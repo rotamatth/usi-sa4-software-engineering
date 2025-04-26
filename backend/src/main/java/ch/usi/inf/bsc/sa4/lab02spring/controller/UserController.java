@@ -149,7 +149,7 @@ public class UserController {
    * Searches for a user's name in the system
    *
    * @param partialName a request param with the string to search in the user's name.
-   * @return a 200 OK with the list of user dtos matching the query.
+   * @return a 200 OK with the list of user dto matching the query.
    */
   @GetMapping("/search")
   @Operation(
