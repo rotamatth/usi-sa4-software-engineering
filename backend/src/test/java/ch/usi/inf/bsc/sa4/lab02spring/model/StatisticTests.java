@@ -18,11 +18,11 @@ class StatisticsTest {
         void shouldCreateStatisticsSuccessfully() {
             Statistics stats = new Statistics(10, 7, 2, 1, 70.0);
 
-            assertEquals(10, stats.attempted());
+            assertEquals(10, stats.total());
             assertEquals(7, stats.correct());
             assertEquals(2, stats.incorrect());
-            assertEquals(1, stats.skipped());
-            assertEquals(70.0, stats.accuracy());
+            assertEquals(1, stats.totalExercisesAssigned());
+            assertEquals(70.0, stats.completionRate());
         }
 
         @Test
@@ -30,11 +30,11 @@ class StatisticsTest {
         void shouldCreateStatisticsWithZeros() {
             Statistics stats = new Statistics(0, 0, 0, 0, 0.0);
 
-            assertEquals(0, stats.attempted());
+            assertEquals(0, stats.total());
             assertEquals(0, stats.correct());
             assertEquals(0, stats.incorrect());
-            assertEquals(0, stats.skipped());
-            assertEquals(0.0, stats.accuracy());
+            assertEquals(0, stats.totalExercisesAssigned());
+            assertEquals(0.0, stats.completionRate());
         }
     }
 
@@ -47,11 +47,11 @@ class StatisticsTest {
         void shouldAllowNegativeValues() {
             Statistics stats = new Statistics(-5, -3, -2, -1, -50.0);
 
-            assertEquals(-5, stats.attempted());
+            assertEquals(-5, stats.total());
             assertEquals(-3, stats.correct());
             assertEquals(-2, stats.incorrect());
-            assertEquals(-1, stats.skipped());
-            assertEquals(-50.0, stats.accuracy());
+            assertEquals(-1, stats.totalExercisesAssigned());
+            assertEquals(-50.0, stats.completionRate());
         }
     }
 }
