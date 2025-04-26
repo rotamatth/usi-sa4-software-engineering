@@ -66,6 +66,8 @@ spotless-check:
         paths:
         - build/reports/spotless/*
         expire_in: 1 hour
+    dependencies:
+      - spotless-apply
 
 .sonarqube-check:
   stage: quality
