@@ -101,7 +101,7 @@ class UserServiceTest {
             verify(userRepository, times(1)).findAll();
         }
     }
-    
+
 
     private User createTestUser() {
         return new User("user-1", "John Doe", "john@example.com", "securePass", UserType.STUDENT, new Statistics(10, 5, 2, 3, 66.7));
