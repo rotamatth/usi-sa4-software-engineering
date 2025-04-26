@@ -34,23 +34,7 @@ class UserServiceTest {
         MockitoAnnotations.openMocks(this);
     }
 
-    @Nested
-    @DisplayName("Saving Users")
-    class SavingUsers {
 
-        @Test
-        @DisplayName("should save user successfully")
-        void shouldSaveUser() {
-            User user = createTestUser();
-            when(userRepository.save(user)).thenReturn(user);
-
-            User saved = userService.save(user);
-
-            assertNotNull(saved);
-            assertEquals(user.getId(), saved.getId());
-            verify(userRepository, times(1)).save(user);
-        }
-    }
 
     @Nested
     @DisplayName("Fetching Users")

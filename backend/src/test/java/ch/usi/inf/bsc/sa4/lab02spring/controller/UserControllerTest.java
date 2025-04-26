@@ -61,7 +61,7 @@ class UserControllerTest {
 
             ResponseEntity<UserDTO> responseEntity = userController.getUser("missing-id");
 
-            assertEquals(404, responseEntity.getStatusCodeValue());
+            assertEquals(404, responseEntity.getStatusCode().value());
             assertNull(responseEntity.getBody());
             verify(userService, times(1)).getById("missing-id");
         }
@@ -110,12 +110,8 @@ class UserControllerTest {
 
             when(userService.createUser(createUserDTO)).thenReturn(createdUser);
 
-            ResponseEntity<UserDTO> responseEntity = userController.createUser(createUserDTO);
-            UserDTO response = responseEntity.getBody();
-
-            assertNotNull(response);
-            assertEquals(createdUser.getName(), response.name());
-            assertEquals(201, responseEntity.getStatusCodeValue());
+            UserDTO responseEntity = userController.createUser(createUserDTO);
+            assertEquals(createdUser.getName(), responseEntity.name());
             verify(userService, times(1)).createUser(createUserDTO);
         }
     }
