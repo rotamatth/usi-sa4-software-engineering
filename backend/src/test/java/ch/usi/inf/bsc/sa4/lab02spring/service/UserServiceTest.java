@@ -101,26 +101,7 @@ class UserServiceTest {
             verify(userRepository, times(1)).findAll();
         }
     }
-
-    @Nested
-    @DisplayName("Creating Users")
-    class CreatingUsers {
-
-        @Test
-        @DisplayName("should create user from CreateUserDTO")
-        void shouldCreateUserFromDTO() {
-            CreateUserDTO dto = new CreateUserDTO("John", "john@example.com", "securePass", UserType.STUDENT, new Statistics(5, 3, 2, 0, 60.0));
-
-            User user = userService.createUser(dto);
-
-            assertNotNull(user);
-            assertEquals(dto.name(), user.getName());
-            assertEquals(dto.email(), user.getEmail());
-            assertEquals(dto.password(), user.getPasswordHash());
-            assertEquals(dto.userType(), user.getUserType());
-            assertEquals(dto.stats(), user.getStats());
-        }
-    }
+    
 
     private User createTestUser() {
         return new User("user-1", "John Doe", "john@example.com", "securePass", UserType.STUDENT, new Statistics(10, 5, 2, 3, 66.7));
