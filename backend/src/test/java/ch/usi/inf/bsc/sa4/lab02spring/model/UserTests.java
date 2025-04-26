@@ -36,11 +36,11 @@ class UserTest {
             User user = new User("user-2", "Jane Smith", "jane@example.com", "anotherPass", UserType.TEACHER, stats);
 
             assertNotNull(user.getStats());
-            assertEquals(0, user.getStats().attempted());
+            assertEquals(0, user.getStats().total());
             assertEquals(0, user.getStats().correct());
             assertEquals(0, user.getStats().incorrect());
-            assertEquals(0, user.getStats().skipped());
-            assertEquals(0.0, user.getStats().accuracy());
+            assertEquals(0, user.getStats().totalExercisesAssigned());
+            assertEquals(0.0, user.getStats().completionRate());
         }
     }
 
