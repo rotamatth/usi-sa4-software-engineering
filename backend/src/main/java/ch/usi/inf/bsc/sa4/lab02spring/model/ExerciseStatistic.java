@@ -4,10 +4,10 @@ public record ExerciseStatistic(
         Integer totalStudent, int correctAttempt) {
 
     public static ExerciseStatistic newStats(
-            Integer newtotalStudent,
-            int newcorrectAttempt) {
+            Integer newTotalStudent,
+            int newCorrectAttempt) {
         return new ExerciseStatistic(
-                newtotalStudent, newcorrectAttempt);
+                newTotalStudent, newCorrectAttempt);
     }
 }
 

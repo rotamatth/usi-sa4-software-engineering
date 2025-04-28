@@ -213,4 +213,16 @@ public class Exercise extends Item {
   public void addQuestion(AbstractQuestion newQuestion) {
     questions.add(newQuestion);
   }
+
+  /**
+   * Updates the exercise statistics.
+   *
+   * @param statistics the new statistics to set
+   * @spec.modifies this
+   */
+
+  public void updateStats(ExerciseStatistic statistics) {
+    this.statistics = statistics;
+  }
+
 }

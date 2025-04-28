@@ -102,6 +102,59 @@ public class AttemptService {
   }
 
   /**
+   * Retrieves all attempts for a specific exercise and counts the number of correct attempts.
+   *
+   * @param eid the ID of the exercise
+   * @return the number of correct attempts for the exercise
+   */
+
+  public Integer getAllCorrectAttemptsPerExercise(String eid){
+     List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
+        int correctAttempts = 0;
+        for (Attempt attempt : attempts) {
+            if (attempt.isSuccessful()) {
+                correctAttempts++;
+            }
+        }
+        return correctAttempts;
+  }
+
+
+  /**
+   * Checks if a user has already attempted an exercise successfully.
+   *
+   * @param eid the ID of the exercise
+   * @param uid the ID of the user
+   * @return true if the user has not attempted the exercise successfully, false otherwise
+   */
+
+  public boolean checkExistingUserAttempt(String eid, String uid) {
+    List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
+
+    for (Attempt attempt : attempts) {
+      if(attempt.isSuccessful() && attempt.getUserid().equals(uid)){
+        return false;
+      }
+    }
+    return true;
+  }
+
+
+  public int getNumberOfStudent(String exerciseId) {
+    List<Attempt> attempts = attemptRepository.findByExerciseidContaining(exerciseId);
+    int numberOfStudents = 0;
+    for (Attempt attempt : attempts) {
+      if(!checkExistingUserAttempt(exerciseId, attempt.getUserid())) {
+        numberOfStudents++;
+      }
+    }
+
+  return numberOfStudents;
+  }
+
+
+
+  /**
    * Retrieves all attempts by a specific user on a specific exercise.
    *
    * @param userid the ID of the user

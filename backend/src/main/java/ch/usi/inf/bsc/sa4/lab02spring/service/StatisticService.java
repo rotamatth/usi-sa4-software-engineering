@@ -1,8 +1,10 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,24 +32,32 @@ public class StatisticService {
   /** Service for managing attempt-related operations */
   private final AttemptService attemptService;
 
+    /** Repository for managing exercise data persistence */
+  private final ExerciseRepository exerciseRepository;
+
+
+
   /**
-   * Constructs a new StatisticService with the required dependencies.
+   * Constructs a new StatisticService with the specified dependencies.
    *
-   * @param exerciseService service for managing exercise-related operations
-   * @param userService service for managing user-related operations
-   * @param attemptService service for managing attempt-related operations
-   * @param userRepository repository for managing user data persistence
+   * @param exerciseService the service for managing exercise-related operations
+   * @param userService the service for managing user-related operations
+   * @param attemptService the service for managing attempt-related operations
+   * @param userRepository the repository for managing user data persistence
+   * @param exerciseRepository the repository for managing exercise data persistence
    */
+
   @Autowired
   public StatisticService(
-      ExerciseService exerciseService,
-      UserService userService,
-      AttemptService attemptService,
-      UserRepository userRepository) {
+          ExerciseService exerciseService,
+          UserService userService,
+          AttemptService attemptService,
+          UserRepository userRepository, ExerciseRepository exerciseRepository) {
     this.userRepository = userRepository;
     this.exerciseService = exerciseService;
     this.userService = userService;
     this.attemptService = attemptService;
+      this.exerciseRepository = exerciseRepository;
   }
 
   /**
@@ -89,8 +99,21 @@ public class StatisticService {
     return userObject;
   }
 
-  public ExerciseStatistic updateExerciseStatistics(String id) {
-    attemptService.getAttemptsByExerciseId(id);
-    return new ExerciseStatistic(0,0);
+  public Exercise updateExerciseStatistics(String eid) {
+    final Integer correctAttempts = attemptService.getAllCorrectAttemptsPerExercise(eid);
+    int totalStudentsThatHaveSolved = attemptService.getNumberOfStudent(eid);
+
+    final Optional<Exercise> exercise = exerciseService.getExercise(eid);
+    if(exercise.isPresent()) {
+      final Exercise exerciseObject = exercise.get();
+      final ExerciseStatistic oldStatistics = exerciseObject.getStatistics();
+
+      exerciseObject.updateStats(ExerciseStatistic.newStats(correctAttempts, totalStudentsThatHaveSolved));
+      this.exerciseRepository.save(exerciseObject);
+    }
+
+    return exercise.orElse(null);
+
   }
+
 }
