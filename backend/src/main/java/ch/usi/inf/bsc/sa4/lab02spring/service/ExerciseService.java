@@ -96,6 +96,7 @@ public class ExerciseService {
   public Exercise createEmptyExercise(String topicid, CreateExerciseDTO createExerciseDTO) {
     Exercise newExercise = new Exercise(createExerciseDTO.title(), createExerciseDTO.description());
     newExercise.setTopicid(topicid);
+    newExercise.setDefaultStatistics();
     newExercise = exerciseRepository.save(newExercise);
     return newExercise;
   }
