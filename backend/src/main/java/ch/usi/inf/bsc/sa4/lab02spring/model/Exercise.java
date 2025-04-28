@@ -27,6 +27,8 @@ public class Exercise extends Item {
   /** The ID of a topic associated with the exercise */
   private String topicid;
 
+  private ExerciseStatistic statistics;
+
   /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
   @PersistenceConstructor
   public Exercise(
@@ -36,11 +38,13 @@ public class Exercise extends Item {
       String description,
       String icon,
       List<AbstractQuestion> questions,
+      ExerciseStatistic statistics,
       boolean draft) {
     super(id, title, description, icon);
     this.questions = new ArrayList<>(questions);
     this.draft = draft;
     this.topicid = topicid;
+    this.statistics = statistics;
   }
 
   /**
@@ -51,10 +55,11 @@ public class Exercise extends Item {
    * @param icon icon of the exercise
    * @param questions list of questions of the exercise
    */
-  public Exercise(String title, String description, String icon, List<AbstractQuestion> questions) {
+  public Exercise(String title, String description, String icon, List<AbstractQuestion> questions, ExerciseStatistic statistics) {
     super(title, description, icon);
     this.questions = new ArrayList<>(questions);
     this.draft = true;
+    this.statistics = statistics;
   }
 
   /** Constructor for a new empty exercise. */
@@ -63,6 +68,8 @@ public class Exercise extends Item {
     this.questions = new ArrayList<>();
     this.draft = true;
   }
+
+  public ExerciseStatistic getStatistics() {return statistics;}
 
   public String getTopicid() {
     return topicid;
