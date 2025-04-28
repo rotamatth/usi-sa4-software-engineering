@@ -260,9 +260,8 @@ public class TopicService {
         final String eid = exercise.getId();
         totalAttempts += this.attemptRepository.findByUseridAndExerciseid(userId, eid).size();
       }
-
+      final TopicDTO topicDTO = new TopicDTO(topic);
       if (Objects.equals(total, pass) && total != 0) {
-        final TopicDTO topicDTO = new TopicDTO(topic);
         topicAttempts.put(topicDTO, totalAttempts);
       }
     }

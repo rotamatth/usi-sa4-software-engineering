@@ -19,7 +19,7 @@ public class Topic {
 
   /** The list of exercises and materials associated with this topic */
   @DBRef(lazy = true)
-  private List<Item> items;
+  private final List<Item> items;
 
   /**
    * Constructor used by the persistence layer to rehydrate the object.
