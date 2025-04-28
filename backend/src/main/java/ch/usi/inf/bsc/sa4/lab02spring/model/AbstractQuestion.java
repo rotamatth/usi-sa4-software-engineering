@@ -11,7 +11,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 public abstract class AbstractQuestion<T, R> {
 
   /** The question prompt */
-  private String text;
+  private final String text;
 
   /** The correct answer */
   private final T correctAnswerValue;
