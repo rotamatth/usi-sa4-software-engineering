@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
+import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
@@ -86,5 +87,10 @@ public class StatisticService {
             completionRate));
     this.userRepository.save(userObject);
     return userObject;
+  }
+
+  public ExerciseStatistic updateExerciseStatistics(String id) {
+    attemptService.getAttemptsByExerciseId(id);
+    return new ExerciseStatistic(0,0);
   }
 }
