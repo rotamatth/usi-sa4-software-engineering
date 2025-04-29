@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * normalized set of keywords for comparison.
  */
 public record ShortAnswer(Set<String> value, String originalText, Locale locale)
-    implements Answer<Set<String>> {
+    implements Answer<Set<String>, String> {
 
   /** Word split pattern for spaces */
   private static final Pattern WORD_SPLIT_PATTERN =
@@ -51,7 +51,7 @@ public record ShortAnswer(Set<String> value, String originalText, Locale locale)
    *
    * @return the corresponding AnswerDTO with the original text
    */
-  public AnswerDTO getAnswerDTO() {
+  public AnswerDTO<String> getAnswerDTO() {
     return new AnswerDTO<>(originalText, QuestionType.SHORT_ANSWER);
   }
 }

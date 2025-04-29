@@ -110,8 +110,8 @@ public class AttemptController {
       return ResponseEntity.notFound().build();
     } else {
       final Attempt actualAttempt = attempt.get();
-      final String uid = actualAttempt.getUserid();
-      this.statisticService.updateStatistics(uid);
+      this.statisticService.updateStatistics(actualAttempt.getUserid());
+      this.statisticService.updateExerciseStatistics(actualAttempt.getExerciseid());
       return ResponseEntity.of(attempt.map(AttemptDTO::new));
     }
   }

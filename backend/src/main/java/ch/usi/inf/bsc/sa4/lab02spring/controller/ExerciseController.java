@@ -10,6 +10,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
+import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Collection;
@@ -44,6 +45,9 @@ public class ExerciseController {
   /** The ExerciseService instance for managing exercises. */
   private final ExerciseService exerciseService;
 
+  /** The QuestionService instance for managing questions in exercises. */
+  private final QuestionService questionService;
+
   /** The AttemptService instance for managing attempts. */
   private final AttemptService attemptService;
 
@@ -52,11 +56,16 @@ public class ExerciseController {
    *
    * @param exerciseService the ExerciseService instance
    * @param attemptService the AttemptService instance
+   * @param questionService the QuestionService instance
    */
   @Autowired
-  public ExerciseController(ExerciseService exerciseService, AttemptService attemptService) {
+  public ExerciseController(
+      ExerciseService exerciseService,
+      AttemptService attemptService,
+      QuestionService questionService) {
     this.exerciseService = exerciseService;
     this.attemptService = attemptService;
+    this.questionService = questionService;
   }
 
   /**
@@ -134,7 +143,7 @@ public class ExerciseController {
   public ResponseEntity<ExerciseDTO> createTrueFalseQuestion(
       @PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
     return ResponseEntity.of(
-        exerciseService.addTrueFalseQuestion(id, createTrueFalseQuestionDTO).map(ExerciseDTO::new));
+        questionService.addTrueFalseQuestion(id, createTrueFalseQuestionDTO).map(ExerciseDTO::new));
   }
 
   /**
@@ -152,7 +161,7 @@ public class ExerciseController {
       @PathVariable String id,
       @RequestBody CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
     return ResponseEntity.of(
-        exerciseService
+        questionService
             .addShortAnswerQuestion(id, createShortAnswerQuestionDTO)
             .map(ExerciseDTO::new));
   }
@@ -192,7 +201,7 @@ public class ExerciseController {
       @PathVariable String id,
       @RequestBody CreateMultipleChoiceQuestionDTO createMultipleChoiceQuestionDTO) {
     return ResponseEntity.of(
-        exerciseService
+        questionService
             .addMultipleChoiceQuestion(id, createMultipleChoiceQuestionDTO)
             .map(ExerciseDTO::new));
   }
@@ -211,7 +220,7 @@ public class ExerciseController {
   public ResponseEntity<ExerciseDTO> deleteQuestion(
       @PathVariable String id, @PathVariable int questionIndex) {
     return ResponseEntity.of(
-        exerciseService.deleteQuestion(id, questionIndex).map(ExerciseDTO::new));
+        questionService.deleteQuestion(id, questionIndex).map(ExerciseDTO::new));
   }
 
   /**
@@ -242,7 +251,7 @@ public class ExerciseController {
   public ResponseEntity<ExerciseDTO> swapQuestions(
       @PathVariable String id, @RequestBody SwapQuestionsDTO swapQuestionsDTO) {
     return ResponseEntity.of(
-        exerciseService
+        questionService
             .swapQuestions(id, swapQuestionsDTO.first(), swapQuestionsDTO.second())
             .map(ExerciseDTO::new));
   }

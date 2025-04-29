@@ -7,6 +7,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
+import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
 import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +23,8 @@ class ExerciseControllerTest {
   @Mock private ExerciseService exerciseService;
 
   @Mock private AttemptService attemptService;
+
+  @Mock private QuestionService questionService;
 
   @InjectMocks private ExerciseController exerciseController;
 
@@ -72,7 +75,7 @@ class ExerciseControllerTest {
     CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true);
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
-    when(exerciseService.addTrueFalseQuestion(exerciseId, dto)).thenReturn(Optional.of(exercise));
+    when(questionService.addTrueFalseQuestion(exerciseId, dto)).thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response =
@@ -154,7 +157,7 @@ class ExerciseControllerTest {
         new CreateShortAnswerQuestionDTO("Test question", Set.of("keyword1", "keyword2"));
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
-    when(exerciseService.addShortAnswerQuestion(exerciseId, dto)).thenReturn(Optional.of(exercise));
+    when(questionService.addShortAnswerQuestion(exerciseId, dto)).thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response =
@@ -200,7 +203,7 @@ class ExerciseControllerTest {
             "Test question", Arrays.asList("option1", "option2"), Set.of(0));
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
-    when(exerciseService.addMultipleChoiceQuestion(exerciseId, dto))
+    when(questionService.addMultipleChoiceQuestion(exerciseId, dto))
         .thenReturn(Optional.of(exercise));
 
     // Act
@@ -222,7 +225,7 @@ class ExerciseControllerTest {
     int questionIndex = 0;
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
-    when(exerciseService.deleteQuestion(exerciseId, questionIndex))
+    when(questionService.deleteQuestion(exerciseId, questionIndex))
         .thenReturn(Optional.of(exercise));
 
     // Act
@@ -244,7 +247,7 @@ class ExerciseControllerTest {
     SwapQuestionsDTO dto = new SwapQuestionsDTO(0, 1);
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
-    when(exerciseService.swapQuestions(exerciseId, dto.first(), dto.second()))
+    when(questionService.swapQuestions(exerciseId, dto.first(), dto.second()))
         .thenReturn(Optional.of(exercise));
 
     // Act
