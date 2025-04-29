@@ -6,7 +6,11 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
+
+
 import java.util.Optional;
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -99,20 +103,19 @@ public class StatisticService {
     return userObject;
   }
 
-  public Exercise updateExerciseStatistics(String eid) {
+  public void updateExerciseStatistics(String eid) {
     final Integer correctAttempts = attemptService.getAllCorrectAttemptsPerExercise(eid);
-    int totalStudentsThatHaveSolved = attemptService.getNumberOfStudent(eid);
+
+    Set<String> uidOfStudentsThatHaveSolved = attemptService.getUidsOfSolvedStudents(eid);
+
+    int totalStudentsThatHaveSolved = uidOfStudentsThatHaveSolved.size();
 
     final Optional<Exercise> exercise = exerciseService.getExercise(eid);
     if(exercise.isPresent()) {
       final Exercise exerciseObject = exercise.get();
-      final ExerciseStatistic oldStatistics = exerciseObject.getStatistics();
-
-      exerciseObject.updateStats(ExerciseStatistic.newStats(correctAttempts, totalStudentsThatHaveSolved));
+      exerciseObject.updateStats(ExerciseStatistic.newStats(totalStudentsThatHaveSolved, correctAttempts));
       this.exerciseRepository.save(exerciseObject);
     }
-
-    return exercise.orElse(null);
 
   }
 

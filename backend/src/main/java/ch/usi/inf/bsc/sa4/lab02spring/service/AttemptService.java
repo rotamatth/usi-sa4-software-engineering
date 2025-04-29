@@ -6,8 +6,12 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -120,37 +124,19 @@ public class AttemptService {
   }
 
 
-  /**
-   * Checks if a user has already attempted an exercise successfully.
-   *
-   * @param eid the ID of the exercise
-   * @param uid the ID of the user
-   * @return true if the user has not attempted the exercise successfully, false otherwise
-   */
 
-  public boolean checkExistingUserAttempt(String eid, String uid) {
-    List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
-
+  public Set<String> getUidsOfSolvedStudents(String eid){
+    final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
+    final Set<String> uids = new HashSet<>();
     for (Attempt attempt : attempts) {
-      if(attempt.isSuccessful() && attempt.getUserid().equals(uid)){
-        return false;
-      }
+        if(attempt.isSuccessful()) {
+          uids.add(attempt.getUserid());
+        }
     }
-    return true;
+    return uids;
   }
 
 
-  public int getNumberOfStudent(String exerciseId) {
-    List<Attempt> attempts = attemptRepository.findByExerciseidContaining(exerciseId);
-    int numberOfStudents = 0;
-    for (Attempt attempt : attempts) {
-      if(!checkExistingUserAttempt(exerciseId, attempt.getUserid())) {
-        numberOfStudents++;
-      }
-    }
-
-  return numberOfStudents;
-  }
 
 
 
