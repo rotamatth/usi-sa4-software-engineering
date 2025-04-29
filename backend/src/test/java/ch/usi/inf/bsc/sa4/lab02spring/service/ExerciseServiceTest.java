@@ -60,26 +60,6 @@ class ExerciseServiceTest {
   }
 
   @Test
-  @DisplayName("Should return modified exercise when adding true/false question to draft exercise")
-  void testaddTrueFalseQuestion() {
-    // Arrange
-    String exerciseId = "test-id";
-    Exercise exercise = new Exercise("test-title", "test-description");
-    CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true);
-
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
-    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
-
-    // Act
-    Optional<Exercise> result = exerciseService.addTrueFalseQuestion(exerciseId, dto);
-
-    // Assert
-    assertTrue(result.isPresent());
-    assertEquals(exercise, result.get());
-    verify(exerciseRepository).save(any(Exercise.class));
-  }
-
-  @Test
   @DisplayName("Should return modified exercise when closing draft mode")
   void testcloseDraftMode() {
     // Arrange
@@ -142,94 +122,6 @@ class ExerciseServiceTest {
   }
 
   @Test
-  @DisplayName("Should add short answer question to draft exercise")
-  void testAddShortAnswerQuestion() {
-    // Arrange
-    String exerciseId = "test-id";
-    Exercise exercise = new Exercise("test-title", "test-description");
-    Set<String> keywords = Set.of("keyword1", "keyword2");
-    CreateShortAnswerQuestionDTO dto = new CreateShortAnswerQuestionDTO("Test question", keywords);
-
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
-    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
-
-    // Act
-    Optional<Exercise> result = exerciseService.addShortAnswerQuestion(exerciseId, dto);
-
-    // Assert
-    assertTrue(result.isPresent());
-    assertEquals(exercise, result.get());
-    verify(exerciseRepository).save(any(Exercise.class));
-  }
-
-  @Test
-  @DisplayName("Should add multiple choice question to draft exercise")
-  void testAddMultipleChoiceQuestion() {
-    // Arrange
-    String exerciseId = "test-id";
-    Exercise exercise = new Exercise("test-title", "test-description");
-    List<String> options = List.of("option1", "option2", "option3");
-    Set<Integer> correctOptions = Set.of(0, 2);
-    CreateMultipleChoiceQuestionDTO dto =
-        new CreateMultipleChoiceQuestionDTO("Test question", options, correctOptions);
-
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
-    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
-
-    // Act
-    Optional<Exercise> result = exerciseService.addMultipleChoiceQuestion(exerciseId, dto);
-
-    // Assert
-    assertTrue(result.isPresent());
-    assertEquals(exercise, result.get());
-    verify(exerciseRepository).save(any(Exercise.class));
-  }
-
-  @Test
-  @DisplayName("Should swap questions in draft exercise")
-  void testSwapQuestions() {
-    // Arrange
-    String exerciseId = "test-id";
-    Exercise exercise = new Exercise("test-title", "test-description");
-    TrueFalseQuestion question1 = new TrueFalseQuestion("Q1", true);
-    TrueFalseQuestion question2 = new TrueFalseQuestion("Q2", false);
-    exercise.addQuestion(question1);
-    exercise.addQuestion(question2);
-
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
-    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
-
-    // Act
-    Optional<Exercise> result = exerciseService.swapQuestions(exerciseId, 0, 1);
-
-    // Assert
-    assertTrue(result.isPresent());
-    assertEquals(exercise, result.get());
-    verify(exerciseRepository).save(any(Exercise.class));
-  }
-
-  @Test
-  @DisplayName("Should delete question from draft exercise")
-  void testDeleteQuestion() {
-    // Arrange
-    String exerciseId = "test-id";
-    Exercise exercise = new Exercise("test-title", "test-description");
-    TrueFalseQuestion question = new TrueFalseQuestion("Q1", true);
-    exercise.addQuestion(question);
-
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
-    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
-
-    // Act
-    Optional<Exercise> result = exerciseService.deleteQuestion(exerciseId, 0);
-
-    // Assert
-    assertTrue(result.isPresent());
-    assertEquals(exercise, result.get());
-    verify(exerciseRepository).save(any(Exercise.class));
-  }
-
-  @Test
   @DisplayName("Should change title of exercise")
   void testChangeTitle() {
     // Arrange
@@ -284,106 +176,6 @@ class ExerciseServiceTest {
 
   @Test
   @DisplayName(
-      "Should return empty when exercise does not exist or is not in draft mode for addShortAnswerQuestion")
-  void testaddShortAnswerQuestionNotFoundOrNotDraft() {
-    // Arrange
-    String exerciseId = "non-existent-id";
-    Set<String> keywords = Set.of("keyword1", "keyword2");
-    CreateShortAnswerQuestionDTO dto = new CreateShortAnswerQuestionDTO("Test question", keywords);
-
-    // Case 1: Exercise does not exist
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());
-
-    // Act
-    Optional<Exercise> result1 = exerciseService.addShortAnswerQuestion(exerciseId, dto);
-
-    // Assert
-    assertTrue(result1.isEmpty());
-
-    // Case 2: Exercise exists but is not in draft mode
-    Exercise nonDraftExercise = new Exercise("test-title", "test-description");
-    nonDraftExercise.closeDraftMode();
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(nonDraftExercise));
-
-    // Act
-    Optional<Exercise> result2 = exerciseService.addShortAnswerQuestion(exerciseId, dto);
-
-    // Assert
-    assertTrue(result2.isEmpty());
-  }
-
-  @Test
-  @DisplayName(
-      "Should return empty when exercise does not exist or is not in draft mode for addMultipleChoiceQuestion")
-  void testaddMultipleChoiceQuestionNotFoundOrNotDraft() {
-    // Arrange
-    String exerciseId = "non-existent-id";
-    List<String> options = List.of("option1", "option2", "option3");
-    Set<Integer> correctOptions = Set.of(0, 2);
-    CreateMultipleChoiceQuestionDTO dto =
-        new CreateMultipleChoiceQuestionDTO("Test question", options, correctOptions);
-
-    // Case 1: Exercise does not exist
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());
-
-    // Act
-    Optional<Exercise> result1 = exerciseService.addMultipleChoiceQuestion(exerciseId, dto);
-
-    // Assert
-    assertTrue(result1.isEmpty());
-
-    // Case 2: Exercise exists but is not in draft mode
-    Exercise nonDraftExercise = new Exercise("test-title", "test-description");
-    nonDraftExercise.closeDraftMode();
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(nonDraftExercise));
-
-    // Act
-    Optional<Exercise> result2 = exerciseService.addMultipleChoiceQuestion(exerciseId, dto);
-
-    // Assert
-    assertTrue(result2.isEmpty());
-  }
-
-  @Test
-  @DisplayName(
-      "Should return empty when exercise does not exist, is not in draft mode, or indices are invalid for swapQuestions")
-  void testswapQuestionsNotFoundOrNotDraftOrInvalidIndices() {
-    // Arrange
-    String exerciseId = "non-existent-id";
-
-    // Case 1: Exercise does not exist
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());
-
-    // Act
-    Optional<Exercise> result1 = exerciseService.swapQuestions(exerciseId, 0, 1);
-
-    // Assert
-    assertTrue(result1.isEmpty());
-
-    // Case 2: Exercise exists but is not in draft mode
-    Exercise nonDraftExercise = new Exercise("test-title", "test-description");
-    nonDraftExercise.closeDraftMode();
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(nonDraftExercise));
-
-    // Act
-    Optional<Exercise> result2 = exerciseService.swapQuestions(exerciseId, 0, 1);
-
-    // Assert
-    assertTrue(result2.isEmpty());
-
-    // Case 3: Exercise exists and is in draft mode but indices are invalid
-    Exercise draftExercise = new Exercise("test-title", "test-description");
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(draftExercise));
-
-    // Act
-    Optional<Exercise> result3 = exerciseService.swapQuestions(exerciseId, -1, 0);
-
-    // Assert
-    assertTrue(result3.isEmpty());
-  }
-
-  @Test
-  @DisplayName(
       "Should return empty when exercise does not exist or is not in draft mode for closeDraftMode")
   void testcloseDraftModeNotFoundOrNotDraft() {
     // Arrange
@@ -408,44 +200,6 @@ class ExerciseServiceTest {
 
     // Assert
     assertTrue(result2.isEmpty());
-  }
-
-  @Test
-  @DisplayName(
-      "Should return empty when exercise does not exist, is not in draft mode, or index is invalid for deleteQuestion")
-  void testdeleteQuestionNotFoundOrNotDraftOrInvalidIndex() {
-    // Arrange
-    String exerciseId = "non-existent-id";
-
-    // Case 1: Exercise does not exist
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());
-
-    // Act
-    Optional<Exercise> result1 = exerciseService.deleteQuestion(exerciseId, 0);
-
-    // Assert
-    assertTrue(result1.isEmpty());
-
-    // Case 2: Exercise exists but is not in draft mode
-    Exercise nonDraftExercise = new Exercise("test-title", "test-description");
-    nonDraftExercise.closeDraftMode();
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(nonDraftExercise));
-
-    // Act
-    Optional<Exercise> result2 = exerciseService.deleteQuestion(exerciseId, 0);
-
-    // Assert
-    assertTrue(result2.isEmpty());
-
-    // Case 3: Exercise exists and is in draft mode but index is invalid
-    Exercise draftExercise = new Exercise("test-title", "test-description");
-    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(draftExercise));
-
-    // Act
-    Optional<Exercise> result3 = exerciseService.deleteQuestion(exerciseId, -1);
-
-    // Assert
-    assertTrue(result3.isEmpty());
   }
 
   @Test

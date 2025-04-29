@@ -79,6 +79,10 @@ public class Exercise extends Item {
     this.topicid = topicid;
   }
 
+  public void setDefaultStatistics() {
+    this.statistics = new ExerciseStatistic(0, 0);
+  }
+
   public List<AbstractQuestion> getQuestions() {
     return new ArrayList<>(questions);
   }

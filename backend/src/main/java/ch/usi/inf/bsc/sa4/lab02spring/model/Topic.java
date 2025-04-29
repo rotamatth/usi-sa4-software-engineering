@@ -19,7 +19,7 @@ public class Topic {
 
   /** The list of exercises and materials associated with this topic */
   @DBRef(lazy = true)
-  private List<Item> items;
+  private final List<Item> items;
 
   /**
    * Constructor used by the persistence layer to rehydrate the object.
@@ -90,7 +90,7 @@ public class Topic {
    *
    * @param newMaterial the material to add
    */
-  public void addMaterial(Material newMaterial) {
+  public void addMaterial(AbstractMaterial newMaterial) {
     items.add(newMaterial);
   }
 }

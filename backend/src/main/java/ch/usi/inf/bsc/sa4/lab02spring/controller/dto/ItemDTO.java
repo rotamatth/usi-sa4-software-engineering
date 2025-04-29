@@ -33,6 +33,21 @@ public class ItemDTO {
   }
 
   /**
+   * Constructs an ItemDTO from params.
+   *
+   * @param id
+   * @param title
+   * @param description
+   * @param icon
+   */
+  public ItemDTO(String id, String title, String description, String icon) {
+    this.id = id;
+    this.title = title;
+    this.description = description;
+    this.icon = icon;
+  }
+
+  /**
    * Returns the unique identifier of the item.
    *
    * @return item ID

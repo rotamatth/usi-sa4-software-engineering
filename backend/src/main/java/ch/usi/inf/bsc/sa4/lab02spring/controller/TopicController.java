@@ -10,6 +10,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
@@ -24,7 +25,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 /** REST controller for managing topics and their associated materials and exercises. */
 @CrossOrigin(origins = "http://localhost:3000")
@@ -131,16 +134,14 @@ public class TopicController {
       summary = "Get all materials from a topic",
       description = "Returns a list of all materials associated with the specified topic.")
   public List<MaterialDTO> getMaterialsFromTopic(@PathVariable String topicId) {
-    return this.topicService.getAllMaterials(topicId).stream().map(MaterialDTO::new).toList();
+    return this.topicService.getAllMaterials(topicId);
   }
 
   /**
-   * Creates a specified material (with createMaterialDTO) inside the specified topic and throws if
-   * the topic does not exist.
+   * Creates a specified material (with createMaterialDTO just split up because of the file system)
+   * inside the specified topic and throws if the topic does not exist.
    *
    * @param topicId a path variable containing the target topic's id
-   * @param createMaterialDTO body containing information that should be stored in the newly created
-   *     material
    * @return
    */
   @PostMapping("/{topicId}/createMaterial")
@@ -149,16 +150,24 @@ public class TopicController {
       description =
           "Creates a specified material inside of the specified topic and throws if the topic does not exist.")
   public ResponseEntity<MaterialDTO> createMaterial(
-      @PathVariable String topicId, @RequestBody CreateMaterialDTO createMaterialDTO) {
+      @PathVariable String topicId,
+      @RequestParam(value = "title") String title,
+      @RequestParam(value = "description") String description,
+      @RequestParam(value = "file", required = false) MultipartFile file,
+      @RequestParam(value = "url", required = false) String url) {
+    final CreateMaterialDTO createMaterialDTO =
+        new CreateMaterialDTO(title, description, url, file);
     return ResponseEntity.of(
-        this.topicService.createMaterial(topicId, createMaterialDTO).map(MaterialDTO::new));
+        this.topicService
+            .createMaterial(topicId, createMaterialDTO)
+            .map(MaterialDtoConverter::toDtoMain));
   }
 
   /**
-   * Retrieves topic stats for a specific user.
+   * Retrieves the statistics of completed topics for a specific user.
    *
    * @param uid the ID of the user
-   * @return an optional with a map of topic stats, or an empty optional if no stats are found
+   * @return a map of topic statistics
    */
   @GetMapping("/{uid}/topicStats")
   public Optional<Map<TopicDTO, Integer>> getTopicStats(@PathVariable String uid) {
