@@ -130,104 +130,143 @@
 </template>
 
 <script>
-import { onMounted, ref, computed } from "vue";
+import { onMounted, ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
-import { marked } from "marked"; // Install marked for Markdown rendering
 import PdfViewer from "@/components/PdfViewer.vue";
 import * as pdfjsLib from "pdfjs-dist";
 import hljs from "highlight.js";
-import "highlight.js/styles/github.css"; // Choose a theme
+import "highlight.js/styles/github-dark.css";
+import "highlight.js/styles/github.css";
+import "highlight.js/styles/monokai.css";
+import "highlight.js/styles/vs.css";
 import MarkdownIt from "markdown-it";
-import markdownItSub from "markdown-it-sub"; // Subscript
-import markdownItSup from "markdown-it-sup"; // Superscript
-import markdownItFootnote from "markdown-it-footnote"; // Footnotes
-import markdownItDeflist from "markdown-it-deflist"; // Definition lists
-import markdownItAbbr from "markdown-it-abbr"; // Abbreviations
-import { full as emoji } from "markdown-it-emoji"; // Emojis
-import markdownItContainer from "markdown-it-container"; // Custom containers
-import markdownItIns from "markdown-it-ins"; // Inserted text
-import markdownItMark from "markdown-it-mark"; // Highlighted text
-import markdownItAnchor from "markdown-it-anchor";
-import wtf from "wtf_wikipedia";
+import markdownItMathjax3 from "markdown-it-mathjax3";
+import markdownItMultimdTable from "markdown-it-multimd-table";
+import markdownItFootnote from "markdown-it-footnote";
+import markdownItTaskLists from "markdown-it-task-lists";
 
-import slugify from "slugify"; // Anchors for headings
-const md = new MarkdownIt({
+// Add anchor functionality to headers
+const md = MarkdownIt({
+    html: true,
+    linkify: true,
+    typographer: true,
+    breaks: true,
     highlight: function (str, lang) {
         if (lang && hljs.getLanguage(lang)) {
             try {
-                return hljs.highlight(str, { language: lang }).value;
+                const highlighted = hljs.highlight(str, {
+                    language: lang,
+                }).value;
+                return `<pre class="code-block"><code class="hljs language-${lang}"><div class="code-header"><button class="theme-toggle" onclick="window.toggleCodeTheme(this)">🎨<span class="theme-dots" data-position="0"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></button></div>${highlighted}</code></pre>`;
             } catch (__) {}
         }
-
-        return ""; // use external default escaping
+        return `<pre class="code-block"><code class="hljs"><div class="code-header"><button class="theme-toggle" onclick="window.toggleCodeTheme(this)">🎨<span class="theme-dots" data-position="0"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></button></div>${md.utils.escapeHtml(
+            str
+        )}</code></pre>`;
     },
-});
-
-import markdownItMathjax from "markdown-it-mathjax";
-import markdownItTable from "markdown-it-multimd-table";
-import markdownItTableOfContents from "markdown-it-table-of-contents";
-
-md.use(markdownItSub)
-    .use(markdownItSup)
-    .use(markdownItFootnote)
-    .use(markdownItDeflist)
-    .use(markdownItAbbr)
-    .use(emoji) // Uncommented to enable emoji support
-    // .use(markdownItContainer, "custom") // Example custom container
-    .use(markdownItIns)
-    .use(markdownItMark)
-    .use(markdownItAnchor, {
-        level: [1, 2, 3],
-        slugify: (s) => slugify(s, { lower: true }),
-        permalink: true,
-        permalinkClass: "header-anchor",
-        permalinkSymbol: "#",
-        permalinkBefore: true,
-    })
-    .use(markdownItMathjax()) // Add MathJax support for math equations
-    .use(markdownItTable, {
-        multiline: false,
-        rowspan: false,
-        headerless: false,
+})
+    .use(markdownItMultimdTable, {
+        multiline: true,
+        rowspan: true,
+        headerless: true,
         multibody: true,
-        aotolabel: true,
     })
-    .use(markdownItTableOfContents); // Add support for advanced tables
+    .use(markdownItFootnote)
+    .use(markdownItTaskLists)
+    .use(markdownItMathjax3);
 
-md.use(markdownItContainer, "custom", {
-    validate: function (params) {
-        return params.trim().match(/^custom\s+(.*)$/);
-    },
-    render: function (tokens, idx) {
-        if (tokens[idx].nesting === 1) {
-            // Opening tag
-            return `<div class="custom-container">${tokens[
-                idx
-            ].info.trim()}</div>\n`;
-        } else {
-            // Closing tag
-            return "</div>\n";
-        }
-    },
-});
+// Add custom header rendering
+md.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
+    const token = tokens[idx];
+    const title = tokens[idx + 1].content;
+    const slug = title
+        .toLowerCase()
+        .replace(/[^\w\s-]/g, "")
+        .replace(/\s+/g, "-");
 
-md.use(markdownItContainer, "line-block", {
-    validate: function (params) {
-        return params.trim() === "line-block";
-    },
-    render: function (tokens, idx) {
-        if (tokens[idx].nesting === 1) {
-            // Opening tag
-            return '<div class="line-block">\n';
-        } else {
-            // Closing tag
-            return "</div>\n";
-        }
-    },
-});
+    return `<${token.tag} id="${slug}">
+            <a class="heading-anchor" href="#${slug}">
+                <span class="anchor-link">#</span>
+                <span class="header-content">`;
+};
+
+md.renderer.rules.heading_close = (tokens, idx) => {
+    return `</span></a></${tokens[idx].tag}>`;
+};
+
+// Function to render markdown content
+const renderMarkdown = (content) => {
+    try {
+        return md.render(content);
+    } catch (error) {
+        console.error("Error rendering markdown:", error);
+        return `<div class='markdown-error'>Error rendering markdown: ${error.message}</div>`;
+    }
+};
 
 // Set the worker source manually
 pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.mjs";
+
+// Add table theme toggle function to window object
+window.toggleTableTheme = (button) => {
+    const themes = ["default", "dark", "stripe", "minimal"];
+    const tableContainer = button.closest(".table-container");
+    const currentTheme = tableContainer.getAttribute("data-theme") || themes[0];
+    const nextTheme =
+        themes[(themes.indexOf(currentTheme) + 1) % themes.length];
+    const dots = button.querySelector(".theme-dots");
+
+    // Update dots
+    dots.setAttribute("data-position", themes.indexOf(nextTheme));
+
+    // Update theme
+    themes.forEach((theme) => tableContainer.classList.remove(theme));
+    tableContainer.classList.add(nextTheme);
+    tableContainer.setAttribute("data-theme", nextTheme);
+};
+
+// Modify markdown renderer to wrap tables with container and add theme toggle
+md.renderer.rules.table_open = (tokens, idx, options, env, self) => {
+    return `<div class="table-container default">
+              <div class="table-header">
+                <button class="theme-toggle" onclick="window.toggleTableTheme(this)">
+                    🎨
+                    <span class="theme-dots" data-position="0">
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </span>
+                </button>
+              </div>
+              <table>`;
+};
+
+md.renderer.rules.table_close = () => "</table></div>";
+
+// Add theme cycling function to window object
+window.toggleCodeTheme = (button) => {
+    const themes = ["github-dark", "github", "monokai", "vs"];
+    const codeBlock = button.closest(".code-block");
+    const currentTheme = codeBlock.getAttribute("data-theme") || themes[0];
+    const nextTheme =
+        themes[(themes.indexOf(currentTheme) + 1) % themes.length];
+    const dots = button.querySelector(".theme-dots");
+
+    // Update dots
+    dots.setAttribute("data-position", themes.indexOf(nextTheme));
+
+    // Remove all theme classes
+    themes.forEach((theme) => {
+        codeBlock.classList.remove(theme);
+        codeBlock.classList.remove(`hljs-${theme}`);
+    });
+
+    // Add new theme
+    codeBlock.classList.add(nextTheme);
+    codeBlock.classList.add(`hljs-${nextTheme}`);
+    codeBlock.setAttribute("data-theme", nextTheme);
+};
 
 export default {
     name: "MaterialDetailView",
@@ -294,13 +333,19 @@ export default {
             }
         };
 
-        // Render Markdown content
-        const renderedMarkdown = computed(() => {
-            if (isMarkdownContent.value) {
-                return md.render(material.value?.content || "");
-            }
-            return "";
-        });
+        // Create a ref to store the rendered markdown
+        const renderedMarkdown = ref("");
+
+        // Watch for changes in material content and update renderedMarkdown
+        watch(
+            () => material.value?.content,
+            async (newContent) => {
+                if (isMarkdownContent.value && newContent) {
+                    renderedMarkdown.value = await renderMarkdown(newContent);
+                }
+            },
+            { immediate: true }
+        );
 
         // Check if URL can be embedded
         const canEmbedUrl = computed(() => {
@@ -480,192 +525,300 @@ export default {
 .markdown-viewer {
     width: 98%;
     height: 98%;
-    padding-left: 1%;
-    padding-right: 1%; /* Center the viewer */
+    padding: 2rem 3rem;
+    margin: 0 auto;
     overflow-y: auto;
+    font-size: 16px;
+    line-height: 1.8;
+    color: #2c3e50;
+    max-width: 900px; /* Limit maximum width for better readability */
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+/* Headers */
 .markdown-viewer h1 {
-    color: #2c3e50 !important; /* Dark blue for main headings */
-    font-size: 2em !important; /* Adjust font size */
-    margin-bottom: 10px !important; /* Add spacing below */
-    border-bottom: 2px solid #e0e0e0 !important; /* Optional: Add a bottom border */
-    padding-bottom: 5px !important;
+    font-size: 2.5em;
+    margin-top: 1em;
+    margin-bottom: 0.5em;
+    color: #2c3e50;
+    border-bottom: 2px solid #eaecef;
+    padding-bottom: 0.3em;
 }
 
 .markdown-viewer h2 {
-    color: #34495e !important; /* Slightly lighter blue for subheadings */
-    font-size: 1.75em !important; /* Adjust font size */
-    margin-bottom: 8px !important;
-    border-bottom: 1px solid #e0e0e0 !important; /* Optional: Add a bottom border */
-    padding-bottom: 4px !important;
+    font-size: 2em;
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+    color: #34495e;
+    border-bottom: 1px solid #eaecef;
+    padding-bottom: 0.3em;
 }
 
 .markdown-viewer h3 {
-    color: #4a4a4a !important; /* Neutral gray for smaller headings */
-    font-size: 1.5em !important; /* Adjust font size */
-    margin-bottom: 6px !important;
+    font-size: 1.5em;
+    margin-top: 1.2em;
+    margin-bottom: 0.5em;
+    color: #3c4858;
 }
 
+/* Paragraphs and basic text */
 .markdown-viewer p {
-    color: #666; /* Gray for paragraphs */
-    line-height: 1.8; /* Increase line height for readability */
-    margin-bottom: 15px; /* Add spacing between paragraphs */
+    margin: 1em 0;
+    line-height: 1.8;
+    color: #2c3e50;
 }
 
-.markdown-viewer a {
-    color: #007bff; /* Blue for links */
-    text-decoration: none;
-    font-weight: bold; /* Make links bold */
-}
-
-.markdown-viewer a:hover {
-    color: #0056b3; /* Darker blue on hover */
-    text-decoration: underline;
+/* Lists */
+.markdown-viewer ul,
+.markdown-viewer ol {
+    padding-left: 2em;
+    margin: 1em 0;
 }
 
 .markdown-viewer ul {
-    color: #444; /* Neutral gray for unordered lists */
-    margin-left: 20px; /* Add indentation */
-    list-style-type: disc; /* Use bullet points */
+    list-style-type: disc;
 }
 
 .markdown-viewer ol {
-    color: #444; /* Neutral gray for ordered lists */
-    margin-left: 20px; /* Add indentation */
-    list-style-type: decimal; /* Use numbers */
+    list-style-type: decimal;
 }
 
-.markdown-viewer blockquote {
-    color: #555; /* Dark gray for blockquotes */
-    border-left: 4px solid #ccc; /* Add a left border */
-    padding-left: 10px;
-    margin-left: 0;
-    font-style: italic;
-    background-color: #f9f9f9; /* Optional: Light background for blockquotes */
-    padding: 10px;
-    border-radius: 4px; /* Optional: Rounded corners */
+.markdown-viewer li {
+    margin: 0.5em 0;
+    line-height: 1.6;
 }
 
-.markdown-viewer table {
-    border-collapse: collapse;
-    width: 100%;
-    margin-bottom: 15px; /* Add spacing below the table */
+.markdown-viewer li > ul,
+.markdown-viewer li > ol {
+    margin: 0.5em 0;
 }
 
-.markdown-viewer table th {
-    background-color: #f8f9fa; /* Light gray for table headers */
-    color: #333; /* Dark text for headers */
-    padding: 8px;
-    border: 1px solid #ddd;
-    text-align: left; /* Align text to the left */
-}
-
-.markdown-viewer table td {
-    padding: 8px;
-    border: 1px solid #ddd;
-    color: #555; /* Neutral gray for table cells */
+/* Code blocks */
+.markdown-viewer pre {
+    background: #2d2d2d; /* Dark background for code blocks */
+    color: #f8f8f2; /* Light text color for contrast */
+    border-radius: 6px;
+    padding: 16px;
+    margin: 1.5em 0;
+    overflow-x: auto;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.85em;
+    line-height: 1.45;
 }
 
 .markdown-viewer code {
-    color: #e74c3c; /* Red for inline code */
-    background-color: #f9f2f4; /* Light pink background for inline code */
-    padding: 2px 4px;
-    border-radius: 4px;
-}
-
-.markdown-viewer pre {
-    background-color: #f8f9fa; /* Light gray background */
-    padding: 10px;
-    border-radius: 8px;
-    overflow-x: auto; /* Add horizontal scrolling for long lines */
-    font-family: "Courier New", Courier, monospace;
-    margin-bottom: 15px; /* Add spacing below code blocks */
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.85em;
+    padding: 0.2em 0.4em;
+    margin: 0;
+    background: rgba(27, 31, 35, 0.05);
+    border-radius: 3px;
 }
 
 .markdown-viewer pre code {
-    background-color: transparent; /* Remove background for pre > code */
+    background: none;
     padding: 0;
 }
 
-.markdown-viewer h1 {
-    color: #2c3e50; /* Dark blue for headings */
+/* Blockquotes */
+.markdown-viewer blockquote {
+    margin: 1em 0;
+    padding: 0.5em 1em;
+    color: #6a737d;
+    border-left: 0.25em solid #dfe2e5;
+    background: #f8f9fa;
+    border-radius: 0 3px 3px 0;
 }
 
-.markdown-viewer h2 {
-    color: #34495e; /* Slightly lighter blue for subheadings */
+.markdown-viewer blockquote > :first-child {
+    margin-top: 0;
 }
 
-.markdown-viewer p {
-    color: #666; /* Gray for paragraphs */
+.markdown-viewer blockquote > :last-child {
+    margin-bottom: 0;
 }
 
+/* Tables */
+.markdown-viewer :deep(table) {
+    border: 1px solid #e0e4e8 !important;
+    border-collapse: collapse !important;
+    width: 100% !important;
+    margin: 20px 0 !important;
+    background-color: white !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05) !important;
+    border-radius: 8px !important;
+}
+
+.markdown-viewer :deep(td),
+.markdown-viewer :deep(th) {
+    border: 1px solid #e0e4e8 !important;
+    padding: 12px 16px !important;
+    text-align: left !important;
+}
+
+.markdown-viewer :deep(th) {
+    background-color: #f8fafc !important;
+    color: #1a202c !important;
+    font-weight: 600 !important;
+    font-size: 0.95em !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    border-bottom: 2px solid #e0e4e8 !important;
+}
+
+.markdown-viewer :deep(tr:nth-child(even)) {
+    background-color: #f8fafc !important;
+}
+
+.markdown-viewer :deep(tr:hover) {
+    background-color: #edf2f7 !important;
+}
+
+.markdown-viewer :deep(tr:last-child td) {
+    border-bottom: none !important;
+}
+
+.markdown-viewer :deep(td) {
+    color: #4a5568 !important;
+    font-size: 0.95em !important;
+}
+
+/* Ensure table wrapper allows horizontal scroll on small screens */
+.markdown-viewer .table-wrapper {
+    overflow-x: auto;
+    margin-bottom: 1em;
+}
+
+/* Definition Lists */
+.markdown-viewer dl {
+    margin: 1em 0;
+}
+
+.markdown-viewer dt {
+    font-weight: 600;
+    margin-top: 1em;
+}
+
+.markdown-viewer dd {
+    margin-left: 2em;
+    margin-bottom: 1em;
+}
+
+/* Line Blocks */
+.markdown-viewer .line-block {
+    margin: 1em 0;
+    line-height: 1.5;
+    padding-left: 1.5em;
+    border-left: 4px solid #eaecef;
+}
+
+/* Links */
 .markdown-viewer a {
-    color: #007bff; /* Blue for links */
+    color: #0366d6;
     text-decoration: none;
 }
 
 .markdown-viewer a:hover {
-    color: #0056b3; /* Darker blue on hover */
     text-decoration: underline;
 }
 
-.markdown-viewer code {
-    color: #e74c3c; /* Red for inline code */
-    background-color: #f9f2f4; /* Light pink background for inline code */
-    padding: 2px 4px;
-    border-radius: 4px;
+/* Images */
+.markdown-viewer img {
+    max-width: 100%;
+    height: auto;
+    margin: 1em 0;
+    display: block;
 }
 
-.markdown-viewer pre {
-    background-color: #f8f9fa; /* Light gray background */
-    padding: 10px;
-    border-radius: 8px;
-    overflow-x: auto; /* Add horizontal scrolling for long lines */
-    font-family: "Courier New", Courier, monospace;
+/* Math */
+.markdown-viewer .math {
+    overflow-x: auto;
+    margin: 1em 0;
 }
 
-.markdown-viewer pre code {
-    background-color: transparent; /* Remove background for pre > code */
+.markdown-viewer .math-inline {
+    padding: 0.2em 0.4em;
+}
+
+/* Horizontal Rules */
+.markdown-viewer hr {
+    height: 0.25em;
     padding: 0;
+    margin: 24px 0;
+    background-color: #e1e4e8;
+    border: 0;
 }
 
-.markdown-viewer blockquote {
-    color: #555; /* Dark gray for blockquotes */
-    border-left: 4px solid #ccc;
-    padding-left: 10px;
-    margin-left: 0;
-    font-style: italic;
+/* Footnotes */
+.markdown-viewer .footnotes {
+    margin-top: 2em;
+    padding-top: 1em;
+    border-top: 1px solid #eaecef;
 }
 
+.markdown-viewer .footnotes ol {
+    padding-left: 1em;
+}
+
+.markdown-viewer .footnotes li {
+    font-size: 0.9em;
+    color: #6a737d;
+}
+
+/* Code highlighting */
+.markdown-viewer .hljs {
+    display: block;
+    overflow-x: auto;
+    padding: 1em;
+    color: #333;
+    background: #f8f9fa;
+}
+
+/* Tables - with increased specificity and better inheritance control */
+.markdown-viewer > table,
 .markdown-viewer table {
-    border-collapse: collapse;
-    width: 100%;
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+    width: 100% !important;
+    margin: 25px 0 !important;
+    font-size: 0.9em !important;
+    font-family: sans-serif !important;
+    min-width: 400px !important;
+    background-color: #ffffff !important;
+    border: 2px solid #333333 !important;
+    table-layout: fixed !important;
+    display: table !important;
 }
 
-.markdown-viewer table th {
-    background-color: #f8f9fa; /* Light gray for table headers */
-    color: #333; /* Dark text for headers */
-    padding: 8px;
-    border: 1px solid #ddd;
+.markdown-viewer table *,
+.markdown-viewer > table * {
+    border-color: inherit !important;
 }
 
-.markdown-viewer table td {
-    padding: 8px;
-    border: 1px solid #ddd;
-    color: #555; /* Neutral gray for table cells */
+.markdown-viewer table > tbody,
+.markdown-viewer > table > tbody {
+    display: table-row-group !important;
+    border-color: inherit !important;
+    vertical-align: inherit !important;
 }
 
-.markdown-viewer h1[data-v-46f335ed] {
-    color: #2c3e50 !important; /* Dark blue for main headings */
+.markdown-viewer table > tbody > tr,
+.markdown-viewer > table > tbody > tr {
+    display: table-row !important;
+    vertical-align: inherit !important;
+    border: 2px solid #333333 !important;
 }
 
-.markdown-viewer h2[data-v-46f335ed] {
-    color: #34495e !important; /* Slightly lighter blue for subheadings */
-}
-
-.markdown-viewer h3[data-v-46f335ed] {
-    color: #4a4a4a !important; /* Neutral gray for smaller headings */
+.markdown-viewer table th,
+.markdown-viewer table td,
+.markdown-viewer > table th,
+.markdown-viewer > table td {
+    display: table-cell !important;
+    padding: 12px 15px !important;
+    border: 2px solid #333333 !important;
+    vertical-align: middle !important;
 }
 
 .external-link a {
@@ -1075,5 +1228,484 @@ export default {
     .page-title {
         font-size: 20px;
     }
+}
+
+/* Update code block styling */
+.markdown-viewer :deep(.code-block) {
+    margin: 1.5em 0;
+    padding: 1em;
+    background: #282c34 !important;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.markdown-viewer :deep(.code-block code) {
+    background: none !important;
+    color: #abb2bf !important;
+    padding: 0 !important;
+    font-family: "Fira Code", "SFMono-Regular", Consolas, "Liberation Mono",
+        Menlo, monospace !important;
+    font-size: 0.9em !important;
+    line-height: 1.5 !important;
+}
+
+/* Math equations styling */
+.markdown-viewer :deep(.math-inline) {
+    padding: 0 0.2em;
+}
+
+.markdown-viewer :deep(.math-display) {
+    margin: 1em 0;
+    overflow-x: auto;
+    padding: 0.5em 0;
+}
+
+/* Header anchor links */
+.markdown-viewer :deep(.heading-anchor) {
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.markdown-viewer :deep(.anchor-link) {
+    opacity: 0;
+    color: #007bff;
+    font-size: 0.8em;
+    padding: 0 4px;
+    transition: opacity 0.2s;
+    position: absolute;
+    transform: translateX(-100%);
+    padding-right: 4px;
+}
+
+.markdown-viewer :deep(h1:hover .anchor-link),
+.markdown-viewer :deep(h2:hover .anchor-link),
+.markdown-viewer :deep(h3:hover .anchor-link),
+.markdown-viewer :deep(h4:hover .anchor-link),
+.markdown-viewer :deep(h5:hover .anchor-link),
+.markdown-viewer :deep(h6:hover .anchor-link) {
+    opacity: 1;
+}
+
+.markdown-viewer :deep(h1),
+.markdown-viewer :deep(h2),
+.markdown-viewer :deep(h3),
+.markdown-viewer :deep(h4),
+.markdown-viewer :deep(h5),
+.markdown-viewer :deep(h6) {
+    position: relative;
+}
+
+/* Code blocks */
+.markdown-viewer :deep(.code-block) {
+    margin: 1.5em 0;
+    padding: 0;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.markdown-viewer :deep(.code-header) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 8px;
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom-left-radius: 8px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.markdown-viewer :deep(.code-block:hover .code-header) {
+    opacity: 1;
+}
+
+.markdown-viewer :deep(.theme-toggle) {
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    padding: 4px 8px;
+    font-size: 16px;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+
+.markdown-viewer :deep(.theme-toggle:hover) {
+    opacity: 1;
+}
+
+.markdown-viewer :deep(.code-block code) {
+    padding: 1.2em !important;
+    font-family: "Fira Code", "JetBrains Mono", Consolas, monospace !important;
+    font-size: 0.9em !important;
+    line-height: 1.5 !important;
+    display: block;
+}
+
+/* Theme-specific styles */
+.markdown-viewer :deep(.code-block.github-dark) {
+    background: #1e1e1e !important;
+}
+
+.markdown-viewer :deep(.code-block.github) {
+    background: #ffffff !important;
+}
+
+.markdown-viewer :deep(.code-block.monokai) {
+    background: #272822 !important;
+}
+
+.markdown-viewer :deep(.code-block.vs) {
+    background: #ffffff !important;
+}
+
+/* Code blocks */
+.markdown-viewer :deep(.code-block) {
+    margin: 1.5em 0;
+    padding: 1em;
+    background: #282c34 !important;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    position: relative;
+}
+
+.markdown-viewer :deep(.code-block code) {
+    background: none !important;
+    color: #abb2bf !important;
+    padding: 0 !important;
+    font-family: "Fira Code", "SFMono-Regular", Consolas, "Liberation Mono",
+        Menlo, monospace !important;
+    font-size: 0.9em !important;
+    line-height: 1.5 !important;
+    width: 100%;
+    display: block;
+}
+
+.markdown-viewer :deep(.hljs) {
+    background: #282c34 !important;
+    color: #abb2bf !important;
+    padding: 0 !important;
+    white-space: pre;
+    overflow-x: auto;
+}
+
+.markdown-viewer :deep(.hljs-keyword),
+.markdown-viewer :deep(.hljs-operator) {
+    color: #c678dd !important;
+}
+
+.markdown-viewer :deep(.hljs-function) {
+    color: #61afef !important;
+}
+
+.markdown-viewer :deep(.hljs-string) {
+    color: #98c379 !important;
+}
+
+.markdown-viewer :deep(.hljs-number) {
+    color: #d19a66 !important;
+}
+
+.markdown-viewer :deep(.hljs-comment) {
+    color: #5c6370 !important;
+    font-style: italic !important;
+}
+
+.markdown-viewer :deep(.hljs-class) {
+    color: #e5c07b !important;
+}
+
+.markdown-viewer :deep(.hljs-built_in) {
+    color: #e06c75 !important;
+}
+
+/* Table themes and controls */
+.markdown-viewer :deep(.table-container) {
+    position: relative;
+    margin: 1.5em 0;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.markdown-viewer :deep(.table-header) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 8px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    z-index: 1;
+}
+
+.markdown-viewer :deep(.table-container:hover .table-header) {
+    opacity: 1;
+}
+
+/* Default theme */
+.markdown-viewer :deep(.table-container.default) {
+    background: white !important;
+    border: 1px solid #e0e4e8 !important;
+}
+
+.markdown-viewer :deep(.table-container.default) th {
+    background: #f8fafc !important;
+    color: #1a202c !important;
+    border-bottom: 2px solid #e0e4e8 !important;
+}
+
+.markdown-viewer :deep(.table-container.default) td {
+    border: 1px solid #e0e4e8 !important;
+    background: white !important;
+    color: #4a5568 !important;
+}
+
+/* Dark theme */
+.markdown-viewer :deep(.table-container.dark) {
+    background: #1a202c !important;
+    border: 1px solid #2d3748 !important;
+}
+
+.markdown-viewer :deep(.table-container.dark) th {
+    background: #2d3748 !important;
+    color: #fff !important;
+    border-bottom: 2px solid #4a5568 !important;
+}
+
+.markdown-viewer :deep(.table-container.dark) td {
+    border: 1px solid #2d3748 !important;
+    color: #fff !important;
+    background: #1a202c !important;
+}
+
+/* Stripe theme */
+.markdown-viewer :deep(.table-container.stripe) {
+    background: white !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    border: none !important;
+}
+
+.markdown-viewer :deep(.table-container.stripe) th {
+    background: #007bff !important;
+    color: white !important;
+    border: none !important;
+}
+
+.markdown-viewer :deep(.table-container.stripe) td {
+    border: none !important;
+    border-bottom: 1px solid #f0f0f0 !important;
+    background: white !important;
+    color: #4a5568 !important;
+}
+
+.markdown-viewer :deep(.table-container.stripe) tr:nth-child(even) td {
+    background: #f8fafc !important;
+}
+
+/* Minimal theme */
+.markdown-viewer :deep(.table-container.minimal) {
+    background: transparent !important;
+    border: none !important;
+}
+
+.markdown-viewer :deep(.table-container.minimal) th {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid #000 !important;
+    color: #000 !important;
+}
+
+.markdown-viewer :deep(.table-container.minimal) td {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid #edf2f7 !important;
+    color: #4a5568 !important;
+}
+
+.markdown-viewer :deep(.table-container table) {
+    margin: 0 !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+}
+
+.markdown-viewer :deep(.table-container .theme-toggle) {
+    background: rgba(0, 0, 0, 0.1);
+    border: none;
+    border-radius: 4px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.2s ease;
+}
+
+.markdown-viewer :deep(.table-container.dark .theme-toggle) {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+/* Theme toggle button dots */
+.markdown-viewer :deep(.theme-dots) {
+    display: flex;
+    gap: 3px;
+    margin-top: 2px;
+    justify-content: center;
+}
+
+.markdown-viewer :deep(.dot) {
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.markdown-viewer :deep(.theme-dots[data-position="0"]) .dot:nth-child(1),
+.markdown-viewer :deep(.theme-dots[data-position="1"]) .dot:nth-child(2),
+.markdown-viewer :deep(.theme-dots[data-position="2"]) .dot:nth-child(3),
+.markdown-viewer :deep(.theme-dots[data-position="3"]) .dot:nth-child(4) {
+    background: white;
+    transform: scale(1.2);
+}
+
+.markdown-viewer :deep(.theme-toggle) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+/* Theme-specific styles for code blocks */
+.markdown-viewer :deep(.code-block.github-dark) {
+    background: #1e1e1e !important;
+}
+
+.markdown-viewer :deep(.code-block.github-dark) code {
+    color: #d4d4d4 !important;
+}
+
+.markdown-viewer :deep(.code-block.github) {
+    background: #ffffff !important;
+}
+
+.markdown-viewer :deep(.code-block.github) code {
+    color: #24292e !important;
+}
+
+.markdown-viewer :deep(.code-block.monokai) {
+    background: #272822 !important;
+}
+
+.markdown-viewer :deep(.code-block.monokai) code {
+    color: #f8f8f2 !important;
+}
+
+.markdown-viewer :deep(.code-block.vs) {
+    background: #ffffff !important;
+}
+
+.markdown-viewer :deep(.code-block.vs) code {
+    color: #000000 !important;
+}
+
+/* Ensure theme toggle is visible on light themes */
+.markdown-viewer :deep(.code-block.github) .theme-toggle,
+.markdown-viewer :deep(.code-block.vs) .theme-toggle {
+    color: #1a1a1a !important;
+}
+
+.markdown-viewer :deep(.code-block.github) .dot,
+.markdown-viewer :deep(.code-block.vs) .dot {
+    background: rgba(0, 0, 0, 0.3) !important;
+}
+
+.markdown-viewer
+    :deep(.code-block.github)
+    .theme-dots[data-position="1"]
+    .dot:nth-child(2),
+.markdown-viewer
+    :deep(.code-block.vs)
+    .theme-dots[data-position="3"]
+    .dot:nth-child(4) {
+    background: #000 !important;
+}
+
+/* Fix light theme syntax highlighting */
+.markdown-viewer :deep(.code-block.github) code,
+.markdown-viewer :deep(.code-block.vs) code {
+    color: #24292e !important;
+}
+
+.markdown-viewer :deep(.code-block.github) .hljs-keyword,
+.markdown-viewer :deep(.code-block.vs) .hljs-keyword {
+    color: #d73a49 !important;
+}
+
+.markdown-viewer :deep(.code-block.github) .hljs-string,
+.markdown-viewer :deep(.code-block.vs) .hljs-string {
+    color: #032f62 !important;
+}
+
+.markdown-viewer :deep(.code-block.github) .hljs-function,
+.markdown-viewer :deep(.code-block.vs) .hljs-function {
+    color: #6f42c1 !important;
+}
+
+.markdown-viewer :deep(.code-block.github) .hljs-comment,
+.markdown-viewer :deep(.code-block.vs) .hljs-comment {
+    color: #6a737d !important;
+}
+
+.markdown-viewer :deep(.code-block.github) .hljs-number,
+.markdown-viewer :deep(.code-block.vs) .hljs-number {
+    color: #005cc5 !important;
+}
+
+.markdown-viewer :deep(.code-block.github) .hljs-class,
+.markdown-viewer :deep(.code-block.vs) .hljs-class {
+    color: #6f42c1 !important;
+}
+
+.markdown-viewer :deep(.code-block.github) .hljs-built_in,
+.markdown-viewer :deep(.code-block.vs) .hljs-built_in {
+    color: #005cc5 !important;
+}
+
+/* Task list styles */
+.markdown-viewer :deep(.task-list-item) {
+    list-style-type: none;
+    padding-left: 0;
+    margin-left: -1.5em;
+}
+
+.markdown-viewer :deep(.task-list-item input[type="checkbox"]) {
+    margin-right: 0.5em;
+}
+
+/* Footnote styles */
+.markdown-viewer :deep(.footnote-ref) {
+    font-size: 0.8em;
+    vertical-align: super;
+    margin: 0 0.2em;
+    color: #0366d6;
+}
+
+.markdown-viewer :deep(.footnote-backref) {
+    text-decoration: none;
+    color: #0366d6;
+}
+
+.markdown-viewer :deep(.footnotes-sep) {
+    margin: 2em 0 1em;
+    border-top: 1px solid #eaecef;
+}
+
+.markdown-viewer :deep(.footnotes) {
+    font-size: 0.9em;
+    color: #6a737d;
 }
 </style>
