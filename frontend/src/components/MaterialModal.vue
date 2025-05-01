@@ -68,6 +68,24 @@
                                 File
                             </button>
                         </div>
+                        <div v-if="isEditing" class="content-type-warning">
+                            <p
+                                v-if="material.contentType === 'url2'"
+                                class="warning-text"
+                            >
+                                ⚠️ Leave the URL field empty to keep the current
+                                URL. Adding a new URL will replace the existing
+                                one.
+                            </p>
+                            <p
+                                v-if="material.contentType === 'file'"
+                                class="warning-text"
+                            >
+                                ⚠️ Don't upload a new file if you want to keep
+                                the current one. Uploading a new file will
+                                replace the existing one.
+                            </p>
+                        </div>
                     </div>
                     <div
                         v-if="material.contentType === 'url2'"
@@ -356,5 +374,14 @@ export default {
     color: #dc3545;
     font-size: 14px;
     margin-top: 8px;
+}
+
+.content-type-warning {
+    margin-top: 10px;
+}
+
+.warning-text {
+    color: #dc3545;
+    font-size: 14px;
 }
 </style>
