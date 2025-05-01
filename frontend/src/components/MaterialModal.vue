@@ -77,9 +77,13 @@
                         <input
                             id="content"
                             v-model="material.url"
-                            type="text"
+                            type="url"
                             placeholder="Leave empty if you want to keep the current URL"
+                            @input="validateUrl"
                         />
+                        <span v-if="urlError" class="error-message">{{
+                            urlError
+                        }}</span>
                     </div>
                     <div
                         v-if="material.contentType === 'file'"
@@ -158,17 +162,41 @@ export default {
         },
     },
     emits: ["close", "submit"],
+    data() {
+        return {
+            urlError: null,
+        };
+    },
     methods: {
         closeModal() {
             this.$emit("close");
         },
         submitMaterial() {
+            if (this.material.contentType === "url2" && this.urlError) {
+                return;
+            }
             this.$emit("submit", this.material);
         },
         handleFileUpload(event) {
             const file = event.target.files[0];
             if (file) {
                 this.material.file = file;
+            }
+        },
+        validateUrl() {
+            if (!this.material.url) {
+                this.urlError = null;
+                return;
+            }
+            try {
+                const url = new URL(this.material.url);
+                if (!["http:", "https:"].includes(url.protocol)) {
+                    this.urlError = "URL must use HTTP or HTTPS protocol";
+                    return;
+                }
+                this.urlError = null;
+            } catch (err) {
+                this.urlError = "Please enter a valid URL";
             }
         },
     },
@@ -322,5 +350,11 @@ export default {
 .content-type-toggle button:hover {
     background-color: #e2e6ea;
     color: #495057;
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 14px;
+    margin-top: 8px;
 }
 </style>
