@@ -52,9 +52,9 @@
                             <button
                                 type="button"
                                 :class="{
-                                    active: material.contentType === 'url',
+                                    active: material.contentType === 'url2',
                                 }"
-                                @click="material.contentType = 'url'"
+                                @click="material.contentType = 'url2'"
                             >
                                 URL
                             </button>
@@ -70,7 +70,7 @@
                         </div>
                     </div>
                     <div
-                        v-if="material.contentType === 'url'"
+                        v-if="material.contentType === 'url2'"
                         class="form-group"
                     >
                         <label for="content">Content (URL)</label>
@@ -78,7 +78,7 @@
                             id="content"
                             v-model="material.url"
                             type="text"
-                            placeholder="Enter material content or URL"
+                            placeholder="Leave empty if you want to keep the current URL"
                         />
                     </div>
                     <div
@@ -105,9 +105,10 @@
                             type="submit"
                             class="submit-button"
                             :disabled="
-                                isLoading ||
-                                !material.title ||
-                                (!material.file && !material.url)
+                                !isEditing &&
+                                (isLoading ||
+                                    !material.title ||
+                                    (!material.file && !material.url))
                             "
                         >
                             {{
@@ -167,7 +168,7 @@ export default {
         handleFileUpload(event) {
             const file = event.target.files[0];
             if (file) {
-                this.material.file = file; // Attach the file to the material object
+                this.material.file = file;
             }
         },
     },
