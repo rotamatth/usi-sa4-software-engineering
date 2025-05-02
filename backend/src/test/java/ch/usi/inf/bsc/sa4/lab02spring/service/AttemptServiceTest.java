@@ -127,4 +127,93 @@ class AttemptServiceTest {
     assertTrue(saved.isSuccessful());
     verify(attemptRepository).save(any(Attempt.class));
   }
+
+  @Test
+  @DisplayName("getAttemptById returns attempt when found")
+  void getAttemptById_found() {
+    Attempt attempt = new Attempt("u1", "e1", List.of());
+    when(attemptRepository.findById("a1")).thenReturn(Optional.of(attempt));
+
+    Optional<Attempt> result = attemptService.getAttemptById("a1");
+
+    assertTrue(result.isPresent());
+    assertEquals("u1", result.get().getUserid());
+  }
+
+  @Test
+  @DisplayName("getAttemptById returns empty when not found")
+  void getAttemptById_notFound() {
+    when(attemptRepository.findById("a1")).thenReturn(Optional.empty());
+
+    Optional<Attempt> result = attemptService.getAttemptById("a1");
+
+    assertTrue(result.isEmpty());
+  }
+
+  @Test
+  @DisplayName("getAttemptsByUserId returns attempts when found")
+  void getAttemptsByUserId_found() {
+    Attempt attempt = new Attempt("u1", "e1", List.of());
+    when(attemptRepository.findByUseridContaining("u1")).thenReturn(List.of(attempt));
+
+    List<Attempt> result = attemptService.getAttemptsByUserId("u1");
+
+    assertEquals(1, result.size());
+    assertEquals("u1", result.get(0).getUserid());
+  }
+
+  @Test
+  @DisplayName("getAttemptsByUserId returns empty list when none found")
+  void getAttemptsByUserId_empty() {
+    when(attemptRepository.findByUseridContaining("u1")).thenReturn(List.of());
+
+    List<Attempt> result = attemptService.getAttemptsByUserId("u1");
+
+    assertTrue(result.isEmpty());
+  }
+
+  @Test
+  @DisplayName("getAttemptsByExerciseId returns attempts when found")
+  void getAttemptsByExerciseId_found() {
+    Attempt attempt = new Attempt("u1", "e1", List.of());
+    when(attemptRepository.findByExerciseidContaining("e1")).thenReturn(List.of(attempt));
+
+    List<Attempt> result = attemptService.getAttemptsByExerciseId("e1");
+
+    assertEquals(1, result.size());
+    assertEquals("e1", result.get(0).getExerciseid());
+  }
+
+  @Test
+  @DisplayName("getAttemptsByExerciseId returns empty list when none found")
+  void getAttemptsByExerciseId_empty() {
+    when(attemptRepository.findByExerciseidContaining("e1")).thenReturn(List.of());
+
+    List<Attempt> result = attemptService.getAttemptsByExerciseId("e1");
+
+    assertTrue(result.isEmpty());
+  }
+
+  @Test
+  @DisplayName("deleteAttempt removes attempt if found")
+  void deleteAttempt_found() {
+    Attempt attempt = new Attempt("u1", "e1", List.of());
+    when(attemptRepository.findById("a1")).thenReturn(Optional.of(attempt));
+
+    boolean result = attemptService.deleteAttempt("a1");
+
+    assertTrue(result);
+    verify(attemptRepository).delete(attempt);
+  }
+
+  @Test
+  @DisplayName("deleteAttempt does nothing if not found")
+  void deleteAttempt_notFound() {
+    when(attemptRepository.findById("a1")).thenReturn(Optional.empty());
+
+    boolean result = attemptService.deleteAttempt("a1");
+
+    assertFalse(result);
+    verify(attemptRepository, never()).delete(any());
+  }
 }

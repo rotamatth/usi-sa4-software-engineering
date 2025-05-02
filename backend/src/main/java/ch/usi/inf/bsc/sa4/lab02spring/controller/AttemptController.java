@@ -103,8 +103,31 @@ public class AttemptController {
       summary = "Create a new attempt",
       description = "Creates and saves a new attempt. Updates user statistics on success.")
   public ResponseEntity<AttemptDTO> createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
+    return processAttemptCreation(createAttemptDTO);
+  }
 
-    final Optional<Attempt> attempt = attemptService.createAttempt(createAttemptDTO);
+  /**
+   * Submits a new attempt.
+   *
+   * @param dto the attempt data
+   * @return 200 OK with the submitted attempt, or 404 if submission fails
+   */
+  @PostMapping("/submit")
+  @Operation(
+      summary = "Submit a new attempt",
+      description = "Submits and saves a new attempt. Updates user statistics on success.")
+  public ResponseEntity<AttemptDTO> submitAttempt(@RequestBody CreateAttemptDTO dto) {
+    return processAttemptCreation(dto);
+  }
+
+  /**
+   * Processes attempt creation, updates statistics and builds the response.
+   *
+   * @param dto the attempt data transfer object
+   * @return ResponseEntity containing the created attempt or not found status
+   */
+  private ResponseEntity<AttemptDTO> processAttemptCreation(CreateAttemptDTO dto) {
+    final Optional<Attempt> attempt = attemptService.createAttempt(dto);
 
     if (attempt.isEmpty()) {
       return ResponseEntity.notFound().build();
