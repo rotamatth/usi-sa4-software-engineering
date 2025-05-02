@@ -1,11 +1,11 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
@@ -86,7 +86,7 @@ class ExerciseControllerTest {
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-            exerciseController.createTrueFalseQuestion(exerciseId, dto);
+        exerciseController.createTrueFalseQuestion(exerciseId, dto);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
@@ -107,7 +107,7 @@ class ExerciseControllerTest {
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-            exerciseController.createTrueFalseQuestion(exerciseId, dto);
+        exerciseController.createTrueFalseQuestion(exerciseId, dto);
 
     // Assert
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
@@ -156,8 +156,8 @@ class ExerciseControllerTest {
   void testGetAllExercises() {
     // Arrange
     List<Exercise> exercises =
-            Arrays.asList(
-                    new Exercise("title1", "description1"), new Exercise("title2", "description2"));
+        Arrays.asList(
+            new Exercise("title1", "description1"), new Exercise("title2", "description2"));
     when(exerciseService.getAllExercises()).thenReturn(exercises);
 
     // Act
@@ -175,8 +175,8 @@ class ExerciseControllerTest {
     // Arrange
     String userId = "user-id";
     List<Exercise> exercises =
-            Arrays.asList(
-                    new Exercise("title1", "description1"), new Exercise("title2", "description2"));
+        Arrays.asList(
+            new Exercise("title1", "description1"), new Exercise("title2", "description2"));
     when(exerciseService.getCompletedExercise(userId)).thenReturn(exercises);
 
     // Act
@@ -194,14 +194,14 @@ class ExerciseControllerTest {
     // Arrange
     String exerciseId = "test-id";
     CreateShortAnswerQuestionDTO dto =
-            new CreateShortAnswerQuestionDTO("Test question", Set.of("keyword1", "keyword2"));
+        new CreateShortAnswerQuestionDTO("Test question", Set.of("keyword1", "keyword2"));
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(questionService.addShortAnswerQuestion(exerciseId, dto)).thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-            exerciseController.createShortAnswerQuestion(exerciseId, dto);
+        exerciseController.createShortAnswerQuestion(exerciseId, dto);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
@@ -216,12 +216,12 @@ class ExerciseControllerTest {
     // Arrange
     String exerciseId = "non-existent-id";
     CreateShortAnswerQuestionDTO dto =
-            new CreateShortAnswerQuestionDTO("Test question", Set.of("keyword1", "keyword2"));
+        new CreateShortAnswerQuestionDTO("Test question", Set.of("keyword1", "keyword2"));
     when(questionService.addShortAnswerQuestion(exerciseId, dto)).thenReturn(Optional.empty());
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-            exerciseController.createShortAnswerQuestion(exerciseId, dto);
+        exerciseController.createShortAnswerQuestion(exerciseId, dto);
 
     // Assert
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
@@ -237,7 +237,8 @@ class ExerciseControllerTest {
     when(exerciseService.getExercise(exerciseId)).thenReturn(Optional.of(exercise));
 
     List<AnswerDTO> emptyAnswers = new ArrayList<>();
-    List<Attempt> attempts = Arrays.asList(
+    List<Attempt> attempts =
+        Arrays.asList(
             new Attempt("user1", exerciseId, emptyAnswers),
             new Attempt("user2", exerciseId, emptyAnswers));
     attempts.get(0).setFeedback("Good job!");
@@ -271,21 +272,21 @@ class ExerciseControllerTest {
 
   @Test
   @DisplayName(
-          "When successful, return the exercise with the newly-created multiple choice question")
+      "When successful, return the exercise with the newly-created multiple choice question")
   void testCreateMultipleChoiceQuestion() {
     // Arrange
     String exerciseId = "test-id";
     CreateMultipleChoiceQuestionDTO dto =
-            new CreateMultipleChoiceQuestionDTO(
-                    "Test question", Arrays.asList("option1", "option2"), Set.of(0));
+        new CreateMultipleChoiceQuestionDTO(
+            "Test question", Arrays.asList("option1", "option2"), Set.of(0));
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(questionService.addMultipleChoiceQuestion(exerciseId, dto))
-            .thenReturn(Optional.of(exercise));
+        .thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-            exerciseController.createMultipleChoiceQuestion(exerciseId, dto);
+        exerciseController.createMultipleChoiceQuestion(exerciseId, dto);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
@@ -303,11 +304,11 @@ class ExerciseControllerTest {
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(questionService.deleteQuestion(exerciseId, questionIndex))
-            .thenReturn(Optional.of(exercise));
+        .thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-            exerciseController.deleteQuestion(exerciseId, questionIndex);
+        exerciseController.deleteQuestion(exerciseId, questionIndex);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
@@ -322,12 +323,11 @@ class ExerciseControllerTest {
     // Arrange
     String exerciseId = "non-existent-id";
     int questionIndex = 0;
-    when(questionService.deleteQuestion(exerciseId, questionIndex))
-            .thenReturn(Optional.empty());
+    when(questionService.deleteQuestion(exerciseId, questionIndex)).thenReturn(Optional.empty());
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-            exerciseController.deleteQuestion(exerciseId, questionIndex);
+        exerciseController.deleteQuestion(exerciseId, questionIndex);
 
     // Assert
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
@@ -343,7 +343,7 @@ class ExerciseControllerTest {
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(questionService.swapQuestions(exerciseId, dto.first(), dto.second()))
-            .thenReturn(Optional.of(exercise));
+        .thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response = exerciseController.swapQuestions(exerciseId, dto);
@@ -362,7 +362,7 @@ class ExerciseControllerTest {
     String exerciseId = "non-existent-id";
     SwapQuestionsDTO dto = new SwapQuestionsDTO(0, 1);
     when(questionService.swapQuestions(exerciseId, dto.first(), dto.second()))
-            .thenReturn(Optional.empty());
+        .thenReturn(Optional.empty());
 
     // Act
     ResponseEntity<ExerciseDTO> response = exerciseController.swapQuestions(exerciseId, dto);
@@ -417,11 +417,11 @@ class ExerciseControllerTest {
     Exercise exercise = new Exercise("test-title", newDescription);
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(exerciseService.changeDescription(exerciseId, newDescription))
-            .thenReturn(Optional.of(exercise));
+        .thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-            exerciseController.changeDescription(exerciseId, newDescription);
+        exerciseController.changeDescription(exerciseId, newDescription);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
@@ -437,11 +437,11 @@ class ExerciseControllerTest {
     String exerciseId = "non-existent-id";
     String newDescription = "new-description";
     when(exerciseService.changeDescription(exerciseId, newDescription))
-            .thenReturn(Optional.empty());
+        .thenReturn(Optional.empty());
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-            exerciseController.changeDescription(exerciseId, newDescription);
+        exerciseController.changeDescription(exerciseId, newDescription);
 
     // Assert
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
