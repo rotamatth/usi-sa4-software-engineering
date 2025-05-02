@@ -107,20 +107,6 @@ public class AttemptController {
   }
 
   /**
-   * Submits a new attempt.
-   *
-   * @param dto the attempt data
-   * @return 200 OK with the submitted attempt, or 404 if submission fails
-   */
-  @PostMapping("/submit")
-  @Operation(
-      summary = "Submit a new attempt",
-      description = "Submits and saves a new attempt. Updates user statistics on success.")
-  public ResponseEntity<AttemptDTO> submitAttempt(@RequestBody CreateAttemptDTO dto) {
-    return processAttemptCreation(dto);
-  }
-
-  /**
    * Processes attempt creation, updates statistics and builds the response.
    *
    * @param dto the attempt data transfer object

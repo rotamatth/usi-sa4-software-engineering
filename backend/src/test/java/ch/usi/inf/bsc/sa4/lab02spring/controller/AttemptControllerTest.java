@@ -79,8 +79,8 @@ class AttemptControllerTest {
   }
 
   @Test
-  @DisplayName("submitAttempt returns 200 OK when successful")
-  void testSubmitAttempt_success() {
+  @DisplayName("createAttempt returns 200 OK when successful")
+  void testCreateAttempt_success() {
     CreateAttemptDTO dto =
         new CreateAttemptDTO(
             "user1", "ex1", List.of(new AnswerDTO<>(true, QuestionType.TRUE_FALSE)));
@@ -88,7 +88,7 @@ class AttemptControllerTest {
 
     when(attemptService.createAttempt(dto)).thenReturn(Optional.of(saved));
 
-    ResponseEntity<AttemptDTO> response = attemptController.submitAttempt(dto);
+    ResponseEntity<AttemptDTO> response = attemptController.createAttempt(dto);
 
     assertEquals(HttpStatus.OK, response.getStatusCode());
     assertNotNull(response.getBody());
@@ -99,14 +99,14 @@ class AttemptControllerTest {
   }
 
   @Test
-  @DisplayName("submitAttempt returns 404 when creation fails")
-  void testSubmitAttempt_invalid_returnsNotFound() {
+  @DisplayName("createAttempt returns 404 when creation fails")
+  void testCreateAttempt_invalid_returnsNotFound() {
     CreateAttemptDTO dto =
         new CreateAttemptDTO(
             "user1", "ex1", List.of(new AnswerDTO<>(true, QuestionType.TRUE_FALSE)));
     when(attemptService.createAttempt(dto)).thenReturn(Optional.empty());
 
-    ResponseEntity<AttemptDTO> response = attemptController.submitAttempt(dto);
+    ResponseEntity<AttemptDTO> response = attemptController.createAttempt(dto);
 
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
   }

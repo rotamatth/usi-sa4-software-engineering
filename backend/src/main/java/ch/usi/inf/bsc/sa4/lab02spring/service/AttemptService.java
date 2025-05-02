@@ -197,21 +197,4 @@ public class AttemptService {
       attemptRepository.delete(attempt);
     }
   }
-
-  public Optional<Attempt> getAttemptById(String a1) {
-    return attemptRepository.findById(a1);
-  }
-
-  public List<Attempt> getAttemptsByUserId(String u1) {
-    return attemptRepository.findByUseridContaining(u1);
-  }
-
-  public boolean deleteAttempt(String a1) {
-    final Optional<Attempt> attempt = attemptRepository.findById(a1);
-    if (attempt.isPresent()) {
-      attemptRepository.delete(attempt.get());
-      return true;
-    }
-    return false;
-  }
 }
