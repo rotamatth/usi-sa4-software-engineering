@@ -199,6 +199,30 @@ public class ExerciseController {
   }
 
   /**
+   * Retrieves all attempts of an exercise by a specific user.
+   *
+   * @param id the ID of the exercise
+   * @param uid the ID of the user
+   * @return list of attempts for that exercise and user
+   */
+  @GetMapping("/{id}/stats/{uid}")
+  @Operation(
+      summary = "Get attempts for an exercise by user",
+      description = "Returns all attempts for the exercise for a specific user.")
+  public ResponseEntity<List<AttemptDTO>> getExerciseStatsByUser(
+      @PathVariable String id, @PathVariable String uid) {
+    final Optional<Exercise> exercise = this.exerciseService.getExercise(id);
+    if (exercise.isPresent()) {
+      return ResponseEntity.ok(
+          attemptService.getAttemptsByUserIdAndExerciseId(id, uid).stream()
+              .map(AttemptDTO::new)
+              .toList());
+    } else {
+      return ResponseEntity.notFound().build();
+    }
+  }
+
+  /**
    * Adds a new multiple choice question to an exercise.
    *
    * @param id the ID of the exercise
