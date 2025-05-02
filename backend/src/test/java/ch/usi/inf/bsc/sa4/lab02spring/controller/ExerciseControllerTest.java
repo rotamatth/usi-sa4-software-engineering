@@ -1,14 +1,19 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,6 +23,7 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+@DisplayName("Exercise Controller Tests")
 class ExerciseControllerTest {
 
   @Mock private ExerciseService exerciseService;
@@ -35,7 +41,7 @@ class ExerciseControllerTest {
 
   @Test
   @DisplayName("GetExercise should return the exercise if it exists")
-  void testgetExerciseExist() {
+  void testGetExerciseExists() {
     // Arrange
     String exerciseId = "test-id";
     Exercise exercise = new Exercise("test-title", "test-description");
@@ -55,7 +61,7 @@ class ExerciseControllerTest {
 
   @Test
   @DisplayName("When the exercise does not exist, getExercise should return Not Found")
-  void testgetExerciseNotExist() {
+  void testGetExerciseNotExist() {
     // Arrange
     String exerciseId = "non-existent-id";
     when(exerciseService.getExercise(exerciseId)).thenReturn(Optional.empty());
@@ -65,11 +71,12 @@ class ExerciseControllerTest {
 
     // Assert
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNull(response.getBody());
   }
 
   @Test
   @DisplayName("When successful, return the exercise with the newly-created true-false question")
-  void testcreateTrueFalseQuestion() {
+  void testCreateTrueFalseQuestion() {
     // Arrange
     String exerciseId = "test-id";
     CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true);
@@ -79,7 +86,7 @@ class ExerciseControllerTest {
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-        exerciseController.createTrueFalseQuestion(exerciseId, dto);
+            exerciseController.createTrueFalseQuestion(exerciseId, dto);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
@@ -91,11 +98,29 @@ class ExerciseControllerTest {
   }
 
   @Test
-  @DisplayName("When successful, return the exercise with draft mode is false")
-  void testcloseDraftMode() {
+  @DisplayName("When question creation fails, createTrueFalseQuestion should return Not Found")
+  void testCreateTrueFalseQuestionFailure() {
+    // Arrange
+    String exerciseId = "non-existent-id";
+    CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true);
+    when(questionService.addTrueFalseQuestion(exerciseId, dto)).thenReturn(Optional.empty());
+
+    // Act
+    ResponseEntity<ExerciseDTO> response =
+            exerciseController.createTrueFalseQuestion(exerciseId, dto);
+
+    // Assert
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNull(response.getBody());
+  }
+
+  @Test
+  @DisplayName("When successful, return the exercise with draft mode set to false")
+  void testCloseDraftMode() {
     // Arrange
     String exerciseId = "test-id";
     Exercise exercise = new Exercise("test-title", "test-description");
+    exercise.closeDraftMode(); // Ensure draft mode is closed
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(exerciseService.closeDraftMode(exerciseId)).thenReturn(Optional.of(exercise));
 
@@ -108,7 +133,22 @@ class ExerciseControllerTest {
     assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
     assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
     assertEquals(expectedDTO.getQuestions(), response.getBody().getQuestions());
-    assertEquals(expectedDTO.isDraft(), response.getBody().isDraft());
+    assertFalse(response.getBody().isDraft());
+  }
+
+  @Test
+  @DisplayName("When closing draft mode fails, closeDraftMode should return Not Found")
+  void testCloseDraftModeFailure() {
+    // Arrange
+    String exerciseId = "non-existent-id";
+    when(exerciseService.closeDraftMode(exerciseId)).thenReturn(Optional.empty());
+
+    // Act
+    ResponseEntity<ExerciseDTO> response = exerciseController.closeDraftMode(exerciseId);
+
+    // Assert
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNull(response.getBody());
   }
 
   @Test
@@ -116,8 +156,8 @@ class ExerciseControllerTest {
   void testGetAllExercises() {
     // Arrange
     List<Exercise> exercises =
-        Arrays.asList(
-            new Exercise("title1", "description1"), new Exercise("title2", "description2"));
+            Arrays.asList(
+                    new Exercise("title1", "description1"), new Exercise("title2", "description2"));
     when(exerciseService.getAllExercises()).thenReturn(exercises);
 
     // Act
@@ -135,8 +175,8 @@ class ExerciseControllerTest {
     // Arrange
     String userId = "user-id";
     List<Exercise> exercises =
-        Arrays.asList(
-            new Exercise("title1", "description1"), new Exercise("title2", "description2"));
+            Arrays.asList(
+                    new Exercise("title1", "description1"), new Exercise("title2", "description2"));
     when(exerciseService.getCompletedExercise(userId)).thenReturn(exercises);
 
     // Act
@@ -154,14 +194,14 @@ class ExerciseControllerTest {
     // Arrange
     String exerciseId = "test-id";
     CreateShortAnswerQuestionDTO dto =
-        new CreateShortAnswerQuestionDTO("Test question", Set.of("keyword1", "keyword2"));
+            new CreateShortAnswerQuestionDTO("Test question", Set.of("keyword1", "keyword2"));
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(questionService.addShortAnswerQuestion(exerciseId, dto)).thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-        exerciseController.createShortAnswerQuestion(exerciseId, dto);
+            exerciseController.createShortAnswerQuestion(exerciseId, dto);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
@@ -170,45 +210,82 @@ class ExerciseControllerTest {
     assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
   }
 
-  //  @Test
-  //  @DisplayName("Get exercise stats should return a list of attempts")
-  //  void testGetExerciseStats() {
-  //    // Arrange
-  //    String exerciseId = "test-id";
-  //    Exercise exercise = new Exercise("test-title", "test-description");
-  //    when(exerciseService.getExercise(exerciseId)).thenReturn(Optional.of(exercise));
-  //    List<Attempt> attempts =
-  //        Arrays.asList(
-  //            new Attempt("attempt1", "user1", exerciseId, new ArrayList<>(), "Good job!"),
-  //            new Attempt("attempt2", "user2", exerciseId, new ArrayList<>(), "Try again!"));
-  //    when(attemptService.getAttemptsByExerciseId(exerciseId)).thenReturn(attempts);
-  //
-  //    // Act
-  //    ResponseEntity<List<AttemptDTO>> response = exerciseController.getExerciseStats(exerciseId);
-  //
-  //    // Assert
-  //    assertTrue(response.getStatusCode().is2xxSuccessful());
-  //    assertNotNull(response.getBody());
-  //    assertEquals(2, response.getBody().size());
-  //  }
+  @Test
+  @DisplayName("When question creation fails, createShortAnswerQuestion should return Not Found")
+  void testCreateShortAnswerQuestionFailure() {
+    // Arrange
+    String exerciseId = "non-existent-id";
+    CreateShortAnswerQuestionDTO dto =
+            new CreateShortAnswerQuestionDTO("Test question", Set.of("keyword1", "keyword2"));
+    when(questionService.addShortAnswerQuestion(exerciseId, dto)).thenReturn(Optional.empty());
+
+    // Act
+    ResponseEntity<ExerciseDTO> response =
+            exerciseController.createShortAnswerQuestion(exerciseId, dto);
+
+    // Assert
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNull(response.getBody());
+  }
+
+  @Test
+  @DisplayName("Get exercise stats should return a list of attempts")
+  void testGetExerciseStats() {
+    // Arrange
+    String exerciseId = "test-id";
+    Exercise exercise = new Exercise("test-title", "test-description");
+    when(exerciseService.getExercise(exerciseId)).thenReturn(Optional.of(exercise));
+
+    List<AnswerDTO> emptyAnswers = new ArrayList<>();
+    List<Attempt> attempts = Arrays.asList(
+            new Attempt("user1", exerciseId, emptyAnswers),
+            new Attempt("user2", exerciseId, emptyAnswers));
+    attempts.get(0).setFeedback("Good job!");
+    attempts.get(1).setFeedback("Try again!");
+
+    when(attemptService.getAttemptsByExerciseId(exerciseId)).thenReturn(attempts);
+
+    // Act
+    ResponseEntity<List<AttemptDTO>> response = exerciseController.getExerciseStats(exerciseId);
+
+    // Assert
+    assertTrue(response.getStatusCode().is2xxSuccessful());
+    assertNotNull(response.getBody());
+    assertEquals(2, response.getBody().size());
+  }
+
+  @Test
+  @DisplayName("When exercise doesn't exist, getExerciseStats should return Not Found")
+  void testGetExerciseStatsNotFound() {
+    // Arrange
+    String exerciseId = "non-existent-id";
+    when(exerciseService.getExercise(exerciseId)).thenReturn(Optional.empty());
+
+    // Act
+    ResponseEntity<List<AttemptDTO>> response = exerciseController.getExerciseStats(exerciseId);
+
+    // Assert
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNull(response.getBody());
+  }
 
   @Test
   @DisplayName(
-      "When successful, return the exercise with the newly-created multiple choice question")
+          "When successful, return the exercise with the newly-created multiple choice question")
   void testCreateMultipleChoiceQuestion() {
     // Arrange
     String exerciseId = "test-id";
     CreateMultipleChoiceQuestionDTO dto =
-        new CreateMultipleChoiceQuestionDTO(
-            "Test question", Arrays.asList("option1", "option2"), Set.of(0));
+            new CreateMultipleChoiceQuestionDTO(
+                    "Test question", Arrays.asList("option1", "option2"), Set.of(0));
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(questionService.addMultipleChoiceQuestion(exerciseId, dto))
-        .thenReturn(Optional.of(exercise));
+            .thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-        exerciseController.createMultipleChoiceQuestion(exerciseId, dto);
+            exerciseController.createMultipleChoiceQuestion(exerciseId, dto);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
@@ -226,17 +303,35 @@ class ExerciseControllerTest {
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(questionService.deleteQuestion(exerciseId, questionIndex))
-        .thenReturn(Optional.of(exercise));
+            .thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-        exerciseController.deleteQuestion(exerciseId, questionIndex);
+            exerciseController.deleteQuestion(exerciseId, questionIndex);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
     assertNotNull(response.getBody());
     assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
     assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
+  }
+
+  @Test
+  @DisplayName("When question deletion fails, deleteQuestion should return Not Found")
+  void testDeleteQuestionFailure() {
+    // Arrange
+    String exerciseId = "non-existent-id";
+    int questionIndex = 0;
+    when(questionService.deleteQuestion(exerciseId, questionIndex))
+            .thenReturn(Optional.empty());
+
+    // Act
+    ResponseEntity<ExerciseDTO> response =
+            exerciseController.deleteQuestion(exerciseId, questionIndex);
+
+    // Assert
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNull(response.getBody());
   }
 
   @Test
@@ -248,7 +343,7 @@ class ExerciseControllerTest {
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(questionService.swapQuestions(exerciseId, dto.first(), dto.second()))
-        .thenReturn(Optional.of(exercise));
+            .thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response = exerciseController.swapQuestions(exerciseId, dto);
@@ -258,6 +353,23 @@ class ExerciseControllerTest {
     assertNotNull(response.getBody());
     assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
     assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
+  }
+
+  @Test
+  @DisplayName("When swapping questions fails, swapQuestions should return Not Found")
+  void testSwapQuestionsFailure() {
+    // Arrange
+    String exerciseId = "non-existent-id";
+    SwapQuestionsDTO dto = new SwapQuestionsDTO(0, 1);
+    when(questionService.swapQuestions(exerciseId, dto.first(), dto.second()))
+            .thenReturn(Optional.empty());
+
+    // Act
+    ResponseEntity<ExerciseDTO> response = exerciseController.swapQuestions(exerciseId, dto);
+
+    // Assert
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNull(response.getBody());
   }
 
   @Test
@@ -281,6 +393,22 @@ class ExerciseControllerTest {
   }
 
   @Test
+  @DisplayName("When changing title fails, changeName should return Not Found")
+  void testChangeTitleFailure() {
+    // Arrange
+    String exerciseId = "non-existent-id";
+    String newTitle = "new-title";
+    when(exerciseService.changeTitle(exerciseId, newTitle)).thenReturn(Optional.empty());
+
+    // Act
+    ResponseEntity<ExerciseDTO> response = exerciseController.changeName(exerciseId, newTitle);
+
+    // Assert
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNull(response.getBody());
+  }
+
+  @Test
   @DisplayName("When successful, return the exercise with description changed")
   void testChangeDescription() {
     // Arrange
@@ -289,16 +417,34 @@ class ExerciseControllerTest {
     Exercise exercise = new Exercise("test-title", newDescription);
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(exerciseService.changeDescription(exerciseId, newDescription))
-        .thenReturn(Optional.of(exercise));
+            .thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-        exerciseController.changeDescription(exerciseId, newDescription);
+            exerciseController.changeDescription(exerciseId, newDescription);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
     assertNotNull(response.getBody());
     assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
     assertEquals(newDescription, response.getBody().getDescription());
+  }
+
+  @Test
+  @DisplayName("When changing description fails, changeDescription should return Not Found")
+  void testChangeDescriptionFailure() {
+    // Arrange
+    String exerciseId = "non-existent-id";
+    String newDescription = "new-description";
+    when(exerciseService.changeDescription(exerciseId, newDescription))
+            .thenReturn(Optional.empty());
+
+    // Act
+    ResponseEntity<ExerciseDTO> response =
+            exerciseController.changeDescription(exerciseId, newDescription);
+
+    // Assert
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNull(response.getBody());
   }
 }

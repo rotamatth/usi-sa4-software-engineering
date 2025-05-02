@@ -138,4 +138,13 @@ public class Attempt {
   public List<AnswerDTO> getAnswersDTOs() {
     return answers.stream().map(Answer::getAnswerDTO).toList();
   }
+
+  /**
+   * Sets the unique identifier for this attempt.
+   *
+   * @param attemptId the unique identifier to set
+   */
+  public void setAttemptId(String attemptId) {
+    this.attemptid = attemptId;
+  }
 }
