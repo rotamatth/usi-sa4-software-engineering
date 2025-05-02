@@ -5,6 +5,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestio
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseStatsDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SwapQuestionsDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
@@ -114,6 +115,23 @@ public class ExerciseController {
   }
 
   /**
+   * Retrieves statistics for a specific exercise.
+   *
+   * @param eid the ID of the exercise
+   * @return statistics for the exercise or 404 if not found
+   */
+  @GetMapping("{eid}/statistics")
+  @Operation(
+      summary = "Get statistics for an exercise",
+      description = "Retrieves statistics for a specific exercise.")
+  public ResponseEntity<ExerciseStatsDTO> getExerciseStatistics(@PathVariable String eid) {
+    final Optional<Exercise> exercise = this.exerciseService.getExercise(eid);
+    return exercise
+        .map(value -> ResponseEntity.ok(new ExerciseStatsDTO(value.getStatistics())))
+        .orElseGet(() -> ResponseEntity.notFound().build());
+  }
+
+  /**
    * Retrieves all completed exercises by a specific user.
    *
    * @param userid the ID of the user
@@ -181,6 +199,30 @@ public class ExerciseController {
     if (exercise.isPresent()) {
       return ResponseEntity.ok(
           attemptService.getAttemptsByExerciseId(id).stream().map(AttemptDTO::new).toList());
+    } else {
+      return ResponseEntity.notFound().build();
+    }
+  }
+
+  /**
+   * Retrieves all attempts of an exercise by a specific user.
+   *
+   * @param id the ID of the exercise
+   * @param uid the ID of the user
+   * @return list of attempts for that exercise and user
+   */
+  @GetMapping("/{id}/stats/{uid}")
+  @Operation(
+      summary = "Get attempts for an exercise by user",
+      description = "Returns all attempts for the exercise for a specific user.")
+  public ResponseEntity<List<AttemptDTO>> getExerciseStatsByUser(
+      @PathVariable String id, @PathVariable String uid) {
+    final Optional<Exercise> exercise = this.exerciseService.getExercise(id);
+    if (exercise.isPresent()) {
+      return ResponseEntity.ok(
+          attemptService.getAttemptsByUserIdAndExerciseId(id, uid).stream()
+              .map(AttemptDTO::new)
+              .toList());
     } else {
       return ResponseEntity.notFound().build();
     }

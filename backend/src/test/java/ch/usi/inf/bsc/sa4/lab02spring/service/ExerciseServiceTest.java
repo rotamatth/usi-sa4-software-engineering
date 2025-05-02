@@ -5,9 +5,12 @@ import static org.mockito.Mockito.*;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import java.util.*;
+import java.util.ArrayList;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -85,10 +88,24 @@ class ExerciseServiceTest {
     String userId = "user-id";
     Exercise exercise1 =
         new Exercise(
-            "exercise1-id", null, "test-title1", "test-description1", "", new ArrayList<>(), false);
+            "exercise1-id",
+            null,
+            "test-title1",
+            "test-description1",
+            "",
+            new ArrayList<AbstractQuestion>(),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
+            false);
     Exercise exercise2 =
         new Exercise(
-            "exercise2-id", null, "test-title2", "test-description2", "", new ArrayList<>(), false);
+            "exercise2-id",
+            null,
+            "test-title2",
+            "test-description2",
+            "",
+            new ArrayList<AbstractQuestion>(),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
+            false);
     Attempt attempt1 = new Attempt(userId, exercise1.getId(), new ArrayList<>());
     attempt1.setSuccessful(true);
 

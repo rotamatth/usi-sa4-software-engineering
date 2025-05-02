@@ -33,7 +33,7 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
-	jvmArgs = ["-XX:+EnableDynamicAgentLoading"]
+	jvmArgs += ["-XX:+EnableDynamicAgentLoading"]
 }
 
 test {
@@ -42,8 +42,10 @@ test {
 
 jacocoTestReport {
 	dependsOn test
+	executionData fileTree(dir: "$buildDir/jacoco", include: ["*.exec"])
 	reports {
 		xml.required = true
+		html.required = true
 	}
 }
 
