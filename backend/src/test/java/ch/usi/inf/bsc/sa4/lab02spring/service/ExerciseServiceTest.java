@@ -94,7 +94,7 @@ class ExerciseServiceTest {
             "test-description1",
             "",
             new ArrayList<AbstractQuestion>(),
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
     Exercise exercise2 =
         new Exercise(
@@ -104,7 +104,7 @@ class ExerciseServiceTest {
             "test-description2",
             "",
             new ArrayList<AbstractQuestion>(),
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
     Attempt attempt1 = new Attempt(userId, exercise1.getId(), new ArrayList<>());
     attempt1.setSuccessful(true);

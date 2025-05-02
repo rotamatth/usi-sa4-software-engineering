@@ -114,14 +114,15 @@ public class ExerciseController {
    * @param eid the ID of the exercise
    * @return statistics for the exercise or 404 if not found
    */
-
   @GetMapping("{eid}/statistics")
-    @Operation(
-        summary = "Get statistics for an exercise",
-        description = "Retrieves statistics for a specific exercise.")
-    public ResponseEntity<ExerciseStatsDTO> getExerciseStatistics(@PathVariable String eid) {
+  @Operation(
+      summary = "Get statistics for an exercise",
+      description = "Retrieves statistics for a specific exercise.")
+  public ResponseEntity<ExerciseStatsDTO> getExerciseStatistics(@PathVariable String eid) {
     final Optional<Exercise> exercise = this.exerciseService.getExercise(eid);
-      return exercise.map(value -> ResponseEntity.ok(new ExerciseStatsDTO(value.getStatistics()))).orElseGet(() -> ResponseEntity.notFound().build());
+    return exercise
+        .map(value -> ResponseEntity.ok(new ExerciseStatsDTO(value.getStatistics())))
+        .orElseGet(() -> ResponseEntity.notFound().build());
   }
 
   /**

@@ -126,7 +126,8 @@ public class StatisticService {
               correctAttempts,
               totalStudentsThatHaveAttempted,
               averageGradeExercise,
-              userNamesThatPassed));
+              userNamesThatPassed,
+              uidOfStudentsThatHaveSolved));
       this.exerciseRepository.save(exerciseObject);
     }
   }

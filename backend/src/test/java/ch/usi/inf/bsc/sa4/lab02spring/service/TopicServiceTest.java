@@ -142,7 +142,7 @@ class TopicServiceTest {
             "Description",
             "",
             new ArrayList<AbstractQuestion>(),
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             true);
 
     when(topicRepository.findById(topicId)).thenReturn(Optional.of(topic));
@@ -191,7 +191,7 @@ class TopicServiceTest {
             "Desc",
             "",
             new ArrayList<AbstractQuestion>(),
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
     Exercise exercise2 =
         new Exercise(
@@ -201,7 +201,7 @@ class TopicServiceTest {
             "Desc",
             "",
             new ArrayList<AbstractQuestion>(),
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
     topic.addExercise(exercise1);
     topic.addExercise(exercise2);
@@ -251,7 +251,7 @@ class TopicServiceTest {
             "Desc",
             "",
             new ArrayList<AbstractQuestion>(),
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             true);
     Exercise exercise2 =
         new Exercise(
@@ -261,7 +261,7 @@ class TopicServiceTest {
             "Desc",
             "",
             new ArrayList<AbstractQuestion>(),
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
     topic.addExercise(exercise1);
     topic.addExercise(exercise2);
@@ -290,7 +290,7 @@ class TopicServiceTest {
             "Desc",
             "",
             new ArrayList<AbstractQuestion>(),
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             true);
     Exercise publishedExercise =
         new Exercise(
@@ -300,7 +300,7 @@ class TopicServiceTest {
             "Desc",
             "",
             new ArrayList<AbstractQuestion>(),
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
     topic.addExercise(draftExercise);
     topic.addExercise(publishedExercise);
@@ -347,7 +347,7 @@ class TopicServiceTest {
             "Desc",
             "",
             new ArrayList<AbstractQuestion>(),
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
     URLMaterial material = new URLMaterial("m1", "Material 1", "Desc 1", "http://test.com");
     topic.addExercise(exercise);

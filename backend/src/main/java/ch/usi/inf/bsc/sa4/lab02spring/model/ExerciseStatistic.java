@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Represents statistics for an exercise, including the number of students, correct attempts,
@@ -17,7 +18,8 @@ public record ExerciseStatistic(
     int correctAttempt,
     int NoStudentAttempted,
     double averageGrade,
-    List<String> studentNames) {
+    List<String> studentNames,
+    Set<String> studentUids) {
 
   /** Constructor for updating stats */
   public static ExerciseStatistic newStats(
@@ -25,12 +27,14 @@ public record ExerciseStatistic(
       int newCorrectAttempt,
       int newNoStudentAttempted,
       double newAverageGrade,
-      List<String> newStudentNames) {
+      List<String> newStudentNames,
+      Set<String> newStudentUids) {
     return new ExerciseStatistic(
         newTotalStudent,
         newCorrectAttempt,
         newNoStudentAttempted,
         newAverageGrade,
-        newStudentNames);
+        newStudentNames,
+        newStudentUids);
   }
 }

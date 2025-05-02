@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -115,7 +116,7 @@ class TopicTests {
             "Exercise Description",
             "icon",
             new ArrayList<>(),
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
 
     // Act
@@ -168,7 +169,7 @@ class TopicTests {
             "Description",
             "icon",
             questions,
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
     topic.addExercise(exercise);
 
@@ -218,7 +219,7 @@ class TopicTests {
             "Description",
             "icon",
             new ArrayList<AbstractQuestion>(),
-            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
 
     topic.addMaterial(material);

@@ -34,7 +34,7 @@ class ExerciseTests {
               "description",
               "",
               questions,
-              new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>()),
+              new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>(), new HashSet<>()),
               true);
     }
 
@@ -81,7 +81,7 @@ class ExerciseTests {
               "Test Description",
               "test-icon",
               questions,
-              new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>()));
+              new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>(), new HashSet<>()));
     }
 
     @Test
@@ -132,7 +132,7 @@ class ExerciseTests {
               "Test Description",
               "test-icon",
               questions,
-              new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>()));
+              new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>(), new HashSet<>()));
     }
 
     @Test

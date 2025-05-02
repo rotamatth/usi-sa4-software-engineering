@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -93,7 +94,7 @@ public class Exercise extends Item {
    * @spec.modifies this
    */
   public void setDefaultStatistics() {
-    this.statistics = new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>());
+    this.statistics = new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>(), new HashSet<>());
   }
 
   public List<AbstractQuestion> getQuestions() {
