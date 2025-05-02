@@ -257,7 +257,7 @@ export default {
 
         const viewFeedback = (attempt) => {
             // Check all possible ID field names (including Attemptid with capital A)
-            const attemptId = attempt.id || attempt._id || attempt.Attemptid || attempt.attemptId;
+            const attemptId = attempt.id || attempt._id || attempt.Attemptid || attempt.attemptId || attempt.attemptid;
 
             console.log('Navigating to feedback for attempt:', attemptId);
             console.log('Attempt object structure:', Object.keys(attempt));
