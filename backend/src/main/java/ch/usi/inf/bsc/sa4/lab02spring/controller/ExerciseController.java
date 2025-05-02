@@ -1,11 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AttemptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SwapQuestionsDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
@@ -111,6 +106,22 @@ public class ExerciseController {
     }
 
     return ResponseEntity.ok(attempts.stream().map(AttemptDTO::new).toList());
+  }
+
+  /**
+   * Retrieves statistics for a specific exercise.
+   *
+   * @param eid the ID of the exercise
+   * @return statistics for the exercise or 404 if not found
+   */
+
+  @GetMapping("{eid}/statistics")
+    @Operation(
+        summary = "Get statistics for an exercise",
+        description = "Retrieves statistics for a specific exercise.")
+    public ResponseEntity<ExerciseStatsDTO> getExerciseStatistics(@PathVariable String eid) {
+    final Optional<Exercise> exercise = this.exerciseService.getExercise(eid);
+      return exercise.map(value -> ResponseEntity.ok(new ExerciseStatsDTO(value.getStatistics()))).orElseGet(() -> ResponseEntity.notFound().build());
   }
 
   /**
