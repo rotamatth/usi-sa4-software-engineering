@@ -27,6 +27,7 @@ public class Exercise extends Item {
   /** The ID of a topic associated with the exercise */
   private String topicid;
 
+  /** The statistics associated with the exercise */
   private ExerciseStatistic statistics;
 
   /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
@@ -86,6 +87,11 @@ public class Exercise extends Item {
     this.topicid = topicid;
   }
 
+  /**
+   * Sets the default statistics for the exercise.
+   *
+   * @spec.modifies this
+   */
   public void setDefaultStatistics() {
     this.statistics = new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>());
   }

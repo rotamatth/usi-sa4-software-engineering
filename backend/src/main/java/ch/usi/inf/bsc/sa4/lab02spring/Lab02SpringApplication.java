@@ -1,8 +1,5 @@
 package ch.usi.inf.bsc.sa4.lab02spring;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -19,9 +16,6 @@ public class Lab02SpringApplication {
    * @param args command line arguments
    */
   public static void main(String[] args) {
-    Path path = Paths.get("/etc/db.properties");
-    System.out.println("Exists: " + Files.exists(path));
-    System.out.println("Import config: " + System.getProperty("spring.config.import"));
     SpringApplication.run(Lab02SpringApplication.class, args);
   }
 }

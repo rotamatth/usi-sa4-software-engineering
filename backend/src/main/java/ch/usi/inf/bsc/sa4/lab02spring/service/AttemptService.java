@@ -6,13 +6,22 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /** A service class to support attempt management. */
 @Service
 public class AttemptService {
+
+  /** Constant representing 100 for percentage calculations */
+  private static final int PERCENTAGE = 100;
+
   /** Repository for managing attempt data persistence operations. */
   private final AttemptRepository attemptRepository;
 
@@ -107,9 +116,9 @@ public class AttemptService {
    * @return the number of correct attempts for the exercise
    */
   public Integer getAllCorrectAttemptsPerExercise(String eid) {
-    List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
+    final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
     int correctAttempts = 0;
-    for (Attempt attempt : attempts) {
+    for (final Attempt attempt : attempts) {
       if (attempt.isSuccessful()) {
         correctAttempts++;
       }
@@ -117,10 +126,16 @@ public class AttemptService {
     return correctAttempts;
   }
 
+  /**
+   * Retrieves the IDs of students who successfully solved a specific exercise.
+   *
+   * @param eid the ID of the exercise
+   * @return a set of user IDs of students who solved the exercise
+   */
   public Set<String> getUidsOfSolvedStudents(String eid) {
     final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
     final Set<String> uids = new HashSet<>();
-    for (Attempt attempt : attempts) {
+    for (final Attempt attempt : attempts) {
       if (attempt.isSuccessful()) {
         uids.add(attempt.getUserid());
       }
@@ -128,6 +143,12 @@ public class AttemptService {
     return uids;
   }
 
+  /**
+   * Retrieves the IDs of all users who attempted a specific exercise.
+   *
+   * @param eid the ID of the exercise
+   * @return a set of user IDs of students who attempted the exercise
+   */
   public Set<String> getAllUserThatAttempted(String eid) {
     final List<Attempt> allAttempts = attemptRepository.findByExerciseidContaining(eid);
     final Set<String> uids = new HashSet<>();
@@ -139,26 +160,38 @@ public class AttemptService {
     return uids;
   }
 
+  /**
+   * Calculates the average grade for a specific exercise based on all attempts.
+   *
+   * @param eid the ID of the exercise
+   * @return the average grade for the exercise
+   */
   public double getAverageGrade(String eid) {
     final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
     double totalGrade = 0.0;
     for (Attempt attempt : attempts) {
-      List<Boolean> answers = attempt.getCheckedAnswers();
+      final List<Boolean> answers = attempt.getCheckedAnswers();
       final long falseCount = answers.stream().filter(e -> e.equals(false)).count();
       final long trueCount = answers.size() - falseCount;
 
-      totalGrade += (double) trueCount / answers.size() * 100;
+      totalGrade += (double) trueCount / answers.size() * PERCENTAGE;
     }
 
     return totalGrade / attempts.size();
   }
 
-  public List<String> getUserNamesPassed(Set<String> uid) {
-    List<User> users = userService.getAllUsers();
+  /**
+   * Retrieves the names of users who successfully solved a specific exercise.
+   *
+   * @param uid the set of user IDs
+   * @return a list of names of users who successfully solved the exercise
+   */
+  public List<String> getUserNamesPassed(Collection<String> uid) {
+    final List<User> users = userService.getAllUsers();
 
-    List<String> names = new ArrayList<>();
+    final List<String> names = new ArrayList<>();
 
-    for (User user : users) {
+    for (final User user : users) {
       if (uid.contains(user.getId())) {
         names.add(user.getName());
       }

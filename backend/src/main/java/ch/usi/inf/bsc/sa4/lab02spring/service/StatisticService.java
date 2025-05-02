@@ -99,16 +99,22 @@ public class StatisticService {
     return userObject;
   }
 
+  /**
+   * Updates the statistics for an exercise with the given ID. Computes total students that have
+   * attempted, solved, average grade, and names of students that passed.
+   *
+   * @param eid the ID of the exercise whose statistics are to be updated
+   */
   public void updateExerciseStatistics(String eid) {
     final Integer correctAttempts = attemptService.getAllCorrectAttemptsPerExercise(eid);
 
-    Set<String> uidOfStudentsThatHaveSolved = attemptService.getUidsOfSolvedStudents(eid);
+    final Set<String> uidOfStudentsThatHaveSolved = attemptService.getUidsOfSolvedStudents(eid);
 
-    int totalStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid).size();
-    int totalStudentsThatHaveSolved = uidOfStudentsThatHaveSolved.size();
-    double averageGradeExercise = attemptService.getAverageGrade(eid);
+    final int totalStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid).size();
+    final int totalStudentsThatHaveSolved = uidOfStudentsThatHaveSolved.size();
+    final double averageGradeExercise = attemptService.getAverageGrade(eid);
 
-    List<String> userNamesThatPassed =
+    final List<String> userNamesThatPassed =
         attemptService.getUserNamesPassed(uidOfStudentsThatHaveSolved);
 
     final Optional<Exercise> exercise = exerciseService.getExercise(eid);

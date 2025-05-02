@@ -2,6 +2,16 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import java.util.List;
 
+/**
+ * Represents statistics for an exercise, including the number of students, correct attempts,
+ * attempted students, average grade, and a list of student names.
+ *
+ * @param totalStudent Total number of students
+ * @param correctAttempt Number of correct attempts
+ * @param NoStudentAttempted Number of students who attempted the exercise
+ * @param averageGrade Average grade for the exercise
+ * @param studentNames List of names of students who attempted the exercise
+ */
 public record ExerciseStatistic(
     Integer totalStudent,
     int correctAttempt,
@@ -9,6 +19,7 @@ public record ExerciseStatistic(
     double averageGrade,
     List<String> studentNames) {
 
+  /** Constructor for updating stats */
   public static ExerciseStatistic newStats(
       Integer newTotalStudent,
       int newCorrectAttempt,
