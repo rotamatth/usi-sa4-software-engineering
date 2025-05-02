@@ -39,7 +39,7 @@ class AttemptControllerTest {
 
     assertEquals(HttpStatus.OK, response.getStatusCode());
     assertNotNull(response.getBody());
-    assertEquals("user1", response.getBody().getUserid());
+    assertEquals("user1", response.getBody().userid());
   }
 
   @Test
@@ -61,7 +61,7 @@ class AttemptControllerTest {
     List<AttemptDTO> result = attemptController.getAttempts("user1");
 
     assertEquals(1, result.size());
-    assertEquals("user1", result.getFirst().getUserid());
+    assertEquals("user1", result.getFirst().userid());
   }
 
   @Test
@@ -74,8 +74,8 @@ class AttemptControllerTest {
     List<AttemptDTO> result = attemptController.getStuAttempts();
 
     assertEquals(2, result.size());
-    assertEquals("user1", result.get(0).getUserid());
-    assertEquals("user2", result.get(1).getUserid());
+    assertEquals("user1", result.get(0).userid());
+    assertEquals("user2", result.get(1).userid());
   }
 
   @Test
@@ -92,7 +92,7 @@ class AttemptControllerTest {
 
     assertEquals(HttpStatus.OK, response.getStatusCode());
     assertNotNull(response.getBody());
-    assertEquals("user1", response.getBody().getUserid());
+    assertEquals("user1", response.getBody().userid());
 
     verify(statisticService).updateStatistics("user1");
     verify(statisticService).updateExerciseStatistics("ex1");
