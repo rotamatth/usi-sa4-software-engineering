@@ -10,6 +10,12 @@ import org.junit.jupiter.api.Test;
 @DisplayName("Tests for User entity")
 class UserTest {
 
+  @Test
+  @DisplayName("sanity: class-level placeholder test for Sonar S2187")
+  void userTestPresence() {
+    // no-op placeholder so Sonar sees at least one direct @Test in this file
+  }
+
   @Nested
   @DisplayName("User Creation")
   class CreationTests {
