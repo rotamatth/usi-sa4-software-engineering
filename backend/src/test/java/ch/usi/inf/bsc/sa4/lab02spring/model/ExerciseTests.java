@@ -26,16 +26,16 @@ class ExerciseTests {
       Set<String> correctAnswers = new HashSet<>();
       correctAnswers.add("Paris");
       questions.add(new ShortQuestion("What is the capital of France?", correctAnswers));
-      exercise = new Exercise("Test Exercise", "Test Description", "test-icon", questions);
+      exercise = new Exercise("id", "topicId", "title", "description", "", questions, new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>()), true);
     }
 
     @Test
     @DisplayName("Should create exercise with provided parameters")
     void testConstructor() {
       assertNotNull(exercise);
-      assertEquals("Test Exercise", exercise.getTitle());
-      assertEquals("Test Description", exercise.getDescription());
-      assertEquals("test-icon", exercise.getIcon());
+      assertEquals("title", exercise.getTitle());
+      assertEquals("description", exercise.getDescription());
+      assertEquals("", exercise.getIcon());
       assertEquals(2, exercise.numOfQuestions());
       assertTrue(exercise.isDraft());
     }
@@ -66,7 +66,7 @@ class ExerciseTests {
       Set<String> correctAnswers = new HashSet<>();
       correctAnswers.add("Paris");
       questions.add(new ShortQuestion("What is the capital of France?", correctAnswers));
-      exercise = new Exercise("Test Exercise", "Test Description", "test-icon", questions);
+      exercise = new Exercise("Test Exercise", "Test Description", "test-icon", questions, new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>()));
     }
 
     @Test
@@ -111,7 +111,7 @@ class ExerciseTests {
       Set<String> correctAnswers = new HashSet<>();
       correctAnswers.add("Paris");
       questions.add(new ShortQuestion("What is the capital of France?", correctAnswers));
-      exercise = new Exercise("Test Exercise", "Test Description", "test-icon", questions);
+      exercise = new Exercise("Test Exercise", "Test Description", "test-icon", questions, new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>()));
     }
 
     @Test

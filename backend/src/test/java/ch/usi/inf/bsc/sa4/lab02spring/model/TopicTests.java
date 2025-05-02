@@ -3,6 +3,12 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,10 +47,9 @@ class TopicTests {
   @Test
   @DisplayName("Should add exercise to topic")
   void testAddExercise() {
-    Exercise exercise =
-        new Exercise(
-            "123", "topic1", "Test Exercise", "Description", "icon", new ArrayList<>(), false);
-
+    List<AbstractQuestion> questions = new ArrayList<>();
+    questions.add(new TrueFalseQuestion("crazy test", true));
+    Exercise exercise = new Exercise("123", "topic1", "Test Exercise", "Description", "icon", questions, new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()), false);
     topic.addExercise(exercise);
 
     assertEquals(1, topic.getItems().size());
@@ -87,7 +92,14 @@ class TopicTests {
         new URLMaterial("123", "Test Material", "Description", "http://test.com");
     Exercise exercise =
         new Exercise(
-            "456", "topic1", "Test Exercise", "Description", "icon", new ArrayList<>(), false);
+            "456",
+            "topic1",
+            "Test Exercise",
+            "Description",
+            "icon",
+            new ArrayList<AbstractQuestion>(),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>()),
+            false);
 
     topic.addMaterial(material);
     topic.addExercise(exercise);
