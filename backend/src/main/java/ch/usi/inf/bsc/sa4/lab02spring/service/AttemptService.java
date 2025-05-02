@@ -7,10 +7,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -137,7 +134,48 @@ public class AttemptService {
   }
 
 
+  public Set<String> getAllUserThatAttempted(String eid){
+    final List<Attempt> allAttempts = attemptRepository.findByExerciseidContaining(eid);
+    final Set<String> uids = new HashSet<>();
 
+    for(final Attempt attempt : allAttempts){
+      uids.add(attempt.getUserid());
+    }
+
+    return uids;
+
+  }
+
+
+  public double getAverageGrade(String eid) {
+    final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
+    double totalGrade = 0.0;
+    for (Attempt attempt : attempts) {
+      List<Boolean> answers = attempt.getCheckedAnswers();
+      final long falseCount = answers.stream().filter(e -> e.equals(false)).count();
+      final long trueCount = answers.size() - falseCount;
+
+      totalGrade += (double) trueCount / answers.size() * 100;
+
+    }
+
+    return totalGrade/attempts.size();
+
+  }
+
+
+  public List<String> getUserNamesPassed(Set<String> uid){
+    List<User> users = userService.getAllUsers();
+
+    List<String> names = new ArrayList<>();
+
+    for(User user : users){
+      if(uid.contains(user.getId())){
+        names.add(user.getName());
+      }
+    }
+    return names;
+  }
 
 
   /**

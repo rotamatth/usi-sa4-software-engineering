@@ -8,6 +8,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
 
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -108,12 +109,16 @@ public class StatisticService {
 
     Set<String> uidOfStudentsThatHaveSolved = attemptService.getUidsOfSolvedStudents(eid);
 
+    int totalStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid).size();
     int totalStudentsThatHaveSolved = uidOfStudentsThatHaveSolved.size();
+    double averageGradeExercise = attemptService.getAverageGrade(eid);
+
+    List<String> userNamesThatPassed = attemptService.getUserNamesPassed(uidOfStudentsThatHaveSolved);
 
     final Optional<Exercise> exercise = exerciseService.getExercise(eid);
     if(exercise.isPresent()) {
       final Exercise exerciseObject = exercise.get();
-      exerciseObject.updateStats(ExerciseStatistic.newStats(totalStudentsThatHaveSolved, correctAttempts));
+      exerciseObject.updateStats(ExerciseStatistic.newStats(totalStudentsThatHaveSolved, correctAttempts, totalStudentsThatHaveAttempted, averageGradeExercise, userNamesThatPassed));
       this.exerciseRepository.save(exerciseObject);
     }
 

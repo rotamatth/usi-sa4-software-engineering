@@ -80,7 +80,7 @@ public class Exercise extends Item {
   }
 
   public void setDefaultStatistics() {
-    this.statistics = new ExerciseStatistic(0, 0);
+    this.statistics = new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>());
   }
 
   public List<AbstractQuestion> getQuestions() {
