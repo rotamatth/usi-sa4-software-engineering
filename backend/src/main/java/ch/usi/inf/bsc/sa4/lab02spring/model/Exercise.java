@@ -55,7 +55,12 @@ public class Exercise extends Item {
    * @param icon icon of the exercise
    * @param questions list of questions of the exercise
    */
-  public Exercise(String title, String description, String icon, List<AbstractQuestion> questions, ExerciseStatistic statistics) {
+  public Exercise(
+      String title,
+      String description,
+      String icon,
+      List<AbstractQuestion> questions,
+      ExerciseStatistic statistics) {
     super(title, description, icon);
     this.questions = new ArrayList<>(questions);
     this.draft = true;
@@ -69,7 +74,9 @@ public class Exercise extends Item {
     this.draft = true;
   }
 
-  public ExerciseStatistic getStatistics() {return statistics;}
+  public ExerciseStatistic getStatistics() {
+    return statistics;
+  }
 
   public String getTopicid() {
     return topicid;
@@ -224,9 +231,7 @@ public class Exercise extends Item {
    * @param statistics the new statistics to set
    * @spec.modifies this
    */
-
   public void updateStats(ExerciseStatistic statistics) {
     this.statistics = statistics;
   }
-
 }

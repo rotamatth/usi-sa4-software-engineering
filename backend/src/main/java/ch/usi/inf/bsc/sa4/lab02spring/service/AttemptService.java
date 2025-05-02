@@ -6,9 +6,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-
 import java.util.*;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -108,44 +106,38 @@ public class AttemptService {
    * @param eid the ID of the exercise
    * @return the number of correct attempts for the exercise
    */
-
-  public Integer getAllCorrectAttemptsPerExercise(String eid){
-     List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
-        int correctAttempts = 0;
-        for (Attempt attempt : attempts) {
-            if (attempt.isSuccessful()) {
-                correctAttempts++;
-            }
-        }
-        return correctAttempts;
+  public Integer getAllCorrectAttemptsPerExercise(String eid) {
+    List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
+    int correctAttempts = 0;
+    for (Attempt attempt : attempts) {
+      if (attempt.isSuccessful()) {
+        correctAttempts++;
+      }
+    }
+    return correctAttempts;
   }
 
-
-
-  public Set<String> getUidsOfSolvedStudents(String eid){
+  public Set<String> getUidsOfSolvedStudents(String eid) {
     final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
     final Set<String> uids = new HashSet<>();
     for (Attempt attempt : attempts) {
-        if(attempt.isSuccessful()) {
-          uids.add(attempt.getUserid());
-        }
+      if (attempt.isSuccessful()) {
+        uids.add(attempt.getUserid());
+      }
     }
     return uids;
   }
 
-
-  public Set<String> getAllUserThatAttempted(String eid){
+  public Set<String> getAllUserThatAttempted(String eid) {
     final List<Attempt> allAttempts = attemptRepository.findByExerciseidContaining(eid);
     final Set<String> uids = new HashSet<>();
 
-    for(final Attempt attempt : allAttempts){
+    for (final Attempt attempt : allAttempts) {
       uids.add(attempt.getUserid());
     }
 
     return uids;
-
   }
-
 
   public double getAverageGrade(String eid) {
     final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
@@ -156,27 +148,23 @@ public class AttemptService {
       final long trueCount = answers.size() - falseCount;
 
       totalGrade += (double) trueCount / answers.size() * 100;
-
     }
 
-    return totalGrade/attempts.size();
-
+    return totalGrade / attempts.size();
   }
 
-
-  public List<String> getUserNamesPassed(Set<String> uid){
+  public List<String> getUserNamesPassed(Set<String> uid) {
     List<User> users = userService.getAllUsers();
 
     List<String> names = new ArrayList<>();
 
-    for(User user : users){
-      if(uid.contains(user.getId())){
+    for (User user : users) {
+      if (uid.contains(user.getId())) {
         names.add(user.getName());
       }
     }
     return names;
   }
-
 
   /**
    * Retrieves all attempts by a specific user on a specific exercise.

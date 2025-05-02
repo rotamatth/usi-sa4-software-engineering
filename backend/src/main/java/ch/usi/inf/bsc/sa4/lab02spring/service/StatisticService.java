@@ -6,12 +6,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
-
-
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -37,10 +34,8 @@ public class StatisticService {
   /** Service for managing attempt-related operations */
   private final AttemptService attemptService;
 
-    /** Repository for managing exercise data persistence */
+  /** Repository for managing exercise data persistence */
   private final ExerciseRepository exerciseRepository;
-
-
 
   /**
    * Constructs a new StatisticService with the specified dependencies.
@@ -51,18 +46,18 @@ public class StatisticService {
    * @param userRepository the repository for managing user data persistence
    * @param exerciseRepository the repository for managing exercise data persistence
    */
-
   @Autowired
   public StatisticService(
-          ExerciseService exerciseService,
-          UserService userService,
-          AttemptService attemptService,
-          UserRepository userRepository, ExerciseRepository exerciseRepository) {
+      ExerciseService exerciseService,
+      UserService userService,
+      AttemptService attemptService,
+      UserRepository userRepository,
+      ExerciseRepository exerciseRepository) {
     this.userRepository = userRepository;
     this.exerciseService = exerciseService;
     this.userService = userService;
     this.attemptService = attemptService;
-      this.exerciseRepository = exerciseRepository;
+    this.exerciseRepository = exerciseRepository;
   }
 
   /**
@@ -113,15 +108,20 @@ public class StatisticService {
     int totalStudentsThatHaveSolved = uidOfStudentsThatHaveSolved.size();
     double averageGradeExercise = attemptService.getAverageGrade(eid);
 
-    List<String> userNamesThatPassed = attemptService.getUserNamesPassed(uidOfStudentsThatHaveSolved);
+    List<String> userNamesThatPassed =
+        attemptService.getUserNamesPassed(uidOfStudentsThatHaveSolved);
 
     final Optional<Exercise> exercise = exerciseService.getExercise(eid);
-    if(exercise.isPresent()) {
+    if (exercise.isPresent()) {
       final Exercise exerciseObject = exercise.get();
-      exerciseObject.updateStats(ExerciseStatistic.newStats(totalStudentsThatHaveSolved, correctAttempts, totalStudentsThatHaveAttempted, averageGradeExercise, userNamesThatPassed));
+      exerciseObject.updateStats(
+          ExerciseStatistic.newStats(
+              totalStudentsThatHaveSolved,
+              correctAttempts,
+              totalStudentsThatHaveAttempted,
+              averageGradeExercise,
+              userNamesThatPassed));
       this.exerciseRepository.save(exerciseObject);
     }
-
   }
-
 }
