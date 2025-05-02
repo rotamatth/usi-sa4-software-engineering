@@ -9,14 +9,14 @@ import java.util.Set;
  *
  * @param totalStudent Total number of students
  * @param correctAttempt Number of correct attempts
- * @param NoStudentAttempted Number of students who attempted the exercise
+ * @param noStudentAttempted Number of students who attempted the exercise
  * @param averageGrade Average grade for the exercise
  * @param studentNames List of names of students who attempted the exercise
  */
 public record ExerciseStatistic(
     Integer totalStudent,
     int correctAttempt,
-    int NoStudentAttempted,
+    int noStudentAttempted,
     double averageGrade,
     List<String> studentNames,
     Set<String> studentUids) {

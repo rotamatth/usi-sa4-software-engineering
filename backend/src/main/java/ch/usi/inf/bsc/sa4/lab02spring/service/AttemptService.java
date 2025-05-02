@@ -169,7 +169,7 @@ public class AttemptService {
   public double getAverageGrade(String eid) {
     final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
     double totalGrade = 0.0;
-    for (Attempt attempt : attempts) {
+    for (final Attempt attempt : attempts) {
       final List<Boolean> answers = attempt.getCheckedAnswers();
       final long falseCount = answers.stream().filter(e -> e.equals(false)).count();
       final long trueCount = answers.size() - falseCount;
