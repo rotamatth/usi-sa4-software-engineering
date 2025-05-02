@@ -16,8 +16,7 @@ class AttemptTests {
     @Test
     @DisplayName("should create attempt from DTO constructor")
     void shouldCreateAttemptFromDTO() {
-        AnswerDTO<String> dto = new AnswerDTO<>("answer-value", QuestionType.TRUE_FALSE);
-
+        AnswerDTO<Boolean> dto = new AnswerDTO<>(true, QuestionType.TRUE_FALSE);
         Attempt a = new Attempt("user1", "ex1", List.of(dto));
 
         // then
