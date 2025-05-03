@@ -38,6 +38,7 @@ public class StatisticService {
   /** Repository for managing exercise data persistence */
   private final ExerciseRepository exerciseRepository;
 
+    /** Service for managing topic-related operations */
   private final TopicService topicService;
 
   /**
@@ -150,7 +151,7 @@ public class StatisticService {
       return new TopicStatistic(0.0);
     } else {
       double averageGradesSummed = 0.0;
-      for (Exercise exercise : exercises) {
+      for (final Exercise exercise : exercises) {
         final double averageGrade = exercise.getStatistics().averageGrade();
         averageGradesSummed += averageGrade;
       }
