@@ -1,5 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Set;
 import org.springframework.web.multipart.MultipartFile;
 
 /** DTO for creating new learning material. */
@@ -16,6 +19,13 @@ public class CreateMaterialDTO {
 
   /** File of the material. (optional) */
   private final MultipartFile file;
+
+  /** Set of valid MIME types for the material file */
+  private static final Set<String> VALID_MIME_TYPES =
+      Set.of("application/pdf", "text/markdown", "text/x-markdown", "text/plain");
+
+  /** Set of valid file extensions for the material file */
+  private static final Set<String> VALID_EXTENSIONS = Set.of(".pdf", ".md");
 
   /**
    * Constructor for CreateMaterialDTO.
@@ -69,18 +79,79 @@ public class CreateMaterialDTO {
   }
 
   /**
+   * Checks if the DTO represents a File (PDF or MD) material. Assumed to be used after validating
+   * with isValid()
+   *
+   * @return boolean if file is there
+   */
+  public boolean isFileMaterial() {
+    return file != null && !file.isEmpty() && this.isValidFile(file);
+  }
+
+  /**
+   * Checks if the DTO represents a URL material. Assumed to be used after validating with isValid()
+   *
+   * @return boolean if url is there
+   */
+  public boolean isUrlMaterial() {
+    return url != null && !url.isBlank() && this.isValidUrl(url);
+  }
+
+  /**
    * Validates the DTO. The DTO is valid if either a file or a URL is provided, but not both.
    *
    * @return true if the DTO is valid, false otherwise
    */
   public boolean isValid() {
-    int count = 0;
-    if (file != null && !file.isEmpty()) {
-      count++;
+    boolean hasValidUrl = isValidUrl(url);
+    boolean hasValidFile = isValidFile(file);
+    return hasValidUrl ^ hasValidFile;
+  }
+
+  /**
+   * Checks if the String is a valid URL. A valid URL is not null, not blank, and reachable (HTTP
+   * response code 200-399).
+   *
+   * @param urlString
+   * @return
+   */
+  private boolean isValidUrl(String urlString) {
+    if (urlString == null || urlString.isBlank()) return false;
+
+    try {
+      URL materialURL = new URL(urlString);
+      HttpURLConnection conn = (HttpURLConnection) materialURL.openConnection();
+      conn.setRequestMethod("HEAD");
+      conn.setConnectTimeout(3000);
+      conn.setReadTimeout(3000);
+      int responseCode = conn.getResponseCode();
+      return responseCode >= 200 && responseCode < 400;
+    } catch (Exception e) {
+      return false;
     }
-    if (url != null && !url.isBlank()) {
-      count++;
+  }
+
+  /**
+   * Checks if the MultipartFile is valid. A valid file is not null, not empty, and has a valid MIME
+   * type and extension.
+   *
+   * @param file
+   * @return
+   */
+  private boolean isValidFile(MultipartFile file) {
+    if (file == null || file.isEmpty()) return false;
+
+    try {
+      String contentType = file.getContentType();
+      String filename = file.getOriginalFilename();
+
+      boolean mimeOk =
+          contentType != null && VALID_MIME_TYPES.stream().anyMatch(contentType::contains);
+      boolean extOk =
+          filename != null && VALID_EXTENSIONS.stream().anyMatch(filename.toLowerCase()::endsWith);
+      return mimeOk && extOk;
+    } catch (Exception e) {
+      return false;
     }
-    return count == 1;
   }
 }

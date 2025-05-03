@@ -1,5 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Set;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -20,6 +23,13 @@ public class UpdateMaterialDTO {
 
   /** New file for the material */
   private MultipartFile file;
+
+  /** Set of valid MIME types for the material file */
+  private static final Set<String> VALID_MIME_TYPES =
+      Set.of("application/pdf", "text/markdown", "text/x-markdown", "text/plain");
+
+  /** Set of valid file extensions for the material file */
+  private static final Set<String> VALID_EXTENSIONS = Set.of(".pdf", ".md");
 
   /**
    * Constructs a new UpdateMaterialDTO with the provided values.
@@ -106,5 +116,94 @@ public class UpdateMaterialDTO {
    */
   public void setFile(MultipartFile file) {
     this.file = file;
+  }
+
+  /**
+   * Returns true if the DTO is valid for update: - At most one of file or URL is provided. - If one
+   * is provided, it must be valid.
+   */
+  public boolean isValid() {
+    final boolean hasFile = hasFile();
+    final boolean hasUrl = hasUrl();
+
+    if (hasFile && hasUrl) {
+      return false;
+    }
+
+    return (!hasFile || isValidFile(file)) && (!hasUrl || isValidUrl(url));
+  }
+
+  /**
+   * Checks if the URL is not null and not blank.
+   *
+   * @return
+   */
+  private boolean hasUrl() {
+    return url != null && !url.isBlank();
+  }
+
+  /**
+   * Checks if the file is not null and not empty.
+   *
+   * @return
+   */
+  private boolean hasFile() {
+    return file != null && !file.isEmpty();
+  }
+
+  /**
+   * Checks if the DTO has a valid File. A valid file is one that is not null, not empty, and has a valid
+   *
+   * @return true if the file is valid, false otherwise
+   */
+  public boolean hasValidFile() {
+    return hasFile() && isValidFile(file);
+  }
+
+  /**
+   * Checks if the DTO has a valid URL. A valid URL is one that is not null, not blank, and reachable
+   * @return
+   */
+  public boolean hasValidUrl() {
+    return hasUrl() && isValidUrl(url);
+  }
+
+  /**
+   * Validates the URL by checking if it is reachable.
+   *
+   * @param urlString
+   * @return
+   */
+  private boolean isValidUrl(String urlString) {
+    try {
+      URL materialURL = new URL(urlString);
+      HttpURLConnection conn = (HttpURLConnection) materialURL.openConnection();
+      conn.setRequestMethod("HEAD");
+      conn.setConnectTimeout(3000);
+      conn.setReadTimeout(3000);
+
+      int responseCode = conn.getResponseCode();
+      return responseCode >= 200 && responseCode < 400;
+    } catch (Exception e) {
+      return false;
+    }
+  }
+
+  /**
+   * Validates the file by checking its MIME type and extension.
+   *
+   * @param file
+   * @return
+   */
+  private boolean isValidFile(MultipartFile file) {
+    final String contentType = file.getContentType();
+    final String filename = file.getOriginalFilename();
+
+    final boolean mimeOk =
+        contentType != null && VALID_MIME_TYPES.stream().anyMatch(contentType::contains);
+    final boolean extOk =
+        filename != null && VALID_EXTENSIONS.stream().anyMatch(filename.toLowerCase()::endsWith);
+
+    return mimeOk && extOk;
   }
 }
