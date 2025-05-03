@@ -11,7 +11,8 @@ import org.slf4j.LoggerFactory;
 
 /** Utility class for URL validation. */
 public final class UrlValidator {
-  private static final Logger logger = LoggerFactory.getLogger(UrlValidator.class);
+  /** Logger Instance for logging */
+  private static final Logger LOGGER = LoggerFactory.getLogger(UrlValidator.class);
 
   /** Set of allowed protocols for URLs */
   private static final Set<String> ALLOWED_PROTOCOLS = Set.of("http", "https");
@@ -44,6 +45,7 @@ public final class UrlValidator {
       final URI uri = new URI(urlString);
       return isValidProtocol(uri) && isValidHost(uri);
     } catch (URISyntaxException e) {
+      LOGGER.error("Invalid URL: {}", urlString);
       return false;
     }
   }
@@ -83,9 +85,9 @@ public final class UrlValidator {
         }
       }
     } catch (UnknownHostException e) {
-      logger.warn("Failed to resolve host from URI: {}", uri, e);
+      LOGGER.warn("Failed to resolve host from URI: {}", uri, e);
     } catch (SecurityException e) {
-      logger.error("Security manager blocked host resolution: {}", uri, e);
+      LOGGER.error("Security manager blocked host resolution: {}", uri, e);
     }
     return isValid;
   }

@@ -83,13 +83,15 @@ public class MaterialService {
    */
   public Optional<AbstractMaterial> createMaterial(CreateMaterialDTO createMaterialDTO) {
     try {
-      final AbstractMaterial newMaterial;
       if (!createMaterialDTO.isValid()) {
-        LOGGER.error("Invalid data for new material");
+        LOGGER.error("Invalid data for new material.");
         return Optional.empty();
       }
+
       final String title = createMaterialDTO.getTitle();
       final String description = createMaterialDTO.getDescription();
+      AbstractMaterial newMaterial = null;
+
       if (createMaterialDTO.isUrlMaterial()) {
         newMaterial = new URLMaterial(title, description, createMaterialDTO.getUrl());
       } else if (createMaterialDTO.isFileMaterial()) {
@@ -108,12 +110,14 @@ public class MaterialService {
         } else {
           throw new IllegalArgumentException("Unsupported file type: " + contentType);
         }
-      } else {
-        LOGGER.error("Invalid data for new material.");
-        return Optional.empty();
       }
 
-      return Optional.of(this.materialRepository.save(newMaterial));
+      Optional<AbstractMaterial> result = Optional.empty();
+      if (newMaterial != null) {
+        result = Optional.of(materialRepository.save(newMaterial));
+      }
+      return result;
+
     } catch (Exception e) {
       LOGGER.error("Failed to create material: {}", e.getMessage(), e);
       return Optional.empty();
@@ -131,9 +135,7 @@ public class MaterialService {
     final Optional<AbstractMaterial> optionalMaterial = materialRepository.findById(id);
 
     if (optionalMaterial.isPresent()) {
-      if (!dto.isValid()) {
-        LOGGER.error("Invalid data for material update in the updateMaterialDTO");
-      } else {
+      if (dto.isValid()) {
 
         final String newTitle;
         final AbstractMaterial material = optionalMaterial.get();
@@ -158,6 +160,9 @@ public class MaterialService {
           LOGGER.error("Failed to update material: {}", e.getMessage(), e);
           return Optional.empty();
         }
+
+      } else {
+        LOGGER.error("Invalid data for material update in the updateMaterialDTO");
       }
     }
     return Optional.empty();
