@@ -1,12 +1,19 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
-import java.net.InetAddress;
-import java.net.URL;
+import static ch.usi.inf.bsc.sa4.lab02spring.utils.UrlValidator.isValidUrl;
+
 import java.util.Set;
 import org.springframework.web.multipart.MultipartFile;
 
 /** DTO for creating new learning material. */
 public class CreateMaterialDTO {
+
+  /** Set of valid MIME types for the material file */
+  private static final Set<String> VALID_MIME_TYPES =
+      Set.of("application/pdf", "text/markdown", "text/x-markdown", "text/plain");
+
+  /** Set of valid file extensions for the material file */
+  private static final Set<String> VALID_EXTENSIONS = Set.of(".pdf", ".md");
 
   /** Title of the material. */
   private final String title;
@@ -19,13 +26,6 @@ public class CreateMaterialDTO {
 
   /** File of the material. (optional) */
   private final MultipartFile file;
-
-  /** Set of valid MIME types for the material file */
-  private static final Set<String> VALID_MIME_TYPES =
-      Set.of("application/pdf", "text/markdown", "text/x-markdown", "text/plain");
-
-  /** Set of valid file extensions for the material file */
-  private static final Set<String> VALID_EXTENSIONS = Set.of(".pdf", ".md");
 
   /**
    * Constructor for CreateMaterialDTO.
@@ -94,7 +94,7 @@ public class CreateMaterialDTO {
    * @return boolean if url is there
    */
   public boolean isUrlMaterial() {
-    return url != null && !url.isBlank() && this.isValidUrl(url);
+    return url != null && !url.isBlank() && isValidUrl(url);
   }
 
   /**
@@ -109,46 +109,6 @@ public class CreateMaterialDTO {
       return false;
     }
     return hasValidUrl ^ hasValidFile;
-  }
-
-  /**
-   * Checks if the String is a valid URL. A valid URL is not null, not blank, and reachable (HTTP
-   * response code 200-399).
-   *
-   * @param urlString
-   * @return
-   */
-  private boolean isValidUrl(String urlString) {
-    if (urlString == null || urlString.isBlank()) return false;
-
-    try {
-      URL url = new URL(urlString);
-
-      String protocol = url.getProtocol().toLowerCase();
-      if (!protocol.equals("http") && !protocol.equals("https")) {
-        return false;
-      }
-
-      String host = url.getHost();
-      if (host.equals("localhost")
-          || host.equals("127.0.0.1")
-          || host.equals("::1")
-          || host.endsWith(".local")) {
-        return false;
-      }
-
-      InetAddress address = InetAddress.getByName(host);
-      if (address.isSiteLocalAddress()
-          || address.isLoopbackAddress()
-          || address.isAnyLocalAddress()) {
-        return false;
-      }
-
-      return true;
-
-    } catch (Exception e) {
-      return false;
-    }
   }
 
   /**

@@ -12,6 +12,13 @@ import org.springframework.web.multipart.MultipartFile;
  */
 public class UpdateMaterialDTO {
 
+  /** Set of valid MIME types for the material file */
+  private static final Set<String> VALID_MIME_TYPES =
+      Set.of("application/pdf", "text/markdown", "text/x-markdown", "text/plain");
+
+  /** Set of valid file extensions for the material file */
+  private static final Set<String> VALID_EXTENSIONS = Set.of(".pdf", ".md");
+
   /** New title for the material */
   private String title;
 
@@ -23,13 +30,6 @@ public class UpdateMaterialDTO {
 
   /** New file for the material */
   private MultipartFile file;
-
-  /** Set of valid MIME types for the material file */
-  private static final Set<String> VALID_MIME_TYPES =
-      Set.of("application/pdf", "text/markdown", "text/x-markdown", "text/plain");
-
-  /** Set of valid file extensions for the material file */
-  private static final Set<String> VALID_EXTENSIONS = Set.of(".pdf", ".md");
 
   /**
    * Constructs a new UpdateMaterialDTO with the provided values.
