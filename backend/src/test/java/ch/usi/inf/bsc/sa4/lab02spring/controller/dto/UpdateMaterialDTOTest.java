@@ -17,11 +17,12 @@ class UpdateMaterialDTOTest {
         new MockMultipartFile("test.pdf", "test.pdf", "application/pdf", "test content".getBytes());
 
     UpdateMaterialDTO dto =
-        new UpdateMaterialDTO("New Title", "New Description", "http://test.com", file);
+        new UpdateMaterialDTO(
+            "New Title", "New Description", "https://en.wikipedia.org/wiki/Hyperlink", file);
 
     assertEquals("New Title", dto.getTitle());
     assertEquals("New Description", dto.getDescription());
-    assertEquals("http://test.com", dto.getUrl());
+    assertEquals("https://en.wikipedia.org/wiki/Hyperlink", dto.getUrl());
     assertEquals(file, dto.getFile());
   }
 
@@ -56,8 +57,8 @@ class UpdateMaterialDTOTest {
   @DisplayName("Should allow setting URL")
   void testSetUrl() {
     UpdateMaterialDTO dto = new UpdateMaterialDTO(null, null, null, null);
-    dto.setUrl("http://test.com");
-    assertEquals("http://test.com", dto.getUrl());
+    dto.setUrl("https://en.wikipedia.org/wiki/Hyperlink");
+    assertEquals("https://en.wikipedia.org/wiki/Hyperlink", dto.getUrl());
   }
 
   @Test

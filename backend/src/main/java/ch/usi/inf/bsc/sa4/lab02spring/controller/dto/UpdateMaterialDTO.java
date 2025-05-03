@@ -152,7 +152,8 @@ public class UpdateMaterialDTO {
   }
 
   /**
-   * Checks if the DTO has a valid File. A valid file is one that is not null, not empty, and has a valid
+   * Checks if the DTO has a valid File. A valid file is one that is not null, not empty, and has a
+   * valid
    *
    * @return true if the file is valid, false otherwise
    */
@@ -161,7 +162,9 @@ public class UpdateMaterialDTO {
   }
 
   /**
-   * Checks if the DTO has a valid URL. A valid URL is one that is not null, not blank, and reachable
+   * Checks if the DTO has a valid URL. A valid URL is one that is not null, not blank, and
+   * reachable
+   *
    * @return
    */
   public boolean hasValidUrl() {

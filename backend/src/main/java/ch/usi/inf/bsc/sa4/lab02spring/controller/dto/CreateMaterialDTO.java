@@ -105,6 +105,9 @@ public class CreateMaterialDTO {
   public boolean isValid() {
     boolean hasValidUrl = isValidUrl(url);
     boolean hasValidFile = isValidFile(file);
+    if (hasUrl() && hasFile()) {
+      return false;
+    }
     return hasValidUrl ^ hasValidFile;
   }
 
@@ -153,5 +156,23 @@ public class CreateMaterialDTO {
     } catch (Exception e) {
       return false;
     }
+  }
+
+  /**
+   * Checks if the URL is not null and not blank.
+   *
+   * @return
+   */
+  private boolean hasUrl() {
+    return url != null && !url.isBlank();
+  }
+
+  /**
+   * Checks if the file is not null and not empty.
+   *
+   * @return
+   */
+  private boolean hasFile() {
+    return file != null && !file.isEmpty();
   }
 }
