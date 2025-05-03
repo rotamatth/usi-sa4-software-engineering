@@ -46,7 +46,7 @@ public class TopicController {
   private final TopicService topicService;
 
   /** The StatisticService instance for retrieving statistics. */
-  private StatisticService statisticsService;
+  private final StatisticService statisticsService;
 
   /**
    * Constructor for TopicController. Used by Spring Boot to inject dependencies.
