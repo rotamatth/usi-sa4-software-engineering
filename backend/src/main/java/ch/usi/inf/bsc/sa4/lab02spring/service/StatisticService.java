@@ -38,7 +38,7 @@ public class StatisticService {
   /** Repository for managing exercise data persistence */
   private final ExerciseRepository exerciseRepository;
 
-    /** Service for managing topic-related operations */
+  /** Service for managing topic-related operations */
   private final TopicService topicService;
 
   /**
