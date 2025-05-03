@@ -5,7 +5,10 @@ import static org.mockito.Mockito.*;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicStatisticDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TopicStatistic;
+import ch.usi.inf.bsc.sa4.lab02spring.service.StatisticService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +25,8 @@ import org.springframework.http.ResponseEntity;
 class TopicControllerTest {
 
   @Mock private TopicService topicService;
+
+  @Mock private StatisticService statisticService;
 
   @InjectMocks private TopicController topicController;
 
@@ -72,5 +77,38 @@ class TopicControllerTest {
 
     assertEquals("42", result.id());
     assertEquals("My Topic", result.name());
+  }
+
+  @Test
+  @DisplayName("getTopicStatistics should return 404 when topic is not found")
+  void testGetTopicStatistics_TopicNotFound() {
+    // Arrange
+    String topicId = "nonexistent";
+    when(topicService.getById(topicId)).thenReturn(Optional.empty());
+
+    // Act
+    ResponseEntity<TopicStatisticDTO> response = topicController.getTopicStatistics(topicId);
+
+    // Assert
+    assertEquals(404, response.getStatusCode().value());
+  }
+
+  @Test
+  @DisplayName("getTopicStatistics should return 200 with TopicStatisticDTO when topic is found")
+  void testGetTopicStatistics_TopicFound() {
+    // Arrange
+    String topicId = "topic123";
+    Topic topic = new Topic(topicId, "Test Topic", List.of());
+    TopicStatistic topicStatistic = new TopicStatistic(55.0);
+    when(topicService.getById(topicId)).thenReturn(Optional.of(topic));
+    when(statisticService.getTopicStatistics(topicId)).thenReturn(topicStatistic);
+
+    // Act
+    ResponseEntity<TopicStatisticDTO> response = topicController.getTopicStatistics(topicId);
+
+    // Assert
+    assertTrue(response.getStatusCode().is2xxSuccessful());
+    assertNotNull(response.getBody());
+    assertEquals(55.0, response.getBody().averageExerciseGrade());
   }
 }
