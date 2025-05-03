@@ -308,7 +308,7 @@ class TopicServiceTest {
     when(topicRepository.findTopicWithItems(topicId)).thenReturn(Optional.of(topic));
 
     // When
-    List<ExerciseDTO> exercises = topicService.getAllExercisesNotDraft(topicId);
+    List<Exercise> exercises = topicService.getAllExercisesNotDraft(topicId);
 
     // Then
     assertEquals(1, exercises.size());

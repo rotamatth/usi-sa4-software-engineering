@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TopicStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
@@ -37,6 +38,9 @@ public class StatisticService {
   /** Repository for managing exercise data persistence */
   private final ExerciseRepository exerciseRepository;
 
+  /** Service for managing topic-related operations */
+  private final TopicService topicService;
+
   /**
    * Constructs a new StatisticService with the specified dependencies.
    *
@@ -52,12 +56,14 @@ public class StatisticService {
       UserService userService,
       AttemptService attemptService,
       UserRepository userRepository,
-      ExerciseRepository exerciseRepository) {
+      ExerciseRepository exerciseRepository,
+      TopicService topicService) {
     this.userRepository = userRepository;
     this.exerciseService = exerciseService;
     this.userService = userService;
     this.attemptService = attemptService;
     this.exerciseRepository = exerciseRepository;
+    this.topicService = topicService;
   }
 
   /**
@@ -129,6 +135,28 @@ public class StatisticService {
               userNamesThatPassed,
               uidOfStudentsThatHaveSolved));
       this.exerciseRepository.save(exerciseObject);
+    }
+  }
+
+  /**
+   * Get statistics for a specific topic.
+   *
+   * @param topicId the topic for which statistics are to be retrieved
+   * @return a TopicStatistic object containing the statistics for the specified topic
+   */
+  public TopicStatistic getTopicStatistics(String topicId) {
+    final List<Exercise> exercises = topicService.getAllExercisesNotDraft(topicId);
+
+    if (exercises.isEmpty()) {
+      return new TopicStatistic(0.0);
+    } else {
+      double averageGradesSummed = 0.0;
+      for (final Exercise exercise : exercises) {
+        final double averageGrade = exercise.getStatistics().averageGrade();
+        averageGradesSummed += averageGrade;
+      }
+
+      return new TopicStatistic(averageGradesSummed / exercises.size());
     }
   }
 }
