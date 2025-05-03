@@ -1,6 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
-import java.net.HttpURLConnection;
+import java.net.InetAddress;
 import java.net.URL;
 import java.util.Set;
 import org.springframework.web.multipart.MultipartFile;
@@ -122,13 +122,30 @@ public class CreateMaterialDTO {
     if (urlString == null || urlString.isBlank()) return false;
 
     try {
-      URL materialURL = new URL(urlString);
-      HttpURLConnection conn = (HttpURLConnection) materialURL.openConnection();
-      conn.setRequestMethod("HEAD");
-      conn.setConnectTimeout(3000);
-      conn.setReadTimeout(3000);
-      int responseCode = conn.getResponseCode();
-      return responseCode >= 200 && responseCode < 400;
+      URL url = new URL(urlString);
+
+      String protocol = url.getProtocol().toLowerCase();
+      if (!protocol.equals("http") && !protocol.equals("https")) {
+        return false;
+      }
+
+      String host = url.getHost();
+      if (host.equals("localhost")
+          || host.equals("127.0.0.1")
+          || host.equals("::1")
+          || host.endsWith(".local")) {
+        return false;
+      }
+
+      InetAddress address = InetAddress.getByName(host);
+      if (address.isSiteLocalAddress()
+          || address.isLoopbackAddress()
+          || address.isAnyLocalAddress()) {
+        return false;
+      }
+
+      return true;
+
     } catch (Exception e) {
       return false;
     }
