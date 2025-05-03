@@ -83,14 +83,13 @@ public class MaterialService {
    */
   public Optional<AbstractMaterial> createMaterial(CreateMaterialDTO createMaterialDTO) {
     try {
-      final String title = createMaterialDTO.getTitle();
-      final String description = createMaterialDTO.getDescription();
-
       final AbstractMaterial newMaterial;
       if (!createMaterialDTO.isValid()) {
         LOGGER.error("Invalid data for new material");
         return Optional.empty();
       }
+      final String title = createMaterialDTO.getTitle();
+      final String description = createMaterialDTO.getDescription();
       if (createMaterialDTO.isUrlMaterial()) {
         newMaterial = new URLMaterial(title, description, createMaterialDTO.getUrl());
       } else if (createMaterialDTO.isFileMaterial()) {
@@ -130,39 +129,38 @@ public class MaterialService {
    */
   public Optional<AbstractMaterial> updateMaterial(String id, UpdateMaterialDTO dto) {
     final Optional<AbstractMaterial> optionalMaterial = materialRepository.findById(id);
-    if (optionalMaterial.isEmpty()) {
-      return Optional.empty();
-    }
 
-    final AbstractMaterial material = optionalMaterial.get();
+    if (optionalMaterial.isPresent()) {
+      if (!dto.isValid()) {
+        LOGGER.error("Invalid data for material update in the updateMaterialDTO");
+      } else {
 
-    if (!dto.isValid()) {
-      LOGGER.error("Invalid data for material update in the updateMaterialDTO");
-      return Optional.empty();
-    }
+        final String newTitle;
+        final AbstractMaterial material = optionalMaterial.get();
+        if (dto.getTitle() != null) {
+          newTitle = dto.getTitle();
+        } else {
+          newTitle = material.getTitle();
+        }
 
-    final String newTitle;
-    if (dto.getTitle() != null) {
-      newTitle = dto.getTitle();
-    } else {
-      newTitle = material.getTitle();
-    }
+        final String newDescription;
+        if (dto.getDescription() != null) {
+          newDescription = dto.getDescription();
+        } else {
+          newDescription = material.getDescription();
+        }
 
-    final String newDescription;
-    if (dto.getDescription() != null) {
-      newDescription = dto.getDescription();
-    } else {
-      newDescription = material.getDescription();
+        try {
+          final AbstractMaterial updatedMaterial =
+              processUpdate(material, dto, newTitle, newDescription);
+          return Optional.of(materialRepository.save(updatedMaterial));
+        } catch (IOException e) {
+          LOGGER.error("Failed to update material: {}", e.getMessage(), e);
+          return Optional.empty();
+        }
+      }
     }
-
-    try {
-      final AbstractMaterial updatedMaterial =
-          processUpdate(material, dto, newTitle, newDescription);
-      return Optional.of(materialRepository.save(updatedMaterial));
-    } catch (IOException e) {
-      LOGGER.error("Failed to update material: {}", e.getMessage(), e);
-      return Optional.empty();
-    }
+    return Optional.empty();
   }
 
   /**

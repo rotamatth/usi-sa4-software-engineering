@@ -2,7 +2,10 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import static ch.usi.inf.bsc.sa4.lab02spring.utils.UrlValidator.isValidUrl;
 
+import java.util.Locale;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.multipart.MultipartFile;
 
 /** DTO for creating new learning material. */
@@ -14,6 +17,9 @@ public class CreateMaterialDTO {
 
   /** Set of valid file extensions for the material file */
   private static final Set<String> VALID_EXTENSIONS = Set.of(".pdf", ".md");
+
+  /** Logger for logging messages and errors. */
+  private static final Logger LOGGER = LoggerFactory.getLogger(CreateMaterialDTO.class);
 
   /** Title of the material. */
   private final String title;
@@ -119,18 +125,23 @@ public class CreateMaterialDTO {
    * @return
    */
   private boolean isValidFile(MultipartFile file) {
-    if (file == null || file.isEmpty()) return false;
-
+    if (file == null || file.isEmpty()) {
+      return false;
+    }
     try {
-      String contentType = file.getContentType();
-      String filename = file.getOriginalFilename();
+      final String contentType = file.getContentType();
+      final String filename = file.getOriginalFilename();
 
-      boolean mimeOk =
+      final boolean mimeOk =
           contentType != null && VALID_MIME_TYPES.stream().anyMatch(contentType::contains);
-      boolean extOk =
-          filename != null && VALID_EXTENSIONS.stream().anyMatch(filename.toLowerCase()::endsWith);
+      final boolean extOk =
+          filename != null
+              && VALID_EXTENSIONS.stream()
+                  .anyMatch(ext -> filename.toLowerCase(Locale.ROOT).endsWith(ext));
+
       return mimeOk && extOk;
     } catch (Exception e) {
+      LOGGER.error(e.getMessage(), e);
       return false;
     }
   }

@@ -3,11 +3,16 @@ package ch.usi.inf.bsc.sa4.lab02spring.utils;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.UnknownHostException;
 import java.util.Locale;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Utility class for URL validation. */
 public final class UrlValidator {
+  private static final Logger logger = LoggerFactory.getLogger(UrlValidator.class);
+
   /** Set of allowed protocols for URLs */
   private static final Set<String> ALLOWED_PROTOCOLS = Set.of("http", "https");
 
@@ -64,23 +69,24 @@ public final class UrlValidator {
    * @return true if host is valid, false otherwise
    */
   private static boolean isValidHost(final URI uri) {
+    boolean isValid = false;
     try {
       final String host = uri.getHost();
-      if (host == null) {
-        return false;
+      if (host != null) {
+        final String hostLower = host.toLowerCase(Locale.ENGLISH);
+        if (!BLOCKED_HOSTS.contains(hostLower) && !hostLower.endsWith(LOCAL_SUFFIX)) {
+          final InetAddress address = InetAddress.getByName(host);
+          isValid =
+              !address.isLoopbackAddress()
+                  && !address.isSiteLocalAddress()
+                  && !address.isAnyLocalAddress();
+        }
       }
-
-      final String hostLower = host.toLowerCase(Locale.ENGLISH);
-      if (BLOCKED_HOSTS.contains(hostLower) || hostLower.endsWith(LOCAL_SUFFIX)) {
-        return false;
-      }
-
-      final InetAddress address = InetAddress.getByName(host);
-      return !address.isLoopbackAddress()
-          && !address.isSiteLocalAddress()
-          && !address.isAnyLocalAddress();
-    } catch (Exception e) {
-      return false;
+    } catch (UnknownHostException e) {
+      logger.warn("Failed to resolve host from URI: {}", uri, e);
+    } catch (SecurityException e) {
+      logger.error("Security manager blocked host resolution: {}", uri, e);
     }
+    return isValid;
   }
 }

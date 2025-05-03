@@ -1,7 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
-import java.net.InetAddress;
-import java.net.URL;
+import static ch.usi.inf.bsc.sa4.lab02spring.utils.UrlValidator.isValidUrl;
+
+import java.util.Locale;
 import java.util.Set;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -172,43 +173,6 @@ public class UpdateMaterialDTO {
   }
 
   /**
-   * Validates the URL by checking if it is reachable.
-   *
-   * @param urlString
-   * @return
-   */
-  private boolean isValidUrl(String urlString) {
-    try {
-      URL url = new URL(urlString);
-
-      String protocol = url.getProtocol().toLowerCase();
-      if (!protocol.equals("http") && !protocol.equals("https")) {
-        return false;
-      }
-
-      String host = url.getHost();
-      if (host.equals("localhost")
-          || host.equals("127.0.0.1")
-          || host.equals("::1")
-          || host.endsWith(".local")) {
-        return false;
-      }
-
-      InetAddress address = InetAddress.getByName(host);
-      if (address.isSiteLocalAddress()
-          || address.isLoopbackAddress()
-          || address.isAnyLocalAddress()) {
-        return false;
-      }
-
-      return true;
-
-    } catch (Exception e) {
-      return false;
-    }
-  }
-
-  /**
    * Validates the file by checking its MIME type and extension.
    *
    * @param file
@@ -221,8 +185,9 @@ public class UpdateMaterialDTO {
     final boolean mimeOk =
         contentType != null && VALID_MIME_TYPES.stream().anyMatch(contentType::contains);
     final boolean extOk =
-        filename != null && VALID_EXTENSIONS.stream().anyMatch(filename.toLowerCase()::endsWith);
-
+        filename != null
+            && VALID_EXTENSIONS.stream()
+                .anyMatch(ext -> filename.toLowerCase(Locale.ROOT).endsWith(ext));
     return mimeOk && extOk;
   }
 }
