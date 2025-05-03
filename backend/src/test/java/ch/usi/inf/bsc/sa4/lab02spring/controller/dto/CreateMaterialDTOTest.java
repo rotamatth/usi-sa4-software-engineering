@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
@@ -56,7 +57,11 @@ class CreateMaterialDTOTest {
   @DisplayName("Should be invalid when file is valid but URL is invalid")
   void testInvalidWithValidFileAndInvalidUrl() {
     MultipartFile file =
-        new MockMultipartFile("test.pdf", "test.pdf", "application/pdf", "test content".getBytes());
+        new MockMultipartFile(
+            "test.pdf",
+            "test.pdf",
+            "application/pdf",
+            "test content".getBytes(StandardCharsets.UTF_8));
 
     CreateMaterialDTO dto =
         new CreateMaterialDTO("Test Title", "Test Description", "www.invalid-url", file);
