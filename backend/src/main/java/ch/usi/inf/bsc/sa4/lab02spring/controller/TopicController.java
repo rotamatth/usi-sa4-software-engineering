@@ -8,7 +8,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicStatisticDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
+import ch.usi.inf.bsc.sa4.lab02spring.service.StatisticService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.TopicService;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import io.swagger.v3.oas.annotations.Operation;
@@ -43,14 +45,19 @@ public class TopicController {
   /** The TopicService instance for managing topics. */
   private final TopicService topicService;
 
+  /** The StatisticService instance for retrieving statistics. */
+  private StatisticService statisticsService;
+
   /**
    * Constructor for TopicController. Used by Spring Boot to inject dependencies.
    *
    * @param topicService the TopicService instance
+   * @param statisticsService the StatisticService instance
    */
   @Autowired
-  public TopicController(TopicService topicService) {
+  public TopicController(TopicService topicService, StatisticService statisticsService) {
     this.topicService = topicService;
+    this.statisticsService = statisticsService;
   }
 
   /**
@@ -87,6 +94,24 @@ public class TopicController {
   @Operation(summary = "Get topic by ID", description = "Retrieves a topic by its ID.")
   public ResponseEntity<TopicDTO> getTopic(@PathVariable String id) {
     return ResponseEntity.of(this.topicService.getById(id).map(TopicDTO::new));
+  }
+
+  /**
+   * Get the statistics of a specific topic.
+   *
+   * @param topicId the ID of the topic
+   * @return 200 OK with the topic statistics, or 404 NOT FOUND if the topic does not exist
+   */
+  @GetMapping("/{topicId}/statistics")
+  @Operation(
+      summary = "Get topic statistics",
+      description = "Returns the statistics of a specific topic.")
+  public ResponseEntity<TopicStatisticDTO> getTopicStatistics(@PathVariable String topicId) {
+    if (this.topicService.getById(topicId).isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+    return ResponseEntity.ok(
+        new TopicStatisticDTO(this.statisticsService.getTopicStatistics(topicId)));
   }
 
   /**
