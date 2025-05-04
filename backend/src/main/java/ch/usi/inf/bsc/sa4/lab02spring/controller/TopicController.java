@@ -268,7 +268,6 @@ public class TopicController {
         this.topicService.createEmptyExercise(topicId, createExerciseDTO).map(ExerciseDTO::new));
   }
 
-
   /**
    * Deletes a topic and all its associated items.
    *
@@ -277,8 +276,8 @@ public class TopicController {
    */
   @DeleteMapping("/{topicId}")
   @Operation(
-          summary = "Delete a topic",
-          description = "Deletes a topic and all its associated items from the database.")
+      summary = "Delete a topic",
+      description = "Deletes a topic and all its associated items from the database.")
   public ResponseEntity<String> deleteTopic(@PathVariable String topicId) {
     return topicService.deleteTopic(topicId);
   }

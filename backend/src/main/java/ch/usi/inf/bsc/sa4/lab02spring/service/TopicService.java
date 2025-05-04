@@ -326,15 +326,13 @@ public class TopicService {
   }
 
   /**
-   * Removes a topic and all its associated items (exercises and materials) from the database.
-   * This operation will:
-   * 1. Delete all exercises within the topic
-   * 2. Delete all materials within the topic
-   * 3. Remove the topic itself
+   * Removes a topic and all its associated items (exercises and materials) from the database. This
+   * operation will: 1. Delete all exercises within the topic 2. Delete all materials within the
+   * topic 3. Remove the topic itself
    *
    * @param topicId the unique identifier of the topic to be deleted
-   * @return ResponseEntity with status 200 (OK) if the topic was successfully deleted,
-   *         or status 404 (Not Found) if the topic doesn't exist
+   * @return ResponseEntity with status 200 (OK) if the topic was successfully deleted, or status
+   *     404 (Not Found) if the topic doesn't exist
    */
   public ResponseEntity<String> deleteTopic(String topicId) {
     final Optional<Topic> optTopic = this.getById(topicId);
@@ -343,13 +341,16 @@ public class TopicService {
     }
 
     final Topic topic = optTopic.get();
-    topic.getItems().forEach(item -> {
-      if (item instanceof Exercise) {
-        exerciseService.deleteExercise(item.getId());
-      } else if (item instanceof AbstractMaterial) {
-        materialService.deleteMaterial(item.getId());
-      }
-    });
+    topic
+        .getItems()
+        .forEach(
+            item -> {
+              if (item instanceof Exercise) {
+                exerciseService.deleteExercise(item.getId());
+              } else if (item instanceof AbstractMaterial) {
+                materialService.deleteMaterial(item.getId());
+              }
+            });
 
     topicRepository.deleteById(topicId);
     return ResponseEntity.ok().build();
