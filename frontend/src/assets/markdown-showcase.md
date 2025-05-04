@@ -12,6 +12,14 @@ Basic text formatting includes:
 -   ~~Strikethrough text~~
 -   `Inline code` formatting
 
+## Useful External Resources
+
+-   [MDN Web Docs](https://developer.mozilla.org) - Comprehensive web development documentation
+-   [Vue.js Documentation](https://vuejs.org/) - Official Vue.js framework documentation
+-   [GitHub Markdown Guide](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax) - Complete markdown syntax guide
+-   [Stack Overflow](https://stackoverflow.com) - Developer Q&A platform
+-   [DevDocs](https://devdocs.io) - Fast documentation browser for multiple technologies
+
 ## Code Blocks with Syntax Highlighting
 
 Here's a JavaScript example:
