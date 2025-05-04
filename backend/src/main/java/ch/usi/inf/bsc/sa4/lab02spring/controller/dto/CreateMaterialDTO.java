@@ -153,7 +153,7 @@ public class CreateMaterialDTO {
    * @return
    */
   private boolean hasUrl() {
-    return url != null && !url.isBlank() && !url.equals("null");
+    return url != null && !url.isBlank() && !"null".equals(url);
   }
 
   /**
