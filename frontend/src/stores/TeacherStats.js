@@ -2,7 +2,8 @@ import { defineStore } from 'pinia'
 
 export const useExerciseStatsStore = defineStore('exerciseStats', {
     state: () => ({
-        stats: null,     
+        stats: null,   
+        questionStats:null,  
         loading: false,
         error: null
     }),
@@ -27,7 +28,9 @@ export const useExerciseStatsStore = defineStore('exerciseStats', {
 
                 const data = await res.json()
                 this.stats = data.statistic || null
+                this.questionStats = data.questionStatistic || null
                 console.log("Successful fetch",this.stats)
+                console.log("Successful fetch question stats", this.questionStats)
                 return this.stats
             } catch (error) {
                 console.error('Error fetching exercise stats:', error)
