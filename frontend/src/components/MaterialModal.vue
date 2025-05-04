@@ -96,7 +96,11 @@
                             id="content"
                             v-model="material.url"
                             type="url"
-                            placeholder="Leave empty if you want to keep the current URL"
+                            :placeholder="
+                                isEditing
+                                    ? 'Leave empty if you want to keep the current URL'
+                                    : 'Enter the URL for your material'
+                            "
                             @input="validateUrl"
                         />
                         <span v-if="urlError" class="error-message">{{

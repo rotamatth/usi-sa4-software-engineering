@@ -62,9 +62,16 @@
                                         </a>
                                     </div>
 
-                                    <!-- Display the actual link below the button -->
+                                    <!-- Description text -->
+                                    <div class="link-description-container">
+                                        <p class="link-description-text">
+                                            Clicking the button above will open:
+                                        </p>
+                                    </div>
+
+                                    <!-- Display the URL as plain text -->
                                     <div class="link-text-container">
-                                        <span class="link-text">{{
+                                        <span class="plain-text">{{
                                             material.url
                                         }}</span>
                                     </div>
@@ -79,6 +86,14 @@
                                     v-else-if="isUrlContent && material.url"
                                     class="external-link-container"
                                 >
+                                    <!-- Description text above the button -->
+                                    <div class="link-description-container">
+                                        <p class="link-description-text">
+                                            Click the button below to open this
+                                            resource in a new tab:
+                                        </p>
+                                    </div>
+
                                     <!-- Button to open the link in a new tab -->
                                     <div class="new-link-button-container">
                                         <a
@@ -91,12 +106,12 @@
                                         </a>
                                     </div>
 
-                                    <!-- Display the actual link below the button -->
+                                    <!-- Display the actual link below the button
                                     <div class="link-text-container">
                                         <span class="link-text">{{
                                             material.url
                                         }}</span>
-                                    </div>
+                                    </div> -->
 
                                     <!-- Divider Line -->
                                     <div class="divider-line"></div>
@@ -1707,5 +1722,25 @@ export default {
 .markdown-viewer :deep(.footnotes) {
     font-size: 0.9em;
     color: #6a737d;
+}
+
+.link-description-container {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.link-description-text {
+    color: #666;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0;
+    padding: 0 20px;
+}
+
+.plain-text {
+    font-size: 16px;
+    color: #666;
+    word-break: break-word;
+    font-family: monospace;
 }
 </style>
