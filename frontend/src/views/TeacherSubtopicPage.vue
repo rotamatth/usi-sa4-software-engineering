@@ -56,7 +56,6 @@
                             :content="item.content"
                             :topicId="topicId"
                             :contentType="item.contentType"
-                            @click="selectSubtopic(item)"
                             @delete="handleDeleteItem"
                         />
                     </div>
@@ -439,7 +438,6 @@ export default {
                             console.log("Fetched attempts:", attempts);
 
                             if (attempts && attempts.length > 0) {
-                                const mostRecentAttempt = attempts[0];
                                 router.push(`/exercises/${item.id}/attempts`);
                                 return;
                             }
@@ -448,7 +446,7 @@ export default {
                         console.warn(
                             "Could not fetch attempt ID, going to exercise page instead"
                         );
-                        router.push(`/exercises/${item.id}`);
+                        router.push(`/exercise/${item.id}`);
                     } catch (error) {
                         console.error("Error fetching attempt ID:", error);
                         router.push(`/exercise/${item.id}`);

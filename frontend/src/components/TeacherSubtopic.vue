@@ -161,14 +161,23 @@ export default {
     methods: {
         handleClick() {
             if (!this.draft) {
-                this.$router.push({
-                    name: "MaterialDetailView",
-                    params: {
-                        materialId: this.id,
-                        contentType: this.contentType,
-                        content: this.content,
-                    },
-                });
+                console.log(`TeacherSubtopic click handler - type: ${this.type}, id: ${this.id}`);
+                
+                if (this.type === "material") {
+                    console.log('Navigating to material detail view');
+                    this.$router.push({
+                        name: "MaterialDetailView",
+                        params: {
+                            materialId: this.id,
+                            contentType: this.contentType,
+                            content: this.content,
+                        },
+                    });
+                } else if (this.type === "exercise") {
+                    console.log(`Navigating to exercise with ID: ${this.id}`);
+                    // 使用$router.push的方式导航
+                    this.$router.push(`/teacher/exercises/${this.id}/test`);
+                }
             }
         },
         // Confirm delete operation
