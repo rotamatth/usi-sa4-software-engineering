@@ -182,7 +182,7 @@ public class StatisticService {
     final Set<String> uidOfStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid);
     final List<Attempt> attempts = attemptService.getAttemptsByExerciseId(eid);
 
-    Map<String, List<Boolean>> mergedAnswersByUser =
+    final Map<String, List<Boolean>> mergedAnswersByUser =
         mergeAnswersByUser(uidOfStudentsThatHaveAttempted, attempts, numberOfQuestions);
 
     return calculateCorrectAnswersPerQuestion(mergedAnswersByUser, numberOfQuestions);
