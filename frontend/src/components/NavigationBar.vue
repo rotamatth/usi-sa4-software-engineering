@@ -32,11 +32,13 @@ export default {
       >Topics</RouterLink>
       <!-- Link to LIST of ALL materials -->
       <RouterLink
+        v-if="currentUserType === 'TEACHER'"
         :to="currentUserType === 'TEACHER' ? '/teacherMaterials' : '/materials'"
         class="nav-link"
       >Materials</RouterLink>
       <!-- link to LIST of ALL exercises -->
       <RouterLink
+        v-if="currentUserType === 'TEACHER'"
         :to="currentUserType === 'TEACHER' ? '/teacher/exercises' : '/exercises'"
         class="nav-link"
       >Exercises</RouterLink>  
