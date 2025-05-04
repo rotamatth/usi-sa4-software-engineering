@@ -197,7 +197,7 @@ public class StatisticService {
    * @param numberOfQuestions the number of questions in the exercise
    * @return a map containing merged answers by user
    */
-  private Map<String, List<Boolean>> mergeAnswersByUser(
+  private static Map<String, List<Boolean>> mergeAnswersByUser(
       Set<String> userIds, List<Attempt> attempts, int numberOfQuestions) {
     final Map<String, List<Boolean>> mergedAnswersByUser = new HashMap<>();
     for (final String uid : userIds) {
@@ -216,7 +216,7 @@ public class StatisticService {
    * @param mergedAnswersByUser the map containing merged answers by user
    * @param numberOfQuestions the number of questions in the exercise
    */
-  private void mergeUserAttempts(
+  private static void mergeUserAttempts(
       String uid,
       List<Attempt> attempts,
       Map<String, List<Boolean>> mergedAnswersByUser,
