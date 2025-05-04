@@ -34,23 +34,6 @@
         </div>
 
         <div v-else class="attempts-content">
-            <div class="student-info" v-if="studentInfo">
-                <div class="info-card">
-                    <h3>Student Information</h3>
-                    <div class="info-item">
-                        <span class="info-label">Name:</span>
-                        <span class="info-value">{{ studentInfo.name }}</span>
-                    </div>
-                    <div class="info-item" v-if="studentInfo.email">
-                        <span class="info-label">Email:</span>
-                        <span class="info-value">{{ studentInfo.email }}</span>
-                    </div>
-                    <div class="info-item" v-if="studentInfo.class">
-                        <span class="info-label">Class:</span>
-                        <span class="info-value">{{ studentInfo.class }}</span>
-                    </div>
-                </div>
-            </div>
 
             <div class="attempts-table">
                 <table>
@@ -254,7 +237,7 @@ export default {
             }
 
             // Navigate to the feedback page for teachers
-            router.push(`/attempt-details/${attemptId}`);
+            router.push(`/StudentAttempt/${attemptId}/`);
         };
 
         const goToExerciseList = () => {
@@ -263,7 +246,7 @@ export default {
 
         const goToStudentList = () => {
             // Could be specific to the exercise or a general student list
-            router.push(`/teacher/students/${exerciseId.value || ''}`);
+            router.push(`/teacher/exercises/${exerciseId.value || ''}/stats`);
         };
 
         const getStatusClass = (attempt) => {
