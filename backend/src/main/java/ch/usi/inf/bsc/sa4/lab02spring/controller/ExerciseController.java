@@ -53,6 +53,7 @@ public class ExerciseController {
   /** The AttemptService instance for managing attempts. */
   private final AttemptService attemptService;
 
+  /** The StatisticService instance for managing exercise statistics. */
   private final StatisticService statisticService;
 
   /**

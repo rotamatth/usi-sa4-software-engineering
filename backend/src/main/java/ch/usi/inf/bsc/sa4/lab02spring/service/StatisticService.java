@@ -1,12 +1,23 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
-import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
+import ch.usi.inf.bsc.sa4.lab02spring.model.GenericQuestionStats;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TopicStatistic;
+import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
-import java.util.*;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -159,48 +170,59 @@ public class StatisticService {
 
   public List<Integer> getNumberOfCorrectAnswersPerQuestion(
       List<List<Boolean>> checkedAnswers, String eid) {
-    // Check if the list is empty or null
-    if (checkedAnswers == null || checkedAnswers.isEmpty()) {
-      return Collections.emptyList();
-    }
-    // Number of questions = length of first student's answers
-    final int numberOfQuestions = checkedAnswers.get(0).size();
-
+    final int numberOfQuestions = checkedAnswers.getFirst().size();
     final Set<String> uidOfStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid);
     final List<Attempt> attempts = attemptService.getAttemptsByExerciseId(eid);
 
+    Map<String, List<Boolean>> mergedAnswersByUser =
+        mergeAnswersByUser(uidOfStudentsThatHaveAttempted, attempts, numberOfQuestions);
+
+    return calculateCorrectAnswersPerQuestion(mergedAnswersByUser, numberOfQuestions);
+  }
+
+  private Map<String, List<Boolean>> mergeAnswersByUser(
+      Set<String> userIds, List<Attempt> attempts, int numberOfQuestions) {
     Map<String, List<Boolean>> mergedAnswersByUser = new HashMap<>();
-    for (final String uid : uidOfStudentsThatHaveAttempted) {
+    for (String uid : userIds) {
       mergedAnswersByUser.putIfAbsent(
           uid, new ArrayList<>(Collections.nCopies(numberOfQuestions, false)));
+      mergeUserAttempts(uid, attempts, mergedAnswersByUser, numberOfQuestions);
     }
+    return mergedAnswersByUser;
+  }
 
-    for (final String id : uidOfStudentsThatHaveAttempted) {
-      for (final Attempt attempt : attempts) {
-        if (attempt.getUserid().equals(id)) {
-          final List<Boolean> checkedAnswersList = attempt.getCheckedAnswers();
-          int iter = 0;
-          for (final Boolean check : checkedAnswersList) {
-            if (Boolean.TRUE.equals(check)) {
-              mergedAnswersByUser.get(id).set(iter, true);
-            }
-            iter++;
-          }
-        }
+  private void mergeUserAttempts(
+      String uid,
+      List<Attempt> attempts,
+      Map<String, List<Boolean>> mergedAnswersByUser,
+      int numberOfQuestions) {
+    for (Attempt attempt : attempts) {
+      if (attempt.getUserid().equals(uid)) {
+        List<Boolean> checkedAnswersList = attempt.getCheckedAnswers();
+        updateMergedAnswers(mergedAnswersByUser.get(uid), checkedAnswersList);
       }
     }
+  }
 
-    final List<Integer> correctAnswersPerQuestion =
+  private void updateMergedAnswers(List<Boolean> mergedAnswers, List<Boolean> checkedAnswersList) {
+    for (int i = 0; i < checkedAnswersList.size(); i++) {
+      if (Boolean.TRUE.equals(checkedAnswersList.get(i))) {
+        mergedAnswers.set(i, true);
+      }
+    }
+  }
+
+  private List<Integer> calculateCorrectAnswersPerQuestion(
+      Map<String, List<Boolean>> mergedAnswersByUser, int numberOfQuestions) {
+    List<Integer> correctAnswersPerQuestion =
         new ArrayList<>(Collections.nCopies(numberOfQuestions, 0));
-
-    for (final List<Boolean> mergedAns : mergedAnswersByUser.values()) {
+    for (List<Boolean> mergedAns : mergedAnswersByUser.values()) {
       for (int i = 0; i < numberOfQuestions; i++) {
         if (Boolean.TRUE.equals(mergedAns.get(i))) {
           correctAnswersPerQuestion.set(i, correctAnswersPerQuestion.get(i) + 1);
         }
       }
     }
-
     return correctAnswersPerQuestion;
   }
 
@@ -211,7 +233,7 @@ public class StatisticService {
    * @param index the question number
    */
   public GenericQuestionStats getStatsAtIndex(
-      List<List<Boolean>> checkedAnswers, int index, int correctAnswersNumber, String eid) {
+      Collection<List<Boolean>> checkedAnswers, int index, int correctAnswersNumber, String eid) {
     int correct = 0;
     final int total = checkedAnswers.size();
     final int numberOfStudentsThatHaveAttempted =

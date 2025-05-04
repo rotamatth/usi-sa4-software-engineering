@@ -126,6 +126,12 @@ public class AttemptService {
     return correctAttempts;
   }
 
+  /**
+   * Retrieves the checked answers for all attempts of a specific exercise.
+   *
+   * @param eid the ID of the exercise
+   * @return a list of lists containing checked answers for each attempt
+   */
   public List<List<Boolean>> getListCheckedAnswers(String eid) {
     final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
 

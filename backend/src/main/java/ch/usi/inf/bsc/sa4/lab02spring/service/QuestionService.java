@@ -4,7 +4,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestio
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.*;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import java.util.List;
 import java.util.Optional;
@@ -22,18 +21,14 @@ public class QuestionService {
   /** Repository for managing exercise data persistence operations. */
   private final ExerciseRepository exerciseRepository;
 
-  private final AttemptRepository attemptRepository;
-
   /**
    * Constructs a new QuestionService with the specified exercise repository.
    *
    * @param exerciseRepository the repository for managing exercise data persistence operations
    */
   @Autowired
-  public QuestionService(
-      ExerciseRepository exerciseRepository, AttemptRepository attemptRepository) {
+  public QuestionService(ExerciseRepository exerciseRepository) {
     this.exerciseRepository = exerciseRepository;
-    this.attemptRepository = attemptRepository;
   }
 
   /**

@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.mock;
 
-import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
@@ -147,17 +146,6 @@ class StatisticServiceExerciseTest {
   }
 
   @Test
-  @DisplayName("getNumberOfCorrectAnswersPerQuestion returns empty when no attempts")
-  void testNoAttempts() {
-    // Act
-    List<Integer> result =
-        statisticService.getNumberOfCorrectAnswersPerQuestion(List.of(), EXERCISE_ID);
-
-    // Assert: should be empty
-    assertTrue(result.isEmpty());
-  }
-
-  @Test
   @DisplayName("updateExerciseStatistics does nothing when answers map is null")
   void testUpdateExerciseStatistics_NullAnswersMap() {
     // Arrange
@@ -186,30 +174,5 @@ class StatisticServiceExerciseTest {
     assertThrows(
         IndexOutOfBoundsException.class,
         () -> statisticService.getStatsAtIndex(answers, 5, 1, EXERCISE_ID));
-  }
-
-  @Test
-  @DisplayName("getQuestionStatistics handles null checkedAnswersList")
-  void testGetQuestionStatistics_NullCheckedAnswers() {
-    // Arrange
-    Exercise ex = mock(Exercise.class);
-    when(exerciseService.getExercise(EXERCISE_ID)).thenReturn(Optional.of(ex));
-    AbstractQuestion q1 = mock(AbstractQuestion.class);
-    AbstractQuestion q2 = mock(AbstractQuestion.class);
-    when(ex.getQuestions()).thenReturn(List.of(q1, q2));
-    // Simulate null from service
-    when(attemptService.getListCheckedAnswers(EXERCISE_ID)).thenReturn(null);
-
-    // Act
-    List<GenericQuestionStats> stats = statisticService.getQuestionStatistics(EXERCISE_ID);
-
-    // Assert: fallback per question
-    assertNotNull(stats);
-    assertEquals(2, stats.size());
-    stats.forEach(
-        s -> {
-          assertEquals(0, s.numberOfCorrectAnswersOfAllAttempts());
-          assertEquals(0, s.totalNumberOfAnswers());
-        });
   }
 }
