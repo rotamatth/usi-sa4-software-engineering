@@ -7,6 +7,27 @@
                         <h1 class="topic-title">
                             <i class="pi pi-book"></i> {{ topicTitle }}
                         </h1>
+
+                        <div class="filter-controls">
+                            <button 
+                                @click="selectedFilter = 'all'"
+                                :class="{ active: selectedFilter === 'all' }"
+                            >
+                                All Content
+                            </button>
+                            <button 
+                                @click="selectedFilter = 'material'"
+                                :class="{ active: selectedFilter === 'material' }"
+                            >
+                                Materials
+                            </button>
+                            <button 
+                                @click="selectedFilter = 'exercise'"
+                                :class="{ active: selectedFilter === 'exercise' }"
+                            >
+                                Exercises
+                            </button>
+                        </div>
                     </div>
 
                     <div v-if="loading" class="loading-message">
@@ -23,7 +44,7 @@
 
                     <div v-else class="subtopics-list">
                         <Subtopic
-                            v-for="item in items"
+                            v-for="item in filteredItems"
                             :key="item.id"
                             :id="item.id"
                             :title="item.title"
@@ -39,7 +60,7 @@
                     </div>
 
                     <div
-                        v-if="!loading && !error && items.length === 0"
+                        v-if="!loading && !error && filteredItems.length === 0"
                         class="no-results"
                     >
                         <i class="pi pi-search"></i>
@@ -103,6 +124,7 @@ export default {
         const currentUserId = ref(null);
         const showViewModal = ref(false);
         const selectedItem = ref(null);
+        const selectedFilter = ref('all');
 
         const loadResources = async () => {
             try {
@@ -274,6 +296,11 @@ export default {
             document.body.style.overflow = "auto";
         };
 
+        const filteredItems = computed(() => {
+            if (selectedFilter.value === 'all') return items.value;
+            return items.value.filter(item => item.type === selectedFilter.value);
+        });
+
         onMounted(loadResources);
 
         return {
@@ -286,6 +313,8 @@ export default {
             selectedItem,
             closeViewModal,
             formatContent,
+            selectedFilter,
+            filteredItems
         };
     },
 };
@@ -298,6 +327,32 @@ export default {
     background-color: #f8f9fa;
     background-image: linear-gradient(to bottom right, #f8f9fa, #e9ecef);
     font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+.filter-controls {
+    margin: 20px 0;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.filter-controls button {
+    padding: 8px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 20px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.filter-controls button.active {
+    background: #4a90e2;
+    color: white;
+    border-color: #4a90e2;
+}
+
+.filter-controls button:hover {
+    background: #f0f0f0;
 }
 
 .main-content {
