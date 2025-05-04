@@ -166,28 +166,29 @@ public class StatisticService {
     final List<Attempt> attempts = attemptService.getAttemptsByExerciseId(eid);
 
     Map<String, List<Boolean>> mergedAnswersByUser = new HashMap<>();
-    for(String uid : uidOfStudentsThatHaveAttempted) {
+    for(final String uid : uidOfStudentsThatHaveAttempted) {
       mergedAnswersByUser.putIfAbsent(uid, new ArrayList<>(Collections.nCopies(numberOfQuestions, false)));
     }
 
 
-    for (String id : uidOfStudentsThatHaveAttempted) {
-      for (Attempt attempt : attempts) {
+    for (final String id : uidOfStudentsThatHaveAttempted) {
+      for (final Attempt attempt : attempts) {
         if (attempt.getUserid().equals(id)) {
           final List<Boolean> checkedAnswersList = attempt.getCheckedAnswers();
-          final int iter = 0;
-          for (Boolean check : checkedAnswersList) {
+          int iter = 0;
+          for (final Boolean check : checkedAnswersList) {
             if (Boolean.TRUE.equals(check)) {
               mergedAnswersByUser.get(id).set(iter, true);
             }
+            iter++;
           }
         }
       }
     }
 
-    List<Integer> correctAnswersPerQuestion = new ArrayList<>(Collections.nCopies(numberOfQuestions, 0));
+    final List<Integer> correctAnswersPerQuestion = new ArrayList<>(Collections.nCopies(numberOfQuestions, 0));
 
-    for(List<Boolean> mergedAns : mergedAnswersByUser.values()){
+    for(final List<Boolean> mergedAns : mergedAnswersByUser.values()){
       for(int i = 0; i < numberOfQuestions; i++){
         if(Boolean.TRUE.equals(mergedAns.get(i))){
           correctAnswersPerQuestion.set(i, correctAnswersPerQuestion.get(i) + 1);
@@ -205,20 +206,19 @@ public class StatisticService {
     * @param checkedAnswers the list of correct/incorrect answers
     * @param index the question number
     **/
-   public GenericQuestionStats getStatsAtIndex(List<List<Boolean>> checkedAnswers, int index, List<Integer> correctAnswersNumber, String eid) {
+   public GenericQuestionStats getStatsAtIndex(List<List<Boolean>> checkedAnswers, int index, int correctAnswersNumber, String eid) {
     int correct = 0;
     final int total = checkedAnswers.size();
-    final int totalStudentsAnsweredCorrectly = correctAnswersNumber.get(index);
      final int numberOfStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid).size();
-    for(List<Boolean> checkedAnswersList : checkedAnswers) {
+    for(final List<Boolean> checkedAnswersList : checkedAnswers) {
       if(Boolean.TRUE.equals(checkedAnswersList.get(index))){
         correct++;
       }
     }
 
     final double genericPercentage = (double) correct / total * PERCERNTAGE;
-    final double successRate = (double) totalStudentsAnsweredCorrectly / numberOfStudentsThatHaveAttempted * PERCERNTAGE;
-    return new GenericQuestionStats(correct, total, genericPercentage,totalStudentsAnsweredCorrectly, successRate);
+    final double successRate = (double) correctAnswersNumber / numberOfStudentsThatHaveAttempted * PERCERNTAGE;
+    return new GenericQuestionStats(correct, total, genericPercentage,correctAnswersNumber, successRate);
    }
 
 
@@ -232,7 +232,7 @@ public class StatisticService {
   public List<GenericQuestionStats> getQuestionStatistics(String eid) {
     final Optional<Exercise> exercise = exerciseService.getExercise(eid);
     if (exercise.isPresent()) {
-      List<GenericQuestionStats> genericQuestionStats = new ArrayList<>();
+      final List<GenericQuestionStats> genericQuestionStats = new ArrayList<>();
       final Exercise exerciseObject = exercise.get();
       final List<AbstractQuestion> questions = exerciseObject.getQuestions();
       final List<List<Boolean>> checkedAnswersList = attemptService.getListCheckedAnswers(eid);
@@ -242,7 +242,7 @@ public class StatisticService {
       final int numberOfQuestions = questions.size();
 
       for(int i = 0; i < numberOfQuestions; i++){
-        genericQuestionStats.add(getStatsAtIndex(checkedAnswersList, i, correctAnswersPerQuestion, eid));
+        genericQuestionStats.add(getStatsAtIndex(checkedAnswersList, i, correctAnswersPerQuestion.get(i), eid));
       }
       return genericQuestionStats;
 
