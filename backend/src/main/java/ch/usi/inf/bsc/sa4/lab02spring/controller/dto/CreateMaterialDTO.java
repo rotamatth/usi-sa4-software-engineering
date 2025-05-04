@@ -109,11 +109,12 @@ public class CreateMaterialDTO {
    * @return true if the DTO is valid, false otherwise
    */
   public boolean isValid() {
-    boolean hasValidUrl = isValidUrl(url);
-    boolean hasValidFile = isValidFile(file);
     if (hasUrl() && hasFile()) {
+      LOGGER.error("Both URL and file provided. Only one is allowed.");
       return false;
     }
+    final boolean hasValidUrl = isValidUrl(url);
+    final boolean hasValidFile = isValidFile(file);
     return hasValidUrl ^ hasValidFile;
   }
 
@@ -152,7 +153,7 @@ public class CreateMaterialDTO {
    * @return
    */
   private boolean hasUrl() {
-    return url != null && !url.isBlank();
+    return url != null && !url.isBlank() && !url.equals("null");
   }
 
   /**

@@ -110,6 +110,9 @@ public class MaterialService {
         } else {
           throw new IllegalArgumentException("Unsupported file type: " + contentType);
         }
+      } else {
+        LOGGER.error("Invalid material type");
+        throw new IllegalArgumentException("Material must be either URL or File type");
       }
 
       Optional<AbstractMaterial> result = Optional.empty();
