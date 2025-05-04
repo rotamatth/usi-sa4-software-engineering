@@ -53,7 +53,7 @@
           <div v-else-if="error" class="error">{{ error }}</div>
           <div v-else>
             <ul class="stat-list">
-              <li><strong>Total Students:</strong> {{ stats?.totalStudent ?? 'N/A'}}</li>
+              <li><strong>Total Students who passed:</strong> {{ stats?.totalStudent ?? 'N/A'}}</li>
               <li><strong>Correct Attempts:</strong> {{ stats?.correctAttempt?? 'N/A' }}</li>
               <li><strong>Students Attempted:</strong> {{ stats?.noStudentAttempted ?? 'N/A' }}</li>
               <li><strong>Average Grade:</strong> {{stats?.averageGrade.toFixed(2) ?? 0 }}%</li>
@@ -253,12 +253,33 @@ export default {
   margin-bottom: 8px;
 }
 
-.stats-card h3,
+.student-list-card {
+  height: 200px; /* Fixed height for the entire card */
+  display: flex;
+  flex-direction: column;
+}
+
 .student-list-card h3 {
-  margin-bottom: 12px;
+  margin-bottom: 5px;
   font-size: 20px;
   color: #34495e;
-  text-align: center; 
+  text-align: center;
+}
+
+.stats-card h3 {
+  margin-bottom: 5px;
+  font-size: 20px;
+  color: #34495e;
+  text-align: center;
+}
+
+.student-list {
+  list-style-type: none;
+  padding: 0;
+  line-height: 1.6;
+  flex: 1; 
+  overflow-y: auto; 
+  margin: 0; 
 }
 
 .stat-list {
