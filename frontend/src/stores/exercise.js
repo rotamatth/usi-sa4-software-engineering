@@ -18,6 +18,13 @@ export const useExerciseStore = defineStore('exercise', {
         },
         async submitAttempt(attempt) {
             console.log('Submitting attempt:', attempt);
+            
+            // validate attempt data structure
+            if (!attempt || !attempt.userid || !attempt.exerciseid || !Array.isArray(attempt.answers)) {
+                console.error('submit attempt data structure error:', attempt);
+                throw new Error('submit data structure error, please ensure all necessary information is filled');
+            }
+            
             try {
                 const res = await fetch('http://localhost:8080/attempts', {
                     method: 'POST',
@@ -28,19 +35,30 @@ export const useExerciseStore = defineStore('exercise', {
                     body: JSON.stringify(attempt)
                 });
                 
-                if (!res.ok) throw new Error('Network response was not ok');
+                if (!res.ok) {
+                    // try to read error message
+                    let errorMessage = 'server return error: ' + res.status;
+                    try {
+                        const errorText = await res.text();
+                        console.error('server error message:', errorText);
+                        errorMessage += ' - ' + errorText;
+                    } catch (e) {
+                        console.error('cannot read error message:', e);
+                    }
+                    throw new Error(errorMessage);
+                }
                 
                 const returnAttempt = await res.json();
-                console.log('Attempt submission successful, received:', returnAttempt);
+                console.log('attempt submission successful, received:', returnAttempt);
                 
                 // Make sure we have a valid attempt ID before redirecting
                 if (returnAttempt && returnAttempt.id) {
-                    console.log('Redirecting to feedback with attempt ID:', returnAttempt.id);
+                    console.log('redirecting to feedback with attempt ID:', returnAttempt.id);
                     // Return the attempt so the component can use it
                     return returnAttempt;
                 } else {
                     console.error('No valid attempt ID returned from the server');
-                    throw new Error('No valid attempt ID returned');
+                    throw new Error('server did not return a valid submission ID');
                 }
             } catch (error) {
                 console.error('Error submitting attempt:', error);

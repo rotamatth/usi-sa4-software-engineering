@@ -1,95 +1,132 @@
 <template>
   <div class="exercise-page-container" v-if="!exercise.draft">
 
-    <!-- Exercise Header - full width -->
-    <div class="exercise-header">
-      <h1>{{ exercise.title }}</h1>
-      <div class="progress-indicator">
-        <div class="question-dots">
-          <div v-for="(question, index) in exercise.questions" :key="index" class="question-dot" :class="{
-            'completed': questionStatus[index] === 'completed',
-            'bookmarked': questionStatus[index] === 'bookmarked',
-            'not-attempted': questionStatus[index] === 'not-attempted',
-            'current': currentQuestionIndex === index
-          }" @click="navigateToQuestion(index)">
-            {{ index + 1 }}
+    <!-- Teacher Test Feedback View -->
+    <div v-if="showTeacherFeedback" class="teacher-feedback-container">
+      <div class="feedback-header">
+        <h2>Exercise Test Result</h2>
+        <p class="summary">Total Score: <span class="score">{{ teacherFeedback.correctCount }}/{{ teacherFeedback.totalCount }}</span></p>
+      </div>
+      
+      <div class="feedback-list">
+        <div v-for="(item, index) in teacherFeedback.items" :key="index" class="feedback-item" 
+             :class="{ 'correct': item.isCorrect, 'incorrect': !item.isCorrect }">
+          <div class="question-number">Question {{ index + 1 }}</div>
+          <div class="question-text">{{ item.questionText }}</div>
+          <div class="result-icon">{{ item.isCorrect ? '✓' : '✗' }}</div>
+          <div class="answer-details">
+            <div class="user-answer">
+              <strong>Your Answer:</strong> {{ formatUserAnswer(item) }}
+            </div>
+            <div v-if="!item.isCorrect" class="correct-answer">
+              <strong>Correct Answer:</strong> {{ formatCorrectAnswerForDisplay(item) }}
+            </div>
+            <div class="explanation">{{ item.explanation }}</div>
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- Main question area - 80% -->
-    <div class="question-container">
-      <button @click="toggleBookmark" class="bookmark-btn">
-        <span v-if="isCurrentQuestionBookmarked">🔖</span>
-        <span v-else>☐</span>
-      </button>
-      <div v-if="currentQuestion" class="question-content">
-        <!-- Question text -->
-        <h2>Question {{ currentQuestionIndex + 1 }}</h2>
-        <p class="question-text">{{ currentQuestion.text }}</p>
-
-        <!-- Dynamic component based on question questionType uncomment when other questionType components ready-->
-        <component :is="getQuestionComponent(currentQuestion.questionType)" :question="currentQuestion"
-          :answer="userAnswers[currentQuestionIndex]" @update-answer="updateAnswer" />
-      </div>
-      <div v-else class="no-question">
-        No questions available
-      </div>
-
-      <!-- Navigation buttons -->
-      <div class="question-navigation">
-        <button @click="previousQuestion" :disabled="currentQuestionIndex === 0" class="nav-button">
-          Previous
-        </button>
-        <button @click="nextQuestion" :disabled="currentQuestionIndex === exercise.questions.length - 1"
-          class="nav-button">
-          Next
-        </button>
+      
+      <div class="feedback-actions">
+        <button @click="closeTeacherFeedback" class="back-to-test-btn">Back to Exercise</button>
       </div>
     </div>
 
-
-    <!-- Right sidebar with progress - 20% -->
-    <div class="sidebar right-sidebar">
-      <div class="status-indicator">
-        <div class="checklist-icon">📋</div>
-      </div>
-
-      <div class="progress-summary">
-        <div class="progress-circle">
-          <svg width="60" height="60" viewBox="0 0 60 60">
-            <circle cx="30" cy="30" r="25" fill="transparent" stroke="#e6e6e6" stroke-width="5" />
-            <circle cx="30" cy="30" r="25" fill="transparent" stroke="#b3d9ff" stroke-width="5" stroke-dasharray="157"
-              :stroke-dashoffset="progressOffset" transform="rotate(-90 30 30)" />
-            <text x="30" y="35" text-anchor="middle" fill="#333">{{ completionPercentage }}%</text>
-          </svg>
-        </div>
-
-        <div class="status-legend">
-          <div class="status-item">
-            <div class="status-dot completed"></div>
-            <span>Completed</span>
-            <span class="status-count">{{ completedCount }}/{{ exercise.questions.length }}</span>
-          </div>
-          <div class="status-item">
-            <div class="status-dot bookmarked"></div>
-            <span>Bookmarked</span>
-            <span class="status-count">{{ bookmarkedCount }}/{{ exercise.questions.length }}</span>
-          </div>
-          <div class="status-item">
-            <div class="status-dot not-attempted"></div>
-            <span>Not attempted</span>
-            <span class="status-count">{{ notAttemptedCount }}/{{ exercise.questions.length }}</span>
+    <!-- Regular Exercise View (hidden when feedback is shown) -->
+    <template v-if="!showTeacherFeedback">
+      <!-- Exercise Header - full width -->
+      <div class="exercise-header">
+        <h1>{{ exercise.title }}</h1>
+        <div class="progress-indicator">
+          <div class="question-dots">
+            <div v-for="(question, index) in exercise.questions" :key="index" class="question-dot" :class="{
+              'completed': questionStatus[index] === 'completed',
+              'bookmarked': questionStatus[index] === 'bookmarked',
+              'not-attempted': questionStatus[index] === 'not-attempted',
+              'current': currentQuestionIndex === index
+            }" @click="navigateToQuestion(index)">
+              {{ index + 1 }}
+            </div>
           </div>
         </div>
-
-        <button @click="submitAttempt" class="submit-btn" :disabled="submitting">
-          <span v-if="submitting">Submitting...</span>
-          <span v-else>Submit entire exercise</span>
-        </button>
       </div>
-    </div>
+
+      <!-- Main question area - 80% -->
+      <div class="question-container">
+        <button @click="toggleBookmark" class="bookmark-btn">
+          <span v-if="isCurrentQuestionBookmarked">🔖</span>
+          <span v-else>☐</span>
+        </button>
+        <div v-if="currentQuestion" class="question-content">
+          <!-- Question text -->
+          <h2>Question {{ currentQuestionIndex + 1 }}</h2>
+          <p class="question-text">{{ currentQuestion.text }}</p>
+
+          <!-- Dynamic component based on question questionType uncomment when other questionType components ready-->
+          <component :is="getQuestionComponent(currentQuestion.questionType)" :question="currentQuestion"
+            :answer="userAnswers[currentQuestionIndex]" @update-answer="updateAnswer" />
+        </div>
+        <div v-else class="no-question">
+          No questions available
+        </div>
+
+        <!-- Navigation buttons -->
+        <div class="question-navigation">
+          <button @click="previousQuestion" :disabled="currentQuestionIndex === 0" class="nav-button">
+            Previous
+          </button>
+          <button @click="nextQuestion" :disabled="currentQuestionIndex === exercise.questions.length - 1"
+            class="nav-button">
+            Next
+          </button>
+        </div>
+      </div>
+
+
+      <!-- Right sidebar with progress - 20% -->
+      <div class="sidebar right-sidebar">
+        <div class="status-indicator">
+          <div class="checklist-icon">📋</div>
+        </div>
+
+        <div class="progress-summary">
+          <div class="progress-circle">
+            <svg width="60" height="60" viewBox="0 0 60 60">
+              <circle cx="30" cy="30" r="25" fill="transparent" stroke="#e6e6e6" stroke-width="5" />
+              <circle cx="30" cy="30" r="25" fill="transparent" 
+                :stroke="notAttemptedCount > 0 ? '#ff3b30' : '#b3d9ff'" 
+                stroke-width="5" stroke-dasharray="157"
+                :stroke-dashoffset="progressOffset" transform="rotate(-90 30 30)" />
+              <text x="30" y="35" text-anchor="middle" fill="#333">{{ completionPercentage }}%</text>
+            </svg>
+          </div>
+
+          <div class="status-legend">
+            <div class="status-item">
+              <div class="status-dot completed"></div>
+              <span>Completed</span>
+              <span class="status-count">{{ completedCount }}/{{ exercise.questions.length }}</span>
+            </div>
+            <div class="status-item">
+              <div class="status-dot bookmarked"></div>
+              <span>Bookmarked</span>
+              <span class="status-count">{{ bookmarkedCount }}/{{ exercise.questions.length }}</span>
+            </div>
+            <div class="status-item">
+              <div class="status-dot not-attempted"></div>
+              <span>Not attempted</span>
+              <span class="status-count">{{ notAttemptedCount }}/{{ exercise.questions.length }}</span>
+            </div>
+          </div>
+
+          <button @click="submitAttempt" class="submit-btn" 
+            :class="{ 'warning': notAttemptedCount > 0 }"
+            :disabled="submitting">
+            <span v-if="submitting">Submitting...</span>
+            <span v-else>Submit entire exercise</span>
+          </button>
+        </div>
+      </div>
+    </template>
   </div>
 
   <p v-else>Exercise is a draft and cannot be solved yet, come back later.</p>
@@ -132,7 +169,15 @@ export default {
       },
 
       // Track status of each question: completed, bookmarked, not-attempted
-      questionStatus: []
+      questionStatus: [],
+      
+      // Teacher test mode feedback
+      showTeacherFeedback: false,
+      teacherFeedback: {
+        correctCount: 0,
+        totalCount: 0,
+        items: []
+      }
     };
   },
   computed: {
@@ -163,6 +208,17 @@ export default {
     progressOffset() {
       const progress = this.completedCount / this.exercise.questions.length;
       return this.progressCircumference * (1 - progress);
+    },
+    isTeacherTestMode() {
+      // Check if we're on a teacher test route and if the user is a teacher
+      if (this.$route.path.includes('/teacher/exercises/') && this.$route.path.includes('/test')) {
+        // Look for user info in the store
+        if (usersStore.users.length > 0) {
+          const userType = usersStore.users[0].userType;
+          return userType === 'TEACHER';
+        }
+      }
+      return false;
     }
   },
   created() {
@@ -183,8 +239,20 @@ export default {
       this.questionStatus = this.exercise.questions.map(() => 'not-attempted');
     },
     initializeUserAnswers() {
+      // check if exercise and questions exist
+      if (!this.exercise || !this.exercise.questions) {
+        console.error('initialize user answers failed: exercise or questions not exist');
+        this.userAnswers = [];
+        return;
+      }
+      
       // Initialize empty answers for each question based on questionType
       this.userAnswers = this.exercise.questions.map(question => {
+        if (!question) {
+          console.error('initialize user answers failed: invalid question object');
+          return null;
+        }
+        
         if (question.questionType === 'MULTIPLE_CHOICE') {
           return new Set(); // for storing selected indices
         } else if (question.questionType === 'TRUE_FALSE') {
@@ -260,15 +328,43 @@ export default {
       }
     },
     async fetchExerciseData() {
-      this.exercise = await exerciseStore.fetchExercise(this.exerciseId);
-      console.log(this.exercise);
-      this.initializeQuestionStatus();
-      this.initializeUserAnswers();
+      try {
+        this.exercise = await exerciseStore.fetchExercise(this.exerciseId);
+        
+        // verify exercise data
+        if (!this.exercise) {
+          console.error('fetch exercise failed: return data is empty');
+          alert('cannot load exercise data, please refresh the page');
+          return;
+        }
+        
+        if (!this.exercise.questions || !Array.isArray(this.exercise.questions)) {
+          console.error('fetch exercise failed: questions not exist or not an array', this.exercise);
+          alert('exercise data format error, please contact admin');
+          return;
+        }
+        
+        console.log(this.exercise);
+        this.initializeQuestionStatus();
+        this.initializeUserAnswers();
+      } catch (error) {
+        console.error('fetch exercise failed:', error);
+        alert('load exercise failed: ' + error.message);
+      }
     },
-    // Replace the submitAttempt method in ExerciseView.vue
-
     async submitAttempt() {
       try {
+        // check if there are unattempted questions
+        const hasUnattemptedQuestions = this.notAttemptedCount > 0;
+        
+        // If there are uncompleted questions, show a warning and ask if the user wants to continue
+        if (hasUnattemptedQuestions) {
+          const confirmSubmit = confirm(`You have ${this.notAttemptedCount} questions that have not been attempted. Do you want to submit anyway?`);
+          if (!confirmSubmit) {
+            return; // User cancels submission
+          }
+        }
+
         // Get current user info first
         const userData = await usersStore.checkLogin();
         if (!userData || !userData[0]) {
@@ -278,18 +374,53 @@ export default {
         }
 
         const userId = userData[0].id;
-        console.log("User ID for submission:", userId);
+        const isTeacher = userData[0].userType === 'TEACHER';
+        console.log("User ID for submission:", userId, "Is Teacher:", isTeacher);
+
+        // For teachers in test mode, show detailed feedback without submitting to backend
+        if (isTeacher && this.$route.path.includes('/teacher/exercises/')) {
+          console.log("Teacher test mode - not submitting to backend");
+          
+          // Generate local feedback
+          const feedback = this.generateMockFeedback();
+          console.log("Local feedback:", feedback);
+          
+          // Calculate scores
+          let correctCount = feedback.filter(item => item.isCorrect).length;
+          let totalCount = feedback.length;
+          
+          // Set feedback data
+          this.teacherFeedback = {
+            correctCount,
+            totalCount,
+            items: feedback
+          };
+          
+          // Show feedback view
+          this.showTeacherFeedback = true;
+          
+          return;
+        }
 
         // Prepare the attempt object
         const attempt = {
           userid: userId,
           exerciseid: this.exercise.id,
           answers: this.userAnswers.map((answer, index) => {
+            // make sure questions and current index question exist
+            if (!this.exercise.questions || !this.exercise.questions[index]) {
+              console.error(`question index ${index} not exist or invalid`);
+              return {
+                questionType: 'ERROR',
+                frontendValue: null
+              };
+            }
+            
             const question = this.exercise.questions[index];
 
             // Format answer according to what backend expects
             let formattedAnswer;
-            if (question.questionType === 'MULTIPLE_CHOICE') {
+            if (question.questionType === 'MULTIPLE_CHOICE' && answer) {
               formattedAnswer = Array.from(answer); // Convert Set to Array
             } else {
               formattedAnswer = answer;
@@ -299,7 +430,7 @@ export default {
               questionType: question.questionType,
               frontendValue: formattedAnswer
             };
-          })
+          }).filter(answer => answer.questionType !== 'ERROR') // filter out error answers
         };
 
         console.log("Submitting attempt:", attempt);
@@ -342,6 +473,11 @@ export default {
           try {
             const responseData = await response.json();
             console.log("Attempt submitted successfully. Response:", responseData);
+
+            // Check if there are uncompleted questions, and show a warning
+            if (this.notAttemptedCount > 0) {
+              alert("Your attempt was submitted, but some questions were not completed. This may affect your score.");
+            }
 
             // Store the attempt ID if available (for future reference)
             if (responseData && responseData.id) {
@@ -397,17 +533,28 @@ export default {
     // evaluateAnswer 
     evaluateAnswer(question, userAnswer) {
       if (!userAnswer) return false;
+      if (!question) return false;
 
       if (question.questionType === 'MULTIPLE_CHOICE') {
         const userAnswerArray = Array.from(userAnswer);
+        // make sure correctAnswer exists and has length property
+        if (!question.correctAnswer) {
+          console.error('question missing correctAnswer property', question);
+          return false;
+        }
         if (userAnswerArray.length !== question.correctAnswer.length) return false;
         return question.correctAnswer.every(ans => userAnswerArray.includes(ans));
       } else if (question.questionType === 'TRUE_FALSE') {
         return userAnswer === question.correctAnswer;
       } else if (question.questionType === 'SHORT_ANSWER') {
         const userAnswerLower = userAnswer.toLowerCase().trim();
+        // make sure correctAnswer is an array
+        if (!Array.isArray(question.correctAnswer)) {
+          console.error('SHORT_ANSWER question missing correctAnswer property', question);
+          return false;
+        }
         return question.correctAnswer.some(ans =>
-          userAnswerLower.includes(ans.toLowerCase())
+          ans && userAnswerLower.includes(ans.toLowerCase())
         );
       }
 
@@ -416,14 +563,62 @@ export default {
 
     // Helper method to format the correct answer
     formatCorrectAnswer(question) {
+      if (!question || !question.questionType) return '';
+      
       if (question.questionType === 'MULTIPLE_CHOICE') {
-        return question.correctAnswer.map(index => question.options[index]).join(', ');
+        if (!Array.isArray(question.correctAnswer) || !Array.isArray(question.options)) {
+          return 'answer format error';
+        }
+        return question.correctAnswer
+          .filter(index => index >= 0 && index < question.options.length)
+          .map(index => question.options[index])
+          .join(', ');
       } else if (question.questionType === 'TRUE_FALSE') {
         return question.correctAnswer ? 'True' : 'False';
       } else if (question.questionType === 'SHORT_ANSWER') {
+        if (!Array.isArray(question.correctAnswer) || question.correctAnswer.length === 0) {
+          return 'answer format error';
+        }
         return question.correctAnswer[0];
       }
       return '';
+    },
+
+    // Format user answer for display in feedback
+    formatUserAnswer(item) {
+      if (item.userAnswer === null || item.userAnswer === undefined) {
+        return 'not answered';
+      }
+      
+      if (Array.isArray(item.userAnswer)) {
+        // Multiple choice
+        return item.userAnswer.map(index => this.getOptionText(item.questionId, index)).join(', ');
+      } else if (typeof item.userAnswer === 'boolean') {
+        // True/False
+        return item.userAnswer ? 'True' : 'False';
+      } else {
+        // Short answer
+        return item.userAnswer;
+      }
+    },
+    
+    // Get option text for multiple choice question
+    getOptionText(questionId, optionIndex) {
+      const question = this.exercise.questions.find(q => q.id === questionId);
+      if (question && question.options && question.options.length > optionIndex) {
+        return question.options[optionIndex];
+      }
+      return `option ${optionIndex}`;
+    },
+    
+    // Format correct answer for display in feedback
+    formatCorrectAnswerForDisplay(item) {
+      return item.correctAnswer;
+    },
+    
+    // Close teacher feedback and return to test
+    closeTeacherFeedback() {
+      this.showTeacherFeedback = false;
     }
   }
 };
@@ -440,6 +635,146 @@ export default {
   width: 100%;
   box-sizing: border-box;
   font-family: Arial, sans-serif;
+  position: relative;
+}
+
+.test-mode-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background-color: #ffcc00;
+  color: #333;
+  text-align: center;
+  padding: 8px;
+  font-weight: bold;
+  z-index: 100;
+}
+
+/* Teacher Test Feedback styles */
+.teacher-feedback-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #f5f5f5;
+  z-index: 50;
+  padding: 50px 20px 20px;
+  overflow-y: auto;
+}
+
+.feedback-header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #ddd;
+}
+
+.feedback-header h2 {
+  font-size: 24px;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.feedback-header .summary {
+  font-size: 18px;
+}
+
+.feedback-header .score {
+  font-weight: bold;
+  color: #4361ee;
+}
+
+.feedback-list {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.feedback-item {
+  background-color: white;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.feedback-item.correct {
+  border-left: 5px solid #4caf50;
+}
+
+.feedback-item.incorrect {
+  border-left: 5px solid #f44336;
+}
+
+.question-number {
+  font-weight: bold;
+  color: #666;
+  margin-bottom: 5px;
+}
+
+.question-text {
+  font-size: 18px;
+  margin-bottom: 15px;
+  padding-right: 30px;
+}
+
+.result-icon {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.feedback-item.correct .result-icon {
+  color: #4caf50;
+}
+
+.feedback-item.incorrect .result-icon {
+  color: #f44336;
+}
+
+.answer-details {
+  background-color: #f9f9f9;
+  padding: 15px;
+  border-radius: 4px;
+}
+
+.user-answer, .correct-answer {
+  margin-bottom: 10px;
+}
+
+.explanation {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px dashed #ddd;
+  color: #666;
+}
+
+.feedback-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 30px;
+  margin-bottom: 30px;
+}
+
+.back-to-test-btn {
+  background-color: #4361ee;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.back-to-test-btn:hover {
+  background-color: #3a0ca3;
+  transform: translateY(-2px);
 }
 
 /* Navbar placeholder */
@@ -626,20 +961,33 @@ export default {
 }
 
 .submit-btn {
-  padding: 12px 20px;
-  background-color: #4caf50;
+  width: 100%;
+  padding: 15px;
+  background-color: #4CAF50;
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
   cursor: pointer;
   font-weight: bold;
   margin-top: 20px;
-  width: 100%;
   transition: background-color 0.3s;
 }
 
 .submit-btn:hover {
-  background-color: #3e9142;
+  background-color: #3e8e41;
+}
+
+.submit-btn:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+.submit-btn.warning {
+  background-color: #ff3b30;
+}
+
+.submit-btn.warning:hover {
+  background-color: #e62e28;
 }
 
 /* Question navigation dots */
