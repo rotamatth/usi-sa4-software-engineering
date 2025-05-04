@@ -60,7 +60,9 @@
         <div class="progress-circle">
           <svg width="60" height="60" viewBox="0 0 60 60">
             <circle cx="30" cy="30" r="25" fill="transparent" stroke="#e6e6e6" stroke-width="5" />
-            <circle cx="30" cy="30" r="25" fill="transparent" stroke="#b3d9ff" stroke-width="5" stroke-dasharray="157"
+            <circle cx="30" cy="30" r="25" fill="transparent" 
+              :stroke="notAttemptedCount > 0 ? '#ff3b30' : '#b3d9ff'" 
+              stroke-width="5" stroke-dasharray="157"
               :stroke-dashoffset="progressOffset" transform="rotate(-90 30 30)" />
             <text x="30" y="35" text-anchor="middle" fill="#333">{{ completionPercentage }}%</text>
           </svg>
@@ -84,7 +86,9 @@
           </div>
         </div>
 
-        <button @click="submitAttempt" class="submit-btn" :disabled="submitting">
+        <button @click="submitAttempt" class="submit-btn" 
+          :class="{ 'warning': notAttemptedCount > 0 }"
+          :disabled="submitting">
           <span v-if="submitting">Submitting...</span>
           <span v-else>Submit entire exercise</span>
         </button>
@@ -265,10 +269,19 @@ export default {
       this.initializeQuestionStatus();
       this.initializeUserAnswers();
     },
-    // Replace the submitAttempt method in ExerciseView.vue
-
     async submitAttempt() {
       try {
+        // 检查是否有未完成的题目
+        const hasUnattemptedQuestions = this.notAttemptedCount > 0;
+        
+        // 如果有未完成的题目，显示警告并询问是否继续
+        if (hasUnattemptedQuestions) {
+          const confirmSubmit = confirm(`您有 ${this.notAttemptedCount} 道题目尚未完成。确定要提交吗？`);
+          if (!confirmSubmit) {
+            return; // 用户取消提交
+          }
+        }
+
         // Get current user info first
         const userData = await usersStore.checkLogin();
         if (!userData || !userData[0]) {
@@ -342,6 +355,11 @@ export default {
           try {
             const responseData = await response.json();
             console.log("Attempt submitted successfully. Response:", responseData);
+
+            // 检查尚未完成的题目数量，在前端进行处理
+            if (this.notAttemptedCount > 0) {
+              alert("您的练习已提交，但有部分题目未完成。这可能会影响您的评分结果。");
+            }
 
             // Store the attempt ID if available (for future reference)
             if (responseData && responseData.id) {
@@ -626,20 +644,33 @@ export default {
 }
 
 .submit-btn {
-  padding: 12px 20px;
-  background-color: #4caf50;
+  width: 100%;
+  padding: 15px;
+  background-color: #4CAF50;
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
   cursor: pointer;
   font-weight: bold;
   margin-top: 20px;
-  width: 100%;
   transition: background-color 0.3s;
 }
 
 .submit-btn:hover {
-  background-color: #3e9142;
+  background-color: #3e8e41;
+}
+
+.submit-btn:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+.submit-btn.warning {
+  background-color: #ff3b30;
+}
+
+.submit-btn.warning:hover {
+  background-color: #e62e28;
 }
 
 /* Question navigation dots */

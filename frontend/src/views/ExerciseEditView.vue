@@ -105,8 +105,8 @@ export default {
       newQuestion: {
         questionType: 'MULTIPLE_CHOICE',
         text: '',
-        options: [],
-        correctOptions: [],
+        options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],  // Default 4 options in English
+        correctOptions: [0],  // Default select first option as correct
         correctAnswerValue: true,
         requiredKeywords: []
       },
@@ -129,8 +129,8 @@ export default {
         this.newQuestion = {
           questionType: 'MULTIPLE_CHOICE',
           text: this.newQuestion.text,
-          options: [],
-          correctOptions: [],
+          options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],  // Default 4 options in English
+          correctOptions: [0],  // Default select first option as correct
           correctAnswerValue: true,
           requiredKeywords: []
         }
@@ -329,10 +329,23 @@ export default {
     },
     addQuestion() {
       const newQuestion = {...this.newQuestion};
+      
+      // Add validation for multiple choice questions
+      if (newQuestion.questionType === 'MULTIPLE_CHOICE') {
+        if (newQuestion.correctOptions.length === 0) {
+          alert('Please select at least one correct option');
+          return;
+        }
+        if (newQuestion.options.length === 0) {
+          alert('Please add at least one option');
+          return;
+        }
+        newQuestion.correctOptions = newQuestion.correctOptions.map(index => parseInt(index));
+      }
+      
       let url = '';
       switch (newQuestion.questionType) {
         case 'MULTIPLE_CHOICE':
-          newQuestion.correctOptions = newQuestion.correctOptions.map(index => parseInt(index));
           url = `http://localhost:8080/exercises/${this.exercise.id}/addMultipleChoiceQuestion`;
           break;
         case 'TRUE_FALSE':
@@ -377,8 +390,8 @@ export default {
               this.newQuestion = {
                 questionType: 'MULTIPLE_CHOICE',
                 text: '',
-                options: [],
-                correctOptions: [],
+                options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],  // Default 4 options in English
+                correctOptions: [0],  // Default select first option as correct
                 correctAnswerValue: true,
                 requiredKeywords: []
               };
