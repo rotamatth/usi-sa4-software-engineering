@@ -623,9 +623,10 @@ export default {
         // Add exercise method - show dialog
         const openAddExerciseModal = () => {
             // Show add exercise modal
-            currentMaterial.topicId = topicId;
-            resetMaterialForm();
-            showAddExerciseModal.value = true;
+            // currentMaterial.topicId = topicId;
+            // resetMaterialForm();
+            // showAddExerciseModal.value = true;
+            window.location.href = "http://localhost:3000/teacher/exercises/create";
         };
 
         // Close add exercise modal
