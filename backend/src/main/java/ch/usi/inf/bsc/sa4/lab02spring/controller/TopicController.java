@@ -267,4 +267,19 @@ public class TopicController {
     return ResponseEntity.of(
         this.topicService.createEmptyExercise(topicId, createExerciseDTO).map(ExerciseDTO::new));
   }
+
+
+  /**
+   * Deletes a topic and all its associated items.
+   *
+   * @param topicId the ID of the topic to delete
+   * @return ResponseEntity containing success/failure message
+   */
+  @DeleteMapping("/{topicId}")
+  @Operation(
+          summary = "Delete a topic",
+          description = "Deletes a topic and all its associated items from the database.")
+  public ResponseEntity<String> deleteTopic(@PathVariable String topicId) {
+    return topicService.deleteTopic(topicId);
+  }
 }

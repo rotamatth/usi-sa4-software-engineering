@@ -45,7 +45,7 @@ public final class UrlValidator {
       final URI uri = new URI(urlString);
       return isValidProtocol(uri) && isValidHost(uri);
     } catch (URISyntaxException e) {
-      LOGGER.error("Invalid URL: {}", urlString);
+      LOGGER.error("Invalid URL: {}", urlString, e);
       return false;
     }
   }

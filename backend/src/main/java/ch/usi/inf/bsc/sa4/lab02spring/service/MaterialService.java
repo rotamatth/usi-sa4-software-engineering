@@ -115,11 +115,7 @@ public class MaterialService {
         throw new IllegalArgumentException("Material must be either URL or File type");
       }
 
-      Optional<AbstractMaterial> result = Optional.empty();
-      if (newMaterial != null) {
-        result = Optional.of(materialRepository.save(newMaterial));
-      }
-      return result;
+      return Optional.of(materialRepository.save(newMaterial));
 
     } catch (Exception e) {
       LOGGER.error("Failed to create material: {}", e.getMessage(), e);
