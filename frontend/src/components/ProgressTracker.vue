@@ -19,7 +19,7 @@
           cx="60"
           cy="60"
           r="54"
-          stroke="#0b59d6"
+          :stroke="hasIncompleteItems ? '#ff3b30' : '#0b59d6'"
           stroke-width="8"
           fill="none"
           :stroke-dasharray="circumference"
@@ -37,7 +37,7 @@
         <div class="linear-progress">
           <div 
             class="linear-progress-bar" 
-            :style="{ width: item.progress + '%', backgroundColor: item.color }"
+            :style="{ width: item.progress + '%', backgroundColor: item.progress < 100 ? '#ff3b30' : item.color }"
           ></div>
         </div>
       </div>
@@ -80,6 +80,11 @@ const progressData = ref({
   ],
   achievedStars: 0,
   totalStars: 8
+});
+
+// 计算是否有未完成的项目
+const hasIncompleteItems = computed(() => {
+  return progressData.value.progressItems.some(item => item.progress < 100);
 });
 
 onMounted(() => {
