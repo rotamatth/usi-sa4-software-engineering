@@ -1,15 +1,11 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
-import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
-import ch.usi.inf.bsc.sa4.lab02spring.model.TopicStatistic;
-import ch.usi.inf.bsc.sa4.lab02spring.model.User;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+
+import java.util.*;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -159,4 +155,98 @@ public class StatisticService {
       return new TopicStatistic(averageGradesSummed / exercises.size());
     }
   }
+
+
+
+  public List<Integer> getNumberOfCorrectAnswersPerQuestion(List<List<Boolean>> checkedAnswers, String eid) {
+
+    final int numberOfQuestions = checkedAnswers.getFirst().size();
+
+    final Set<String> uidOfStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid);
+    final List<Attempt> attempts = attemptService.getAttemptsByExerciseId(eid);
+
+    Map<String, List<Boolean>> mergedAnswersByUser = new HashMap<>();
+    for(String uid : uidOfStudentsThatHaveAttempted) {
+      mergedAnswersByUser.putIfAbsent(uid, new ArrayList<>(Collections.nCopies(numberOfQuestions, false)));
+    }
+
+
+    for (String id : uidOfStudentsThatHaveAttempted) {
+      for (Attempt attempt : attempts) {
+        if (attempt.getUserid().equals(id)) {
+          final List<Boolean> checkedAnswersList = attempt.getCheckedAnswers();
+          final int iter = 0;
+          for (Boolean check : checkedAnswersList) {
+            if (Boolean.TRUE.equals(check)) {
+              mergedAnswersByUser.get(id).set(iter, true);
+            }
+          }
+        }
+      }
+    }
+
+    List<Integer> correctAnswersPerQuestion = new ArrayList<>(Collections.nCopies(numberOfQuestions, 0));
+
+    for(List<Boolean> mergedAns : mergedAnswersByUser.values()){
+      for(int i = 0; i < numberOfQuestions; i++){
+        if(Boolean.TRUE.equals(mergedAns.get(i))){
+          correctAnswersPerQuestion.set(i, correctAnswersPerQuestion.get(i) + 1);
+        }
+      }
+    }
+
+
+    return correctAnswersPerQuestion;
+  }
+
+    /**
+    * Calculate the individual question stats
+    *
+    * @param checkedAnswers the list of correct/incorrect answers
+    * @param index the question number
+    **/
+   public GenericQuestionStats getStatsAtIndex(List<List<Boolean>> checkedAnswers, int index, List<Integer> correctAnswersNumber, String eid) {
+    int correct = 0;
+    final int total = checkedAnswers.size();
+    final int totalStudentsAnsweredCorrectly = correctAnswersNumber.get(index);
+     final int numberOfStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid).size();
+    for(List<Boolean> checkedAnswersList : checkedAnswers) {
+      if(Boolean.TRUE.equals(checkedAnswersList.get(index))){
+        correct++;
+      }
+    }
+
+    final double genericPercentage = (double) correct / total * PERCERNTAGE;
+    final double successRate = (double) totalStudentsAnsweredCorrectly / numberOfStudentsThatHaveAttempted * PERCERNTAGE;
+    return new GenericQuestionStats(correct, total, genericPercentage,totalStudentsAnsweredCorrectly, successRate);
+   }
+
+
+    /**
+     * Get statistics for a specific exercise.
+     *
+     * @param eid the exercise for which statistics are to be retrieved
+     * @return a QuestionStats object containing the statistics for the specified exercise
+     */
+
+  public List<GenericQuestionStats> getQuestionStatistics(String eid) {
+    final Optional<Exercise> exercise = exerciseService.getExercise(eid);
+    if (exercise.isPresent()) {
+      List<GenericQuestionStats> genericQuestionStats = new ArrayList<>();
+      final Exercise exerciseObject = exercise.get();
+      final List<AbstractQuestion> questions = exerciseObject.getQuestions();
+      final List<List<Boolean>> checkedAnswersList = attemptService.getListCheckedAnswers(eid);
+
+      final List<Integer> correctAnswersPerQuestion = getNumberOfCorrectAnswersPerQuestion(checkedAnswersList, eid);
+
+      final int numberOfQuestions = questions.size();
+
+      for(int i = 0; i < numberOfQuestions; i++){
+        genericQuestionStats.add(getStatsAtIndex(checkedAnswersList, i, correctAnswersPerQuestion, eid));
+      }
+      return genericQuestionStats;
+
+    }else{ return Collections.emptyList(); }
+  }
+
 }

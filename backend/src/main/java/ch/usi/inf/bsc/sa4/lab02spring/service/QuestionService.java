@@ -3,10 +3,8 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceQuestion;
-import ch.usi.inf.bsc.sa4.lab02spring.model.ShortQuestion;
-import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +21,7 @@ public class QuestionService {
 
   /** Repository for managing exercise data persistence operations. */
   private final ExerciseRepository exerciseRepository;
+  private final AttemptRepository attemptRepository;
 
   /**
    * Constructs a new QuestionService with the specified exercise repository.
@@ -30,9 +29,11 @@ public class QuestionService {
    * @param exerciseRepository the repository for managing exercise data persistence operations
    */
   @Autowired
-  public QuestionService(ExerciseRepository exerciseRepository) {
+  public QuestionService(ExerciseRepository exerciseRepository, AttemptRepository attemptRepository) {
     this.exerciseRepository = exerciseRepository;
+    this.attemptRepository = attemptRepository;
   }
+
 
   /**
    * Adds a true/false question to the exercise with the given ID and persists the change in the DB.
