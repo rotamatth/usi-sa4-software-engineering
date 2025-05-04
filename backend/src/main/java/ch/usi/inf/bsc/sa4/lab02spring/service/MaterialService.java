@@ -83,16 +83,18 @@ public class MaterialService {
    */
   public Optional<AbstractMaterial> createMaterial(CreateMaterialDTO createMaterialDTO) {
     try {
+      if (!createMaterialDTO.isValid()) {
+        LOGGER.error("Invalid data for new material.");
+        return Optional.empty();
+      }
+
       final String title = createMaterialDTO.getTitle();
       final String description = createMaterialDTO.getDescription();
+      AbstractMaterial newMaterial = null;
 
-      final AbstractMaterial newMaterial;
-
-      if (createMaterialDTO.getUrl() != null
-          && !createMaterialDTO.getUrl().isEmpty()
-          && !"null".equals(createMaterialDTO.getUrl())) {
+      if (createMaterialDTO.isUrlMaterial()) {
         newMaterial = new URLMaterial(title, description, createMaterialDTO.getUrl());
-      } else if (createMaterialDTO.getFile() != null && !createMaterialDTO.getFile().isEmpty()) {
+      } else if (createMaterialDTO.isFileMaterial()) {
         final MultipartFile file = createMaterialDTO.getFile();
         final String contentType = file.getContentType();
         final String filename = file.getOriginalFilename();
@@ -109,11 +111,12 @@ public class MaterialService {
           throw new IllegalArgumentException("Unsupported file type: " + contentType);
         }
       } else {
-        LOGGER.error("Both file and URL are missing or invalid.");
-        throw new IllegalArgumentException("Both file and URL are missing or invalid.");
+        LOGGER.error("Invalid material type");
+        throw new IllegalArgumentException("Material must be either URL or File type");
       }
 
-      return Optional.of(this.materialRepository.save(newMaterial));
+      return Optional.of(materialRepository.save(newMaterial));
+
     } catch (Exception e) {
       LOGGER.error("Failed to create material: {}", e.getMessage(), e);
       return Optional.empty();
@@ -129,34 +132,39 @@ public class MaterialService {
    */
   public Optional<AbstractMaterial> updateMaterial(String id, UpdateMaterialDTO dto) {
     final Optional<AbstractMaterial> optionalMaterial = materialRepository.findById(id);
-    if (optionalMaterial.isEmpty()) {
-      return Optional.empty();
-    }
 
-    final AbstractMaterial material = optionalMaterial.get();
+    if (optionalMaterial.isPresent()) {
+      if (dto.isValid()) {
 
-    final String newTitle;
-    if (dto.getTitle() != null) {
-      newTitle = dto.getTitle();
-    } else {
-      newTitle = material.getTitle();
-    }
+        final String newTitle;
+        final AbstractMaterial material = optionalMaterial.get();
+        if (dto.getTitle() != null) {
+          newTitle = dto.getTitle();
+        } else {
+          newTitle = material.getTitle();
+        }
 
-    final String newDescription;
-    if (dto.getDescription() != null) {
-      newDescription = dto.getDescription();
-    } else {
-      newDescription = material.getDescription();
-    }
+        final String newDescription;
+        if (dto.getDescription() != null) {
+          newDescription = dto.getDescription();
+        } else {
+          newDescription = material.getDescription();
+        }
 
-    try {
-      final AbstractMaterial updatedMaterial =
-          processUpdate(material, dto, newTitle, newDescription);
-      return Optional.of(materialRepository.save(updatedMaterial));
-    } catch (IOException e) {
-      LOGGER.error("Failed to update material: {}", e.getMessage(), e);
-      return Optional.empty();
+        try {
+          final AbstractMaterial updatedMaterial =
+              processUpdate(material, dto, newTitle, newDescription);
+          return Optional.of(materialRepository.save(updatedMaterial));
+        } catch (IOException e) {
+          LOGGER.error("Failed to update material: {}", e.getMessage(), e);
+          return Optional.empty();
+        }
+
+      } else {
+        LOGGER.error("Invalid data for material update in the updateMaterialDTO");
+      }
     }
+    return Optional.empty();
   }
 
   /**
@@ -178,7 +186,7 @@ public class MaterialService {
     AbstractMaterial updatedMaterial = null;
 
     final MultipartFile file = dto.getFile();
-    if (file != null && !file.isEmpty()) {
+    if (dto.hasValidFile()) {
       final String contentType = file.getContentType();
       deleteOldFile(material);
 
@@ -188,7 +196,7 @@ public class MaterialService {
       updatedMaterial =
           createMaterialFromFile(
               material.getId(), newTitle, newDescription, fileId.toString(), file, contentType);
-    } else if (CONTENT_TYPE_URL.equals(material.getContentType()) && dto.getUrl() != null) {
+    } else if (CONTENT_TYPE_URL.equals(material.getContentType()) && dto.hasValidUrl()) {
       updatedMaterial = new URLMaterial(material.getId(), newTitle, newDescription, dto.getUrl());
     } else {
       material.setTitle(newTitle);

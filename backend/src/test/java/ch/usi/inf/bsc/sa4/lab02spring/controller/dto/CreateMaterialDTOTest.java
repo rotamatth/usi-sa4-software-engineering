@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
@@ -14,11 +15,12 @@ class CreateMaterialDTOTest {
   @DisplayName("Should create DTO with URL")
   void testCreateWithURL() {
     CreateMaterialDTO dto =
-        new CreateMaterialDTO("Test Title", "Test Description", "http://test.com", null);
+        new CreateMaterialDTO(
+            "Test Title", "Test Description", "https://en.wikipedia.org/wiki/Hyperlink", null);
 
     assertEquals("Test Title", dto.getTitle());
     assertEquals("Test Description", dto.getDescription());
-    assertEquals("http://test.com", dto.getUrl());
+    assertEquals("https://en.wikipedia.org/wiki/Hyperlink", dto.getUrl());
     assertNull(dto.getFile());
     assertTrue(dto.isValid());
   }
@@ -45,7 +47,24 @@ class CreateMaterialDTOTest {
         new MockMultipartFile("test.pdf", "test.pdf", "application/pdf", "test content".getBytes());
 
     CreateMaterialDTO dto =
-        new CreateMaterialDTO("Test Title", "Test Description", "http://test.com", file);
+        new CreateMaterialDTO(
+            "Test Title", "Test Description", "https://en.wikipedia.org/wiki/Hyperlink", file);
+
+    assertFalse(dto.isValid());
+  }
+
+  @Test
+  @DisplayName("Should be invalid when file is valid but URL is invalid")
+  void testInvalidWithValidFileAndInvalidUrl() {
+    MultipartFile file =
+        new MockMultipartFile(
+            "test.pdf",
+            "test.pdf",
+            "application/pdf",
+            "test content".getBytes(StandardCharsets.UTF_8));
+
+    CreateMaterialDTO dto =
+        new CreateMaterialDTO("Test Title", "Test Description", "www.invalid-url", file);
 
     assertFalse(dto.isValid());
   }
