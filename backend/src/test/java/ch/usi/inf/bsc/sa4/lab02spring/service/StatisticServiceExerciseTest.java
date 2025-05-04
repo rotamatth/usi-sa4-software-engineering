@@ -3,13 +3,17 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
 
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.model.GenericQuestionStats;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import java.util.*;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -140,5 +144,72 @@ class StatisticServiceExerciseTest {
     // Assert
     assertNotNull(statsList);
     verify(spyService).getNumberOfCorrectAnswersPerQuestion(anyList(), eq(EXERCISE_ID));
+  }
+
+  @Test
+  @DisplayName("getNumberOfCorrectAnswersPerQuestion returns empty when no attempts")
+  void testNoAttempts() {
+    // Act
+    List<Integer> result =
+        statisticService.getNumberOfCorrectAnswersPerQuestion(List.of(), EXERCISE_ID);
+
+    // Assert: should be empty
+    assertTrue(result.isEmpty());
+  }
+
+  @Test
+  @DisplayName("updateExerciseStatistics does nothing when answers map is null")
+  void testUpdateExerciseStatistics_NullAnswersMap() {
+    // Arrange
+    when(attemptService.getAllCorrectAttemptsPerExercise(EXERCISE_ID)).thenReturn(0);
+    when(attemptService.getUidsOfSolvedStudents(EXERCISE_ID)).thenReturn(Collections.emptySet());
+    when(attemptService.getAllUserThatAttempted(EXERCISE_ID)).thenReturn(Collections.emptySet());
+    when(attemptService.getAverageGrade(EXERCISE_ID)).thenReturn(0.0);
+    when(attemptService.getUserNamesPassed(Collections.emptySet())).thenReturn(List.of());
+
+    Exercise ex = mock(Exercise.class);
+
+    // Act
+    statisticService.updateExerciseStatistics(EXERCISE_ID);
+
+    verify(ex, never()).updateStats(any());
+  }
+
+  @Test
+  @DisplayName("getStatsAtIndex throws IndexOutOfBounds for bad index")
+  void testGetStatsAtIndex_BadIndex() {
+    // Arrange
+    List<List<Boolean>> answers = List.of(List.of(true, false, true));
+    when(attemptService.getAllUserThatAttempted(EXERCISE_ID)).thenReturn(Set.of("u1"));
+
+    // Act & Assert
+    assertThrows(
+        IndexOutOfBoundsException.class,
+        () -> statisticService.getStatsAtIndex(answers, 5, 1, EXERCISE_ID));
+  }
+
+  @Test
+  @DisplayName("getQuestionStatistics handles null checkedAnswersList")
+  void testGetQuestionStatistics_NullCheckedAnswers() {
+    // Arrange
+    Exercise ex = mock(Exercise.class);
+    when(exerciseService.getExercise(EXERCISE_ID)).thenReturn(Optional.of(ex));
+    AbstractQuestion q1 = mock(AbstractQuestion.class);
+    AbstractQuestion q2 = mock(AbstractQuestion.class);
+    when(ex.getQuestions()).thenReturn(List.of(q1, q2));
+    // Simulate null from service
+    when(attemptService.getListCheckedAnswers(EXERCISE_ID)).thenReturn(null);
+
+    // Act
+    List<GenericQuestionStats> stats = statisticService.getQuestionStatistics(EXERCISE_ID);
+
+    // Assert: fallback per question
+    assertNotNull(stats);
+    assertEquals(2, stats.size());
+    stats.forEach(
+        s -> {
+          assertEquals(0, s.numberOfCorrectAnswersOfAllAttempts());
+          assertEquals(0, s.totalNumberOfAnswers());
+        });
   }
 }

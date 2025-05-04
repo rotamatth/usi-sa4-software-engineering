@@ -4,6 +4,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
 import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -156,8 +159,12 @@ public class StatisticService {
 
   public List<Integer> getNumberOfCorrectAnswersPerQuestion(
       List<List<Boolean>> checkedAnswers, String eid) {
-
-    final int numberOfQuestions = checkedAnswers.getFirst().size();
+    // Check if the list is empty or null
+    if (checkedAnswers == null || checkedAnswers.isEmpty()) {
+      return Collections.emptyList();
+    }
+    // Number of questions = length of first student's answers
+    final int numberOfQuestions = checkedAnswers.get(0).size();
 
     final Set<String> uidOfStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid);
     final List<Attempt> attempts = attemptService.getAttemptsByExerciseId(eid);
@@ -234,12 +241,21 @@ public class StatisticService {
       final List<GenericQuestionStats> genericQuestionStats = new ArrayList<>();
       final Exercise exerciseObject = exercise.get();
       final List<AbstractQuestion> questions = exerciseObject.getQuestions();
-      final List<List<Boolean>> checkedAnswersList = attemptService.getListCheckedAnswers(eid);
+      // Retrieve checked answers; treat null as empty list
+      List<List<Boolean>> checkedAnswersList = attemptService.getListCheckedAnswers(eid);
+      if (checkedAnswersList == null || checkedAnswersList.isEmpty()) {
+        checkedAnswersList = Collections.emptyList();
+      }
 
-      final List<Integer> correctAnswersPerQuestion =
+      List<Integer> correctAnswersPerQuestion =
           getNumberOfCorrectAnswersPerQuestion(checkedAnswersList, eid);
 
       final int numberOfQuestions = questions.size();
+
+      // Check if the number of questions is zero
+      if (correctAnswersPerQuestion.size() != numberOfQuestions) {
+        correctAnswersPerQuestion = new ArrayList<>(Collections.nCopies(numberOfQuestions, 0));
+      }
 
       for (int i = 0; i < numberOfQuestions; i++) {
         genericQuestionStats.add(
