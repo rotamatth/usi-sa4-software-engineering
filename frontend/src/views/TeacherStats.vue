@@ -108,6 +108,7 @@ export default {
   font-size: 28px;
   margin-bottom: 24px;
   color: #333;
+  text-align: center; 
 }
 
 .layout {
@@ -134,12 +135,14 @@ export default {
   font-size: 22px;
   font-weight: bold;
   color: #2c3e50;
+  text-align: center; 
 }
 
 .question-card .question-label {
   font-weight: bold;
   margin-bottom: 10px;
   font-size: 18px;
+  text-align: center; 
 }
 .question-card .question-text {
   margin-bottom: 12px;
@@ -156,6 +159,7 @@ export default {
   margin-bottom: 12px;
   font-size: 20px;
   color: #34495e;
+  text-align: center; 
 }
 
 .stat-list {
@@ -180,5 +184,6 @@ export default {
 .error {
   color: red;
   font-weight: bold;
+  text-align: center; 
 }
 </style>
