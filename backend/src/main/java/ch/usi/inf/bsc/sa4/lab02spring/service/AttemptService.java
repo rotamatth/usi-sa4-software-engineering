@@ -208,9 +208,12 @@ public class AttemptService {
 
     final List<String> names = new ArrayList<>();
 
-    for (final User user : users) {
-      if (uid.contains(user.getId())) {
-        names.add(user.getName());
+    for (final String id : uid) {
+      for (final User user : users) {
+        if (user.getId().equals(id)) {
+          names.add(user.getName());
+          break;
+        }
       }
     }
     return names;
