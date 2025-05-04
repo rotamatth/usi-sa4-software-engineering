@@ -7,13 +7,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.IdItemDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractMaterial;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.MDMaterial;
-import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
-import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
@@ -23,6 +17,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -33,6 +29,10 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class TopicService {
+
+  /** Logger for logging messages and errors. */
+  private static final Logger LOGGER = LoggerFactory.getLogger(TopicService.class);
+
   /** Repository for managing Topic entities in the database. */
   private final TopicRepository topicRepository;
 
@@ -344,11 +344,11 @@ public class TopicService {
     topic
         .getItems()
         .forEach(
-            item -> {
-              if (item instanceof Exercise) {
-                exerciseService.deleteExercise(item.getId());
-              } else if (item instanceof AbstractMaterial) {
-                materialService.deleteMaterial(item.getId());
+            (Item item) -> {
+              try {
+                deleteItem(topicId, item.getId());
+              } catch (Exception e) {
+                LOGGER.error("Error deleting item {} from topic {}", item.getId(), topicId, e);
               }
             });
 
