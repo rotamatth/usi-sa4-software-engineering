@@ -123,9 +123,9 @@ public class TopicService {
    * Retrieves all non-draft exercises from a specific topic.
    *
    * @param topicId the ID of the topic
-   * @return a list of non-draft exercises in ExerciseDTO format from the specified topic
+   * @return a list of non-draft exercises in Exercise format from the specified topic
    */
-  public List<ExerciseDTO> getAllExercisesNotDraft(String topicId) {
+  public List<Exercise> getAllExercisesNotDraft(String topicId) {
     return topicRepository
         .findTopicWithItems(topicId)
         .map(Topic::getItems)
@@ -133,7 +133,7 @@ public class TopicService {
         .stream()
         .filter(Exercise.class::isInstance)
         .filter(exercise -> !((Exercise) exercise).isDraft())
-        .map(item -> new ExerciseDTO((Exercise) item))
+        .map(Exercise.class::cast)
         .toList();
   }
 
@@ -221,12 +221,12 @@ public class TopicService {
     final Map<String, Integer> completionStage = new ConcurrentHashMap<>();
     int pass = 0;
     int total = 0;
-    final List<ExerciseDTO> exerciseDTOs = this.getAllExercisesNotDraft(topicId);
+    final List<Exercise> exercises = this.getAllExercisesNotDraft(topicId);
     final List<Attempt> attemptlst = this.attemptRepository.findByUseridContaining(userId);
-    for (final ExerciseDTO exercisedto : exerciseDTOs) {
+    for (final Exercise exercise : exercises) {
       total++;
       for (final Attempt attempt : attemptlst) {
-        if (attempt.getExerciseid().equals(exercisedto.getId()) && attempt.isSuccessful()) {
+        if (attempt.getExerciseid().equals(exercise.getId()) && attempt.isSuccessful()) {
           pass++;
           break;
         }

@@ -103,15 +103,24 @@ public class AttemptController {
       summary = "Create a new attempt",
       description = "Creates and saves a new attempt. Updates user statistics on success.")
   public ResponseEntity<AttemptDTO> createAttempt(@RequestBody CreateAttemptDTO createAttemptDTO) {
+    return processAttemptCreation(createAttemptDTO);
+  }
 
-    final Optional<Attempt> attempt = attemptService.createAttempt(createAttemptDTO);
+  /**
+   * Processes attempt creation, updates statistics and builds the response.
+   *
+   * @param dto the attempt data transfer object
+   * @return ResponseEntity containing the created attempt or not found status
+   */
+  private ResponseEntity<AttemptDTO> processAttemptCreation(CreateAttemptDTO dto) {
+    final Optional<Attempt> attempt = attemptService.createAttempt(dto);
 
     if (attempt.isEmpty()) {
       return ResponseEntity.notFound().build();
     } else {
       final Attempt actualAttempt = attempt.get();
-      final String uid = actualAttempt.getUserid();
-      this.statisticService.updateStatistics(uid);
+      this.statisticService.updateStatistics(actualAttempt.getUserid());
+      this.statisticService.updateExerciseStatistics(actualAttempt.getExerciseid());
       return ResponseEntity.of(attempt.map(AttemptDTO::new));
     }
   }

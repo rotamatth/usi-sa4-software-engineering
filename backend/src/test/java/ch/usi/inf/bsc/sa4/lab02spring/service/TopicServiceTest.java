@@ -136,7 +136,14 @@ class TopicServiceTest {
     Topic topic = new Topic("Test Topic", new ArrayList<>());
     Exercise exercise =
         new Exercise(
-            "exercise123", topicId, "Test Exercise", "Description", "", new ArrayList<>(), true);
+            "exercise123",
+            topicId,
+            "Test Exercise",
+            "Description",
+            "",
+            new ArrayList<AbstractQuestion>(),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
+            true);
 
     when(topicRepository.findById(topicId)).thenReturn(Optional.of(topic));
     when(exerciseService.createEmptyExercise(topicId, createExerciseDTO)).thenReturn(exercise);
@@ -177,9 +184,25 @@ class TopicServiceTest {
     String userId = "user123";
     Topic topic = new Topic("Test Topic", new ArrayList<>());
     Exercise exercise1 =
-        new Exercise("ex1", topicId, "Exercise 1", "Desc", "", new ArrayList<>(), false);
+        new Exercise(
+            "ex1",
+            topicId,
+            "Exercise 1",
+            "Desc",
+            "",
+            new ArrayList<AbstractQuestion>(),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
+            false);
     Exercise exercise2 =
-        new Exercise("ex2", topicId, "Exercise 2", "Desc", "", new ArrayList<>(), false);
+        new Exercise(
+            "ex2",
+            topicId,
+            "Exercise 2",
+            "Desc",
+            "",
+            new ArrayList<AbstractQuestion>(),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
+            false);
     topic.addExercise(exercise1);
     topic.addExercise(exercise2);
 
@@ -221,9 +244,25 @@ class TopicServiceTest {
     String topicId = "topic123";
     Topic topic = new Topic("Test Topic", new ArrayList<>());
     Exercise exercise1 =
-        new Exercise("ex1", topicId, "Exercise 1", "Desc", "", new ArrayList<>(), true);
+        new Exercise(
+            "ex1",
+            topicId,
+            "Exercise 1",
+            "Desc",
+            "",
+            new ArrayList<AbstractQuestion>(),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
+            true);
     Exercise exercise2 =
-        new Exercise("ex2", topicId, "Exercise 2", "Desc", "", new ArrayList<>(), false);
+        new Exercise(
+            "ex2",
+            topicId,
+            "Exercise 2",
+            "Desc",
+            "",
+            new ArrayList<AbstractQuestion>(),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
+            false);
     topic.addExercise(exercise1);
     topic.addExercise(exercise2);
 
@@ -244,16 +283,32 @@ class TopicServiceTest {
     String topicId = "topic123";
     Topic topic = new Topic("Test Topic", new ArrayList<>());
     Exercise draftExercise =
-        new Exercise("ex1", topicId, "Exercise 1", "Desc", "", new ArrayList<>(), true);
+        new Exercise(
+            "ex1",
+            topicId,
+            "Exercise 1",
+            "Desc",
+            "",
+            new ArrayList<AbstractQuestion>(),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
+            true);
     Exercise publishedExercise =
-        new Exercise("ex2", topicId, "Exercise 2", "Desc", "", new ArrayList<>(), false);
+        new Exercise(
+            "ex2",
+            topicId,
+            "Exercise 2",
+            "Desc",
+            "",
+            new ArrayList<AbstractQuestion>(),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
+            false);
     topic.addExercise(draftExercise);
     topic.addExercise(publishedExercise);
 
     when(topicRepository.findTopicWithItems(topicId)).thenReturn(Optional.of(topic));
 
     // When
-    List<ExerciseDTO> exercises = topicService.getAllExercisesNotDraft(topicId);
+    List<Exercise> exercises = topicService.getAllExercisesNotDraft(topicId);
 
     // Then
     assertEquals(1, exercises.size());
@@ -285,7 +340,15 @@ class TopicServiceTest {
     String topicId = "topic123";
     Topic topic = new Topic("Test Topic", new ArrayList<>());
     Exercise exercise =
-        new Exercise("ex1", topicId, "Exercise 1", "Desc", "", new ArrayList<>(), false);
+        new Exercise(
+            "ex1",
+            topicId,
+            "Exercise 1",
+            "Desc",
+            "",
+            new ArrayList<AbstractQuestion>(),
+            new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
+            false);
     URLMaterial material = new URLMaterial("m1", "Material 1", "Desc 1", "http://test.com");
     topic.addExercise(exercise);
     topic.addMaterial(material);

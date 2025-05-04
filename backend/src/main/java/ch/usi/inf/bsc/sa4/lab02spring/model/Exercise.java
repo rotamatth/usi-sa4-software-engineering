@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -27,6 +28,9 @@ public class Exercise extends Item {
   /** The ID of a topic associated with the exercise */
   private String topicid;
 
+  /** The statistics associated with the exercise */
+  private ExerciseStatistic statistics;
+
   /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
   @PersistenceConstructor
   public Exercise(
@@ -36,11 +40,13 @@ public class Exercise extends Item {
       String description,
       String icon,
       List<AbstractQuestion> questions,
+      ExerciseStatistic statistics,
       boolean draft) {
     super(id, title, description, icon);
     this.questions = new ArrayList<>(questions);
     this.draft = draft;
     this.topicid = topicid;
+    this.statistics = statistics;
   }
 
   /**
@@ -51,10 +57,16 @@ public class Exercise extends Item {
    * @param icon icon of the exercise
    * @param questions list of questions of the exercise
    */
-  public Exercise(String title, String description, String icon, List<AbstractQuestion> questions) {
+  public Exercise(
+      String title,
+      String description,
+      String icon,
+      List<AbstractQuestion> questions,
+      ExerciseStatistic statistics) {
     super(title, description, icon);
     this.questions = new ArrayList<>(questions);
     this.draft = true;
+    this.statistics = statistics;
   }
 
   /** Constructor for a new empty exercise. */
@@ -64,12 +76,25 @@ public class Exercise extends Item {
     this.draft = true;
   }
 
+  public ExerciseStatistic getStatistics() {
+    return statistics;
+  }
+
   public String getTopicid() {
     return topicid;
   }
 
   public void setTopicid(String topicid) {
     this.topicid = topicid;
+  }
+
+  /**
+   * Sets the default statistics for the exercise.
+   *
+   * @spec.modifies this
+   */
+  public void setDefaultStatistics() {
+    this.statistics = new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>(), new HashSet<>());
   }
 
   public List<AbstractQuestion> getQuestions() {
@@ -205,5 +230,15 @@ public class Exercise extends Item {
    */
   public void addQuestion(AbstractQuestion newQuestion) {
     questions.add(newQuestion);
+  }
+
+  /**
+   * Updates the exercise statistics.
+   *
+   * @param statistics the new statistics to set
+   * @spec.modifies this
+   */
+  public void updateStats(ExerciseStatistic statistics) {
+    this.statistics = statistics;
   }
 }
