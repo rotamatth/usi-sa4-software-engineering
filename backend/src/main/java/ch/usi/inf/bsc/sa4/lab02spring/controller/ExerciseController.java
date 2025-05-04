@@ -12,6 +12,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
+import ch.usi.inf.bsc.sa4.lab02spring.service.StatisticService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Collection;
@@ -52,6 +53,9 @@ public class ExerciseController {
   /** The AttemptService instance for managing attempts. */
   private final AttemptService attemptService;
 
+  /** The StatisticService instance for managing exercise statistics. */
+  private final StatisticService statisticService;
+
   /**
    * Constructor for ExerciseController. Used by Spring Boot to inject dependencies.
    *
@@ -63,10 +67,12 @@ public class ExerciseController {
   public ExerciseController(
       ExerciseService exerciseService,
       AttemptService attemptService,
-      QuestionService questionService) {
+      QuestionService questionService,
+      StatisticService statisticService) {
     this.exerciseService = exerciseService;
     this.attemptService = attemptService;
     this.questionService = questionService;
+    this.statisticService = statisticService;
   }
 
   /**
@@ -127,7 +133,11 @@ public class ExerciseController {
   public ResponseEntity<ExerciseStatsDTO> getExerciseStatistics(@PathVariable String eid) {
     final Optional<Exercise> exercise = this.exerciseService.getExercise(eid);
     return exercise
-        .map(value -> ResponseEntity.ok(new ExerciseStatsDTO(value.getStatistics())))
+        .map(
+            value ->
+                ResponseEntity.ok(
+                    new ExerciseStatsDTO(
+                        value.getStatistics(), statisticService.getQuestionStatistics(eid))))
         .orElseGet(() -> ResponseEntity.notFound().build());
   }
 

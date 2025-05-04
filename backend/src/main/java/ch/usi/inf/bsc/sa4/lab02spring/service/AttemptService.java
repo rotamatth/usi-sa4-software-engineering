@@ -127,6 +127,23 @@ public class AttemptService {
   }
 
   /**
+   * Retrieves the checked answers for all attempts of a specific exercise.
+   *
+   * @param eid the ID of the exercise
+   * @return a list of lists containing checked answers for each attempt
+   */
+  public List<List<Boolean>> getListCheckedAnswers(String eid) {
+    final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
+
+    final List<List<Boolean>> listCheckedAnswers = new ArrayList<>();
+
+    for (final Attempt attempt : attempts) {
+      listCheckedAnswers.add(attempt.getCheckedAnswers());
+    }
+    return listCheckedAnswers;
+  }
+
+  /**
    * Retrieves the IDs of students who successfully solved a specific exercise.
    *
    * @param eid the ID of the exercise
@@ -191,9 +208,12 @@ public class AttemptService {
 
     final List<String> names = new ArrayList<>();
 
-    for (final User user : users) {
-      if (uid.contains(user.getId())) {
-        names.add(user.getName());
+    for (final String id : uid) {
+      for (final User user : users) {
+        if (user.getId().equals(id)) {
+          names.add(user.getName());
+          break;
+        }
       }
     }
     return names;
