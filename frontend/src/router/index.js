@@ -99,13 +99,13 @@ const router = createRouter({
             path: "/exercises/:id/attempts",
             name: "ExerciseAttempts",
             component: () => import("../views/AttemptListView.vue"),
-            meta: { requiresAuth: true, requiresStudent: true },
+            meta: { requiresAuth: true },
         },
         {
             path: "/exercise-feedback/:attemptId",
             name: "ExerciseFeedback",
             component: () => import("../views/ExerciseFeedbackView.vue"),
-            meta: { requiresAuth: true, requiresStudent: true },
+            meta: { requiresAuth: true },
         },
         {
             path: "/topics/:topicId",
