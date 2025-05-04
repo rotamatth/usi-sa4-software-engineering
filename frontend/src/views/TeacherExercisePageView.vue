@@ -53,7 +53,7 @@
               <tr v-for="exercise in filteredExercises" :key="exercise.id">
                 <td>
                   <router-link 
-                    :to="`/teacher/exercises/${exercise.id}`" 
+                    :to="`/teacher/exercises/${exercise.id}/test`" 
                     class="exercise-link"
                   >
                     {{ exercise.name }}
@@ -125,17 +125,17 @@
           loading.value = true;
           error.value = null;
           
-          // 获取当前用户信息
+          // Get current user information
           const userData = await usersStore.checkLogin();
           if (!userData) {
-            throw new Error('用户未登录');
+            throw new Error('User not logged in');
           }
-          currentUserId.value = userData[0].id; // 获取用户ID
+          currentUserId.value = userData[0].id; // Get user ID
           
-          // 获取所有topics
+          // Get all topics
           await topicsStore.fetchTopics();
           
-          // 获取每个topic的exercises
+          // Get each topic's exercises
           const exercisesPromises = topicsStore.topics.map(async (topic) => {
             try {
               const response = await fetch(`http://localhost:8080/topics/${topic.id}/exercises`, {
@@ -143,7 +143,7 @@
               });
               
               if (!response.ok) {
-                // 身份验证错误，重定向到登录页面
+                // if authentication error, redirect to login page
                 if (response.status === 401 || response.status === 403) {
                   window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
                   return [];
@@ -166,7 +166,7 @@
           const exercisesResults = await Promise.all(exercisesPromises);
           allExercises.value = exercisesResults.flat();
           
-          // 获取已完成的练习 - 使用直接fetch而不是通过store
+          // Get completed exercises - use direct fetch instead of through store
           if (currentUserId.value) {
             const completedResponse = await fetch(`http://localhost:8080/exercises/completed/${currentUserId.value}`, {
               credentials: 'include'
@@ -190,7 +190,7 @@
         } catch (err) {
           console.error('Failed to load exercises:', err);
           error.value = err.message || 'Failed to load exercises';
-          // 身份验证错误，重定向到登录页面
+          // if authentication error, redirect to login page
           if (err.response?.status === 401 || err.response?.status === 403) {
             window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
             return;
@@ -540,17 +540,17 @@
   }
   
   .action-button.edit {
-    background-color: #4361ee;
+    background-color: #16a085;
     color: white;
   }
   
   .action-button.stats {
-    background-color: #3a0ca3;
+    background-color: #5048c4;
     color: white;
   }
   
   .action-button.publish {
-    background-color: #2ecc71;
+    background-color: #cc2e38;
     color: white;
   }
   
