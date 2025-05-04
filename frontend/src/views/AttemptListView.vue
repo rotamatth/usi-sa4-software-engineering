@@ -44,7 +44,7 @@
                     </thead>
                     <tbody>
                         <tr v-for="(attempt, index) in sortedAttempts" :key="attempt.id">
-                            <td>Attempt {{ sortedAttempts.length - index }}</td>
+                            <td>Attempt {{ index+1 }}</td>
                             <td>
                                 <span class="status-badge" :class="getStatusClass(attempt)">
                                     {{ getStatusText(attempt) }}
