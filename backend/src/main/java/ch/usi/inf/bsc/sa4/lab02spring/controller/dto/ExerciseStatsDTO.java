@@ -2,7 +2,6 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.model.GenericQuestionStats;
-
 import java.util.List;
 
 /**
@@ -10,4 +9,5 @@ import java.util.List;
  *
  * @param statistic the statistics associated with the exercise
  */
-public record ExerciseStatsDTO(ExerciseStatistic statistic, List<GenericQuestionStats> questionStatistic) {}
+public record ExerciseStatsDTO(
+    ExerciseStatistic statistic, List<GenericQuestionStats> questionStatistic) {}

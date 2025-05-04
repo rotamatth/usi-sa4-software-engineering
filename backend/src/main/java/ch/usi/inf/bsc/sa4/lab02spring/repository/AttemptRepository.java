@@ -33,5 +33,4 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
    * @return list of matching attempts
    */
   List<Attempt> findByExerciseidContaining(String exerciseid);
-
 }

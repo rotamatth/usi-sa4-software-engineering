@@ -52,6 +52,7 @@ public class ExerciseController {
 
   /** The AttemptService instance for managing attempts. */
   private final AttemptService attemptService;
+
   private final StatisticService statisticService;
 
   /**
@@ -63,9 +64,10 @@ public class ExerciseController {
    */
   @Autowired
   public ExerciseController(
-          ExerciseService exerciseService,
-          AttemptService attemptService,
-          QuestionService questionService, StatisticService statisticService) {
+      ExerciseService exerciseService,
+      AttemptService attemptService,
+      QuestionService questionService,
+      StatisticService statisticService) {
     this.exerciseService = exerciseService;
     this.attemptService = attemptService;
     this.questionService = questionService;
@@ -130,7 +132,11 @@ public class ExerciseController {
   public ResponseEntity<ExerciseStatsDTO> getExerciseStatistics(@PathVariable String eid) {
     final Optional<Exercise> exercise = this.exerciseService.getExercise(eid);
     return exercise
-        .map(value -> ResponseEntity.ok(new ExerciseStatsDTO(value.getStatistics(), statisticService.getQuestionStatistics(eid))))
+        .map(
+            value ->
+                ResponseEntity.ok(
+                    new ExerciseStatsDTO(
+                        value.getStatistics(), statisticService.getQuestionStatistics(eid))))
         .orElseGet(() -> ResponseEntity.notFound().build());
   }
 

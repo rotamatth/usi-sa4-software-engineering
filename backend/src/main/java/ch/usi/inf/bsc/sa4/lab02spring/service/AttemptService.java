@@ -126,13 +126,12 @@ public class AttemptService {
     return correctAttempts;
   }
 
-
-  public List<List<Boolean>> getListCheckedAnswers(String eid){
+  public List<List<Boolean>> getListCheckedAnswers(String eid) {
     final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
 
     final List<List<Boolean>> listCheckedAnswers = new ArrayList<>();
 
-    for(final Attempt attempt : attempts){
+    for (final Attempt attempt : attempts) {
       listCheckedAnswers.add(attempt.getCheckedAnswers());
     }
     return listCheckedAnswers;

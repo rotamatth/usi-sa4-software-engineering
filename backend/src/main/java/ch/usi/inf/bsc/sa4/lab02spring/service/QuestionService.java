@@ -21,6 +21,7 @@ public class QuestionService {
 
   /** Repository for managing exercise data persistence operations. */
   private final ExerciseRepository exerciseRepository;
+
   private final AttemptRepository attemptRepository;
 
   /**
@@ -29,11 +30,11 @@ public class QuestionService {
    * @param exerciseRepository the repository for managing exercise data persistence operations
    */
   @Autowired
-  public QuestionService(ExerciseRepository exerciseRepository, AttemptRepository attemptRepository) {
+  public QuestionService(
+      ExerciseRepository exerciseRepository, AttemptRepository attemptRepository) {
     this.exerciseRepository = exerciseRepository;
     this.attemptRepository = attemptRepository;
   }
-
 
   /**
    * Adds a true/false question to the exercise with the given ID and persists the change in the DB.
