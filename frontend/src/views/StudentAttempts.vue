@@ -15,9 +15,9 @@
             <p>{{ error }}</p>
             <p class="api-note">This might be because the attempts feature is still under development.</p>
             <div class="error-actions">
-                <button @click="fetchAttempts" class="retry-button">Retry</button>
-                <button @click="goToExerciseList" class="back-button">Back to Exercise List</button>
-                <button @click="goToStudentList" class="back-button">Back to Student List</button>
+                <button @click="goToStudentList" class="back-button">
+                    Return
+                </button>
             </div>
         </div>
 
@@ -27,8 +27,9 @@
                 <h3>No Attempts Yet</h3>
                 <p>This student hasn't attempted this exercise yet.</p>
                 <div class="empty-state-actions">
-                    <button @click="goToExerciseList" class="back-button">Back to Exercise List</button>
-                    <button @click="goToStudentList" class="back-button">Back to Student List</button>
+                    <button @click="goToStudentList" class="back-button">
+                    Return
+                </button>
                 </div>
             </div>
         </div>
@@ -123,7 +124,7 @@ export default {
             if (!studentId.value) return;
 
             try {
-                const userData = await usersStore.fetchUserById(studentId.value);
+                const userData = await usersStore.getUserById(studentId.value);
                 if (userData) {
                     studentInfo.value = userData;
                     console.log('Found student info:', studentInfo.value);
@@ -240,12 +241,8 @@ export default {
             router.push(`/StudentAttempt/${attemptId}/`);
         };
 
-        const goToExerciseList = () => {
-            router.push('/teacher/exercises');
-        };
 
         const goToStudentList = () => {
-            // Could be specific to the exercise or a general student list
             router.push(`/teacher/exercises/${exerciseId.value || ''}/stats`);
         };
 
@@ -273,21 +270,9 @@ export default {
             }
         };
 
-        const formatDate = (dateString) => {
-            if (!dateString) return '-';
-            
-            try {
-                const date = new Date(dateString);
-                return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            } catch {
-                return dateString;
-            }
-        };
+        
 
-        const formatScore = (score) => {
-            if (score === null || score === undefined) return '-';
-            return typeof score === 'number' ? `${(score * 100).toFixed(1)}%` : score;
-        };
+        
 
         onMounted(async () => {
             await Promise.all([fetchExercise(), fetchStudentInfo()]);
@@ -303,12 +288,9 @@ export default {
             loading,
             error,
             viewFeedback,
-            goToExerciseList,
             goToStudentList,
             getStatusClass,
             getStatusText,
-            formatDate,
-            formatScore,
             fetchAttempts
         };
     }

@@ -89,7 +89,7 @@ onMounted(async () => {
   const id = feedbackStore.feedbackData?.exerciseid
   if (id) {
     try {
-      const res = await fetch(`http://localhost:8080/exercise/${id}`, {
+      const res = await fetch(`http://localhost:8080/exercises/${id}`, {
         credentials: 'include'
       })
       if (res.ok) {
