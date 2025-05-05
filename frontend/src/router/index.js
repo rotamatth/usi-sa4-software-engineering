@@ -87,7 +87,7 @@ const router = createRouter({
             path: "/exercise/:id",
             name: "Exercise",
             component: () => import("../views/ExerciseView.vue"),
-            meta: { requiresAuth: true, requiresStudent: true },
+            // meta: { requiresAuth: true, requiresStudent: true },
         },
         {
             path: "/exercise/:id/edit",
