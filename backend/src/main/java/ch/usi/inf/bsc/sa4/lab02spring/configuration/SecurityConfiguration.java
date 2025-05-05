@@ -35,7 +35,7 @@ public class SecurityConfiguration {
                     .permitAll()
                     .anyRequest()
                     .authenticated())
-        .oauth2Login(oauth2 -> oauth2.defaultSuccessUrl("http://localhost:3000/", true))
+        .oauth2Login(oauth2 -> oauth2.defaultSuccessUrl("http://localhost:3000/topics", true))
         .build();
   }
 }
