@@ -27,7 +27,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class StatisticService {
-
   /** Constant representing 100 for percentage calculations */
   private static final int PERCERNTAGE = 100;
 
@@ -124,13 +123,12 @@ public class StatisticService {
     final Integer correctAttempts = attemptService.getAllCorrectAttemptsPerExercise(eid);
 
     final Set<String> uidOfStudentsThatHaveSolved = attemptService.getUidsOfSolvedStudents(eid);
+    final List<String> userNamesThatPassed =
+        attemptService.getUserNamesPassed(uidOfStudentsThatHaveSolved);
 
     final int totalStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid).size();
     final int totalStudentsThatHaveSolved = uidOfStudentsThatHaveSolved.size();
     final double averageGradeExercise = attemptService.getAverageGrade(eid);
-
-    final List<String> userNamesThatPassed =
-        attemptService.getUserNamesPassed(uidOfStudentsThatHaveSolved);
 
     final Optional<Exercise> exercise = exerciseService.getExercise(eid);
     if (exercise.isPresent()) {
