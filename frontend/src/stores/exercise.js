@@ -9,7 +9,14 @@ export const useExerciseStore = defineStore('exercise', {
                 const res = await fetch(`http://localhost:8080/exercises/${exerciseId}`, {
                     credentials: 'include',
                 })
-                if (!res.ok) throw new Error('Network response was not ok')
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        console.warn('Authentication failed, redirecting to login page');
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
                 const exercise = await res.json();
                 return exercise;
             } catch (error) {
@@ -75,7 +82,14 @@ export const useExerciseStore = defineStore('exercise', {
                     credentials: 'include',
                     body: JSON.stringify({first: firstIndex, second: secondIndex})
                 });
-                if (!res.ok) throw new Error('Network response was not ok');
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        console.warn('Authentication failed, redirecting to login page');
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
                 // Swap the questions in the local array
                 const temp = exercise.questions[firstIndex];
                 exercise.questions[firstIndex] = exercise.questions[secondIndex];
@@ -106,7 +120,14 @@ export const useExerciseStore = defineStore('exercise', {
                     credentials: 'include',
                     body: JSON.stringify(questionData)
                 });
-                if (!res.ok) throw new Error('Network response was not ok');
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        console.warn('Authentication failed, redirecting to login page');
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
                 const body = await res.json();
                 exercise.questions.push(body.questions[body.questions.length - 1]);
             } catch (error) {
@@ -119,7 +140,14 @@ export const useExerciseStore = defineStore('exercise', {
                     method: 'DELETE',
                     credentials: 'include',
                 });
-                if (!res.ok) throw new Error('Network response was not ok');
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        console.warn('Authentication failed, redirecting to login page');
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
                 exercise.questions.splice(index, 1);
             } catch (error) {
                 console.error('Error removing question:', error);
