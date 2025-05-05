@@ -1,6 +1,9 @@
 <template>
   <div class="exercise-edit-container" v-if="exercise && exercise.draft">
-    <h1>Edit Exercise</h1>
+    <div class="header">
+      <h1>Edit Exercise</h1>
+      <button type="button" class="exit-button" @click="exit">Exit</button>
+    </div>
     <div class="exercise-details">
       <h2>Title</h2>
       <div class="input-group">
@@ -271,6 +274,9 @@ export default {
     },
     revertDescription() {
       this.newDescription = this.exercise.description;
+    },
+    exit() {
+      window.location.href = "http://localhost:3000/teacher/exercises";
     }
   }
 };
@@ -280,8 +286,6 @@ export default {
 .exercise-edit-container {
   max-width: 800px;
   margin: 0 auto;
-  border: 1px solid #ccc;
-  border-radius: 8px;
   overflow-y: auto;
   padding: 20px 20px 10vh;
 }
@@ -401,5 +405,25 @@ export default {
 
 .revert-button:hover {
   background-color: #e0e0e0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.exit-button {
+  padding: 8px 16px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.exit-button:hover {
+  background-color: #218838;
 }
 </style>
