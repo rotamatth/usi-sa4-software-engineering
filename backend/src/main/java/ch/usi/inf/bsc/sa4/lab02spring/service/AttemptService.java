@@ -6,7 +6,12 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -198,7 +203,7 @@ public class AttemptService {
    * @param uid the set of user IDs
    * @return a list of names of users who successfully solved the exercise
    */
-  public List<String> getUserNamesPassed(Collection<String> uid) {
+  public List<String> getUserNamesPassed(Iterable<String> uid) {
     final List<User> users = userService.getAllUsers();
 
     final List<String> names = new ArrayList<>();
