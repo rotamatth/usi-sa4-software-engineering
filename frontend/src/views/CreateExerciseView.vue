@@ -12,7 +12,7 @@
         <button @click="loadTopics">Retry</button>
       </div>
       
-      <form v-else class="exercise-form">
+      <form v-else class="exercise-form" @submit.prevent="validateAndCreateExercise">
         <div class="form-group">
           <label for="topic">Select a topic</label>
           <select 
@@ -25,34 +25,38 @@
               {{ topic.name }}
             </option>
           </select>
+          <div v-if="validationErrors.topicId" class="error-text">{{ validationErrors.topicId }}</div>
         </div>
         
         <div class="form-group">
-          <label for="title">Exercise Title</label>
+          <label for="title">Exercise Title <span class="required">*</span></label>
           <input 
             id="title" 
             v-model="exerciseData.title" 
             type="text" 
             placeholder="Enter exercise title"
+            required
           />
+          <div v-if="validationErrors.title" class="error-text">{{ validationErrors.title }}</div>
         </div>
         
         <div class="form-group">
-          <label for="description">Exercise Description</label>
+          <label for="description">Exercise Description <span class="required">*</span></label>
           <textarea 
             id="description" 
             v-model="exerciseData.description" 
             rows="3" 
             placeholder="Enter exercise description"
+            required
           ></textarea>
+          <div v-if="validationErrors.description" class="error-text">{{ validationErrors.description }}</div>
         </div>
         
         <div class="form-actions">
           <button 
-            type="button" 
-            :disabled="!exerciseData.topicId"
+            type="submit" 
+            :disabled="loading"
             class="create-button"
-            @click="createExercise"
             style="cursor: pointer !important; pointer-events: auto !important;"
           >
             {{ loading ? 'Creating...' : 'Create Exercise' }}
@@ -88,6 +92,12 @@
     description: ''
   })
   
+  const validationErrors = ref({
+    topicId: '',
+    title: '',
+    description: ''
+  })
+  
   const loadTopics = async () => {
     try {
       loading.value = true
@@ -104,23 +114,40 @@
     }
   }
   
-  const createExercise = async () => {
-    console.log('Create exercise button clicked', exerciseData.value)
+  const validateAndCreateExercise = () => {
+    // Reset validation errors
+    validationErrors.value = {
+      topicId: '',
+      title: '',
+      description: ''
+    }
     
+    let isValid = true
+    
+    // Validate topic selection
     if (!exerciseData.value.topicId) {
-      console.warn('No topic selected')
-      error.value = 'Please select a topic'
-      return
+      validationErrors.value.topicId = 'Please select a topic'
+      isValid = false
     }
-  
+    
+    // Validate title
     if (!exerciseData.value.title.trim()) {
-      exerciseData.value.title = 'New Exercise'
+      validationErrors.value.title = 'Exercise title is required'
+      isValid = false
     }
-  
+    
+    // Validate description
     if (!exerciseData.value.description.trim()) {
-      exerciseData.value.description = 'Exercise description'
+      validationErrors.value.description = 'Exercise description is required'
+      isValid = false
     }
+    
+    if (isValid) {
+      createExercise()
+    }
+  }
   
+  const createExercise = async () => {
     try {
       loading.value = true
       error.value = null
@@ -291,5 +318,15 @@
   
   .cancel-button:hover:not(:disabled) {
     background-color: #c0392b;
+  }
+  
+  .error-text {
+    color: #e74c3c;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+  }
+  
+  .required {
+    color: #e74c3c;
   }
   </style> 
