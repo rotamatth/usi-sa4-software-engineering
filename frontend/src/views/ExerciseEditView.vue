@@ -1,6 +1,30 @@
 <template>
   <div class="exercise-edit-container" v-if="exercise && exercise.draft">
-    <h1>Questions (drag to reorder)</h1>
+    <h1>Edit Exercise</h1>
+    <div class="exercise-details">
+      <h2>Title</h2>
+      <div class="input-group">
+        <input
+            type="text"
+            v-model="newTitle"
+            placeholder="Enter exercise title"
+        />
+        <button type="button" class="revert-button" @click="revertTitle">↩</button>
+      </div>
+      <button type="button" class="nav-button" @click="saveTitle">Save Title</button>
+
+      <h2>Description</h2>
+      <div class="input-group">
+        <textarea
+            v-model="newDescription"
+            placeholder="Enter exercise description"
+        ></textarea>
+        <button type="button" class="revert-button" @click="revertDescription">↩</button>
+      </div>
+      <button type="button" class="nav-button" @click="saveDescription">Save Description</button>
+    </div>
+
+    <h2>Questions (drag to reorder)</h2>
     <div
         v-if="exercise.questions.length > 0"
         v-for="(question, index) in exercise.questions"
@@ -91,9 +115,13 @@ export default {
   data() {
     return {
       exercise: {
+        title: "",
+        description: "",
         draft: false,
         questions: []
       },
+      newTitle: "",
+      newDescription: "",
       draggedIndex: null,
       newQuestion: {
         questionType: 'MULTIPLE_CHOICE',
@@ -145,6 +173,8 @@ export default {
     async fetchExercise() {
       const exerciseId = this.$route.params.id;
       this.exercise = await useExerciseStore().fetchExercise(exerciseId);
+      this.newTitle = this.exercise.title;
+      this.newDescription = this.exercise.description;
     },
     removeQuestion(index) {
       useExerciseStore().removeQuestion(index, this.exercise);
@@ -229,6 +259,18 @@ export default {
         correctAnswerValue: true,
         requiredKeywords: []
       };
+    },
+    saveTitle() {
+      useExerciseStore().updateExerciseTitle(this.newTitle, this.exercise);
+    },
+    saveDescription() {
+      useExerciseStore().updateExerciseDescription(this.newDescription, this.exercise);
+    },
+    revertTitle() {
+      this.newTitle = this.exercise.title;
+    },
+    revertDescription() {
+      this.newDescription = this.exercise.description;
     }
   }
 };
@@ -238,10 +280,10 @@ export default {
 .exercise-edit-container {
   max-width: 800px;
   margin: 0 auto;
-  padding: 20px; /* Reduced padding */
   border: 1px solid #ccc;
   border-radius: 8px;
   overflow-y: auto;
+  padding: 20px 20px 10vh;
 }
 
 .question-item {
@@ -313,5 +355,51 @@ export default {
 
 .option-item button {
   margin-right: 10px;
+}
+
+.exercise-details {
+  margin-bottom: 20px;
+}
+
+.exercise-details label {
+  display: block;
+  margin-top: 10px;
+}
+
+.exercise-details input,
+.exercise-details textarea {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  box-sizing: border-box;
+}
+
+.exercise-details button {
+  margin-top: 10px;
+}
+
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.input-group input,
+.input-group textarea {
+  flex: 1;
+}
+
+.revert-button {
+  padding: 8px;
+  background-color: #f5f5f5;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.revert-button:hover {
+  background-color: #e0e0e0;
 }
 </style>

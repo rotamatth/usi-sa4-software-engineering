@@ -153,5 +153,49 @@ export const useExerciseStore = defineStore('exercise', {
                 console.error('Error removing question:', error);
             }
         },
+        async updateExerciseTitle(newTitle, exercise) {
+            try {
+                const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/changeTitle?title=${newTitle}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                });
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        console.warn('Authentication failed, redirecting to login page');
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
+                exercise.title = newTitle;
+            } catch (error) {
+                console.error('Error updating exercise title:', error);
+            }
+        },
+        async updateExerciseDescription(newDescription, exercise) {
+            try {
+                const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/changeDescription?description=${newDescription}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                });
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        console.warn('Authentication failed, redirecting to login page');
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
+                exercise.description = newDescription;
+            } catch (error) {
+                console.error('Error updating exercise description:', error);
+            }
+        }
     }
 })
