@@ -88,7 +88,7 @@ public class Attempt {
   }
 
   public String getUserid() {
-    return userid;
+    return this.userid;
   }
 
   public String getExerciseid() {

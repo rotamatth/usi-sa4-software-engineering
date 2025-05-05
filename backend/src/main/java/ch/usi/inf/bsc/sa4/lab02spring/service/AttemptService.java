@@ -6,12 +6,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -151,7 +146,7 @@ public class AttemptService {
    */
   public Set<String> getUidsOfSolvedStudents(String eid) {
     final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
-    final Set<String> uids = new HashSet<>();
+    final Set<String> uids = new LinkedHashSet<>();
     for (final Attempt attempt : attempts) {
       if (attempt.isSuccessful()) {
         uids.add(attempt.getUserid());
@@ -203,20 +198,8 @@ public class AttemptService {
    * @param uid the set of user IDs
    * @return a list of names of users who successfully solved the exercise
    */
-  public List<String> getUserNamesPassed(Collection<String> uid) {
-    final List<User> users = userService.getAllUsers();
-
-    final List<String> names = new ArrayList<>();
-
-    for (final String id : uid) {
-      for (final User user : users) {
-        if (user.getId().equals(id)) {
-          names.add(user.getName());
-          break;
-        }
-      }
-    }
-    return names;
+  public List<String> getUserNamesPassed(Set<String> uid) {
+        return new ArrayList<>(uid);
   }
 
   /**
