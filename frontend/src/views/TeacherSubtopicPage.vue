@@ -27,6 +27,12 @@
                             >
                                 <i class="pi pi-plus"></i> Add Exercise
                             </button>
+                            <button
+                                class="action-button delete-topic-button"
+                                @click="openDeleteTopicModal"
+                            >
+                                <i class="pi pi-trash"></i> Delete This Topic
+                            </button>
                         </div>
                     </div>
 
@@ -193,6 +199,46 @@
                         <button
                             class="delete-confirm-button"
                             @click="confirmDelete"
+                        >
+                            {{ loading ? "Deleting..." : "Confirm Delete" }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Topic Confirmation Modal -->
+        <div v-if="showDeleteTopicModal" class="modal-overlay">
+            <div class="modal-content delete-confirmation scary-border">
+                <div class="modal-header">
+                    <h2>⚠️ Confirm Topic Deletion</h2>
+                    <button class="close-button" @click="cancelDeleteTopic">
+                        <i class="pi pi-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>
+                        Are you absolutely sure you want to delete this topic? This
+                        action <strong class="red-text">cannot</strong> be undone.
+                    </p>
+                    <p>
+                        Please type <strong class="red-text">{{ topicTitle }}</strong> to confirm.
+                    </p>
+                    <input
+                        v-model="deleteConfirmationInput"
+                        type="text"
+                        placeholder="Type topic name to confirm"
+                        class="confirmation-input"
+                    />
+                    <div class="form-actions">
+                        <button class="cancel-button" @click="cancelDeleteTopic">
+                            Cancel
+                        </button>
+                        <button
+                            class="delete-confirm-button"
+                            :disabled="deleteConfirmationInput !== topicTitle"
+                            :class="{ disabled: deleteConfirmationInput !== topicTitle }"
+                            @click="confirmDeleteTopic"
                         >
                             {{ loading ? "Deleting..." : "Confirm Delete" }}
                         </button>
@@ -704,6 +750,56 @@ export default {
             document.body.style.overflow = "auto";
         };
 
+        const showDeleteTopicModal = ref(false);
+        const deleteConfirmationInput = ref("");
+
+        const openDeleteTopicModal = () => {
+            showDeleteTopicModal.value = true;
+            deleteConfirmationInput.value = "";
+        };
+
+        const cancelDeleteTopic = () => {
+            showDeleteTopicModal.value = false;
+            deleteConfirmationInput.value = "";
+        };
+
+        const confirmDeleteTopic = async () => {
+            try {
+                loading.value = true;
+                const response = await fetch(
+                    `http://localhost:8080/topics/${topicId}`,
+                    {
+                        method: "DELETE",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        credentials: "include",
+                    }
+                );
+
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 403) {
+                        window.location.href =
+                            "http://localhost:8080/login/oauth2/code/switch-edu-id";
+                        return;
+                    }
+                    throw new Error("Failed to delete topic");
+                }
+
+                // Redirect to a safe page after deletion
+                router.push("/teacherTopics");
+            } catch (err) {
+                console.error("Error deleting topic:", err);
+                error.value = `Failed to delete topic: ${err.message}`;
+                setTimeout(() => {
+                    error.value = null;
+                }, 3000);
+            } finally {
+                loading.value = false;
+                showDeleteTopicModal.value = false;
+            }
+        };
+
         onMounted(loadResources);
 
         return {
@@ -739,6 +835,11 @@ export default {
             handleFileUpload,
             isEditingMaterial,
             currentMaterial,
+            showDeleteTopicModal,
+            deleteConfirmationInput,
+            openDeleteTopicModal,
+            cancelDeleteTopic,
+            confirmDeleteTopic,
         };
     },
 };
@@ -850,6 +951,17 @@ export default {
     background-color: #218838;
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+}
+
+.delete-topic-button {
+    background-color: #dc3545;
+    color: white;
+}
+
+.delete-topic-button:hover {
+    background-color: #c82333;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.2);
 }
 
 .subtopics-list {
@@ -1300,6 +1412,55 @@ export default {
 .content-link:hover {
     color: #0055aa;
     border-bottom-color: #0055aa;
+}
+
+.confirmation-input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 15px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.confirmation-input:focus {
+    border-color: #dc3545;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.scary-border {
+    border: 3px solid #dc3545;
+    box-shadow: 0 0 15px rgba(220, 53, 69, 0.5);
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 15px rgba(220, 53, 69, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 25px rgba(220, 53, 69, 0.8);
+    }
+}
+
+.red-text {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.delete-confirm-button.disabled {
+    background-color: #d6d6d6;
+    color: #a1a1a1;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.delete-confirm-button.disabled:hover {
+    background-color: #d6d6d6;
+    color: #a1a1a1;
+    transform: none;
 }
 
 @media (max-width: 768px) {
