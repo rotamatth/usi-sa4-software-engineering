@@ -86,13 +86,6 @@
                                     v-else-if="isUrlContent && material.url"
                                     class="external-link-container"
                                 >
-                                    <!-- Description text above the button -->
-                                    <div class="link-description-container">
-                                        <p class="link-description-text">
-                                            Click the button below to open this
-                                            resource in a new tab:
-                                        </p>
-                                    </div>
 
                                     <!-- Button to open the link in a new tab -->
                                     <div class="new-link-button-container">
@@ -106,12 +99,19 @@
                                         </a>
                                     </div>
 
-                                    <!-- Display the actual link below the button
+                                    <!-- Description text -->
+                                    <div class="link-description-container">
+                                        <p class="link-description-text">
+                                            Clicking the button above will open:
+                                        </p>
+                                    </div>
+
+                                    <!-- Display the URL as plain text -->
                                     <div class="link-text-container">
-                                        <span class="link-text">{{
+                                        <span class="plain-text">{{
                                             material.url
                                         }}</span>
-                                    </div> -->
+                                    </div>
 
                                     <!-- Divider Line -->
                                     <div class="divider-line"></div>
