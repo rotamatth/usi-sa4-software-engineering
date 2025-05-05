@@ -2,8 +2,13 @@
   <div class="multiple-choice-question">
     <p>{{ question.text }}</p>
     <ul>
-      <li v-for="(option, index) in question.options" :key="index" :class="{ 'correct-option': isCorrectOption(index) }">
-        {{ option }} <span v-if="isCorrectOption(index)" class="correct-mark">✓</span>
+      <li
+          v-for="(option, index) in question.options"
+          :key="index" :class="{ 'correct-option': isCorrectOption(index), 'incorrect-option': !isCorrectOption(index) }"
+      >
+        {{ option }}
+        <span v-if="isCorrectOption(index)" class="correct-mark">✓</span>
+        <span v-else class="incorrect-mark">✗</span>
       </li>
     </ul>
   </div>
@@ -52,6 +57,11 @@ li {
 
 .correct-mark {
   color: green;
+  margin-left: 5px;
+}
+
+.incorrect-mark {
+  color: red;
   margin-left: 5px;
 }
 </style>

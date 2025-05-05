@@ -82,16 +82,16 @@
       </div>
 
       <div v-if="newQuestion.questionType === 'SHORT_ANSWER'">
-        <label>Key Words:</label>
+        <label>Keywords:</label>
         <ul v-if="newQuestion.requiredKeywords.length">
           <li v-for="(keyword, index) in newQuestion.requiredKeywords" :key="index">
             {{ keyword }}
             <button type="button" @click="removeKeyword(index)">Remove</button>
           </li>
         </ul>
-        <p v-else style="color: lightgrey">No key words added yet.</p>
-        <label for="keywordInput">Add Key Word:</label>
-        <input type="text" v-model="keywordInput" id="keywordInput" placeholder="Enter key word to add"/>
+        <p v-else style="color: lightgrey">No keywords added yet.</p>
+        <label for="keywordInput">Add Keyword:</label>
+        <input type="text" v-model="keywordInput" id="keywordInput" placeholder="Enter keyword to add"/>
         <button type="button" @click="addKeyword">Add</button>
       </div>
 
@@ -316,6 +316,7 @@ export default {
   padding: 10px;
   border: 1px solid #ddd;
   border-radius: 4px;
+  background-color: #f9f9f9;
 }
 
 .question-header {
@@ -446,5 +447,22 @@ export default {
 
 .exit-button:hover {
   background-color: #218838;
+}
+
+textarea,
+input,
+select {
+  border: 1px solid #d3d3d3; /* Light grey border */
+  border-radius: 4px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+textarea:focus,
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #a9a9a9; /* Slightly darker grey on focus */
+  box-shadow: 0 0 0 3px rgba(169, 169, 169, 0.2); /* Subtle focus effect */
 }
 </style>
