@@ -1,0 +1,313 @@
+
+<template>
+  <div class="container">
+    <h1 class="page-title">Exercise Statistics</h1>
+
+    <div class="layout">
+      <!-- Left -->
+      <div class="left-panel">
+        <div class="card question-card">
+          <div class="navigation-buttons">
+            <button @click="prevQuestion" class="nav-button" :disabled="currentQuestionIndex === 0">
+              <i class="pi pi-chevron-left"></i>
+            </button>
+            <div class="question-label">Q{{ currentQuestionIndex + 1 }}</div>
+            <button @click="nextQuestion" class="nav-button" :disabled="currentQuestionIndex >= (exercise?.questions?.length - 1 || 0)">
+              <i class="pi pi-chevron-right"></i>
+            </button>
+          </div>
+          
+          <div class="question-text" v-if="exercise && exercise.questions && exercise.questions.length > 0">
+            {{ exercise.questions[currentQuestionIndex]?.text || 'No question text available' }}
+          </div>
+          <div class="question-text" v-else>Loading question...</div>
+          
+          <div class="question-stats" v-if="stats && questionStats && questionStats[currentQuestionIndex]">
+            <div class="stat-item">
+              <strong>Total Correct Answers:</strong> {{ questionStats[currentQuestionIndex].numberOfCorrectAnswersOfAllAttempts }}<strong> submissions</strong>
+            </div>
+            <div class="stat-item">
+              <strong>Total Number of Answers:</strong> {{ questionStats[currentQuestionIndex].totalNumberOfAnswers }}
+            </div>
+            <div class="stat-item">
+              <strong>Average Accuracy Rate:</strong> {{ (questionStats[currentQuestionIndex].averageCorrectAnswers).toFixed(1) }}%
+            </div>
+            <div class="stat-item">
+              <strong>Number of Students with Correct Answers:</strong> {{ questionStats[currentQuestionIndex].howManyStudentsAnsweredThisCorrectly }}
+            </div>
+            <div class="stat-item">
+              <strong>Student Success Rate:</strong> {{ (questionStats[currentQuestionIndex].averageSuccessRate).toFixed(1) }}%
+            </div>
+          </div>
+          <div class="question-stats" v-else>
+            No statistics available for this question
+          </div>
+        </div>
+      </div>
+
+      <!-- Right -->
+      <div class="right-panel">
+        <div class="card stats-card">
+          <h3>General Statistics</h3>
+          <div v-if="loading">Loading...</div>
+          <div v-else-if="error" class="error">{{ error }}</div>
+          <div v-else>
+            <ul class="stat-list">
+              <li><strong>Total Students who passed:</strong> {{ stats?.totalStudent ?? 'N/A'}}</li>
+              <li><strong>Correct Attempts:</strong> {{ stats?.correctAttempt?? 'N/A' }}</li>
+              <li><strong>Students Attempted:</strong> {{ stats?.noStudentAttempted ?? 'N/A' }}</li>
+              <li><strong>Average Grade:</strong> {{stats?.averageGrade.toFixed(2) ?? 0 }}%</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card student-list-card">
+          <h3>Students Who Passed</h3>
+          <ul class="student-list">
+            <li
+              v-for="(name, index) in stats?.studentNames"
+              :key="index"
+            >
+              <RouterLink
+                :to="`/StudentAttempts/${exerciseId}/${stats.studentUids[index]}`"
+              >
+                {{ name }}
+              </RouterLink>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { RouterLink, useRoute } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useExerciseStatsStore } from '@/stores/TeacherStats'
+import { useExerciseStore } from '@/stores/exercise'
+
+export default {
+  name: 'TeacherStatsView',
+  components: {
+    RouterLink
+  },
+  setup() {
+    const route = useRoute()
+    const exerciseId = route.params.id
+    const stats = ref(null)
+    const questionStats = ref(null)
+    const exercise = ref(null)
+    const currentQuestionIndex = ref(0)
+    
+    const statsStore = useExerciseStatsStore()
+    const exerciseStore = useExerciseStore()
+    
+    const loading = computed(() => statsStore.loading)
+    const error = computed(() => statsStore.error)
+    
+    const fetchExerciseDetails = async () => {
+      try {
+        exercise.value = await exerciseStore.fetchExercise(exerciseId)
+        console.log('Exercise fetched:', exercise.value)
+      } catch (err) {
+        console.error('Error fetching exercise details:', err)
+      }
+    }
+    
+    onMounted(async () => {
+      await Promise.all([
+        statsStore.fetchExerciseStats(exerciseId),
+        fetchExerciseDetails()
+      ])
+      stats.value = statsStore.stats
+      questionStats.value = statsStore.questionStats
+      console.log('Stats loaded:', stats.value)
+      console.log('questionStats loaded:', questionStats.value)
+    })
+    
+    const nextQuestion = () => {
+      if (exercise.value && exercise.value.questions && 
+          currentQuestionIndex.value < exercise.value.questions.length - 1) {
+        currentQuestionIndex.value++
+      }
+    }
+    
+    const prevQuestion = () => {
+      if (currentQuestionIndex.value > 0) {
+        currentQuestionIndex.value--
+      }
+    }
+    
+    const formatPercentage = (value) => {
+      if (typeof value === 'number') {
+        return `${(value * 100).toFixed(1)}%`
+      }
+      return '-'
+    }
+    
+    return {
+      exerciseId,
+      stats,
+      questionStats,
+      exercise,
+      loading,
+      error,
+      currentQuestionIndex,
+      nextQuestion,
+      prevQuestion,
+      formatPercentage
+    }
+  }
+}
+</script>
+
+<style scoped>
+.container {
+  padding: 24px;
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f9f9f9;
+}
+
+.page-title {
+  font-size: 28px;
+  margin-bottom: 24px;
+  color: #333;
+  text-align: center; 
+}
+
+.layout {
+  display: flex;
+  gap: 20px;
+}
+
+.left-panel, .right-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  border: 1px solid #e0e0e0;
+}
+
+.navigation-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.nav-button {
+  background: #f0f0f0;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-button:hover:not(:disabled) {
+  background: #e0e0e0;
+}
+
+.nav-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.question-label {
+  font-weight: bold;
+  font-size: 18px;
+  text-align: center;
+  flex-grow: 1;
+}
+
+.question-text {
+  margin-bottom: 20px;
+  font-size: 16px;
+  line-height: 1.5;
+  padding: 10px;
+  background: #f7f7f7;
+  border-radius: 8px;
+  min-height: 80px;
+}
+
+.question-stats {
+  border-top: 1px solid #eee;
+  padding-top: 15px;
+  color: #555;
+  font-size: 14px;
+}
+
+.stat-item {
+  margin-bottom: 8px;
+}
+
+.student-list-card {
+  height: 200px; /* Fixed height for the entire card */
+  display: flex;
+  flex-direction: column;
+}
+
+.student-list-card h3 {
+  margin-bottom: 5px;
+  font-size: 20px;
+  color: #34495e;
+  text-align: center;
+}
+
+.stats-card h3 {
+  margin-bottom: 5px;
+  font-size: 20px;
+  color: #34495e;
+  text-align: center;
+}
+
+.student-list {
+  list-style-type: none;
+  padding: 0;
+  line-height: 1.6;
+  flex: 1; 
+  overflow-y: auto; 
+  margin: 0; 
+}
+
+.stat-list {
+  list-style: none;
+  padding: 0;
+  line-height: 1.8;
+}
+
+.student-list {
+  list-style-type: none;
+  padding: 0;
+  line-height: 1.6;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.student-list li a {
+  color: #3498db;
+  text-decoration: none;
+}
+
+.student-list li a:hover {
+  text-decoration: underline;
+}
+
+.error {
+  color: red;
+  font-weight: bold;
+  text-align: center; 
+}
+</style>

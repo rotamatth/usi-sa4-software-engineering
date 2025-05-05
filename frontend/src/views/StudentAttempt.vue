@@ -1,0 +1,318 @@
+<template>
+  <div class="feedback-container">
+    <div class="feedback-header">
+      <h1>Exercise Feedback</h1>
+
+      <div class="score-summary">
+        <div class="score-circle">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="transparent" stroke="#e6e6e6" stroke-width="10" />
+            <circle 
+              cx="60" 
+              cy="60" 
+              r="50" 
+              fill="transparent" 
+              :stroke="scoreColor" 
+              stroke-width="10" 
+              stroke-dasharray="314" 
+              :stroke-dashoffset="scoreOffset" 
+              transform="rotate(-90 60 60)" 
+            />
+            <text x="60" y="65" text-anchor="middle" fill="#333" font-size="24">{{ score }}%</text>
+          </svg>
+        </div>
+
+        <div class="score-message">
+          <h2>{{ scoreMessage }}</h2>
+          <p>You answered {{ correctCount }} questions correctly out of {{ totalQuestions }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback-content">
+      <h2>Detailed Feedback</h2>
+
+      <div v-if="loading">Loading feedback...</div>
+      <div v-else-if="error">{{ error }}</div>
+      <div v-else>
+        <div 
+          v-for="(item, index) in feedback" 
+          :key="index" 
+          class="question-feedback"
+        >
+          <div class="question-header">
+            <div class="question-number">Question {{ index + 1 }}</div>
+            <div class="question-status" :class="{ correct: item.isCorrect, incorrect: !item.isCorrect }">
+              {{ item.isCorrect ? '✓ Correct' : '✗ Incorrect' }}
+            </div>
+          </div>
+
+          <div class="question-text">{{ item.questionText }}</div>
+
+          <!-- user's answer -->
+          <div class="user-answer">
+              <h4>Your Answer:</h4>
+              <div>{{ formatUserAnswer(item, index) }}</div>
+          </div>
+
+          <!-- <div class="explanation">{{ item.explanation }}</div> -->
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback-actions">
+      
+      <button @click="returnToPrevious" class="action-button retry">Return</button>
+    </div>
+  </div>
+</template>
+
+
+
+<script setup>
+import { ref, onMounted, computed } from 'vue'
+import { useRoute,useRouter  } from 'vue-router'
+import { useFeedbackStore } from '@/stores/feedback' 
+
+const feedbackStore = useFeedbackStore()
+const route = useRoute()
+const router = useRouter()
+const attemptId = route.params.attemptId
+const exerciseId = computed(() => feedbackStore.feedbackData?.exerciseid)
+const studentId = computed(() => feedbackStore.feedbackData?.userid)
+
+const exerciseData = ref(null)  
+
+onMounted(async () => {
+  await feedbackStore.fetchFeedback(attemptId)
+
+  const id = feedbackStore.feedbackData?.exerciseid
+  if (id) {
+    try {
+      const res = await fetch(`http://localhost:8080/exercises/${id}`, {
+        credentials: 'include'
+      })
+      if (res.ok) {
+        exerciseData.value = await res.json()
+      } else {
+        console.error('Failed to fetch exercise data')
+      }
+    } catch (err) {
+      console.error('Error fetching exercise:', err)
+    }
+  }
+})
+
+
+const feedback = computed(() => feedbackStore.feedback)
+const loading = computed(() => feedbackStore.loading)
+const error = computed(() => feedbackStore.error)
+
+// score information
+const score = computed(() => feedbackStore.score)
+const scoreOffset = computed(() => 314 * (1 - score.value / 100))
+const scoreColor = computed(() => {
+  if (score.value >= 80) return '#4CAF50'
+  if (score.value >= 60) return '#FFC107'
+  return '#F44336'
+})
+const correctCount = computed(() => feedbackStore.correctCount)
+const totalQuestions = computed(() => feedbackStore.totalQuestions)
+const scoreMessage = computed(() => {
+  if (score.value >= 90) return 'Excellent!'
+  if (score.value >= 80) return 'Great job!'
+  if (score.value >= 70) return 'Good work!'
+  if (score.value >= 60) return 'Passed!'
+  return 'Keep practicing!'
+})
+
+
+
+
+function formatUserAnswer(item, index) {
+  if (item.questionType === 'MULTIPLE_CHOICE') {
+    const frontend = item.frontendValue
+    const question = exerciseData.value?.questions?.[index]
+    if (!question || !Array.isArray(question.options)) return 'Unknown'
+
+    if (Array.isArray(frontend)) {
+      return frontend.map(i => question.options[i]).join(', ')
+    } else if (typeof frontend === 'number') {
+      return question.options[frontend]
+    } else {
+      return 'Invalid Answer'
+    }
+  }
+
+  function formatCorrectAnswer(item, index) {
+  const question = exerciseData.value?.questions?.[index]
+  if (!question || !Array.isArray(question.options)) return 'Unknown'
+
+  const correctIndexes = question.correctAnswerValue || []
+  return correctIndexes.map(i => question.options[i]).join(', ')
+}
+
+
+  return JSON.stringify(item.frontendValue)
+}
+
+
+ const returnToPrevious = () => {
+  router.push(`/StudentAttempts/${exerciseId.value}/${studentId.value}`); 
+};
+
+</script>
+
+<style scoped>
+.feedback-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.feedback-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.exercise-title {
+  font-size: 1.2rem;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.score-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 30px;
+}
+
+.score-circle {
+  width: 120px;
+  height: 120px;
+}
+
+.score-message {
+  text-align: left;
+}
+
+.score-message h2 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.feedback-content {
+  margin-bottom: 40px;
+}
+
+.question-feedback {
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.question-number {
+  font-weight: bold;
+  color: #555;
+}
+
+.question-status {
+  font-weight: bold;
+}
+
+.question-status.correct {
+  color: #4CAF50;
+}
+
+.question-status.incorrect {
+  color: #F44336;
+}
+
+.question-text {
+  font-size: 1.1rem;
+  margin-bottom: 20px;
+}
+
+.answer-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 15px;
+}
+
+.user-answer, .correct-answer {
+  background-color: #fff;
+  padding: 15px;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+.user-answer h4, .correct-answer h4 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #555;
+}
+
+.explanation {
+  background-color: #e8f4fd;
+  padding: 15px;
+  border-radius: 6px;
+  color: #0277bd;
+}
+
+.feedback-actions {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.action-button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.action-button.retry {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.action-button.retry:hover {
+  background-color: #3e8e41;
+}
+
+.action-button.list {
+  background-color: #2196F3;
+  color: white;
+}
+
+.action-button.list:hover {
+  background-color: #0b7dda;
+}
+
+@media (max-width: 768px) {
+  .score-summary {
+    flex-direction: column;
+  }
+  
+  .answer-section {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

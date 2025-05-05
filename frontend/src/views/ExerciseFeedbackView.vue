@@ -52,7 +52,7 @@
           <!-- user's answer -->
           <div class="user-answer">
               <h4>Your Answer:</h4>
-              <div>{{ formatUserAnswer(item) }}</div>
+              <div>{{ formatUserAnswer(item, index) }}</div>
           </div>
 
           <!-- <div class="explanation">{{ item.explanation }}</div> -->
@@ -60,11 +60,6 @@
       </div>
     </div>
 
-    <div class="feedback-actions">
-      
-      <!-- <button @click="retryExercise" class="action-button retry">🔁 Try Again</button> -->
-      <!-- <button @click="goToExerciseList" class="action-button list">Back to Exercise List</button> -->
-    </div>
   </div>
 </template>
 
@@ -80,9 +75,25 @@ const route = useRoute()
 const attemptId = route.params.attemptId
 const exerciseId = computed(() => feedbackStore.feedbackData?.exerciseid)
 
+const exerciseData = ref(null) 
+onMounted(async () => {
+  await feedbackStore.fetchFeedback(attemptId)
 
-onMounted(() => {
-  feedbackStore.fetchFeedback(attemptId)
+  const id = feedbackStore.feedbackData?.exerciseid
+  if (id) {
+    try {
+      const res = await fetch(`http://localhost:8080/exercises/${id}`, {
+        credentials: 'include'
+      })
+      if (res.ok) {
+        exerciseData.value = await res.json()
+      } else {
+        console.error('Failed to fetch exercise data')
+      }
+    } catch (err) {
+      console.error('Error fetching exercise:', err)
+    }
+  }
 })
 
 
@@ -111,9 +122,36 @@ const scoreMessage = computed(() => {
 
 
 // show answer
-function formatUserAnswer(item) {
-    return item.frontendValue?.label || JSON.stringify(item.frontendValue)
+// function formatUserAnswer(item) {
+//     return item.frontendValue?.label || JSON.stringify(item.frontendValue)
+// }
+function formatUserAnswer(item, index) {
+  if (item.questionType === 'MULTIPLE_CHOICE') {
+    const frontend = item.frontendValue
+    const question = exerciseData.value?.questions?.[index]
+    if (!question || !Array.isArray(question.options)) return 'Unknown'
+
+    if (Array.isArray(frontend)) {
+      return frontend.map(i => question.options[i]).join(', ')
+    } else if (typeof frontend === 'number') {
+      return question.options[frontend]
+    } else {
+      return 'Invalid Answer'
+    }
+  }
+
+  function formatCorrectAnswer(item, index) {
+  const question = exerciseData.value?.questions?.[index]
+  if (!question || !Array.isArray(question.options)) return 'Unknown'
+
+  const correctIndexes = question.correctAnswerValue || []
+  return correctIndexes.map(i => question.options[i]).join(', ')
 }
+
+
+  return JSON.stringify(item.frontendValue)
+}
+
 
 
 </script>

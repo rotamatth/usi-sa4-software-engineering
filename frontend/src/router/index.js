@@ -96,10 +96,30 @@ const router = createRouter({
             meta: { requiresAuth: true, requiresTeacher: true },
         },
         {
-            path: "/exercises/:id/attempts",
-            name: "ExerciseAttempts",
-            component: () => import("../views/AttemptListView.vue"),
+
+            path: '/exercises/:id/attempts',
+            name: 'ExerciseAttempts',
+            component: () => import('../views/AttemptListView.vue'),
+            meta: { requiresAuth: true},
+          },
+        {
+            path: '/StudentAttempts/:id/:Uid',
+            name: 'StudentExerciseAttempts',
+            component: () => import('../views/StudentAttempts.vue'),
             meta: { requiresAuth: true },
+        },
+        {
+            path: '/StudentAttempt/:attemptId/',
+            name: 'StudentAttempt',
+            component: () => import('../views/StudentAttempt.vue'),
+            meta: { requiresAuth: true },
+        },
+        {
+            path: '/exercise-feedback/:attemptId',
+            name: 'ExerciseFeedback',
+            component: () => import('../views/ExerciseFeedbackView.vue'),
+            meta: { requiresAuth: true, requiresStudent: true },
+
         },
         {
             path: "/exercise-feedback/:attemptId",
@@ -145,11 +165,12 @@ const router = createRouter({
             meta: { requiresAuth: true, requiresTeacher: true },
         },
         {
-            path: "/teacher/exercises/:id/stats",
-            name: "ExerciseStats",
-            component: () => import("../views/ExerciseStatsView.vue"),
-            props: true,
-            meta: { requiresAuth: true, requiresTeacher: true },
+            path: '/teacher/exercises/:id/stats',
+            name: 'ExerciseStats',
+            // component: () => import('../views/ExerciseStatsView.vue'),
+             component: () => import('../views/TeacherStats.vue'),
+            // props: true,
+            // meta: { requiresAuth: true, requiresTeacher: true},
         },
         {
             path: "/teacher/exercises/:id/test",
