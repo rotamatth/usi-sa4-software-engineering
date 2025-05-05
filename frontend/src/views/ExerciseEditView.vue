@@ -46,7 +46,7 @@
         <component :is="getQuestionComponent(question.questionType)" :question="question"></component>
       </div>
     </div>
-    <p v-else>No question yet, add some questions first.</p>
+    <p v-else style="color: lightgrey">No questions yet, add some question first.</p>
 
     <h2>Add New Question</h2>
     <div class="new-question-form">
@@ -57,8 +57,8 @@
         <option value="SHORT_ANSWER">Short Answer</option>
       </select>
 
-      <label for="questionText">Question Text:</label>
-      <input type="text" v-model="newQuestion.text" id="questionText"/>
+      <label for="questionText">Question:</label>
+      <input type="text" v-model="newQuestion.text" id="questionText" placeholder="Enter question"/>
 
       <div v-if="newQuestion.questionType === 'MULTIPLE_CHOICE'">
         <label>Options:</label>
@@ -82,9 +82,6 @@
       </div>
 
       <div v-if="newQuestion.questionType === 'SHORT_ANSWER'">
-        <label for="keywordInput">Add Key Word:</label>
-        <input type="text" v-model="keywordInput" id="keywordInput"/>
-        <button type="button" @click="addKeyword">Add</button>
         <label>Key Words:</label>
         <ul v-if="newQuestion.requiredKeywords.length">
           <li v-for="(keyword, index) in newQuestion.requiredKeywords" :key="index">
@@ -93,6 +90,9 @@
           </li>
         </ul>
         <p v-else style="color: lightgrey">No key words added yet.</p>
+        <label for="keywordInput">Add Key Word:</label>
+        <input type="text" v-model="keywordInput" id="keywordInput" placeholder="Enter key word to add"/>
+        <button type="button" @click="addKeyword">Add</button>
       </div>
 
       <button type="button" class="nav-button" @click="addQuestion">Add Question</button>
@@ -232,24 +232,45 @@ export default {
           .map(i => (i > index ? i - 1 : i));
     },
     addKeyword() {
-      if (this.keywordInput.trim() !== '') {
-        this.newQuestion.requiredKeywords.push(this.keywordInput.trim());
-        this.keywordInput = '';
+      const keyword = this.keywordInput.trim();
+      if (keyword === '') {
+        alert('Please enter a keyword');
+        return;
+      } else if (this.newQuestion.requiredKeywords.includes(keyword)) {
+        alert('Keyword already exists');
+        return;
+      } else if (keyword.includes(' ')) {
+        alert('Keyword should not include spaces');
+        return;
       }
+      this.newQuestion.requiredKeywords.push(keyword);
+      this.keywordInput = '';
     },
     removeKeyword(index) {
       this.newQuestion.requiredKeywords.splice(index, 1);
     },
     addQuestion() {
+      // validation for all question types
+      if (this.newQuestion.text.trim() === '') {
+        alert('Please enter a question');
+        return;
+      }
       // validation for multiple choice questions
       if (this.newQuestion.questionType === 'MULTIPLE_CHOICE') {
+        if (this.newQuestion.options.length < 2) {
+          alert('Please add at least two options');
+          return;
+        }
         if (this.newQuestion.correctOptions.length === 0) {
           alert('Please select at least one correct option');
           return;
         }
-        if (this.newQuestion.options.length === 0) {
-          alert('Please add at least one option');
-          return;
+        // check that all options are non-empty
+        for (let i = 0; i < this.newQuestion.options.length; i++) {
+          if (this.newQuestion.options[i].trim() === '') {
+            alert('Please only enter non-empty options');
+            return;
+          }
         }
       }
       useExerciseStore().addQuestion(this.newQuestion, this.exercise);
