@@ -124,13 +124,11 @@ public class StatisticService {
 
     final Set<String> uidOfStudentsThatHaveSolved = attemptService.getUidsOfSolvedStudents(eid);
     final List<String> userNamesThatPassed =
-            attemptService.getUserNamesPassed(uidOfStudentsThatHaveSolved);
-
+        attemptService.getUserNamesPassed(uidOfStudentsThatHaveSolved);
 
     final int totalStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid).size();
     final int totalStudentsThatHaveSolved = uidOfStudentsThatHaveSolved.size();
     final double averageGradeExercise = attemptService.getAverageGrade(eid);
-
 
     final Optional<Exercise> exercise = exerciseService.getExercise(eid);
     if (exercise.isPresent()) {

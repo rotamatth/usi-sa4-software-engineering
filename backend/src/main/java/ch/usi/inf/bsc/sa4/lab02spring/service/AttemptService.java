@@ -198,8 +198,23 @@ public class AttemptService {
    * @param uid the set of user IDs
    * @return a list of names of users who successfully solved the exercise
    */
-  public List<String> getUserNamesPassed(Set<String> uid) {
-        return new ArrayList<>(uid);
+  public List<String> getUserNamesPassed(Collection<String> uid) {
+    final List<User> users = userService.getAllUsers();
+
+    final List<String> names = new ArrayList<>();
+
+    int iter = 0;
+    for (final String id : uid) {
+      for (final User user : users) {
+        if (user.getId().equals(id)) {
+          names.add(iter, user.getName());
+          break;
+        }
+      }
+      iter++;
+    }
+
+    return names;
   }
 
   /**
