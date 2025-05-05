@@ -40,7 +40,7 @@
     >
       <div class="question-header">
         <h3>Question {{ index + 1 }} ({{ getQuestionTypeLabel(question.questionType) }})</h3>
-        <button type="button" class="nav-button" @click="removeQuestion(index)">Remove</button>
+        <button type="button" class="remove-option-button" @click="removeQuestion(index)">Remove</button>
       </div>
       <div class="question-body">
         <component :is="getQuestionComponent(question.questionType)" :question="question"></component>
@@ -63,14 +63,14 @@
       <div v-if="newQuestion.questionType === 'MULTIPLE_CHOICE'">
         <label>Options:</label>
         <div v-for="(option, index) in newQuestion.options" :key="index" class="option-item">
+          <div class="custom-checkbox">
+            <input type="checkbox" :value="index" v-model="newQuestion.correctOptions" />
+            <span class="checkmark"></span>
+          </div>
           <input type="text" v-model="newQuestion.options[index]"/>
-          <button type="button" @click="removeOption(index)">Remove</button>
-          <label>
-            <input type="checkbox" :value="index" v-model="newQuestion.correctOptions"/>
-            Correct
-          </label>
+          <button type="button" class="remove-option-button" @click="removeOption(index)">Remove</button>
         </div>
-        <button type="button" @click="addOption">Add Option</button>
+        <button type="button" class="add-button" @click="addOption">+</button>
       </div>
 
       <div v-if="newQuestion.questionType === 'TRUE_FALSE'">
@@ -86,13 +86,15 @@
         <ul v-if="newQuestion.requiredKeywords.length">
           <li v-for="(keyword, index) in newQuestion.requiredKeywords" :key="index">
             {{ keyword }}
-            <button type="button" @click="removeKeyword(index)">Remove</button>
+            <button type="button" class="remove-option-button" @click="removeKeyword(index)">Remove</button>
           </li>
         </ul>
         <p v-else style="color: lightgrey">No keywords added yet.</p>
         <label for="keywordInput">Add Keyword:</label>
-        <input type="text" v-model="keywordInput" id="keywordInput" placeholder="Enter keyword to add"/>
-        <button type="button" @click="addKeyword">Add</button>
+        <div class="keyword-input-group">
+          <input type="text" v-model="keywordInput" id="keywordInput" placeholder="Enter keyword to add" />
+          <button type="button" class="add-button" @click="addKeyword">+</button>
+        </div>
       </div>
 
       <button type="button" class="nav-button" @click="addQuestion">Add Question</button>
@@ -313,7 +315,7 @@ export default {
 
 .question-item {
   margin-bottom: 20px; /* Reduced margin */
-  padding: 10px;
+  padding: 10px 20px;
   border: 1px solid #ddd;
   border-radius: 4px;
   background-color: #f9f9f9;
@@ -366,9 +368,12 @@ export default {
 
 .new-question-form button {
   margin-top: 10px;
+  margin-bottom: 5px;
 }
 
 .option-item {
+  min-width: 300px;
+  width: 50%;
   display: flex;
   align-items: center;
   margin-top: 5px;
@@ -465,4 +470,96 @@ select:focus {
   border-color: #a9a9a9; /* Slightly darker grey on focus */
   box-shadow: 0 0 0 3px rgba(169, 169, 169, 0.2); /* Subtle focus effect */
 }
+
+.remove-option-button {
+  margin: 0;
+  padding: 6px 12px;
+  background-color: #e63946;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.3s ease;
+}
+
+.remove-option-button:hover {
+  background-color: #d00000;
+}
+
+.custom-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.custom-checkbox input {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #d3d3d3;
+  border-radius: 4px;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.custom-checkbox input:checked {
+  background-color: #4caf50;
+  border-color: #4caf50;
+}
+
+.custom-checkbox input:checked::after {
+  content: '✓';
+  color: white;
+  font-size: 14px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.custom-checkbox input:hover {
+  border-color: #a9a9a9;
+}
+
+.checkmark {
+  display: inline-block;
+}
+
+.add-button {
+  width: 32px;
+  height: 32px;
+  background-color: #6c757d; /* Neutral gray */
+  color: white;
+  border: none;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.add-button:hover {
+  background-color: #5a6268; /* Darker gray on hover */
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.keyword-input-group {
+  width: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.keyword-input-group input {
+  flex: 1;
+}
+
 </style>
