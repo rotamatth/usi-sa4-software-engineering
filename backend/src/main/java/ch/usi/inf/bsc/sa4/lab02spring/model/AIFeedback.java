@@ -1,5 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
+import ch.usi.inf.bsc.sa4.lab02spring.utils.Pair;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
@@ -13,27 +15,27 @@ public class AIFeedback {
   @Id private String id;
 
   /** List of AI responses provided as feedback. */
-  private final List<AIResponse> response;
+  private final List<AIResponse> responses;
 
   /**
    * Constructor used by the persistence framework to restore feedback.
    *
    * @param id unique identifier of the feedback
-   * @param response list of AI responses provided as feedback
+   * @param responses list of AI responses provided as feedback
    */
   @PersistenceConstructor
-  public AIFeedback(String id, List<AIResponse> response) {
+  public AIFeedback(String id, List<AIResponse> responses) {
     this.id = id;
-    this.response = response;
+    this.responses = new ArrayList<>(responses);
   }
 
   /**
    * Constructor for creating new feedback (ID is assigned later).
    *
-   * @param response list of AI responses provided as feedback
+   * @param responses list of AI responses provided as feedback
    */
-  public AIFeedback(List<AIResponse> response) {
-    this.response = response;
+  public AIFeedback(List<AIResponse> responses) {
+    this.responses = new ArrayList<>(responses);
   }
 
   /**
@@ -51,6 +53,19 @@ public class AIFeedback {
    * @return the list of AI responses
    */
   public List<AIResponse> getResponses() {
-    return response;
+    return new ArrayList<>(responses);
+  }
+
+  /**
+   * Updates the rating of an AI response at a specific index.
+   *
+   * @param index the index of the response to update
+   * @param newLike the new like rating
+   * @param newDislike the new dislike rating
+   */
+  public void updateRatingAtIndex(int index, int newLike, int newDislike) {
+    Pair newRating = new Pair(newLike, newDislike);
+    AIResponse resp = this.responses.get(index);
+    this.responses.set(index, new AIResponse(resp.response(), newRating));
   }
 }
