@@ -64,8 +64,8 @@ public class AIFeedback {
    * @param newDislike the new dislike rating
    */
   public void updateRatingAtIndex(int index, int newLike, int newDislike) {
-    Pair newRating = new Pair(newLike, newDislike);
-    AIResponse resp = this.responses.get(index);
+    final Pair newRating = new Pair(newLike, newDislike);
+    final AIResponse resp = this.responses.get(index);
     this.responses.set(index, new AIResponse(resp.response(), newRating));
   }
 }
