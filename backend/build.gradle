@@ -16,11 +16,25 @@ version = '0.0.1-SNAPSHOT'
 
 repositories {
 	mavenCentral()
+	maven{
+		url 'https://repo.spring.io/milestone'
+	}
+}
+
+ext {
+	set('springAiVersion', "1.0.0-M6")
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
+	}
 }
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.ai:spring-ai-ollama-spring-boot-starter' // ollama
 	implementation 'org.springframework.boot:spring-boot-starter-security' // security conf deps
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
@@ -30,6 +44,8 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.mockito:mockito-inline:5.2.0'
 }
+
+
 
 tasks.named('test') {
 	useJUnitPlatform()
