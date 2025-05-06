@@ -11,6 +11,6 @@ public record AIFeedbackDTO(List<AIResponse> responseList) {
    * @param aiFeedback the AIFeedback entity to convert into a DTO
    */
   public AIFeedbackDTO(AIFeedback aiFeedback) {
-    this(aiFeedback.getResponses());
+    this(List.copyOf(aiFeedback.getResponses()));
   }
 }
