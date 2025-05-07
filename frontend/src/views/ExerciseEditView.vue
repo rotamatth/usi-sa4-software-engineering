@@ -1,22 +1,35 @@
 <template>
-  <div class="exercise-edit-container" v-if="exercise && exercise.questions">
-    <div class="header-actions">
-      <h1>Questions (drag to reorder)</h1>
-      <div class="action-buttons">
-        <button type="button" class="save-button" @click="saveExercise">
-          Save
-        </button>
-        <button type="button" class="cancel-button" @click="cancelEdit">
-          Cancel
-        </button>
+  <div class="exercise-edit-container" v-if="exercise && exercise.draft">
+    <div class="header">
+      <h1>Edit Exercise</h1>
+      <button type="button" class="exit-button" @click="exit">Exit</button>
+    </div>
+    <div class="exercise-details">
+      <h2>Title</h2>
+      <div class="input-group">
+        <input
+            type="text"
+            v-model="newTitle"
+            placeholder="Enter exercise title"
+        />
+        <button type="button" class="revert-button" @click="revertTitle">↩</button>
       </div>
+      <button type="button" class="nav-button" @click="saveTitle">Save Title</button>
+
+      <h2>Description</h2>
+      <div class="input-group">
+        <textarea
+            v-model="newDescription"
+            placeholder="Enter exercise description"
+        ></textarea>
+        <button type="button" class="revert-button" @click="revertDescription">↩</button>
+      </div>
+      <button type="button" class="nav-button" @click="saveDescription">Save Description</button>
     </div>
 
-    <div v-if="saveSuccess" class="success-message">
-      Exercise saved successfully!
-    </div>
-
+    <h2>Questions (drag to reorder)</h2>
     <div
+        v-if="exercise.questions.length > 0"
         v-for="(question, index) in exercise.questions"
         :key="index"
         class="question-item"
@@ -27,12 +40,13 @@
     >
       <div class="question-header">
         <h3>Question {{ index + 1 }} ({{ getQuestionTypeLabel(question.questionType) }})</h3>
-        <button type="button" class="nav-button" @click="removeQuestion(index)">Remove</button>
+        <button type="button" class="remove-option-button" @click="removeQuestion(index)">Remove</button>
       </div>
       <div class="question-body">
         <component :is="getQuestionComponent(question.questionType)" :question="question"></component>
       </div>
     </div>
+    <p v-else style="color: lightgrey">No questions yet, add some question first.</p>
 
     <h2>Add New Question</h2>
     <div class="new-question-form">
@@ -43,20 +57,20 @@
         <option value="SHORT_ANSWER">Short Answer</option>
       </select>
 
-      <label for="questionText">Question Text:</label>
-      <input type="text" v-model="newQuestion.text" id="questionText"/>
+      <label for="questionText">Question:</label>
+      <input type="text" v-model="newQuestion.text" id="questionText" placeholder="Enter question"/>
 
       <div v-if="newQuestion.questionType === 'MULTIPLE_CHOICE'">
         <label>Options:</label>
         <div v-for="(option, index) in newQuestion.options" :key="index" class="option-item">
+          <div class="custom-checkbox">
+            <input type="checkbox" :value="index" v-model="newQuestion.correctOptions" />
+            <span class="checkmark"></span>
+          </div>
           <input type="text" v-model="newQuestion.options[index]"/>
-          <button type="button" @click="removeOption(index)">Remove</button>
-          <label>
-            <input type="checkbox" :value="index" v-model="newQuestion.correctOptions"/>
-            Correct
-          </label>
+          <button type="button" class="remove-option-button" @click="removeOption(index)">Remove</button>
         </div>
-        <button type="button" @click="addOption">Add Option</button>
+        <button type="button" class="add-button" @click="addOption">+</button>
       </div>
 
       <div v-if="newQuestion.questionType === 'TRUE_FALSE'">
@@ -68,28 +82,33 @@
       </div>
 
       <div v-if="newQuestion.questionType === 'SHORT_ANSWER'">
-        <label for="keywordInput">Add Key Word:</label>
-        <input type="text" v-model="keywordInput" id="keywordInput"/>
-        <button type="button" @click="addKeyword">Add</button>
-        <label>Key Words:</label>
+        <label>Keywords:</label>
         <ul v-if="newQuestion.requiredKeywords.length">
           <li v-for="(keyword, index) in newQuestion.requiredKeywords" :key="index">
             {{ keyword }}
-            <button type="button" @click="removeKeyword(index)">Remove</button>
+            <button type="button" class="remove-option-button" @click="removeKeyword(index)">Remove</button>
           </li>
         </ul>
-        <p v-else style="color: lightgrey">No key words added yet.</p>
+        <p v-else style="color: lightgrey">No keywords added yet.</p>
+        <label for="keywordInput">Add Keyword:</label>
+        <div class="keyword-input-group">
+          <input type="text" v-model="keywordInput" id="keywordInput" placeholder="Enter keyword to add" />
+          <button type="button" class="add-button" @click="addKeyword">+</button>
+        </div>
       </div>
 
       <button type="button" class="nav-button" @click="addQuestion">Add Question</button>
     </div>
   </div>
+  <p v-else>Exercise cannot be edited.</p>
 </template>
 
 <script>
 import MultipleChoiceQuestionPreview from '../components/MultipleChoiceQuestionPreview.vue';
 import TrueFalseQuestionPreview from '../components/TrueFalseQuestionPreview.vue';
 import ShortAnswerQuestionPreview from '../components/ShortAnswerQuestionPreview.vue';
+
+import {useExerciseStore} from "@/stores/exercise.js";
 
 export default {
   name: "ExerciseEditView",
@@ -100,28 +119,28 @@ export default {
   },
   data() {
     return {
-      exercise: null,
+      exercise: {
+        title: "",
+        description: "",
+        draft: false,
+        questions: []
+      },
+      newTitle: "",
+      newDescription: "",
       draggedIndex: null,
       newQuestion: {
         questionType: 'MULTIPLE_CHOICE',
         text: '',
-        options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],  // Default 4 options in English
-        correctOptions: [0],  // Default select first option as correct
+        options: [],
+        correctOptions: [],
         correctAnswerValue: true,
         requiredKeywords: []
       },
-      keywordInput: '',
-      savedState: null,
-      saveSuccess: false,
-      source: 'default'
+      keywordInput: ''
     };
   },
   created() {
     this.fetchExercise();
-    const queryParams = new URLSearchParams(window.location.search);
-    if (queryParams.has('source')) {
-      this.source = queryParams.get('source');
-    }
   },
   watch: {
     'newQuestion.questionType': function () {
@@ -129,8 +148,8 @@ export default {
         this.newQuestion = {
           questionType: 'MULTIPLE_CHOICE',
           text: this.newQuestion.text,
-          options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],  // Default 4 options in English
-          correctOptions: [0],  // Default select first option as correct
+          options: [],
+          correctOptions: [],
           correctAnswerValue: true,
           requiredKeywords: []
         }
@@ -156,82 +175,14 @@ export default {
     }
   },
   methods: {
-    fetchExercise() {
+    async fetchExercise() {
       const exerciseId = this.$route.params.id;
-      console.log('Get exercise details, ID:', exerciseId);
-      
-      fetch(`http://localhost:8080/exercises/${exerciseId}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Origin': 'http://localhost:3000'
-        },
-        credentials: 'include',
-        mode: 'cors'
-      })
-      .then(response => {
-        console.log('Get exercise response status:', response.status);
-        if (!response.ok) {
-          if (response.status === 401 || response.status === 403) {
-            console.warn('Authentication failed, redirecting to login page');
-            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-            return;
-          }
-          throw new Error(`Failed to get exercise, status code: ${response.status}`);
-        }
-        return response.json();
-      })
-      .then(data => {
-        if (data) {
-          console.log('Successfully get exercise:', data);
-          this.exercise = data;
-          // Store initial state for cancel functionality
-          this.savedState = JSON.stringify(data);
-        }
-      })
-      .catch(error => {
-        console.error('Failed to get exercise:', error);
-        if (error.message === 'Failed to fetch') {
-          console.warn('Network error');
-          window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-        }
-      });
+      this.exercise = await useExerciseStore().fetchExercise(exerciseId);
+      this.newTitle = this.exercise.title;
+      this.newDescription = this.exercise.description;
     },
     removeQuestion(index) {
-      console.log('Delete question, index:', index);
-      fetch(`http://localhost:8080/exercises/${this.exercise.id}/deleteQuestion/${index}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Origin': 'http://localhost:3000'
-        },
-        credentials: 'include',
-        mode: 'cors'
-      })
-          .then(response => {
-            console.log('Delete response status:', response.status);
-            if (!response.ok) {
-              // Authentication failed
-              if (response.status === 401 || response.status === 403) {
-                console.warn('Authentication failed, redirecting to login page');
-                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-                return;
-              }
-              throw new Error(`Failed to delete, status code: ${response.status}`);
-            }
-            this.exercise.questions.splice(index, 1);
-            console.log('Question deleted successfully');
-          })
-          .catch(error => {
-            console.error('Failed to delete question:', error);
-            // Handle network error
-            if (error.message === 'Failed to fetch') {
-              console.warn('Network error');
-              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-            }
-          });
+      useExerciseStore().removeQuestion(index, this.exercise);
     },
     onDragStart(event, index) {
       this.draggedIndex = index;
@@ -247,43 +198,7 @@ export default {
       this.draggedIndex = null;
     },
     swapQuestions(firstIndex, secondIndex) {
-      console.log('Swap questions, indices:', firstIndex, secondIndex);
-      fetch(`http://localhost:8080/exercises/${this.exercise.id}/swapQuestions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Origin': 'http://localhost:3000'
-        },
-        credentials: 'include',
-        mode: 'cors',
-        body: JSON.stringify({first: firstIndex, second: secondIndex})
-      })
-          .then(response => {
-            console.log('Swap response status:', response.status);
-            if (!response.ok) {
-              // Authentication failed
-              if (response.status === 401 || response.status === 403) {
-                console.warn('Authentication failed, redirecting to login page');
-                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-                return;
-              }
-              throw new Error(`Failed to swap, status code: ${response.status}`);
-            }
-            // Swap questions in local array
-            const temp = this.exercise.questions[firstIndex];
-            this.exercise.questions[firstIndex] = this.exercise.questions[secondIndex];
-            this.exercise.questions[secondIndex] = temp;
-            console.log('Question swapped successfully');
-          })
-          .catch(error => {
-            console.error('Failed to swap questions:', error);
-            // Handle network error
-            if (error.message === 'Failed to fetch') {
-              console.warn('Network error');
-              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-            }
-          });
+      useExerciseStore().swapQuestions(firstIndex, secondIndex, this.exercise);
     },
     getQuestionComponent(type) {
       switch (type) {
@@ -319,141 +234,72 @@ export default {
           .map(i => (i > index ? i - 1 : i));
     },
     addKeyword() {
-      if (this.keywordInput.trim() !== '') {
-        this.newQuestion.requiredKeywords.push(this.keywordInput.trim());
-        this.keywordInput = '';
+      const keyword = this.keywordInput.trim();
+      if (keyword === '') {
+        alert('Please enter a keyword');
+        return;
+      } else if (this.newQuestion.requiredKeywords.includes(keyword)) {
+        alert('Keyword already exists');
+        return;
+      } else if (keyword.includes(' ')) {
+        alert('Keyword should not include spaces');
+        return;
       }
+      this.newQuestion.requiredKeywords.push(keyword);
+      this.keywordInput = '';
     },
     removeKeyword(index) {
       this.newQuestion.requiredKeywords.splice(index, 1);
     },
     addQuestion() {
-      const newQuestion = {...this.newQuestion};
-      
-      // Add validation for multiple choice questions
-      if (newQuestion.questionType === 'MULTIPLE_CHOICE') {
-        if (newQuestion.correctOptions.length === 0) {
+      // validation for all question types
+      if (this.newQuestion.text.trim() === '') {
+        alert('Please enter a question');
+        return;
+      }
+      // validation for multiple choice questions
+      if (this.newQuestion.questionType === 'MULTIPLE_CHOICE') {
+        if (this.newQuestion.options.length < 2) {
+          alert('Please add at least two options');
+          return;
+        }
+        if (this.newQuestion.correctOptions.length === 0) {
           alert('Please select at least one correct option');
           return;
         }
-        if (newQuestion.options.length === 0) {
-          alert('Please add at least one option');
-          return;
+        // check that all options are non-empty
+        for (let i = 0; i < this.newQuestion.options.length; i++) {
+          if (this.newQuestion.options[i].trim() === '') {
+            alert('Please only enter non-empty options');
+            return;
+          }
         }
-        newQuestion.correctOptions = newQuestion.correctOptions.map(index => parseInt(index));
       }
-      
-      let url = '';
-      switch (newQuestion.questionType) {
-        case 'MULTIPLE_CHOICE':
-          url = `http://localhost:8080/exercises/${this.exercise.id}/addMultipleChoiceQuestion`;
-          break;
-        case 'TRUE_FALSE':
-          url = `http://localhost:8080/exercises/${this.exercise.id}/addTrueFalseQuestion`;
-          break;
-        case 'SHORT_ANSWER':
-          url = `http://localhost:8080/exercises/${this.exercise.id}/addShortAnswerQuestion`;
-          break;
-      }
-
-      console.log('Send request to:', url);
-      console.log('Request data:', newQuestion);
-
-      fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Origin': 'http://localhost:3000'
-        },
-        credentials: 'include',
-        mode: 'cors',
-        body: JSON.stringify(newQuestion)
-      })
-          .then(response => {
-            console.log('Receive response:', response.status);
-            if (!response.ok) {
-              // Authentication failed
-              if (response.status === 401 || response.status === 403) {
-                console.warn('Authentication failed, redirecting to login page');
-                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-                return;
-              }
-              throw new Error(`Request failed, status code: ${response.status}`);
-            }
-            return response.json();
-          })
-          .then(body => {
-            if (body) {
-              console.log('Successfully added question, response data:', body);
-              this.exercise.questions.push(body.questions[body.questions.length - 1]);
-              this.newQuestion = {
-                questionType: 'MULTIPLE_CHOICE',
-                text: '',
-                options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],  // Default 4 options in English
-                correctOptions: [0],  // Default select first option as correct
-                correctAnswerValue: true,
-                requiredKeywords: []
-              };
-            }
-          })
-          .catch(error => {
-            console.error('Failed to add question:', error);
-            // Handle network error
-            if (error.message === 'Failed to fetch') {
-              console.warn('Network error');
-              window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-            }
-          });
+      useExerciseStore().addQuestion(this.newQuestion, this.exercise);
+      // reset the new question form
+      this.newQuestion = {
+        questionType: 'MULTIPLE_CHOICE',
+        text: '',
+        options: [],
+        correctOptions: [],
+        correctAnswerValue: true,
+        requiredKeywords: []
+      };
     },
-    saveExercise() {
-      // The function to save the exercise is actually implemented through the various API calls
-      // Here we display a success message and record the current state as a recovery point
-      this.saveSuccess = true;
-      this.savedState = JSON.stringify(this.exercise);
-      
-      // 3 seconds later, the success message will be hidden automatically
-      setTimeout(() => {
-        this.saveSuccess = false;
-      }, 3000);
-      
-      // Determine the return path based on the source page
-      if (this.source === 'subtopic') {
-        // If coming from a subtopic page, return to the corresponding topic page
-        if (this.exercise && this.exercise.topicid) {
-          this.$router.push(`/teacherTopics/${this.exercise.topicid}`);
-        } else {
-          // If the topic ID cannot be determined, return to the default page
-          this.$router.push('/teacher/exercises');
-        }
-      } else {
-        // By default, return to the exercise list page
-        this.$router.push('/teacher/exercises');
-      }
+    saveTitle() {
+      useExerciseStore().updateExerciseTitle(this.newTitle, this.exercise);
     },
-    cancelEdit() {
-      // If there is a saved state, try to restore it, otherwise return to the previous page
-      if (this.savedState) {
-        try {
-          this.exercise = JSON.parse(this.savedState);
-        } catch (error) {
-          console.error('Failed to restore saved state:', error);
-        }
-      }
-      
-      // Determine the return path based on the source page
-      if (this.source === 'subtopic') {
-        // If coming from a subtopic page, return to the corresponding topic page
-        if (this.exercise && this.exercise.topicid) {
-          this.$router.push(`/teacherTopics/${this.exercise.topicid}`);
-        } else {
-          // If the topic ID cannot be determined, return to the default page
-          this.$router.push('/teacher/exercises');
-        }
-      } else {
-        // By default, return to the exercise list page
-        this.$router.push('/teacher/exercises');
-      }
+    saveDescription() {
+      useExerciseStore().updateExerciseDescription(this.newDescription, this.exercise);
+    },
+    revertTitle() {
+      this.newTitle = this.exercise.title;
+    },
+    revertDescription() {
+      this.newDescription = this.exercise.description;
+    },
+    exit() {
+      window.location.href = "http://localhost:3000/teacher/exercises";
     }
   }
 };
@@ -463,65 +309,16 @@ export default {
 .exercise-edit-container {
   max-width: 800px;
   margin: 0 auto;
-  padding: 20px; /* Reduced padding */
-  border: 1px solid #ccc;
-  border-radius: 8px;
   overflow-y: auto;
-}
-
-.header-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 10px;
-}
-
-.save-button, .cancel-button {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 4px;
-  font-weight: 500;
-  cursor: pointer;
-  min-width: 100px;
-}
-
-.save-button {
-  background-color: #4CAF50;
-  color: white;
-}
-
-.save-button:hover {
-  background-color: #45a049;
-}
-
-.cancel-button {
-  background-color: #f44336;
-  color: white;
-}
-
-.cancel-button:hover {
-  background-color: #da3c30;
-}
-
-.success-message {
-  background-color: #dff0d8;
-  color: #3c763d;
-  padding: 10px;
-  border-radius: 4px;
-  margin-bottom: 15px;
-  text-align: center;
+  padding: 20px 20px 10vh;
 }
 
 .question-item {
   margin-bottom: 20px; /* Reduced margin */
-  padding: 10px;
+  padding: 10px 20px;
   border: 1px solid #ddd;
   border-radius: 4px;
+  background-color: #f9f9f9;
 }
 
 .question-header {
@@ -571,9 +368,12 @@ export default {
 
 .new-question-form button {
   margin-top: 10px;
+  margin-bottom: 5px;
 }
 
 .option-item {
+  min-width: 300px;
+  width: 50%;
   display: flex;
   align-items: center;
   margin-top: 5px;
@@ -587,4 +387,179 @@ export default {
 .option-item button {
   margin-right: 10px;
 }
+
+.exercise-details {
+  margin-bottom: 20px;
+}
+
+.exercise-details label {
+  display: block;
+  margin-top: 10px;
+}
+
+.exercise-details input,
+.exercise-details textarea {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  box-sizing: border-box;
+}
+
+.exercise-details button {
+  margin-top: 10px;
+}
+
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.input-group input,
+.input-group textarea {
+  flex: 1;
+}
+
+.revert-button {
+  padding: 8px;
+  background-color: #f5f5f5;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.revert-button:hover {
+  background-color: #e0e0e0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.exit-button {
+  padding: 8px 16px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.exit-button:hover {
+  background-color: #218838;
+}
+
+textarea,
+input,
+select {
+  border: 1px solid #d3d3d3; /* Light grey border */
+  border-radius: 4px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+textarea:focus,
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #a9a9a9; /* Slightly darker grey on focus */
+  box-shadow: 0 0 0 3px rgba(169, 169, 169, 0.2); /* Subtle focus effect */
+}
+
+.remove-option-button {
+  margin: 0;
+  padding: 6px 12px;
+  background-color: #e63946;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.3s ease;
+}
+
+.remove-option-button:hover {
+  background-color: #d00000;
+}
+
+.custom-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.custom-checkbox input {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #d3d3d3;
+  border-radius: 4px;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.custom-checkbox input:checked {
+  background-color: #4caf50;
+  border-color: #4caf50;
+}
+
+.custom-checkbox input:checked::after {
+  content: '✓';
+  color: white;
+  font-size: 14px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.custom-checkbox input:hover {
+  border-color: #a9a9a9;
+}
+
+.checkmark {
+  display: inline-block;
+}
+
+.add-button {
+  width: 32px;
+  height: 32px;
+  background-color: #6c757d; /* Neutral gray */
+  color: white;
+  border: none;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.add-button:hover {
+  background-color: #5a6268; /* Darker gray on hover */
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.keyword-input-group {
+  width: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.keyword-input-group input {
+  flex: 1;
+}
+
 </style>
