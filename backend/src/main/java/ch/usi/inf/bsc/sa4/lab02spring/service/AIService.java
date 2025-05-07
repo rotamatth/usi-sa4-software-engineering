@@ -12,10 +12,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class AIService {
   /** The chat model used for AI interactions */
-  private ChatModel chatModel;
+  private final ChatModel chatModel;
 
   /** The chat client used to send messages to the AI */
-  private ChatClient chatClient;
+  private final ChatClient chatClient;
 
   /**
    * Constructs a new AIService with the specified chat model.
