@@ -92,10 +92,13 @@ public class AttemptService {
             if (!checkedAnswers.get(i)) {
               String question = exercise.getQuestions().get(i).getText();
               String answer = answers.get(i).toString();
+              String correctanswer =
+                  exercise.getQuestions().get(i).getCorrectAnswerValue().toString();
               String prompt =
                   String.format(
-                      "Question: %s\nStudent's answer: %s\nPlease provide feedback on why this answer is incorrect and how to improve it.",
-                      question, answer);
+                      "Question: %s%nStudent's answer: %s%nCorrect answer: %s%n"
+                          + "Please provide feedback on why this answer is incorrect and how to improve it.",
+                      question, answer, correctanswer);
               String aiResponse = aiService.questionAnswer(prompt);
               responses.add(new AIResponse(aiResponse, new Pair(0, 0)));
             }
