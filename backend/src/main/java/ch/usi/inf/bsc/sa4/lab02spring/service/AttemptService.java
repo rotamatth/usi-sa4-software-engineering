@@ -59,23 +59,24 @@ public class AttemptService {
   }
 
   private void generateAIFeedbackForAttempt(Attempt attempt, Exercise exercise) {
-    List<AIResponse> responses = new ArrayList<>();
-    List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
-    List<Answer> answers = attempt.getAnswers();
+    final List<AIResponse> responses = new ArrayList<>();
+    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
+    final List<Answer> answers = attempt.getAnswers();
 
     for (int i = 0; i < checkedAnswers.size(); i++) {
-      if (!checkedAnswers.get(i)) {
-        String question = exercise.getQuestions().get(i).getText();
-        String answer = answers.get(i).toString();
-        String correctAnswer = exercise.getQuestions().get(i).getCorrectAnswerValue().toString();
+      if (checkedAnswers.get(i) == false) {
+        final String question = exercise.getQuestions().get(i).getText();
+        final String answer = answers.get(i).toString();
+        final String correctAnswer =
+            exercise.getQuestions().get(i).getCorrectAnswerValue().toString();
 
-        String prompt =
+        final String prompt =
             String.format(
                 "Question: %s%nStudent's answer: %s%nCorrect answer: %s%n"
                     + "Please provide feedback on why this answer is incorrect and how to improve it.",
                 question, answer, correctAnswer);
 
-        String aiResponse = aiService.questionAnswer(prompt);
+        final String aiResponse = aiService.questionAnswer(prompt);
         responses.add(new AIResponse(aiResponse, new Pair(0, 0)));
       }
     }
