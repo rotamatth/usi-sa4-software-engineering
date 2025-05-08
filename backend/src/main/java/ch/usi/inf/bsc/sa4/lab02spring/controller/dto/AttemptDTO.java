@@ -38,6 +38,13 @@ public record AttemptDTO(
         attempt.isSuccessful(),
         attempt.getFeedback(),
         attempt.getCheckedAnswers(),
-        attempt.getAiFeedback() != null ? new AIFeedbackDTO(attempt.getAiFeedback()) : null);
+        getAIFeedback(attempt));
+  }
+
+  private static AIFeedbackDTO getAIFeedback(Attempt attempt) {
+    if (attempt.getAiFeedback() != null) {
+      return new AIFeedbackDTO(attempt.getAiFeedback());
+    }
+    return null;
   }
 }
