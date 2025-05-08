@@ -13,6 +13,7 @@ import java.util.List;
  * @param successful Indicates whether the attempt was successful
  * @param feedback Feedback provided after the attempt
  * @param checkedAnswers List indicating which answers were correct
+ * @param aiFeedback AI Feedback provided after the attempt
  */
 public record AttemptDTO(
     String attemptid,
@@ -21,7 +22,8 @@ public record AttemptDTO(
     List<AnswerDTO> answers,
     boolean successful,
     String feedback,
-    List<Boolean> checkedAnswers) {
+    List<Boolean> checkedAnswers,
+    AIFeedbackDTO aiFeedback) {
   /**
    * Constructs AttemptDTO based on an Attempt entity.
    *
@@ -35,6 +37,14 @@ public record AttemptDTO(
         attempt.getAnswersDTOs(),
         attempt.isSuccessful(),
         attempt.getFeedback(),
-        attempt.getCheckedAnswers());
+        attempt.getCheckedAnswers(),
+        getAIFeedback(attempt));
+  }
+
+  private static AIFeedbackDTO getAIFeedback(Attempt attempt) {
+    if (attempt.getAiFeedback() != null) {
+      return new AIFeedbackDTO(attempt.getAiFeedback());
+    }
+    return null;
   }
 }
