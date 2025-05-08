@@ -66,6 +66,16 @@ public class AIFeedback {
   public void updateRatingAtIndex(int index, int newLike, int newDislike) {
     final Pair newRating = new Pair(newLike, newDislike);
     final AIResponse resp = this.responses.get(index);
-    this.responses.set(index, new AIResponse(resp.response(), newRating));
+    this.responses.set(index, new AIResponse(resp.response(), newRating, resp.published()));
+  }
+
+  /**
+   * Updates the published status of an AI response at a specific index.
+   *
+   * @param index
+   */
+  public void togglePublishedAtIndex(int index) {
+    final AIResponse resp = this.responses.get(index);
+    this.responses.set(index, new AIResponse(resp.response(), resp.rating(), !resp.published()));
   }
 }
