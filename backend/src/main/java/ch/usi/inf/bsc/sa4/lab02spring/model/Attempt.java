@@ -51,14 +51,14 @@ public class Attempt {
    */
   @PersistenceConstructor
   public Attempt(
-      String attemptid,
-      String userid,
-      String exerciseid,
-      List<Answer> answers,
-      boolean successful,
-      String feedback,
-      List<Boolean> checkedAnswers,
-      AIFeedback aiFeedback) {
+          String attemptid,
+          String userid,
+          String exerciseid,
+          List<Answer> answers,
+          boolean successful,
+          String feedback,
+          List<Boolean> checkedAnswers,
+          AIFeedback aiFeedback) {
     this.attemptid = attemptid;
     this.userid = userid;
     this.exerciseid = exerciseid;

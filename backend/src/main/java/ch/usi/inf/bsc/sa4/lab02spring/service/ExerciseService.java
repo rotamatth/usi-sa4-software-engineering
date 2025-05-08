@@ -32,15 +32,17 @@ public class ExerciseService {
    * @param exerciseRepository the repository for managing exercise data persistence operations
    * @param attemptRepository the repository for managing attempt data persistence operations
    * @param userService the service for managing user-related operations
+   * @param aiService the service for managing AI-related operations
    */
   @Autowired
   public ExerciseService(
       ExerciseRepository exerciseRepository,
       AttemptRepository attemptRepository,
-      UserService userService) {
+      UserService userService,
+      AIService aiService) {
     this.exerciseRepository = exerciseRepository;
     this.attemptRepository = attemptRepository;
-    this.attemptService = new AttemptService(attemptRepository, exerciseRepository, userService);
+    this.attemptService = new AttemptService(attemptRepository, exerciseRepository, userService, aiService);
   }
 
   /**

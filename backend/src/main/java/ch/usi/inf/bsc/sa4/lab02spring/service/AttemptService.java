@@ -48,10 +48,10 @@ public class AttemptService {
    */
   @Autowired
   public AttemptService(
-      AttemptRepository attemptRepository,
-      ExerciseRepository exerciseRepository,
-      UserService userService,
-      AIService aiService) {
+          AttemptRepository attemptRepository,
+          ExerciseRepository exerciseRepository,
+          UserService userService,
+          AIService aiService) {
     this.attemptRepository = attemptRepository;
     this.exerciseRepository = exerciseRepository;
     this.userService = userService;
@@ -71,39 +71,39 @@ public class AttemptService {
       return Optional.empty();
     }
     final Attempt newAttempt =
-        new Attempt(
-            createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
+            new Attempt(
+                    createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
     final Optional<Exercise> exerciseOpt =
-        exerciseRepository.findById(createAttemptDTO.exerciseid());
+            exerciseRepository.findById(createAttemptDTO.exerciseid());
     final Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
     if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
       if (exercise.isValidAttempt(newAttempt)) {
         final boolean status = exercise.checkAttempt(newAttempt);
         newAttempt.setSuccessful(status);
-        
+
         // Generate AI feedback for wrong answers if the attempt was not successful
         if (!status) {
           List<AIResponse> responses = new ArrayList<>();
           List<Boolean> checkedAnswers = newAttempt.getCheckedAnswers();
           List<Answer> answers = newAttempt.getAnswers();
-          
+
           for (int i = 0; i < checkedAnswers.size(); i++) {
             if (!checkedAnswers.get(i)) {
               String question = exercise.getQuestions().get(i).getText();
               String answer = answers.get(i).toString();
-              String prompt = String.format("Question: %s\nStudent's answer: %s\nPlease provide feedback on why this answer is incorrect and how to improve it.", 
-                  question, answer);
+              String prompt = String.format("Question: %s\nStudent's answer: %s\nPlease provide feedback on why this answer is incorrect and how to improve it.",
+                      question, answer);
               String aiResponse = aiService.questionAnswer(prompt);
               responses.add(new AIResponse(aiResponse, new Pair(0, 0)));
             }
           }
-          
+
           if (!responses.isEmpty()) {
             newAttempt.setAiFeedback(new AIFeedback(responses));
           }
         }
-        
+
         return Optional.of(this.attemptRepository.save(newAttempt));
       }
     }

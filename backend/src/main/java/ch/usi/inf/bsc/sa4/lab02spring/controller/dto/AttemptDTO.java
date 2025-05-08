@@ -16,14 +16,14 @@ import java.util.List;
  * @param aiFeedback AI Feedback provided after the attempt
  */
 public record AttemptDTO(
-    String attemptid,
-    String userid,
-    String exerciseid,
-    List<AnswerDTO> answers,
-    boolean successful,
-    String feedback,
-    List<Boolean> checkedAnswers,
-    AIFeedbackDTO aiFeedback) {
+        String attemptid,
+        String userid,
+        String exerciseid,
+        List<AnswerDTO> answers,
+        boolean successful,
+        String feedback,
+        List<Boolean> checkedAnswers,
+        AIFeedbackDTO aiFeedback) {
   /**
    * Constructs AttemptDTO based on an Attempt entity.
    *
@@ -31,13 +31,13 @@ public record AttemptDTO(
    */
   public AttemptDTO(Attempt attempt) {
     this(
-        attempt.getAttemptid(),
-        attempt.getUserid(),
-        attempt.getExerciseid(),
-        attempt.getAnswersDTOs(),
-        attempt.isSuccessful(),
-        attempt.getFeedback(),
-        attempt.getCheckedAnswers(),
-        attempt.getAiFeedback() != null ? new AIFeedbackDTO(attempt.getAiFeedback()) : null);
+            attempt.getAttemptid(),
+            attempt.getUserid(),
+            attempt.getExerciseid(),
+            attempt.getAnswersDTOs(),
+            attempt.isSuccessful(),
+            attempt.getFeedback(),
+            attempt.getCheckedAnswers(),
+            attempt.getAiFeedback() != null ? new AIFeedbackDTO(attempt.getAiFeedback()) : null);
   }
 }
