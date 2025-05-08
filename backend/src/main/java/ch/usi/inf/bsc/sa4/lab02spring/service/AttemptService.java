@@ -64,7 +64,7 @@ public class AttemptService {
     final List<Answer> answers = attempt.getAnswers();
 
     for (int i = 0; i < checkedAnswers.size(); i++) {
-      if (checkedAnswers.get(i) == false) {
+      if (!Boolean.TRUE.equals(checkedAnswers.get(i))) {
         final String question = exercise.getQuestions().get(i).getText();
         final String answer = answers.get(i).toString();
         final String correctAnswer =

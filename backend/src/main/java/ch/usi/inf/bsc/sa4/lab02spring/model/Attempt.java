@@ -87,7 +87,7 @@ public class Attempt {
     this.feedback = "";
     this.successful = false;
     this.checkedAnswers = new ArrayList<>();
-    this.aiFeedback = null;
+    this.aiFeedback = new AIFeedback(new ArrayList<>());
   }
 
   public String getAttemptid() {
