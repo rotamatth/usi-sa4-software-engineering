@@ -58,6 +58,33 @@ public class AttemptService {
     this.aiService = aiService;
   }
 
+  private void generateAIFeedbackForAttempt(Attempt attempt, Exercise exercise) {
+    List<AIResponse> responses = new ArrayList<>();
+    List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
+    List<Answer> answers = attempt.getAnswers();
+
+    for (int i = 0; i < checkedAnswers.size(); i++) {
+      if (!checkedAnswers.get(i)) {
+        String question = exercise.getQuestions().get(i).getText();
+        String answer = answers.get(i).toString();
+        String correctAnswer = exercise.getQuestions().get(i).getCorrectAnswerValue().toString();
+
+        String prompt =
+            String.format(
+                "Question: %s%nStudent's answer: %s%nCorrect answer: %s%n"
+                    + "Please provide feedback on why this answer is incorrect and how to improve it.",
+                question, answer, correctAnswer);
+
+        String aiResponse = aiService.questionAnswer(prompt);
+        responses.add(new AIResponse(aiResponse, new Pair(0, 0)));
+      }
+    }
+
+    if (!responses.isEmpty()) {
+      attempt.setAiFeedback(new AIFeedback(responses));
+    }
+  }
+
   /**
    * If createAttemptDTO data is valid, creates a new attempt and persists it in the DB.
    *
@@ -66,47 +93,26 @@ public class AttemptService {
    * @spec.requires <code>createAttemptDTO != null</code>
    */
   public Optional<Attempt> createAttempt(CreateAttemptDTO createAttemptDTO) {
-
     if (createAttemptDTO.answers() == null || createAttemptDTO.answers().isEmpty()) {
       return Optional.empty();
     }
+
     final Attempt newAttempt =
         new Attempt(
             createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
+
     final Optional<Exercise> exerciseOpt =
         exerciseRepository.findById(createAttemptDTO.exerciseid());
     final Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
+
     if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
       if (exercise.isValidAttempt(newAttempt)) {
         final boolean status = exercise.checkAttempt(newAttempt);
         newAttempt.setSuccessful(status);
 
-        // Generate AI feedback for wrong answers if the attempt was not successful
         if (!status) {
-          List<AIResponse> responses = new ArrayList<>();
-          List<Boolean> checkedAnswers = newAttempt.getCheckedAnswers();
-          List<Answer> answers = newAttempt.getAnswers();
-
-          for (int i = 0; i < checkedAnswers.size(); i++) {
-            if (!checkedAnswers.get(i)) {
-              String question = exercise.getQuestions().get(i).getText();
-              String answer = answers.get(i).toString();
-              String correctanswer =
-                  exercise.getQuestions().get(i).getCorrectAnswerValue().toString();
-              String prompt =
-                  String.format(
-                      "Question: %s%nStudent's answer: %s%nCorrect answer: %s%n"
-                          + "Please provide feedback on why this answer is incorrect and how to improve it.",
-                      question, answer, correctanswer);
-              String aiResponse = aiService.questionAnswer(prompt);
-              responses.add(new AIResponse(aiResponse, new Pair(0, 0)));
-            }
-          }
-
-          if (!responses.isEmpty()) {
-            newAttempt.setAiFeedback(new AIFeedback(responses));
-          }
+          generateAIFeedbackForAttempt(newAttempt, exercise);
         }
 
         return Optional.of(this.attemptRepository.save(newAttempt));
