@@ -113,6 +113,14 @@
                                                 >
                                                     <i class="pi pi-trash"></i>
                                                 </button>
+
+                                                <button
+                                                    class="action-icon ai-history-button"
+                                                    @click="viewAIHistory(material)"
+                                                >
+                                                    <i class="pi pi-history"></i>
+                                                </button>
+
                                             </td>
                                         </tr>
                                         <tr
@@ -133,6 +141,7 @@
                             </div>
                         </section>
                     </div>
+
                 </div>
             </div>
         </main>
@@ -373,6 +382,13 @@ export default {
             await loadInitialData();
         };
 
+        const viewAIHistory = (material) => {
+            router.push({
+                name: 'AIHistoryView',
+                params: { materialId: material.id }
+            });
+        };
+
         return {
             materialsStore,
             topicsStore,
@@ -392,6 +408,7 @@ export default {
             deleteExistingMaterial,
             retryFetch,
             viewMaterial,
+            viewAIHistory
         };
     },
 };
@@ -870,6 +887,15 @@ tr:hover td {
     border: 1px solid #e0e0e0;
     border-radius: 8px;
     color: #2c3e50;
+}
+
+.ai-history-button {
+    background-color: #9c27b0;
+    box-shadow: 0 2px 6px rgba(156, 39, 176, 0.2);
+}
+.ai-history-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(156, 39, 176, 0.3);
 }
 
 @media (max-width: 768px) {
