@@ -1,11 +1,15 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AIFeedback;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AIResponse;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.Pair;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -31,21 +35,27 @@ public class AttemptService {
   /** Service for managing user-related operations. */
   private final UserService userService;
 
+  /** Service for managing AI-related operations. */
+  private final AIService aiService;
+
   /**
    * Constructs a new AttemptService with the specified repositories and user service.
    *
    * @param attemptRepository the repository for managing attempt data persistence operations
    * @param exerciseRepository the repository for managing exercise data persistence operations
    * @param userService the service for managing user-related operations
+   * @param aiService the service for managing AI-related operations
    */
   @Autowired
   public AttemptService(
       AttemptRepository attemptRepository,
       ExerciseRepository exerciseRepository,
-      UserService userService) {
+      UserService userService,
+      AIService aiService) {
     this.attemptRepository = attemptRepository;
     this.exerciseRepository = exerciseRepository;
     this.userService = userService;
+    this.aiService = aiService;
   }
 
   /**
@@ -71,6 +81,29 @@ public class AttemptService {
       if (exercise.isValidAttempt(newAttempt)) {
         final boolean status = exercise.checkAttempt(newAttempt);
         newAttempt.setSuccessful(status);
+        
+        // Generate AI feedback for wrong answers if the attempt was not successful
+        if (!status) {
+          List<AIResponse> responses = new ArrayList<>();
+          List<Boolean> checkedAnswers = newAttempt.getCheckedAnswers();
+          List<Answer> answers = newAttempt.getAnswers();
+          
+          for (int i = 0; i < checkedAnswers.size(); i++) {
+            if (!checkedAnswers.get(i)) {
+              String question = exercise.getQuestions().get(i).getText();
+              String answer = answers.get(i).toString();
+              String prompt = String.format("Question: %s\nStudent's answer: %s\nPlease provide feedback on why this answer is incorrect and how to improve it.", 
+                  question, answer);
+              String aiResponse = aiService.questionAnswer(prompt);
+              responses.add(new AIResponse(aiResponse, new Pair(0, 0)));
+            }
+          }
+          
+          if (!responses.isEmpty()) {
+            newAttempt.setAiFeedback(new AIFeedback(responses));
+          }
+        }
+        
         return Optional.of(this.attemptRepository.save(newAttempt));
       }
     }
