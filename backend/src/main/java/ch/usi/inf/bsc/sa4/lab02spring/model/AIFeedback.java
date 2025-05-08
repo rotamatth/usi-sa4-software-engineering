@@ -75,7 +75,7 @@ public class AIFeedback {
    * @param index
    */
   public void togglePublishedAtIndex(int index) {
-    AIResponse resp = this.responses.get(index);
+    final AIResponse resp = this.responses.get(index);
     this.responses.set(index, new AIResponse(resp.response(), resp.rating(), !resp.published()));
   }
 }
