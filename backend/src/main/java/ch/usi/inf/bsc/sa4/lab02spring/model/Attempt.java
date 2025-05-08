@@ -34,6 +34,9 @@ public class Attempt {
   /** Indicates whether the attempt was successful. */
   private boolean successful;
 
+  /** AI feedback for wrong answers */
+  private AIFeedback aiFeedback;
+
   /**
    * Constructor used by MongoDB when loading persisted attempts (searching an attempt).
    *
@@ -44,6 +47,7 @@ public class Attempt {
    * @param successful whether the attempt was successful
    * @param feedback feedback provided for the attempt
    * @param checkedAnswers list of booleans indicating correct answers
+   * @param aiFeedback AI feedback for wrong answers
    */
   @PersistenceConstructor
   public Attempt(
@@ -53,7 +57,8 @@ public class Attempt {
       List<Answer> answers,
       boolean successful,
       String feedback,
-      List<Boolean> checkedAnswers) {
+      List<Boolean> checkedAnswers,
+      AIFeedback aiFeedback) {
     this.attemptid = attemptid;
     this.userid = userid;
     this.exerciseid = exerciseid;
@@ -61,6 +66,7 @@ public class Attempt {
     this.feedback = feedback;
     this.successful = successful;
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
+    this.aiFeedback = aiFeedback;
   }
 
   /**
@@ -81,6 +87,7 @@ public class Attempt {
     this.feedback = "";
     this.successful = false;
     this.checkedAnswers = new ArrayList<>();
+    this.aiFeedback = null;
   }
 
   public String getAttemptid() {
@@ -121,6 +128,14 @@ public class Attempt {
 
   public void setCheckedAnswers(List<Boolean> checkedAnswers) {
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
+  }
+
+  public AIFeedback getAiFeedback() {
+    return aiFeedback;
+  }
+
+  public void setAiFeedback(AIFeedback aiFeedback) {
+    this.aiFeedback = aiFeedback;
   }
 
   /**
