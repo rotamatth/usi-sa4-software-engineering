@@ -42,7 +42,8 @@ public class ExerciseService {
       AIService aiService) {
     this.exerciseRepository = exerciseRepository;
     this.attemptRepository = attemptRepository;
-    this.attemptService = new AttemptService(attemptRepository, exerciseRepository, userService, aiService);
+    this.attemptService =
+        new AttemptService(attemptRepository, exerciseRepository, userService, aiService);
   }
 
   /**

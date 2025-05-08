@@ -48,10 +48,10 @@ public class AttemptService {
    */
   @Autowired
   public AttemptService(
-          AttemptRepository attemptRepository,
-          ExerciseRepository exerciseRepository,
-          UserService userService,
-          AIService aiService) {
+      AttemptRepository attemptRepository,
+      ExerciseRepository exerciseRepository,
+      UserService userService,
+      AIService aiService) {
     this.attemptRepository = attemptRepository;
     this.exerciseRepository = exerciseRepository;
     this.userService = userService;
@@ -71,10 +71,10 @@ public class AttemptService {
       return Optional.empty();
     }
     final Attempt newAttempt =
-            new Attempt(
-                    createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
+        new Attempt(
+            createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
     final Optional<Exercise> exerciseOpt =
-            exerciseRepository.findById(createAttemptDTO.exerciseid());
+        exerciseRepository.findById(createAttemptDTO.exerciseid());
     final Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
     if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
@@ -92,7 +92,9 @@ public class AttemptService {
             if (!checkedAnswers.get(i)) {
               String question = exercise.getQuestions().get(i).getText();
               String answer = answers.get(i).toString();
-              String prompt = String.format("Question: %s\nStudent's answer: %s\nPlease provide feedback on why this answer is incorrect and how to improve it.",
+              String prompt =
+                  String.format(
+                      "Question: %s\nStudent's answer: %s\nPlease provide feedback on why this answer is incorrect and how to improve it.",
                       question, answer);
               String aiResponse = aiService.questionAnswer(prompt);
               responses.add(new AIResponse(aiResponse, new Pair(0, 0)));
