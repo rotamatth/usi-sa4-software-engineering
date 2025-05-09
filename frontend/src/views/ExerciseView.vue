@@ -19,7 +19,7 @@
               <strong>Your Answer:</strong> {{ formatUserAnswer(item) }}
             </div>
             <div v-if="!item.isCorrect" class="correct-answer">
-              <strong>Correct Answer:</strong> {{ formatCorrectAnswerForDisplay(item) }}
+              <strong>Correct Answer:</strong> {{ formatCorrectAnswerForDisplayTeacher(item) }}
             </div>
             <div class="explanation">{{ item.explanation }}</div>
           </div>
@@ -30,74 +30,9 @@
         <button @click="closeTeacherFeedback" class="back-to-test-btn">Back to Exercise</button>
       </div>
     </div>
-    
-    <!-- Student Feedback View -->
-    <div v-else-if="showStudentFeedback" class="student-feedback-container">
-      <div class="feedback-header">
-        <h1>Exercise Feedback</h1>
-
-        <div class="score-summary">
-          <div class="score-circle">
-            <svg width="120" height="120" viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="50" fill="transparent" stroke="#e6e6e6" stroke-width="10" />
-              <circle 
-                cx="60" 
-                cy="60" 
-                r="50" 
-                fill="transparent" 
-                :stroke="scoreColor" 
-                stroke-width="10" 
-                stroke-dasharray="314" 
-                :stroke-dashoffset="scoreOffset" 
-                transform="rotate(-90 60 60)" 
-              />
-              <text x="60" y="65" text-anchor="middle" fill="#333" font-size="24">{{ score }}%</text>
-            </svg>
-          </div>
-
-          <div class="score-message">
-            <h2>{{ scoreMessage }}</h2>
-            <p>You answered {{ correctCount }} questions correctly out of {{ totalQuestions }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="feedback-content">
-        <h2>Detailed Feedback</h2>
-
-        <div v-if="loadingFeedback">Loading feedback...</div>
-        <div v-else-if="feedbackError">{{ feedbackError }}</div>
-        <div v-else>
-          <div 
-            v-for="(item, index) in feedbackItems" 
-            :key="index" 
-            class="question-feedback"
-          >
-            <div class="question-header">
-              <div class="question-number">Question {{ index + 1 }}</div>
-              <div class="question-status" :class="{ correct: item.isCorrect, incorrect: !item.isCorrect }">
-                {{ item.isCorrect ? '✓ Correct' : '✗ Incorrect' }}
-              </div>
-            </div>
-
-            <div class="question-text">{{ item.questionText }}</div>
-
-            <!-- user's answer -->
-            <div class="user-answer">
-                <h4>Your Answer:</h4>
-                <div>{{ formatFeedbackUserAnswer(item, index) }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <div class="feedback-actions">
-        <button @click="goToExercisesList" class="action-button list">Back to Exercises</button>
-      </div>
-    </div>
 
     <!-- Regular Exercise View (hidden when feedback is shown) -->
-    <template v-if="!showTeacherFeedback && !showStudentFeedback">
+    <template v-if="!showTeacherFeedback">
       <!-- Exercise Header - full width -->
       <div class="exercise-header">
         <h1>{{ exercise.title }}</h1>
@@ -204,11 +139,9 @@ import ShortAnswerQuestion from '../components/ShortAnswerQuestion.vue';
 
 import { useExerciseStore } from "@/stores/exercise.js";
 import { useUsersStore } from "@/stores/users.js";
-import { useFeedbackStore } from "@/stores/feedback.js";
 
 const exerciseStore = useExerciseStore();
 const usersStore = useUsersStore();
-const feedbackStore = useFeedbackStore();
 
 export default {
   name: 'AttemptExercisePage',
@@ -244,11 +177,7 @@ export default {
         correctCount: 0,
         totalCount: 0,
         items: []
-      },
-      
-      // Student feedback section (new)
-      showStudentFeedback: false,
-      loadingFeedback: false
+      }
     };
   },
   computed: {
@@ -290,37 +219,6 @@ export default {
         }
       }
       return false;
-    },
-    // Feedback related computed properties
-    feedbackItems() {
-      return feedbackStore.feedback || [];
-    },
-    feedbackError() {
-      return feedbackStore.error;
-    },
-    totalQuestions() {
-      return feedbackStore.totalQuestions;
-    },
-    correctCount() {
-      return feedbackStore.correctCount;
-    },
-    score() {
-      return feedbackStore.score;
-    },
-    scoreOffset() {
-      return 314 * (1 - this.score / 100);
-    },
-    scoreColor() {
-      if (this.score >= 80) return '#4CAF50';
-      if (this.score >= 60) return '#FFC107';
-      return '#F44336';
-    },
-    scoreMessage() {
-      if (this.score >= 90) return 'Excellent!';
-      if (this.score >= 80) return 'Great job!';
-      if (this.score >= 70) return 'Good work!';
-      if (this.score >= 60) return 'Passed!';
-      return 'Keep practicing!';
     }
   },
   created() {
@@ -576,23 +474,31 @@ export default {
             const responseData = await response.json();
             console.log("Attempt submitted successfully. Response:", responseData);
 
+            // Check if there are uncompleted questions, and show a warning
+            if (this.notAttemptedCount > 0) {
+              alert("Your attempt was submitted, but some questions were not completed. This may affect your score.");
+            }
+
+            // Store the attempt ID if available (for future reference)
             if (responseData && responseData.id) {
-              // Store the attempt ID 
-              this.attemptId = responseData.id;
               localStorage.setItem('lastAttemptId', responseData.id);
               console.log("Stored attempt ID:", responseData.id);
-              
-              // Show feedback directly instead of redirecting
-              await this.showFeedback(responseData.id);
             }
           } catch (parseErr) {
             console.warn("Could not parse response as JSON:", parseErr);
-            alert("Your attempt was submitted, but we couldn't load the feedback. Please check the exercises page for your results.");
-            this.$router.push(`/exercises`);
           }
+
+          // Show success message
+          alert("Your attempt was submitted successfully!");
+
+          this.$router.push(`/exercises/${this.exercise.id}/attempts`);
+
         } catch (fetchError) {
           console.error("API error during submission:", fetchError);
+
           alert("Your attempt was submitted, but we couldn't get confirmation from the server. Please check the exercises page for your results.");
+
+          // Navigate back to exercises
           this.$router.push(`/exercises`);
         }
 
@@ -603,49 +509,6 @@ export default {
         // Hide loading indicator
         this.submitting = false;
       }
-    },
-
-    // New method to show feedback
-    async showFeedback(attemptId) {
-      this.loadingFeedback = true;
-      try {
-        await feedbackStore.fetchFeedback(attemptId);
-        this.showStudentFeedback = true;
-      } catch (error) {
-        console.error("Error loading feedback:", error);
-        alert("Error loading feedback: " + error.message);
-        this.$router.push(`/exercises`);
-      } finally {
-        this.loadingFeedback = false;
-      }
-    },
-    
-    // Go to exercises list
-    goToExercisesList() {
-      this.$router.push('/exercises');
-    },
-    
-    // Format user answer for feedback display
-    formatFeedbackUserAnswer(item, index) {
-      if (item.questionType === 'MULTIPLE_CHOICE') {
-        const frontend = item.frontendValue;
-        const question = this.exercise.questions[index];
-        if (!question || !Array.isArray(question.options)) return 'Unknown';
-
-        if (Array.isArray(frontend)) {
-          return frontend.map(i => question.options[i]).join(', ');
-        } else if (typeof frontend === 'number') {
-          return question.options[frontend];
-        } else {
-          return 'Invalid Answer';
-        }
-      }
-      
-      if (item.questionType === 'TRUE_FALSE') {
-        return item.frontendValue ? 'True' : 'False';
-      }
-
-      return JSON.stringify(item.frontendValue);
     },
 
     // Helper method to generate mock feedback data
@@ -674,22 +537,23 @@ export default {
 
       if (question.questionType === 'MULTIPLE_CHOICE') {
         const userAnswerArray = Array.from(userAnswer);
-        if (!question.correctAnswerValue) {
-          console.error('question missing correctAnswerValue property', question);
+        // make sure correctAnswer exists and has length property
+        if (!question.correctAnswer) {
+          console.error('question missing correctAnswer property', question);
           return false;
         }
-        if (userAnswerArray.length !== question.correctAnswerValue.length) return false;
-        return question.correctAnswerValue.every(ans => userAnswerArray.includes(ans));
+        if (userAnswerArray.length !== question.correctAnswer.length) return false;
+        return question.correctAnswer.every(ans => userAnswerArray.includes(ans));
       } else if (question.questionType === 'TRUE_FALSE') {
-        const correctValue = question.correctAnswerValue !== undefined ? question.correctAnswerValue : question.correctAnswer;
-        return userAnswer === correctValue;
+        return userAnswer === question.correctAnswer;
       } else if (question.questionType === 'SHORT_ANSWER') {
         const userAnswerLower = userAnswer.toLowerCase().trim();
-        if (!Array.isArray(question.correctAnswerValue)) {
-          console.error('SHORT_ANSWER question missing correctAnswerValue property', question);
+        // make sure correctAnswer is an array
+        if (!Array.isArray(question.correctAnswer)) {
+          console.error('SHORT_ANSWER question missing correctAnswer property', question);
           return false;
         }
-        return question.correctAnswerValue.some(ans =>
+        return question.correctAnswer.some(ans =>
           ans && userAnswerLower.includes(ans.toLowerCase())
         );
       }
@@ -702,21 +566,20 @@ export default {
       if (!question || !question.questionType) return '';
       
       if (question.questionType === 'MULTIPLE_CHOICE') {
-        if (!Array.isArray(question.correctAnswerValue) || !Array.isArray(question.options)) {
+        if (!Array.isArray(question.correctAnswer) || !Array.isArray(question.options)) {
           return 'answer format error';
         }
-        return question.correctAnswerValue
+        return question.correctAnswer
           .filter(index => index >= 0 && index < question.options.length)
           .map(index => question.options[index])
           .join(', ');
       } else if (question.questionType === 'TRUE_FALSE') {
-        const correctValue = question.correctAnswerValue !== undefined ? question.correctAnswerValue : question.correctAnswer;
-        return correctValue ? 'True' : 'False';
+        return question.correctAnswer ? 'True' : 'False';
       } else if (question.questionType === 'SHORT_ANSWER') {
-        if (!Array.isArray(question.correctAnswerValue) || question.correctAnswerValue.length === 0) {
+        if (!Array.isArray(question.correctAnswer) || question.correctAnswer.length === 0) {
           return 'answer format error';
         }
-        return question.correctAnswerValue[0];
+        return question.correctAnswer[0];
       }
       return '';
     },
@@ -750,6 +613,18 @@ export default {
     
     // Format correct answer for display in feedback
     formatCorrectAnswerForDisplay(item) {
+      return item.correctAnswer;
+    },
+
+    // Format correct answer for display in feedback for teacher
+    formatCorrectAnswerForDisplayTeacher(item) {
+      if (item.questionType === 'MULTIPLE_CHOICE') {
+        const question = this.exercise.questions.find(q => q.id === item.questionId);
+        if (!question || !Array.isArray(question.options)) return 'Unknown';
+        
+        const correctIndexes = question.correctAnswerValue || [];
+        return correctIndexes.map(i => question.options[i]).join(', ');
+      }
       return item.correctAnswer;
     },
     
@@ -1187,110 +1062,5 @@ export default {
 .submit-btn:disabled {
   background-color: #a5d6a7;
   cursor: not-allowed;
-}
-
-/* Add styles for student feedback view */
-.student-feedback-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #f5f5f5;
-  z-index: 50;
-  padding: 50px 20px 20px;
-  overflow-y: auto;
-}
-
-.score-summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 30px;
-  margin-top: 30px;
-}
-
-.score-circle {
-  width: 120px;
-  height: 120px;
-}
-
-.score-message {
-  text-align: left;
-}
-
-.score-message h2 {
-  margin-top: 0;
-  margin-bottom: 10px;
-  color: #333;
-}
-
-.feedback-content {
-  margin-bottom: 40px;
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.question-feedback {
-  background-color: #f9f9f9;
-  border-radius: 8px;
-  padding: 20px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.question-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 15px;
-}
-
-.question-status {
-  font-weight: bold;
-}
-
-.question-status.correct {
-  color: #4CAF50;
-}
-
-.question-status.incorrect {
-  color: #F44336;
-}
-
-.user-answer {
-  background-color: #fff;
-  padding: 15px;
-  border-radius: 6px;
-  border: 1px solid #e0e0e0;
-}
-
-.user-answer h4 {
-  margin-top: 0;
-  margin-bottom: 10px;
-  color: #555;
-}
-
-.action-button {
-  padding: 12px 20px;
-  border: none;
-  border-radius: 4px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.action-button.list {
-  background-color: #2196F3;
-  color: white;
-}
-
-.action-button.list:hover {
-  background-color: #0b7dda;
-}
-
-@media (max-width: 768px) {
-  .score-summary {
-    flex-direction: column;
-  }
 }
 </style>
