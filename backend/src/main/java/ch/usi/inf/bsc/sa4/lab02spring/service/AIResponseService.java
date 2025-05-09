@@ -54,8 +54,7 @@ public class AIResponseService {
    * @return an Optional containing the AIMaterialResponse if the file is found and the answer is
    *     generated, or an empty Optional if the file is not found or an error occurs when reading it
    */
-  public Optional<AIFileResponse> questionAnswerWithFileContext(
-      FileAIPromptDTO fileAIPromptDTO) {
+  public Optional<AIFileResponse> questionAnswerWithFileContext(FileAIPromptDTO fileAIPromptDTO) {
     GridFSFile file =
         gridFsTemplate.findOne(new Query(Criteria.where("_id").is(fileAIPromptDTO.fileId())));
     if (file == null) {
