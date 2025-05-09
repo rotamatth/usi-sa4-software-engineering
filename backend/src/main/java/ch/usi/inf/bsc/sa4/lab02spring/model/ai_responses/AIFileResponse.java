@@ -20,6 +20,17 @@ public class AIFileResponse extends AIResponse {
    */
   private final String selectedText;
 
+  /**
+   * Constructor for AIFileResponse. Used to Spring Boot to create an object from the database.
+   *
+   * @param id The unique identifier for the response
+   * @param response The AI-generated response text
+   * @param rating The rating of the response (likes/dislikes)
+   * @param published The published status of the response
+   * @param fileId The ID of the associated material
+   * @param userPrompt The user's original question
+   * @param selectedText The portion of the text file that was selected by the user
+   */
   @PersistenceCreator
   public AIFileResponse(
       String id,
