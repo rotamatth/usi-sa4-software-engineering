@@ -2,14 +2,13 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.AIFeedback;
-import ch.usi.inf.bsc.sa4.lab02spring.model.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.utils.Pair;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -35,8 +34,8 @@ public class AttemptService {
   /** Service for managing user-related operations. */
   private final UserService userService;
 
-  /** Service for managing AI-related operations. */
-  private final AIService aiService;
+  /** Service for managing AI responses. */
+  private final AIResponseService aiResponseService;
 
   /**
    * Constructs a new AttemptService with the specified repositories and user service.
@@ -44,20 +43,26 @@ public class AttemptService {
    * @param attemptRepository the repository for managing attempt data persistence operations
    * @param exerciseRepository the repository for managing exercise data persistence operations
    * @param userService the service for managing user-related operations
-   * @param aiService the service for managing AI-related operations
+   * @param aiResponseService the service for managing AI responses
    */
   @Autowired
   public AttemptService(
       AttemptRepository attemptRepository,
       ExerciseRepository exerciseRepository,
       UserService userService,
-      AIService aiService) {
+      AIResponseService aiResponseService) {
     this.attemptRepository = attemptRepository;
     this.exerciseRepository = exerciseRepository;
     this.userService = userService;
-    this.aiService = aiService;
+    this.aiResponseService = aiResponseService;
   }
 
+  /**
+   * Generates AI feedback for an attempt based on the exercise and the user's answers.
+   *
+   * @param attempt the attempt to generate feedback for
+   * @param exercise the exercise associated with the attempt
+   */
   private void generateAIFeedbackForAttempt(Attempt attempt, Exercise exercise) {
     final List<AIResponse> responses = new ArrayList<>();
     final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
@@ -76,8 +81,8 @@ public class AttemptService {
                     + "Please provide feedback on why this answer is incorrect and how to improve it.",
                 question, answer, correctAnswer);
 
-        final String aiResponse = aiService.questionAnswer(prompt);
-        responses.add(new AIResponse(aiResponse, new Pair(0, 0)));
+        final AIResponse aiResponse = aiResponseService.createAIResponse(prompt);
+        responses.add(aiResponse);
       }
     }
 

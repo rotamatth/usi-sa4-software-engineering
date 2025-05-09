@@ -1,7 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.model.AIFeedback;
-import ch.usi.inf.bsc.sa4.lab02spring.model.AIResponse;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import java.util.List;
 
 public record AIFeedbackDTO(List<AIResponse> responseList) {

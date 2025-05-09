@@ -1,0 +1,79 @@
+package ch.usi.inf.bsc.sa4.lab02spring.controller;
+
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIFileResponseDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIResponseDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * This class is responsible for managing the endpoints related to AI responses. It is annotated
+ * with @RestController to indicate that it is a RESTful controller. The @RequestMapping annotation
+ * specifies the base URL for all endpoints in this controller.
+ */
+@CrossOrigin(origins = "http://localhost:3000")
+@RestController
+@RequestMapping("/ai")
+public class AIResponseController {
+
+  /** The AIResponseService instance for managing AI responses. */
+  private final AIResponseService aiResponseService;
+
+  /**
+   * Constructor for AIResponseController. Used by Spring Boot to inject dependencies.
+   *
+   * @param aiResponseService the AI response service
+   */
+  @Autowired
+  public AIResponseController(AIResponseService aiResponseService) {
+    this.aiResponseService = aiResponseService;
+  }
+
+  /**
+   * Endpoint to post a question to the AI and get a response.
+   *
+   * @param fileAIPromptDTO
+   * @return the AI response
+   */
+  @PostMapping("/materialPrompt")
+  public ResponseEntity<AIResponseDTO> postMaterialQuestionForAI(
+      @ModelAttribute FileAIPromptDTO fileAIPromptDTO) {
+    return ResponseEntity.of(
+        aiResponseService.questionAnswerWithFileContext(fileAIPromptDTO).map(AIResponseDTO::new));
+  }
+
+  /**
+   * Endpoint to get all responses by its file ID.
+   *
+   * @param fileId
+   * @return the list of responses
+   */
+  @GetMapping("/getAllResponses/{fileId}")
+  public List<AIFileResponseDTO> getAllResponses(@PathVariable String fileId) {
+    return aiResponseService.getAllResponsesFromAFile(fileId).stream()
+        .map(AIFileResponseDTO::new)
+        .toList();
+  }
+
+  /**
+   * Endpoint to get all public responses for a specific file.
+   *
+   * @param fileId the ID of the file
+   * @return a list of public AI responses
+   */
+  @GetMapping("/getPublicResponses/{fileId}")
+  public List<AIFileResponseDTO> getAllPublicResponses(@PathVariable String fileId) {
+    return aiResponseService.getAllPublicResponsesFromAFile(fileId).stream()
+        .map(AIFileResponseDTO::new)
+        .toList();
+  }
+}
