@@ -50,4 +50,21 @@ public class AIFileResponse extends AIResponse {
     this.userPrompt = question;
     this.selectedText = selectedText;
   }
+
+  /** Returns the ID of the file associated with this AI response. */
+  public String getFileId() {
+    return fileId;
+  }
+
+  /**
+   * Returns the original question or prompt provided by the user that generated this AI response.
+   */
+  public String getUserPrompt() {
+    return userPrompt;
+  }
+
+  /** Returns the selected text portion of the file that generated this AI response. */
+  public String getSelectedText() {
+    return selectedText;
+  }
 }
