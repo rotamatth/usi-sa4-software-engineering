@@ -58,40 +58,6 @@ public class AttemptService {
   }
 
   /**
-   * Generates AI feedback for an attempt based on the exercise and the user's answers.
-   *
-   * @param attempt the attempt to generate feedback for
-   * @param exercise the exercise associated with the attempt
-   */
-  private void generateAIFeedbackForAttempt(Attempt attempt, Exercise exercise) {
-    final List<AIResponse> responses = new ArrayList<>();
-    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
-    final List<Answer> answers = attempt.getAnswers();
-
-    for (int i = 0; i < checkedAnswers.size(); i++) {
-      if (!Boolean.TRUE.equals(checkedAnswers.get(i))) {
-        final String question = exercise.getQuestions().get(i).getText();
-        final String answer = answers.get(i).toString();
-        final String correctAnswer =
-            exercise.getQuestions().get(i).getCorrectAnswerValue().toString();
-
-        final String prompt =
-            String.format(
-                "Question: %s%nStudent's answer: %s%nCorrect answer: %s%n"
-                    + "Please provide feedback on why this answer is incorrect and how to improve it.",
-                question, answer, correctAnswer);
-
-        final AIResponse aiResponse = aiResponseService.createAIResponse(prompt);
-        responses.add(aiResponse);
-      }
-    }
-
-    if (!responses.isEmpty()) {
-      attempt.setAiResponses(new AIFeedback(responses));
-    }
-  }
-
-  /**
    * If createAttemptDTO data is valid, creates a new attempt and persists it in the DB.
    *
    * @param createAttemptDTO the data to create a new attempt.
