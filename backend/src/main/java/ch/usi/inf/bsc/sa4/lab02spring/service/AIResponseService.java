@@ -18,11 +18,18 @@ import org.springframework.data.mongodb.gridfs.GridFsResource;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.stereotype.Service;
 
+/**
+ * The AIResponseService class is responsible for managing AI responses. It interacts with the
+ * database to create, retrieve, and manage AI responses.
+ *
+ * <p>This class uses the AIService to generate answers to questions and the AIResponseRepository to
+ * persist the responses in the database.
+ */
 @Service
 public class AIResponseService {
 
   /** Logger for the AIResponseService class. */
-  private static final Logger logger = LoggerFactory.getLogger(AIResponseService.class);
+  private static final Logger LOGGER = LoggerFactory.getLogger(AIResponseService.class);
 
   /** Repository for AI responses. */
   private final AIResponseRepository aiResponseRepository;
@@ -57,13 +64,13 @@ public class AIResponseService {
    * @return the AIResponse containing the answer
    */
   public AIResponse createAIResponse(String question) {
-    String answer = aiService.questionAnswer(question);
+    final String answer = aiService.questionAnswer(question);
     return aiResponseRepository.save(new AIResponse(answer));
   }
 
   /**
    * Creates a new AIResponse from the specified question and file context. Persists the response in
-   * database.
+   * the database.
    *
    * @param fileAIPromptDTO the DTO containing the file ID, text selected by the user, and the
    *     question they have about it
@@ -81,7 +88,7 @@ public class AIResponseService {
     try {
       context = new String(resource.getContent().readAllBytes(), StandardCharsets.UTF_8);
     } catch (IOException e) {
-      logger.error("Failed to read file content: {}", e.getMessage(), e);
+      LOGGER.error("Failed to read file content: {}", e.getMessage(), e);
       return Optional.empty();
     }
     final String answer =
