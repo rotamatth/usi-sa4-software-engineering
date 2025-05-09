@@ -45,9 +45,9 @@ public record AttemptDTO(
     if (attempt.getAiResponses() != null) {
       return attempt.getAiResponses().stream()
           .map(
-              optionalAIResponse -> {
-                if (optionalAIResponse != null) {
-                  return new AIResponseDTO(optionalAIResponse.getResponse());
+              aiResponse -> {
+                if (aiResponse != null) {
+                  return new AIResponseDTO(aiResponse);
                 } else {
                   return null;
                 }
