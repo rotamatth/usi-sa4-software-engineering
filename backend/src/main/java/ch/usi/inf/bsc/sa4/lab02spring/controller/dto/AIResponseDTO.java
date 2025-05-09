@@ -21,6 +21,26 @@ public record AIResponseDTO(
     String selectedText,
     String attemptId,
     int index) {
+  private static String getFileId(AIResponse response) {
+    return response instanceof AIFileResponse r ? r.getFileId() : null;
+  }
+
+  private static String getUserPrompt(AIResponse response) {
+    return response instanceof AIFileResponse r ? r.getUserPrompt() : null;
+  }
+
+  private static String getSelectedText(AIResponse response) {
+    return response instanceof AIFileResponse r ? r.getSelectedText() : null;
+  }
+
+  private static String getAttemptId(AIResponse response) {
+    return response instanceof AIAttemptResponse r ? r.getAttemptId() : null;
+  }
+
+  private static int getIndex(AIResponse response) {
+    return response instanceof AIAttemptResponse r ? r.getIndex() : -1;
+  }
+
   /**
    * Constructor for creating an AIResponseDTO object from an AIResponse object.
    *
@@ -33,16 +53,10 @@ public record AIResponseDTO(
         aiResponse.getRating().getLikes(),
         aiResponse.getRating().getDislikes(),
         aiResponse.isPublished(),
-        aiResponse instanceof AIFileResponse aifileresponse ? aifileresponse.getFileId() : null,
-        aiResponse instanceof AIFileResponse aifileresponse ? aifileresponse.getUserPrompt() : null,
-        aiResponse instanceof AIFileResponse aifileresponse
-            ? aifileresponse.getSelectedText()
-            : null,
-        aiResponse instanceof AIAttemptResponse aiattemptresponse
-            ? aiattemptresponse.getAttemptId()
-            : null,
-        aiResponse instanceof AIAttemptResponse aiattemptresponse
-            ? aiattemptresponse.getIndex()
-            : -1);
+        getFileId(aiResponse),
+        getUserPrompt(aiResponse),
+        getSelectedText(aiResponse),
+        getAttemptId(aiResponse),
+        getIndex(aiResponse));
   }
 }
