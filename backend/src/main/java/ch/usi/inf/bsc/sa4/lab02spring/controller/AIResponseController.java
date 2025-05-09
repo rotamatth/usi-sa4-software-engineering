@@ -5,6 +5,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIResponseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
+import java.security.Principal;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * This class is responsible for managing the endpoints related to AI responses. It is annotated
- * with @RestController to indicate that it is a RESTful controller. The @RequestMapping annotation
+ * with @RestController to indicate that it is a REST.ful controller. The @RequestMapping annotation
  * specifies the base URL for all endpoints in this controller.
  */
 @CrossOrigin(origins = "http://localhost:3000")
@@ -85,8 +86,9 @@ public class AIResponseController {
    * @return the updated AI response
    */
   @PostMapping("/ai/{aiID}/thumbsUp")
-  public ResponseEntity<AIResponseDTO> thumbsUp(@PathVariable("aiID") String aiId) {
-    AIResponse updated = aiResponseService.thumbsUp(aiId);
+  public ResponseEntity<AIResponseDTO> thumbsUp(
+      @PathVariable("aiID") String aiId, Principal principal) {
+    AIResponse updated = aiResponseService.thumbsUp(aiId, principal.getName());
     return ResponseEntity.ok(new AIResponseDTO(updated));
   }
 
@@ -97,8 +99,9 @@ public class AIResponseController {
    * @return the updated AI response
    */
   @PostMapping("/ai/{aiID}/thumbsDown")
-  public ResponseEntity<AIResponseDTO> thumbsDown(@PathVariable("aiID") String aiId) {
-    AIResponse updated = aiResponseService.thumbsDown(aiId);
+  public ResponseEntity<AIResponseDTO> thumbsDown(
+      @PathVariable("aiID") String aiId, Principal principal) {
+    AIResponse updated = aiResponseService.thumbsDown(aiId, principal.getName());
     return ResponseEntity.ok(new AIResponseDTO(updated));
   }
 }

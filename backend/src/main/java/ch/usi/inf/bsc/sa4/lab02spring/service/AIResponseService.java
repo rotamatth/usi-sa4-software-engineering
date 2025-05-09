@@ -140,15 +140,16 @@ public class AIResponseService {
    * Increments the thumbs up count for a specific AIResponse.
    *
    * @param aiId the ID of the AIResponse to be updated
+   * @param username the user's name
    * @return the updated AIResponse
    */
-  public AIResponse thumbsUp(String aiId) {
+  public AIResponse thumbsUp(String aiId, String username) {
     AIResponse r =
         aiResponseRepository
             .findById(aiId)
             .orElseThrow(
                 () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
-    r.addLike();
+    r.addLike(username);
     return aiResponseRepository.save(r);
   }
 
@@ -156,15 +157,16 @@ public class AIResponseService {
    * Increments the thumbs down count for a specific AIResponse.
    *
    * @param aiId the ID of the AIResponse to be updated
+   * @param username the user's name
    * @return the updated AIResponse
    */
-  public AIResponse thumbsDown(String aiId) {
+  public AIResponse thumbsDown(String aiId, String username) {
     AIResponse r =
         aiResponseRepository
             .findById(aiId)
             .orElseThrow(
-                () -> new IllegalArgumentException("No AIResponse found with id: " + aiId));
-    r.addDislike();
+                () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
+    r.addDislike(username);
     return aiResponseRepository.save(r);
   }
 
@@ -183,13 +185,12 @@ public class AIResponseService {
             .findById(aiResponseId)
             .orElseThrow(
                 () -> new IllegalArgumentException("No AIResponse found with id: " + aiResponseId));
-    // Apply the rating based on the rating value
-    if (ratingValue > 0) {
-      response.addLike();
-    } else {
-      response.addDislike();
-    }
 
+    if (ratingValue > 0) {
+      response.addLike(username);
+    } else {
+      response.addDislike(username);
+    }
     aiResponseRepository.save(response);
   }
 }
