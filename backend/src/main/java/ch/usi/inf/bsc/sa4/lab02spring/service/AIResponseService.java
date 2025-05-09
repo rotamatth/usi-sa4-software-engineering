@@ -7,6 +7,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -82,5 +83,13 @@ public class AIResponseService {
                 fileAIPromptDTO.fileId(),
                 fileAIPromptDTO.prompt(),
                 fileAIPromptDTO.selectedText())));
+  }
+
+  public List<AIFileResponse> getAllResponsesFromAFile(String fileId) {
+    return aiResponseRepository.findByFileId(fileId);
+  }
+
+  public List<AIFileResponse> getAllPublicResponsesFromAFile(String fileId) {
+    return aiResponseRepository.findByFileIdAndPublished(fileId);
   }
 }

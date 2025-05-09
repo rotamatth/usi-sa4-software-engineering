@@ -1,8 +1,10 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIFileResponseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIResponseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,5 +31,19 @@ public class AIResponseController {
       @ModelAttribute FileAIPromptDTO fileAIPromptDTO) {
     return ResponseEntity.of(
         aiResponseService.questionAnswerWithFileContext(fileAIPromptDTO).map(AIResponseDTO::new));
+  }
+
+  @GetMapping("/getAllResponses/{fileId}")
+  public List<AIFileResponseDTO> getAllResponses(@PathVariable String fileId) {
+    return aiResponseService.getAllResponsesFromAFile(fileId).stream()
+        .map(AIFileResponseDTO::new)
+        .toList();
+  }
+
+  @GetMapping("/getPublicResponses/{fileId}")
+  public List<AIFileResponseDTO> getAllPublicResponses(@PathVariable String fileId) {
+    return aiResponseService.getAllPublicResponsesFromAFile(fileId).stream()
+        .map(AIFileResponseDTO::new)
+        .toList();
   }
 }

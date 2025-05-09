@@ -1,6 +1,29 @@
 package ch.usi.inf.bsc.sa4.lab02spring.repository;
 
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
+import java.util.List;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 
-public interface AIResponseRepository extends MongoRepository<AIResponse, String> {}
+public interface AIResponseRepository extends MongoRepository<AIResponse, String> {
+  /**
+   * Finds a list of AIFileResponse objects by the specified file ID.
+   *
+   * @param fileId the ID of the file associated with the AI responses
+   * @return a list of AIFileResponse objects matching the given file ID
+   */
+  @Query(
+      "{'_class': 'ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse', 'fileId': ?0}")
+  List<AIFileResponse> findByFileId(String fileId);
+
+  /**
+   * Finds a list of public AIFileResponse objects by the specified file ID.
+   *
+   * @param fileId the ID of the file associated with the AI responses
+   * @return a list of public AIFileResponse objects matching the given file ID
+   */
+  @Query(
+      "{'_class': 'ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse', 'fileId': ?0, 'published': true}")
+  List<AIFileResponse> findByFileIdAndPublished(String fileId);
+}
