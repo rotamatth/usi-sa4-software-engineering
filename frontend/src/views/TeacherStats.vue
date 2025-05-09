@@ -1,4 +1,3 @@
-
 <template>
   <div class="container">
     <h1 class="page-title">Exercise Statistics</h1>
@@ -63,18 +62,31 @@
 
         <div class="card student-list-card">
           <h3>Students Who Passed</h3>
-          <ul class="student-list">
-            <li
-              v-for="(name, index) in stats?.studentNames"
-              :key="index"
-            >
-              <RouterLink
-                :to="`/StudentAttempts/${exerciseId}/${stats.studentUids[index]}`"
-              >
-                {{ name }}
-              </RouterLink>
-            </li>
-          </ul>
+          <div class="student-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(name, index) in stats?.studentNames" :key="index">
+                  <td>{{ name }}</td>
+                  <td>
+                    <div class="action-buttons">
+                      <RouterLink
+                        :to="`/StudentAttempts/${exerciseId}/${stats.studentUids[index]}`"
+                        class="view-button"
+                      >
+                        <i class="pi pi-eye"></i> View Attempts
+                      </RouterLink>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -254,16 +266,62 @@ export default {
 }
 
 .student-list-card {
-  height: 200px; /* Fixed height for the entire card */
+  height: auto;
+  min-height: 200px;
   display: flex;
   flex-direction: column;
 }
 
 .student-list-card h3 {
-  margin-bottom: 5px;
+  margin-bottom: 15px;
   font-size: 20px;
   color: #34495e;
   text-align: center;
+}
+
+.student-table {
+  width: 100%;
+  overflow-y: auto;
+}
+
+.student-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.student-table th, 
+.student-table td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.student-table th {
+  background-color: #f5f5f5;
+  font-weight: bold;
+  color: #555;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.view-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background-color: #3498db;
+  color: white;
+  border-radius: 4px;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.view-button:hover {
+  background-color: #2980b9;
 }
 
 .stats-card h3 {
@@ -271,15 +329,6 @@ export default {
   font-size: 20px;
   color: #34495e;
   text-align: center;
-}
-
-.student-list {
-  list-style-type: none;
-  padding: 0;
-  line-height: 1.6;
-  flex: 1; 
-  overflow-y: auto; 
-  margin: 0; 
 }
 
 .stat-list {
