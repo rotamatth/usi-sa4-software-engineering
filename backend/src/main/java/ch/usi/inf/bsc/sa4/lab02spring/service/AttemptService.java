@@ -87,7 +87,7 @@ public class AttemptService {
     }
 
     if (!responses.isEmpty()) {
-      attempt.setAiFeedback(new AIFeedback(responses));
+      attempt.setAiResponses(new AIFeedback(responses));
     }
   }
 
