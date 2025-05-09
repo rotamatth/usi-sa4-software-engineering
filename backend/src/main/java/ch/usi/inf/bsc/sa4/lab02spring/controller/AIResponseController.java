@@ -78,7 +78,6 @@ public class AIResponseController {
         .toList();
   }
 
-
   /**
    * Endpoint to update an AI response with a thumbs up.
    *
@@ -97,9 +96,9 @@ public class AIResponseController {
    * @param aiId the ID of the AI response
    * @return the updated AI response
    */
-    @PostMapping("/ai/{aiID}/thumbsDown")
-    public ResponseEntity<AIResponseDTO> thumbsDown(@PathVariable("aiID") String aiId) {
-        AIResponse updated = aiResponseService.thumbsDown(aiId);
-        return ResponseEntity.ok(new AIResponseDTO(updated));
-    }
+  @PostMapping("/ai/{aiID}/thumbsDown")
+  public ResponseEntity<AIResponseDTO> thumbsDown(@PathVariable("aiID") String aiId) {
+    AIResponse updated = aiResponseService.thumbsDown(aiId);
+    return ResponseEntity.ok(new AIResponseDTO(updated));
+  }
 }

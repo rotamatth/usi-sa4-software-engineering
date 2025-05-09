@@ -128,15 +128,18 @@ public class AIResponseService {
     return aiResponseRepository.findByFileIdAndPublished(fileId);
   }
 
-    /**
-     * Increments the thumbs up count for a specific AIResponse.
-     *
-     * @param aiId the ID of the AIResponse to be updated
-     * @return the updated AIResponse
-     */
+  /**
+   * Increments the thumbs up count for a specific AIResponse.
+   *
+   * @param aiId the ID of the AIResponse to be updated
+   * @return the updated AIResponse
+   */
   public AIResponse thumbsUp(String aiId) {
-    AIResponse r = aiResponseRepository.findById(aiId)
-        .orElseThrow(() -> new IllegalArgumentException("No AIResponse found with id: " + aiId));
+    AIResponse r =
+        aiResponseRepository
+            .findById(aiId)
+            .orElseThrow(
+                () -> new IllegalArgumentException("No AIResponse found with id: " + aiId));
     r.addLike();
     return aiResponseRepository.save(r);
   }
@@ -145,13 +148,15 @@ public class AIResponseService {
    * Decrements the thumbs down count for a specific AIResponse.
    *
    * @param aiId the ID of the AIResponse to be updated
-   * @return the updated AIResponse
-   ***
-   **/
-    public AIResponse thumbsDown(String aiId) {
-      AIResponse r = aiResponseRepository.findById(aiId)
-              .orElseThrow(() -> new IllegalArgumentException("No AIResponse found with id: " + aiId));
-      r.addDislike();
-      return aiResponseRepository.save(r);
-    }
+   * @return the updated AIResponse **
+   */
+  public AIResponse thumbsDown(String aiId) {
+    AIResponse r =
+        aiResponseRepository
+            .findById(aiId)
+            .orElseThrow(
+                () -> new IllegalArgumentException("No AIResponse found with id: " + aiId));
+    r.addDislike();
+    return aiResponseRepository.save(r);
+  }
 }
