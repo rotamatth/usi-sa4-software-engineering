@@ -16,12 +16,12 @@
               <i class="pi pi-chevron-right"></i>
             </button>
           </div>
-
+          
           <div class="question-text" v-if="exercise && exercise.questions && exercise.questions.length > 0">
             {{ exercise.questions[currentQuestionIndex]?.text || 'No question text available' }}
           </div>
           <div class="question-text" v-else>Loading question...</div>
-
+          
           <div class="question-stats" v-if="stats && questionStats && questionStats[currentQuestionIndex]">
             <div class="stat-item">
               <strong>Total Correct Answers:</strong> {{ questionStats[currentQuestionIndex].numberOfCorrectAnswersOfAllAttempts }}<strong> submissions</strong>
@@ -65,11 +65,11 @@
           <h3>Students Who Passed</h3>
           <ul class="student-list">
             <li
-                v-for="(name, index) in stats?.studentNames"
-                :key="index"
+              v-for="(name, index) in stats?.studentNames"
+              :key="index"
             >
               <RouterLink
-                  :to="`/StudentAttempts/${exerciseId}/${stats.studentUids[index]}`"
+                :to="`/StudentAttempts/${exerciseId}/${stats.studentUids[index]}`"
               >
                 {{ name }}
               </RouterLink>
@@ -99,13 +99,13 @@ export default {
     const questionStats = ref(null)
     const exercise = ref(null)
     const currentQuestionIndex = ref(0)
-
+    
     const statsStore = useExerciseStatsStore()
     const exerciseStore = useExerciseStore()
-
+    
     const loading = computed(() => statsStore.loading)
     const error = computed(() => statsStore.error)
-
+    
     const fetchExerciseDetails = async () => {
       try {
         exercise.value = await exerciseStore.fetchExercise(exerciseId)
@@ -114,7 +114,7 @@ export default {
         console.error('Error fetching exercise details:', err)
       }
     }
-
+    
     onMounted(async () => {
       await Promise.all([
         statsStore.fetchExerciseStats(exerciseId),
@@ -125,27 +125,27 @@ export default {
       console.log('Stats loaded:', stats.value)
       console.log('questionStats loaded:', questionStats.value)
     })
-
+    
     const nextQuestion = () => {
-      if (exercise.value && exercise.value.questions &&
+      if (exercise.value && exercise.value.questions && 
           currentQuestionIndex.value < exercise.value.questions.length - 1) {
         currentQuestionIndex.value++
       }
     }
-
+    
     const prevQuestion = () => {
       if (currentQuestionIndex.value > 0) {
         currentQuestionIndex.value--
       }
     }
-
+    
     const formatPercentage = (value) => {
       if (typeof value === 'number') {
         return `${(value * 100).toFixed(1)}%`
       }
       return '-'
     }
-
+    
     return {
       exerciseId,
       stats,
@@ -173,7 +173,7 @@ export default {
   font-size: 28px;
   margin-bottom: 24px;
   color: #333;
-  text-align: center;
+  text-align: center; 
 }
 
 .layout {
@@ -277,9 +277,9 @@ export default {
   list-style-type: none;
   padding: 0;
   line-height: 1.6;
-  flex: 1;
-  overflow-y: auto;
-  margin: 0;
+  flex: 1; 
+  overflow-y: auto; 
+  margin: 0; 
 }
 
 .stat-list {
@@ -308,6 +308,6 @@ export default {
 .error {
   color: red;
   font-weight: bold;
-  text-align: center;
+  text-align: center; 
 }
 </style>
