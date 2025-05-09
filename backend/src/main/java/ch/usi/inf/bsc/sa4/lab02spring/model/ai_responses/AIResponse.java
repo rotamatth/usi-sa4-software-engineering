@@ -52,6 +52,16 @@ public class AIResponse {
     this.published = false;
   }
 
+  /** Returns the ID of the response. */
+  public String getId() {
+    return id;
+  }
+
+  /** Sets the ID of the response. */
+  public void setId(String id) {
+    this.id = id;
+  }
+
   /** Returns the response string. */
   public String getResponse() {
     return response;
@@ -70,16 +80,6 @@ public class AIResponse {
   /** Sets the published status of the response. */
   public void setPublished(Boolean published) {
     this.published = published;
-  }
-
-  /** Returns the ID of the response. */
-  public String getId() {
-    return id;
-  }
-
-  /** Sets the ID of the response. */
-  public void setId(String id) {
-    this.id = id;
   }
 
   /** Increments the number of likes by one. */
