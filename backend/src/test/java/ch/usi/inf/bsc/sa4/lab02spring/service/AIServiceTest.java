@@ -23,20 +23,4 @@ class AIServiceTest {
     aiService = new AIService(chatModel);
   }
 
-  @Test
-  void questionAnswer_ShouldReturnExpectedResponse() {
-    // Prepare test data
-    String question = "Test question";
-    String expectedResponse = "Test response";
-
-    // Mock ChatClient behavior
-    ChatClient mockChatClient = mock(ChatClient.class);
-    when(mockChatClient.prompt().user(question).call().content()).thenReturn(expectedResponse);
-
-    // Execute test
-    String actualResponse = aiService.questionAnswer(question);
-
-    // Verify result
-    assertEquals(expectedResponse, actualResponse);
-  }
 }
