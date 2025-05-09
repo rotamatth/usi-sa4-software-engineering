@@ -76,4 +76,20 @@ public class AIResponseController {
         .map(AIFileResponseDTO::new)
         .toList();
   }
+
+  /**
+   * 为特定问题生成AI响应
+   *
+   * @param attemptId 尝试ID
+   * @param questionIndex 问题索引
+   * @return AI响应
+   */
+  @PostMapping("/generateFeedback/{attemptId}/{questionIndex}")
+  public ResponseEntity<AIResponseDTO> generateFeedbackForQuestion(
+      @PathVariable String attemptId, @PathVariable int questionIndex) {
+    return ResponseEntity.of(
+        aiResponseService
+            .generateFeedbackForQuestion(attemptId, questionIndex)
+            .map(AIResponseDTO::new));
+  }
 }

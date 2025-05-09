@@ -1,12 +1,19 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AIFeedback;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -40,21 +47,33 @@ public class AIResponseService {
   /** Template for GridFS operations. */
   private final GridFsTemplate gridFsTemplate;
 
+  /** Repository for managing attempt data persistence operations. */
+  private final AttemptRepository attemptRepository;
+
+  /** Repository for managing exercise data persistence operations. */
+  private final ExerciseRepository exerciseRepository;
+
   /**
    * Constructor for AIResponseService. Used by Spring Boot to inject dependencies.
    *
    * @param aiService the AI service
    * @param aiResponseRepository the AI response repository
    * @param gridFsTemplate the GridFS template
+   * @param attemptRepository the attempt repository
+   * @param exerciseRepository the exercise repository
    */
   @Autowired
   public AIResponseService(
       AIService aiService,
       AIResponseRepository aiResponseRepository,
-      GridFsTemplate gridFsTemplate) {
+      GridFsTemplate gridFsTemplate,
+      AttemptRepository attemptRepository,
+      ExerciseRepository exerciseRepository) {
     this.aiService = aiService;
     this.aiResponseRepository = aiResponseRepository;
     this.gridFsTemplate = gridFsTemplate;
+    this.attemptRepository = attemptRepository;
+    this.exerciseRepository = exerciseRepository;
   }
 
   /**
@@ -66,6 +85,73 @@ public class AIResponseService {
   public AIResponse createAIResponse(String question) {
     final String answer = aiService.questionAnswer(question);
     return aiResponseRepository.save(new AIResponse(answer));
+  }
+
+  /**
+   * 为特定问题生成AI反馈
+   *
+   * @param attemptId 尝试ID
+   * @param questionIndex 问题索引
+   * @return 包含AI响应的Optional
+   */
+  public Optional<AIResponse> generateFeedbackForQuestion(String attemptId, int questionIndex) {
+    final Optional<Attempt> attemptOpt = attemptRepository.findById(attemptId);
+    if (attemptOpt.isEmpty()) {
+      return Optional.empty();
+    }
+
+    final Attempt attempt = attemptOpt.get();
+    final Optional<Exercise> exerciseOpt = exerciseRepository.findById(attempt.getExerciseid());
+    if (exerciseOpt.isEmpty()) {
+      return Optional.empty();
+    }
+
+    final Exercise exercise = exerciseOpt.get();
+    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
+    final List<Answer> answers = attempt.getAnswers();
+
+    if (questionIndex >= checkedAnswers.size() || questionIndex >= answers.size()) {
+      return Optional.empty();
+    }
+
+    if (Boolean.TRUE.equals(checkedAnswers.get(questionIndex))) {
+      return Optional.empty();
+    }
+
+    final String question = exercise.getQuestions().get(questionIndex).getText();
+    final String answer = answers.get(questionIndex).toString();
+    final String correctAnswer =
+        exercise.getQuestions().get(questionIndex).getCorrectAnswerValue().toString();
+
+    final String prompt =
+        String.format(
+            "Question: %s%nStudent's answer: %s%nCorrect answer: %s%n"
+                + "Please provide feedback on why this answer is incorrect and how to improve it.",
+            question, answer, correctAnswer);
+
+    final AIResponse aiResponse = createAIResponse(prompt);
+
+    // 获取现有的AI反馈或创建新的
+    AIFeedback aiFeedback = attempt.getAiFeedback();
+    if (aiFeedback == null) {
+      aiFeedback = new AIFeedback(new ArrayList<>());
+    }
+
+    // 确保问题索引对应的位置有AI响应
+    List<AIResponse> responses = aiFeedback.getResponses();
+    while (responses.size() <= questionIndex) {
+      responses.add(null);
+    }
+
+    // 更新特定问题的AI响应
+    responses.set(questionIndex, aiResponse);
+    aiFeedback = new AIFeedback(responses);
+
+    // 更新尝试的AI反馈
+    attempt.setAiFeedback(aiFeedback);
+    attemptRepository.save(attempt);
+
+    return Optional.of(aiResponse);
   }
 
   /**

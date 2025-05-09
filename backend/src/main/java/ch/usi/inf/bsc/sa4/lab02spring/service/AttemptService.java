@@ -116,11 +116,6 @@ public class AttemptService {
       if (exercise.isValidAttempt(newAttempt)) {
         final boolean status = exercise.checkAttempt(newAttempt);
         newAttempt.setSuccessful(status);
-
-        if (!status) {
-          generateAIFeedbackForAttempt(newAttempt, exercise);
-        }
-
         return Optional.of(this.attemptRepository.save(newAttempt));
       }
     }
