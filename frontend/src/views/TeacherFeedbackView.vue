@@ -343,7 +343,7 @@ export default {
         console.log('User answer type:', userAnswer instanceof Set ? 'Set' : typeof userAnswer);
         console.log('User answer value:', userAnswer instanceof Set ? Array.from(userAnswer) : userAnswer);
         
-        // 确保多选题答案从Set正确转为数组
+        // Process user answer
         let processedUserAnswer;
         if (userAnswer instanceof Set) {
           processedUserAnswer = Array.from(userAnswer);
@@ -354,7 +354,7 @@ export default {
         
         const isCorrect = this.evaluateAnswer(question, userAnswer);
 
-        // 获取正确答案的值（对于多选题的选项内容）
+        // fetch correct answer display value
         let correctAnswerDisplay = '';
         if (question.questionType === 'MULTIPLE_CHOICE') {
           const correctAnswer = question.correctAnswerValue || question.correctAnswer;
@@ -367,12 +367,19 @@ export default {
           if (correctAnswer && Array.isArray(correctAnswer)) {
             correctAnswerDisplay = correctAnswer.join(' or ');
           }
+        } else if (question.questionType === 'TRUE_FALSE') {
+          const correctAnswer = question.correctAnswerValue || question.correctAnswer;
+          correctAnswerDisplay = correctAnswer ? 'True' : 'False';
         }
         
         // fetch user answer display value
         let userAnswerDisplay = '';
         if (question.questionType === 'MULTIPLE_CHOICE' && processedUserAnswer && processedUserAnswer.length > 0) {
           userAnswerDisplay = processedUserAnswer.map(idx => question.options[idx]).join(', ');
+        } else if (question.questionType === 'TRUE_FALSE' && processedUserAnswer !== null && processedUserAnswer !== undefined) {
+          userAnswerDisplay = processedUserAnswer ? 'True' : 'False';
+        } else if (question.questionType === 'SHORT_ANSWER' && processedUserAnswer) {
+          userAnswerDisplay = processedUserAnswer;
         }
 
         return {
@@ -423,13 +430,13 @@ export default {
       } else if (question.questionType === 'SHORT_ANSWER') {
         const correctAnswer = question.correctAnswerValue || question.correctAnswer;
         if (!correctAnswer || !Array.isArray(correctAnswer) || correctAnswer.length === 0) return '';
-        // 显示所有短答案的正确答案
-        return correctAnswer.join(' 或 ');
+        // show all possible correct answers, joined by "or"
+        return correctAnswer.join(' or ');
       }
       return '';
     },
     formatUserAnswer(item) {
-      // 如果有预先计算的显示值，直接使用它
+      // if has pre-calculated display value, use it directly
       if (item.userAnswerDisplay) {
         return item.userAnswerDisplay;
       }
@@ -476,9 +483,9 @@ export default {
         return item.correctAnswer ? 'True' : 'False';
       } else if (item.questionType === 'SHORT_ANSWER') {
         if (!item.correctAnswer) return '';
-        // 显示所有可能的正确答案，用"或"连接
+        // Show all possible correct answers, joined by "or"
         if (Array.isArray(item.correctAnswer)) {
-          return item.correctAnswer.join(' 或 ');
+          return item.correctAnswer.join(' or ');
         } else {
           return item.correctAnswer;
         }
