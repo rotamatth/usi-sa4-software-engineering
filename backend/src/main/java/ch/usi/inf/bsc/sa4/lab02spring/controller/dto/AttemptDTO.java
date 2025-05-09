@@ -24,7 +24,7 @@ public record AttemptDTO(
     boolean successful,
     String feedback,
     List<Boolean> checkedAnswers,
-    List<Optional<AIResponseDTO>> aiResponses) {
+    List<AIResponseDTO> aiResponses) {
   /**
    * Constructs AttemptDTO based on an Attempt entity.
    *
@@ -42,10 +42,17 @@ public record AttemptDTO(
         getAIResponses(attempt));
   }
 
-  private static List<Optional<AIResponseDTO>> getAIResponses(Attempt attempt) {
+  private static List<AIResponseDTO> getAIResponses(Attempt attempt) {
     if (attempt.getAiResponses() != null) {
       return attempt.getAiResponses().stream()
-          .map(optional -> optional.map(AIResponseDTO::new))
+          .map(
+              optionalAIResponse -> {
+                if (optionalAIResponse != null) {
+                  return new AIResponseDTO(optionalAIResponse.getResponse());
+                } else {
+                  return null;
+                }
+              })
           .toList();
     }
     return null;

@@ -4,9 +4,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
+import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 /**
@@ -36,8 +36,11 @@ public class Attempt {
   /** Indicates whether the attempt was successful. */
   private boolean successful;
 
-  /** For each answer, there is optionally an AI evaluation of it. */
-  private final List<Optional<AIAttemptResponse>> aiResponses;
+  /**
+   * For each answer, there is optionally an AI evaluation of it. If any element is null, it means
+   * there is no AI response for the corresponding answer yet.
+   */
+  @DBRef private final List<AIAttemptResponse> aiResponses;
 
   /**
    * Constructor used by MongoDB when loading persisted attempts (searching an attempt).
@@ -60,7 +63,7 @@ public class Attempt {
       boolean successful,
       String feedback,
       List<Boolean> checkedAnswers,
-      List<Optional<AIAttemptResponse>> aiResponses) {
+      List<AIAttemptResponse> aiResponses) {
     this.attemptid = attemptid;
     this.userid = userid;
     this.exerciseid = exerciseid;
@@ -91,7 +94,7 @@ public class Attempt {
     this.checkedAnswers = new ArrayList<>();
     this.aiResponses = new ArrayList<>();
     for (int i = 0; i < this.answers.size(); i++) {
-      this.aiResponses.add(Optional.empty());
+      this.aiResponses.add(null);
     }
   }
 
@@ -135,7 +138,7 @@ public class Attempt {
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
   }
 
-  public List<Optional<AIAttemptResponse>> getAiResponses() {
+  public List<AIAttemptResponse> getAiResponses() {
     return aiResponses;
   }
 
