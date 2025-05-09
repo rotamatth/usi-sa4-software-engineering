@@ -50,4 +50,22 @@ public class AIAttemptResponse extends AIResponse {
     this.attemptId = attemptId;
     this.index = index;
   }
+
+  /**
+   * Gets the ID of the associated attempt.
+   *
+   * @return The ID of the associated attempt
+   */
+  public String getAttemptId() {
+    return attemptId;
+  }
+
+  /**
+   * Gets the index of the answer in the attempt.
+   *
+   * @return The index of the answer in the attempt
+   */
+  public int getIndex() {
+    return index;
+  }
 }
