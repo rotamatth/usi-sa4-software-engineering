@@ -6,6 +6,12 @@ import java.util.List;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 
+/**
+ * Repository interface for managing AI responses in the MongoDB database.
+ *
+ * <p>This interface extends the MongoRepository interface, providing CRUD operations and custom
+ * query methods for AI responses.
+ */
 public interface AIResponseRepository extends MongoRepository<AIResponse, String> {
   /**
    * Finds a list of AIFileResponse objects by the specified file ID.

@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -19,12 +21,25 @@ import org.springframework.stereotype.Service;
 @Service
 public class AIResponseService {
 
+  /** Logger for the AIResponseService class. */
+  private static final Logger logger = LoggerFactory.getLogger(AIResponseService.class);
+
+  /** Repository for AI responses. */
   private final AIResponseRepository aiResponseRepository;
 
+  /** Service for AI interactions. */
   private final AIService aiService;
 
+  /** Template for GridFS operations. */
   private final GridFsTemplate gridFsTemplate;
 
+  /**
+   * Constructor for AIResponseService. Used by Spring Boot to inject dependencies.
+   *
+   * @param aiService the AI service
+   * @param aiResponseRepository the AI response repository
+   * @param gridFsTemplate the GridFS template
+   */
   @Autowired
   public AIResponseService(
       AIService aiService,
@@ -56,19 +71,20 @@ public class AIResponseService {
    *     generated, or an empty Optional if the file is not found or an error occurs when reading it
    */
   public Optional<AIFileResponse> questionAnswerWithFileContext(FileAIPromptDTO fileAIPromptDTO) {
-    GridFSFile file =
+    final GridFSFile file =
         gridFsTemplate.findOne(new Query(Criteria.where("_id").is(fileAIPromptDTO.fileId())));
     if (file == null) {
       return Optional.empty();
     }
-    GridFsResource resource = gridFsTemplate.getResource(file);
-    String context;
+    final GridFsResource resource = gridFsTemplate.getResource(file);
+    final String context;
     try {
       context = new String(resource.getContent().readAllBytes(), StandardCharsets.UTF_8);
     } catch (IOException e) {
+      logger.error("Failed to read file content: {}", e.getMessage(), e);
       return Optional.empty();
     }
-    String answer =
+    final String answer =
         aiService.questionAnswer(
             "Take into consideration the content of this file: "
                 + context
@@ -85,10 +101,22 @@ public class AIResponseService {
                 fileAIPromptDTO.selectedText())));
   }
 
+  /**
+   * Retrieves all AIFileResponse objects associated with a specific file ID.
+   *
+   * @param fileId the ID of the file associated with the AI responses
+   * @return a list of AIFileResponse objects matching the given file ID
+   */
   public List<AIFileResponse> getAllResponsesFromAFile(String fileId) {
     return aiResponseRepository.findByFileId(fileId);
   }
 
+  /**
+   * Retrieves all public AIFileResponse objects associated with a specific file ID.
+   *
+   * @param fileId the ID of the file associated with the AI responses
+   * @return a list of public AIFileResponse objects matching the given file ID
+   */
   public List<AIFileResponse> getAllPublicResponsesFromAFile(String fileId) {
     return aiResponseRepository.findByFileIdAndPublished(fileId);
   }

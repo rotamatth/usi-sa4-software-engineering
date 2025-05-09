@@ -34,6 +34,7 @@ public class AttemptService {
   /** Service for managing user-related operations. */
   private final UserService userService;
 
+  /** Service for managing AI responses. */
   private final AIResponseService aiResponseService;
 
   /**
@@ -56,6 +57,12 @@ public class AttemptService {
     this.aiResponseService = aiResponseService;
   }
 
+  /**
+   * Generates AI feedback for an attempt based on the exercise and the user's answers.
+   *
+   * @param attempt the attempt to generate feedback for
+   * @param exercise the exercise associated with the attempt
+   */
   private void generateAIFeedbackForAttempt(Attempt attempt, Exercise exercise) {
     final List<AIResponse> responses = new ArrayList<>();
     final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
