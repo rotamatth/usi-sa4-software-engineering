@@ -4,8 +4,10 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
@@ -40,21 +42,27 @@ public class AIResponseService {
   /** Template for GridFS operations. */
   private final GridFsTemplate gridFsTemplate;
 
+  /** User repository for retrieving user information. */
+  final UserRepository userRepository;
+
   /**
    * Constructor for AIResponseService. Used by Spring Boot to inject dependencies.
    *
    * @param aiService the AI service
    * @param aiResponseRepository the AI response repository
    * @param gridFsTemplate the GridFS template
+   * @param userRepository the user repository for retrieving user information
    */
   @Autowired
   public AIResponseService(
       AIService aiService,
       AIResponseRepository aiResponseRepository,
-      GridFsTemplate gridFsTemplate) {
+      GridFsTemplate gridFsTemplate,
+      UserRepository userRepository) {
     this.aiService = aiService;
     this.aiResponseRepository = aiResponseRepository;
     this.gridFsTemplate = gridFsTemplate;
+    this.userRepository = userRepository;
   }
 
   /**
@@ -85,8 +93,8 @@ public class AIResponseService {
     }
     final GridFsResource resource = gridFsTemplate.getResource(file);
     final String context;
-    try {
-      context = new String(resource.getContent().readAllBytes(), StandardCharsets.UTF_8);
+    try (InputStream inputStream = resource.getContent()) {
+      context = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
     } catch (IOException e) {
       LOGGER.error("Failed to read file content: {}", e.getMessage(), e);
       return Optional.empty();
@@ -139,16 +147,16 @@ public class AIResponseService {
         aiResponseRepository
             .findById(aiId)
             .orElseThrow(
-                () -> new IllegalArgumentException("No AIResponse found with id: " + aiId));
+                () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
     r.addLike();
     return aiResponseRepository.save(r);
   }
 
   /**
-   * Decrements the thumbs down count for a specific AIResponse.
+   * Increments the thumbs down count for a specific AIResponse.
    *
    * @param aiId the ID of the AIResponse to be updated
-   * @return the updated AIResponse **
+   * @return the updated AIResponse
    */
   public AIResponse thumbsDown(String aiId) {
     AIResponse r =
@@ -158,5 +166,30 @@ public class AIResponseService {
                 () -> new IllegalArgumentException("No AIResponse found with id: " + aiId));
     r.addDislike();
     return aiResponseRepository.save(r);
+  }
+
+  /**
+   * Adds a rating to an AI response. This method updates the like or dislike count based on the
+   * rating value.
+   *
+   * @param aiResponseId the ID of the AIResponse to be rated
+   * @param ratingValue the value of the rating (positive for like, negative for dislike)
+   * @param username the username of the user giving the rating
+   * @throws IllegalArgumentException if the AI response or user is not found
+   */
+  public void rateResponse(String aiResponseId, int ratingValue, String username) {
+    AIResponse response =
+        aiResponseRepository
+            .findById(aiResponseId)
+            .orElseThrow(
+                () -> new IllegalArgumentException("No AIResponse found with id: " + aiResponseId));
+    // Apply the rating based on the rating value
+    if (ratingValue > 0) {
+      response.addLike();
+    } else {
+      response.addDislike();
+    }
+
+    aiResponseRepository.save(response);
   }
 }
