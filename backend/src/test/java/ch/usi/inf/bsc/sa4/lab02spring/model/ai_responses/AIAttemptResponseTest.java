@@ -71,7 +71,6 @@ class AIAttemptResponseTest {
 
   @Test
   void testInheritedMethods() {
-    // 测试从AIResponse继承的方法
     assertEquals(TEST_RESPONSE, responseWithAllParams.getResponse());
     assertEquals(TEST_RATING, responseWithAllParams.getRating());
     assertEquals(TEST_PUBLISHED, responseWithAllParams.isPublished());

@@ -22,23 +22,38 @@ public record AIResponseDTO(
     String attemptId,
     int index) {
   private static String getFileId(AIResponse response) {
-    return response instanceof AIFileResponse r ? r.getFileId() : null;
+    if (response instanceof AIFileResponse r) {
+      return r.getFileId();
+    }
+    return null;
   }
 
   private static String getUserPrompt(AIResponse response) {
-    return response instanceof AIFileResponse r ? r.getUserPrompt() : null;
+    if (response instanceof AIFileResponse r) {
+      return r.getUserPrompt();
+    }
+    return null;
   }
 
   private static String getSelectedText(AIResponse response) {
-    return response instanceof AIFileResponse r ? r.getSelectedText() : null;
+    if (response instanceof AIFileResponse r) {
+      return r.getSelectedText();
+    }
+    return null;
   }
 
   private static String getAttemptId(AIResponse response) {
-    return response instanceof AIAttemptResponse r ? r.getAttemptId() : null;
+    if (response instanceof AIAttemptResponse r) {
+      return r.getAttemptId();
+    }
+    return null;
   }
 
   private static int getIndex(AIResponse response) {
-    return response instanceof AIAttemptResponse r ? r.getIndex() : -1;
+    if (response instanceof AIAttemptResponse r) {
+      return r.getIndex();
+    }
+    return -1;
   }
 
   /**
