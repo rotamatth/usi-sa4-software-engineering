@@ -1,7 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIMaterialResponse;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
@@ -54,7 +54,7 @@ public class AIResponseService {
    * @return an Optional containing the AIMaterialResponse if the file is found and the answer is
    *     generated, or an empty Optional if the file is not found or an error occurs when reading it
    */
-  public Optional<AIMaterialResponse> questionAnswerWithFileContext(
+  public Optional<AIFileResponse> questionAnswerWithFileContext(
       FileAIPromptDTO fileAIPromptDTO) {
     GridFSFile file =
         gridFsTemplate.findOne(new Query(Criteria.where("_id").is(fileAIPromptDTO.fileId())));
@@ -78,6 +78,6 @@ public class AIResponseService {
                 + fileAIPromptDTO.prompt());
     return Optional.of(
         aiResponseRepository.save(
-            new AIMaterialResponse(answer, fileAIPromptDTO.fileId(), fileAIPromptDTO.prompt())));
+            new AIFileResponse(answer, fileAIPromptDTO.fileId(), fileAIPromptDTO.prompt())));
   }
 }

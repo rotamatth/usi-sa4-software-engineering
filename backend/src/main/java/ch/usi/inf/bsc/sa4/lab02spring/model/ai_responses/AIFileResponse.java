@@ -6,9 +6,9 @@ import org.springframework.data.annotation.PersistenceCreator;
  * Represents an AI-generated response associated with a specific material. This class extends
  * {@code AbstractAIResponse} and adds fields for the material ID and the user's original prompt.
  */
-public class AIMaterialResponse extends AIResponse {
+public class AIFileResponse extends AIResponse {
   /** MaterialId of the material that the response was given in */
-  private String materialId;
+  private String fileId;
 
   /** The original question or prompt provided by the user that generated this AI response */
   private String userPrompt;
@@ -21,15 +21,15 @@ public class AIMaterialResponse extends AIResponse {
   private String selectedText;
 
   @PersistenceCreator
-  public AIMaterialResponse(
+  public AIFileResponse(
       String id,
       String response,
       Rating rating,
       Boolean published,
-      String materialId,
+      String fileId,
       String userPrompt) {
     super(id, response, rating, published);
-    this.materialId = materialId;
+    this.fileId = fileId;
     this.userPrompt = userPrompt;
   }
 
@@ -38,12 +38,12 @@ public class AIMaterialResponse extends AIResponse {
    * zero likes and zero dislikes and published status as false.
    *
    * @param response The AI-generated response text
-   * @param materialId The ID of the associated material
+   * @param fileId The ID of the associated material
    * @param question The user's original question
    */
-  public AIMaterialResponse(String response, String materialId, String question) {
+  public AIFileResponse(String response, String fileId, String question) {
     super(response);
-    this.materialId = materialId;
+    this.fileId = fileId;
     this.userPrompt = question;
   }
 }
