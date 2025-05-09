@@ -8,17 +8,17 @@ import org.springframework.data.annotation.PersistenceCreator;
  */
 public class AIFileResponse extends AIResponse {
   /** MaterialId of the material that the response was given in */
-  private String fileId;
+  private final String fileId;
 
   /** The original question or prompt provided by the user that generated this AI response */
-  private String userPrompt;
+  private final String userPrompt;
 
   /**
    * Stores a specific portion of the AI-generated response that has been selected. This field may
    * be used to highlight or indicate a relevant part of the response that aligns with the user's
    * interaction or query.
    */
-  private String selectedText;
+  private final String selectedText;
 
   @PersistenceCreator
   public AIFileResponse(
@@ -27,10 +27,12 @@ public class AIFileResponse extends AIResponse {
       Rating rating,
       Boolean published,
       String fileId,
-      String userPrompt) {
+      String userPrompt,
+      String selectedText) {
     super(id, response, rating, published);
     this.fileId = fileId;
     this.userPrompt = userPrompt;
+    this.selectedText = selectedText;
   }
 
   /**
@@ -40,10 +42,12 @@ public class AIFileResponse extends AIResponse {
    * @param response The AI-generated response text
    * @param fileId The ID of the associated material
    * @param question The user's original question
+   * @param selectedText The portion of the text file that was selected by the user
    */
-  public AIFileResponse(String response, String fileId, String question) {
+  public AIFileResponse(String response, String fileId, String question, String selectedText) {
     super(response);
     this.fileId = fileId;
     this.userPrompt = question;
+    this.selectedText = selectedText;
   }
 }

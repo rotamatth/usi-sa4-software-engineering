@@ -77,6 +77,10 @@ public class AIResponseService {
                 + fileAIPromptDTO.prompt());
     return Optional.of(
         aiResponseRepository.save(
-            new AIFileResponse(answer, fileAIPromptDTO.fileId(), fileAIPromptDTO.prompt())));
+            new AIFileResponse(
+                answer,
+                fileAIPromptDTO.fileId(),
+                fileAIPromptDTO.prompt(),
+                fileAIPromptDTO.selectedText())));
   }
 }
