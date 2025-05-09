@@ -1,8 +1,7 @@
 <template>
   <div class="exercise-page-container" v-if="!exercise.draft">
-
     <!-- Teacher Test Feedback View -->
-    <div v-if="showTeacherFeedback" class="teacher-feedback-container">
+    <div class="teacher-feedback-container" v-if="teacherFeedback.items.length > 0">
       <div class="feedback-header">
         <h2>Exercise Test Result</h2>
         <p class="summary">Total Score: <span class="score">{{ teacherFeedback.correctCount }}/{{ teacherFeedback.totalCount }}</span></p>
@@ -30,74 +29,9 @@
         <button @click="closeTeacherFeedback" class="back-to-test-btn">Back to Exercise</button>
       </div>
     </div>
-    
-    <!-- Student Feedback View -->
-    <div v-else-if="showStudentFeedback" class="student-feedback-container">
-      <div class="feedback-header">
-        <h1>Exercise Feedback</h1>
 
-        <div class="score-summary">
-          <div class="score-circle">
-            <svg width="120" height="120" viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="50" fill="transparent" stroke="#e6e6e6" stroke-width="10" />
-              <circle 
-                cx="60" 
-                cy="60" 
-                r="50" 
-                fill="transparent" 
-                :stroke="scoreColor" 
-                stroke-width="10" 
-                stroke-dasharray="314" 
-                :stroke-dashoffset="scoreOffset" 
-                transform="rotate(-90 60 60)" 
-              />
-              <text x="60" y="65" text-anchor="middle" fill="#333" font-size="24">{{ score }}%</text>
-            </svg>
-          </div>
-
-          <div class="score-message">
-            <h2>{{ scoreMessage }}</h2>
-            <p>You answered {{ correctCount }} questions correctly out of {{ totalQuestions }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="feedback-content">
-        <h2>Detailed Feedback</h2>
-
-        <div v-if="loadingFeedback">Loading feedback...</div>
-        <div v-else-if="feedbackError">{{ feedbackError }}</div>
-        <div v-else>
-          <div 
-            v-for="(item, index) in feedbackItems" 
-            :key="index" 
-            class="question-feedback"
-          >
-            <div class="question-header">
-              <div class="question-number">Question {{ index + 1 }}</div>
-              <div class="question-status" :class="{ correct: item.isCorrect, incorrect: !item.isCorrect }">
-                {{ item.isCorrect ? '✓ Correct' : '✗ Incorrect' }}
-              </div>
-            </div>
-
-            <div class="question-text">{{ item.questionText }}</div>
-
-            <!-- user's answer -->
-            <div class="user-answer">
-                <h4>Your Answer:</h4>
-                <div>{{ formatFeedbackUserAnswer(item, index) }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <div class="feedback-actions">
-        <button @click="goToExercisesList" class="action-button list">Back to Exercises</button>
-      </div>
-    </div>
-
-    <!-- Regular Exercise View (hidden when feedback is shown) -->
-    <template v-if="!showTeacherFeedback && !showStudentFeedback">
+    <!-- Regular Exercise View -->
+    <template v-if="!teacherFeedback.items.length">
       <!-- Exercise Header - full width -->
       <div class="exercise-header">
         <h1>{{ exercise.title }}</h1>
@@ -126,7 +60,7 @@
           <h2>Question {{ currentQuestionIndex + 1 }}</h2>
           <p class="question-text">{{ currentQuestion.text }}</p>
 
-          <!-- Dynamic component based on question questionType uncomment when other questionType components ready-->
+          <!-- Dynamic component based on question questionType -->
           <component :is="getQuestionComponent(currentQuestion.questionType)" :question="currentQuestion"
             :answer="userAnswers[currentQuestionIndex]" @update-answer="updateAnswer" />
         </div>
@@ -146,7 +80,6 @@
         </div>
       </div>
 
-
       <!-- Right sidebar with progress - 20% -->
       <div class="sidebar right-sidebar">
         <div class="status-indicator">
@@ -157,9 +90,7 @@
           <div class="progress-circle">
             <svg width="60" height="60" viewBox="0 0 60 60">
               <circle cx="30" cy="30" r="25" fill="transparent" stroke="#e6e6e6" stroke-width="5" />
-              <circle cx="30" cy="30" r="25" fill="transparent" 
-                :stroke="notAttemptedCount > 0 ? '#ff3b30' : '#b3d9ff'" 
-                stroke-width="5" stroke-dasharray="157"
+              <circle cx="30" cy="30" r="25" fill="transparent" stroke="#b3d9ff" stroke-width="5" stroke-dasharray="157"
                 :stroke-dashoffset="progressOffset" transform="rotate(-90 30 30)" />
               <text x="30" y="35" text-anchor="middle" fill="#333">{{ completionPercentage }}%</text>
             </svg>
@@ -183,11 +114,9 @@
             </div>
           </div>
 
-          <button @click="submitAttempt" class="submit-btn" 
-            :class="{ 'warning': notAttemptedCount > 0 }"
-            :disabled="submitting">
-            <span v-if="submitting">Submitting...</span>
-            <span v-else>Submit entire exercise</span>
+          <button @click="generateFeedback" class="submit-btn" 
+            :class="{ 'warning': notAttemptedCount > 0 }">
+            Submit entire exercise
           </button>
         </div>
       </div>
@@ -203,15 +132,11 @@ import TrueFalseQuestion from '../components/TrueFalseQuestion.vue';
 import ShortAnswerQuestion from '../components/ShortAnswerQuestion.vue';
 
 import { useExerciseStore } from "@/stores/exercise.js";
-import { useUsersStore } from "@/stores/users.js";
-import { useFeedbackStore } from "@/stores/feedback.js";
 
 const exerciseStore = useExerciseStore();
-const usersStore = useUsersStore();
-const feedbackStore = useFeedbackStore();
 
 export default {
-  name: 'AttemptExercisePage',
+  name: 'TeacherFeedbackView',
   components: {
     MultipleChoiceQuestion,
     TrueFalseQuestion,
@@ -219,14 +144,12 @@ export default {
   },
   data() {
     return {
-      // This will come from API/store later
       exerciseId: null,
       currentQuestionIndex: 0,
-      userAnswers: [], // Will store user's answers for each question
-      attemptId: null, // Will be set when exercise is started
-      submitting: false, // New flag to track submission state
+      userAnswers: [], // Store user answers
+      submitting: false,
 
-      // Actual exercise will be set when exercise data is fetched
+      // Exercise data
       exercise: {
         id: null,
         title: '',
@@ -235,20 +158,15 @@ export default {
         questions: []
       },
 
-      // Track status of each question: completed, bookmarked, not-attempted
+      // Question status tracking: completed, bookmarked, not-attempted
       questionStatus: [],
       
-      // Teacher test mode feedback
-      showTeacherFeedback: false,
+      // Teacher feedback data
       teacherFeedback: {
         correctCount: 0,
         totalCount: 0,
         items: []
-      },
-      
-      // Student feedback section (new)
-      showStudentFeedback: false,
-      loadingFeedback: false
+      }
     };
   },
   computed: {
@@ -279,55 +197,13 @@ export default {
     progressOffset() {
       const progress = this.completedCount / this.exercise.questions.length;
       return this.progressCircumference * (1 - progress);
-    },
-    isTeacherTestMode() {
-      // Check if we're on a teacher test route and if the user is a teacher
-      if (this.$route.path.includes('/teacher/exercises/') && this.$route.path.includes('/test')) {
-        // Look for user info in the store
-        if (usersStore.users.length > 0) {
-          const userType = usersStore.users[0].userType;
-          return userType === 'TEACHER';
-        }
-      }
-      return false;
-    },
-    // Feedback related computed properties
-    feedbackItems() {
-      return feedbackStore.feedback || [];
-    },
-    feedbackError() {
-      return feedbackStore.error;
-    },
-    totalQuestions() {
-      return feedbackStore.totalQuestions;
-    },
-    correctCount() {
-      return feedbackStore.correctCount;
-    },
-    score() {
-      return feedbackStore.score;
-    },
-    scoreOffset() {
-      return 314 * (1 - this.score / 100);
-    },
-    scoreColor() {
-      if (this.score >= 80) return '#4CAF50';
-      if (this.score >= 60) return '#FFC107';
-      return '#F44336';
-    },
-    scoreMessage() {
-      if (this.score >= 90) return 'Excellent!';
-      if (this.score >= 80) return 'Great job!';
-      if (this.score >= 70) return 'Good work!';
-      if (this.score >= 60) return 'Passed!';
-      return 'Keep practicing!';
     }
   },
   created() {
-    // Initialize status for all questions as not-attempted
+    // Initialize all question status as not attempted
     this.initializeQuestionStatus();
 
-    // Get the exercise ID from route
+    // Get exercise ID from route
     this.exerciseId = this.$route?.params?.id || 'default-exercise';
 
     this.fetchExerciseData();
@@ -341,26 +217,14 @@ export default {
       this.questionStatus = this.exercise.questions.map(() => 'not-attempted');
     },
     initializeUserAnswers() {
-      // check if exercise and questions exist
-      if (!this.exercise || !this.exercise.questions) {
-        console.error('initialize user answers failed: exercise or questions not exist');
-        this.userAnswers = [];
-        return;
-      }
-      
-      // Initialize empty answers for each question based on questionType
+      // Initialize empty answers based on question type
       this.userAnswers = this.exercise.questions.map(question => {
-        if (!question) {
-          console.error('initialize user answers failed: invalid question object');
-          return null;
-        }
-        
         if (question.questionType === 'MULTIPLE_CHOICE') {
-          return new Set(); // for storing selected indices
+          return new Set(); // Store selected indices
         } else if (question.questionType === 'TRUE_FALSE') {
-          return null; // true, false, or null (not answered)
+          return null; // true, false, or null (unanswered)
         } else if (question.questionType === 'SHORT_ANSWER') {
-          return ''; // empty string for short answer
+          return ''; // Empty string for short answer
         }
         return null;
       });
@@ -379,10 +243,10 @@ export default {
       }
     },
     updateAnswer(answer) {
-      // Update the answer for current question
+      // Update answer for current question
       this.userAnswers[this.currentQuestionIndex] = answer;
 
-      // Mark question as completed if it has an answer
+      // Mark question as completed if there's a valid answer
       if (this.hasValidAnswer(answer)) {
         this.questionStatus[this.currentQuestionIndex] = 'completed';
       }
@@ -390,13 +254,13 @@ export default {
     hasValidAnswer(answer) {
       if (answer === null || answer === undefined) return false;
 
-      // For multichoice (Set)
+      // Multiple choice (Set)
       if (answer instanceof Set) return answer.size > 0;
 
-      // For truefalse (boolean)
+      // True/False (boolean)
       if (typeof answer === 'boolean') return true;
 
-      // For shortanswer (string)
+      // Short answer (string)
       if (typeof answer === 'string') return answer.trim().length > 0;
 
       return false;
@@ -419,34 +283,27 @@ export default {
     toggleBookmark() {
       const currentStatus = this.questionStatus[this.currentQuestionIndex];
       if (currentStatus === 'bookmarked') {
-        // If already bookmarked, revert to previous status or not-attempted
+        // If already bookmarked, restore to previous status or not attempted
         this.questionStatus[this.currentQuestionIndex] =
           this.hasValidAnswer(this.userAnswers[this.currentQuestionIndex])
             ? 'completed'
             : 'not-attempted';
       } else {
-        // If not bookmarked, set to bookmarked
+        // If not bookmarked, set as bookmarked
         this.questionStatus[this.currentQuestionIndex] = 'bookmarked';
       }
     },
     async fetchExerciseData() {
       try {
         this.exercise = await exerciseStore.fetchExercise(this.exerciseId);
-        
-        // verify exercise data
-        if (!this.exercise) {
-          console.error('fetch exercise failed: return data is empty');
-          alert('cannot load exercise data, please refresh the page');
-          return;
-        }
-        
-        if (!this.exercise.questions || !Array.isArray(this.exercise.questions)) {
-          console.error('fetch exercise failed: questions not exist or not an array', this.exercise);
+        if (!this.exercise || !this.exercise.questions) {
+          console.error('exercise data format error');
           alert('exercise data format error, please contact admin');
           return;
         }
         
-        console.log(this.exercise);
+        console.log('Retrieved exercise data:', this.exercise);
+        console.log('Question example:', this.exercise.questions[0]);
         this.initializeQuestionStatus();
         this.initializeUserAnswers();
       } catch (error) {
@@ -454,211 +311,78 @@ export default {
         alert('load exercise failed: ' + error.message);
       }
     },
-    async submitAttempt() {
-      try {
-        // check if there are unattempted questions
-        const hasUnattemptedQuestions = this.notAttemptedCount > 0;
-        
-        // If there are uncompleted questions, show a warning and ask if the user wants to continue
-        if (hasUnattemptedQuestions) {
-          const confirmSubmit = confirm(`You have ${this.notAttemptedCount} questions that have not been attempted. Do you want to submit anyway?`);
-          if (!confirmSubmit) {
-            return; // User cancels submission
-          }
-        }
-
-        // Get current user info first
-        const userData = await usersStore.checkLogin();
-        if (!userData || !userData[0]) {
-          console.error("User not logged in or userData is empty");
-          alert("You must be logged in to submit an attempt.");
-          return;
-        }
-
-        const userId = userData[0].id;
-        const isTeacher = userData[0].userType === 'TEACHER';
-        console.log("User ID for submission:", userId, "Is Teacher:", isTeacher);
-
-        // For teachers in test mode, show detailed feedback without submitting to backend
-        if (isTeacher && this.$route.path.includes('/teacher/exercises/')) {
-          console.log("Teacher test mode - not submitting to backend");
-          
-          // Generate local feedback
-          const feedback = this.generateMockFeedback();
-          console.log("Local feedback:", feedback);
-          
-          // Calculate scores
-          let correctCount = feedback.filter(item => item.isCorrect).length;
-          let totalCount = feedback.length;
-          
-          // Set feedback data
-          this.teacherFeedback = {
-            correctCount,
-            totalCount,
-            items: feedback
-          };
-          
-          // Show feedback view
-          this.showTeacherFeedback = true;
-          
-          return;
-        }
-
-        // Prepare the attempt object
-        const attempt = {
-          userid: userId,
-          exerciseid: this.exercise.id,
-          answers: this.userAnswers.map((answer, index) => {
-            // make sure questions and current index question exist
-            if (!this.exercise.questions || !this.exercise.questions[index]) {
-              console.error(`question index ${index} not exist or invalid`);
-              return {
-                questionType: 'ERROR',
-                frontendValue: null
-              };
-            }
-            
-            const question = this.exercise.questions[index];
-
-            // Format answer according to what backend expects
-            let formattedAnswer;
-            if (question.questionType === 'MULTIPLE_CHOICE' && answer) {
-              formattedAnswer = Array.from(answer); // Convert Set to Array
-            } else {
-              formattedAnswer = answer;
-            }
-
-            return {
-              questionType: question.questionType,
-              frontendValue: formattedAnswer
-            };
-          }).filter(answer => answer.questionType !== 'ERROR') // filter out error answers
-        };
-
-        console.log("Submitting attempt:", attempt);
-
-        // Show a loading indicator or message
-        this.submitting = true;
-
-        try {
-          console.log("Sending request to: http://localhost:8080/attempts");
-
-          // Submit the attempt
-          const response = await fetch('http://localhost:8080/attempts', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-              'Origin': 'http://localhost:3000'
-            },
-            credentials: 'include',
-            mode: 'cors',
-            body: JSON.stringify(attempt)
-          });
-
-          console.log("Response status:", response.status);
-
-          if (!response.ok) {
-            let errorMessage = `HTTP error! status: ${response.status}`;
-
-            try {
-              const errorText = await response.text();
-              console.error('Error response content:', errorText);
-              errorMessage += ` - ${errorText}`;
-            } catch (textErr) {
-              console.error('Could not read error response:', textErr);
-            }
-
-            throw new Error(errorMessage);
-          }
-
-          try {
-            const responseData = await response.json();
-            console.log("Attempt submitted successfully. Response:", responseData);
-
-            if (responseData && responseData.id) {
-              // Store the attempt ID 
-              this.attemptId = responseData.id;
-              localStorage.setItem('lastAttemptId', responseData.id);
-              console.log("Stored attempt ID:", responseData.id);
-              
-              // Show feedback directly instead of redirecting
-              await this.showFeedback(responseData.id);
-            }
-          } catch (parseErr) {
-            console.warn("Could not parse response as JSON:", parseErr);
-            alert("Your attempt was submitted, but we couldn't load the feedback. Please check the exercises page for your results.");
-            this.$router.push(`/exercises`);
-          }
-        } catch (fetchError) {
-          console.error("API error during submission:", fetchError);
-          alert("Your attempt was submitted, but we couldn't get confirmation from the server. Please check the exercises page for your results.");
-          this.$router.push(`/exercises`);
-        }
-
-      } catch (error) {
-        console.error("Error during attempt submission:", error);
-        alert("Error submitting attempt: " + (error.message || "Unknown error"));
-      } finally {
-        // Hide loading indicator
-        this.submitting = false;
-      }
-    },
-
-    // New method to show feedback
-    async showFeedback(attemptId) {
-      this.loadingFeedback = true;
-      try {
-        await feedbackStore.fetchFeedback(attemptId);
-        this.showStudentFeedback = true;
-      } catch (error) {
-        console.error("Error loading feedback:", error);
-        alert("Error loading feedback: " + error.message);
-        this.$router.push(`/exercises`);
-      } finally {
-        this.loadingFeedback = false;
-      }
-    },
-    
-    // Go to exercises list
-    goToExercisesList() {
-      this.$router.push('/exercises');
-    },
-    
-    // Format user answer for feedback display
-    formatFeedbackUserAnswer(item, index) {
-      if (item.questionType === 'MULTIPLE_CHOICE') {
-        const frontend = item.frontendValue;
-        const question = this.exercise.questions[index];
-        if (!question || !Array.isArray(question.options)) return 'Unknown';
-
-        if (Array.isArray(frontend)) {
-          return frontend.map(i => question.options[i]).join(', ');
-        } else if (typeof frontend === 'number') {
-          return question.options[frontend];
-        } else {
-          return 'Invalid Answer';
-        }
-      }
+    generateFeedback() {
+      // Ensure this is teacher mode, no attempt is submitted
+      console.log('Teacher mode: Generating local feedback only, no data will be sent to server');
       
-      if (item.questionType === 'TRUE_FALSE') {
-        return item.frontendValue ? 'True' : 'False';
+      try {
+        // Generate feedback data
+        const feedback = this.generateFeedbackData();
+        
+        // Calculate score
+        const correctCount = feedback.filter(item => item.isCorrect).length;
+        const totalCount = feedback.length;
+        
+        // Update feedback data
+        this.teacherFeedback = {
+          correctCount,
+          totalCount,
+          items: feedback
+        };
+        
+        console.log('Local feedback generated successfully, total: ' + totalCount + ' questions, correct: ' + correctCount);
+      } catch (error) {
+        console.error('Error generating feedback:', error);
+        alert('Error generating feedback: ' + error.message);
       }
-
-      return JSON.stringify(item.frontendValue);
     },
-
-    // Helper method to generate mock feedback data
-    generateMockFeedback() {
+    generateFeedbackData() {
       return this.exercise.questions.map((question, index) => {
         const userAnswer = this.userAnswers[index];
+        console.log('Question:', question);
+        console.log('User answer type:', userAnswer instanceof Set ? 'Set' : typeof userAnswer);
+        console.log('User answer value:', userAnswer instanceof Set ? Array.from(userAnswer) : userAnswer);
+        
+        // 确保多选题答案从Set正确转为数组
+        let processedUserAnswer;
+        if (userAnswer instanceof Set) {
+          processedUserAnswer = Array.from(userAnswer);
+          console.log('Processed user answer:', processedUserAnswer);
+        } else {
+          processedUserAnswer = userAnswer;
+        }
+        
         const isCorrect = this.evaluateAnswer(question, userAnswer);
+
+        // 获取正确答案的值（对于多选题的选项内容）
+        let correctAnswerDisplay = '';
+        if (question.questionType === 'MULTIPLE_CHOICE') {
+          const correctAnswer = question.correctAnswerValue || question.correctAnswer;
+          if (correctAnswer && Array.isArray(correctAnswer) && question.options) {
+            correctAnswerDisplay = correctAnswer.map(idx => question.options[idx]).join(', ');
+          }
+        } else if (question.questionType === 'SHORT_ANSWER') {
+          // for short answer, show all possible correct answers
+          const correctAnswer = question.correctAnswerValue || question.correctAnswer;
+          if (correctAnswer && Array.isArray(correctAnswer)) {
+            correctAnswerDisplay = correctAnswer.join(' or ');
+          }
+        }
+        
+        // fetch user answer display value
+        let userAnswerDisplay = '';
+        if (question.questionType === 'MULTIPLE_CHOICE' && processedUserAnswer && processedUserAnswer.length > 0) {
+          userAnswerDisplay = processedUserAnswer.map(idx => question.options[idx]).join(', ');
+        }
 
         return {
           questionId: question.id,
           questionText: question.text,
-          userAnswer: userAnswer instanceof Set ? Array.from(userAnswer) : userAnswer,
-          correctAnswer: question.correctAnswer,
+          questionType: question.questionType,
+          userAnswer: processedUserAnswer,
+          userAnswerDisplay: userAnswerDisplay || undefined,
+          correctAnswer: question.correctAnswerValue || question.correctAnswer,
+          correctAnswerDisplay: correctAnswerDisplay || undefined,
           isCorrect,
           explanation: isCorrect
             ? 'Correct answer!'
@@ -666,96 +390,109 @@ export default {
         };
       });
     },
-
-    // evaluateAnswer 
     evaluateAnswer(question, userAnswer) {
       if (!userAnswer) return false;
-      if (!question) return false;
 
       if (question.questionType === 'MULTIPLE_CHOICE') {
         const userAnswerArray = Array.from(userAnswer);
-        if (!question.correctAnswerValue) {
-          console.error('question missing correctAnswerValue property', question);
-          return false;
-        }
-        if (userAnswerArray.length !== question.correctAnswerValue.length) return false;
-        return question.correctAnswerValue.every(ans => userAnswerArray.includes(ans));
+        const correctAnswer = question.correctAnswerValue || question.correctAnswer;
+        if (!correctAnswer || !Array.isArray(correctAnswer) || userAnswerArray.length !== correctAnswer.length) return false;
+        return correctAnswer.every(ans => userAnswerArray.includes(ans));
       } else if (question.questionType === 'TRUE_FALSE') {
-        const correctValue = question.correctAnswerValue !== undefined ? question.correctAnswerValue : question.correctAnswer;
-        return userAnswer === correctValue;
+        const correctAnswer = question.correctAnswerValue || question.correctAnswer;
+        return userAnswer === correctAnswer;
       } else if (question.questionType === 'SHORT_ANSWER') {
         const userAnswerLower = userAnswer.toLowerCase().trim();
-        if (!Array.isArray(question.correctAnswerValue)) {
-          console.error('SHORT_ANSWER question missing correctAnswerValue property', question);
-          return false;
-        }
-        return question.correctAnswerValue.some(ans =>
-          ans && userAnswerLower.includes(ans.toLowerCase())
+        const correctAnswer = question.correctAnswerValue || question.correctAnswer;
+        if (!correctAnswer || !Array.isArray(correctAnswer) || correctAnswer.length === 0) return false;
+        return correctAnswer.some(ans =>
+          userAnswerLower.includes(ans.toLowerCase())
         );
       }
 
       return false;
     },
-
-    // Helper method to format the correct answer
     formatCorrectAnswer(question) {
-      if (!question || !question.questionType) return '';
-      
       if (question.questionType === 'MULTIPLE_CHOICE') {
-        if (!Array.isArray(question.correctAnswerValue) || !Array.isArray(question.options)) {
-          return 'answer format error';
-        }
-        return question.correctAnswerValue
-          .filter(index => index >= 0 && index < question.options.length)
-          .map(index => question.options[index])
-          .join(', ');
+        const correctAnswer = question.correctAnswerValue || question.correctAnswer;
+        if (!correctAnswer || !Array.isArray(correctAnswer) || !question.options) return '';
+        return correctAnswer.map(index => question.options[index]).join(', ');
       } else if (question.questionType === 'TRUE_FALSE') {
-        const correctValue = question.correctAnswerValue !== undefined ? question.correctAnswerValue : question.correctAnswer;
-        return correctValue ? 'True' : 'False';
+        const correctAnswer = question.correctAnswerValue || question.correctAnswer;
+        return correctAnswer ? 'True' : 'False';
       } else if (question.questionType === 'SHORT_ANSWER') {
-        if (!Array.isArray(question.correctAnswerValue) || question.correctAnswerValue.length === 0) {
-          return 'answer format error';
-        }
-        return question.correctAnswerValue[0];
+        const correctAnswer = question.correctAnswerValue || question.correctAnswer;
+        if (!correctAnswer || !Array.isArray(correctAnswer) || correctAnswer.length === 0) return '';
+        // 显示所有短答案的正确答案
+        return correctAnswer.join(' 或 ');
       }
       return '';
     },
-
-    // Format user answer for display in feedback
     formatUserAnswer(item) {
-      if (item.userAnswer === null || item.userAnswer === undefined) {
-        return 'not answered';
+      // 如果有预先计算的显示值，直接使用它
+      if (item.userAnswerDisplay) {
+        return item.userAnswerDisplay;
       }
       
-      if (Array.isArray(item.userAnswer)) {
-        // Multiple choice
-        return item.userAnswer.map(index => this.getOptionText(item.questionId, index)).join(', ');
-      } else if (typeof item.userAnswer === 'boolean') {
-        // True/False
-        return item.userAnswer ? 'True' : 'False';
-      } else {
-        // Short answer
-        return item.userAnswer;
+      const userAnswer = item.userAnswer;
+      
+      console.log('Formatting user answer:', item.questionType, userAnswer);
+      
+      if (!userAnswer) {
+        return 'Not answered';
       }
-    },
-    
-    // Get option text for multiple choice question
-    getOptionText(questionId, optionIndex) {
-      const question = this.exercise.questions.find(q => q.id === questionId);
-      if (question && question.options && question.options.length > optionIndex) {
-        return question.options[optionIndex];
+      
+      if (item.questionType === 'MULTIPLE_CHOICE') {
+        if (Array.isArray(userAnswer) && userAnswer.length > 0) {
+          const question = this.exercise.questions.find(q => q.id === item.questionId);
+          console.log('Found question for answer:', question);
+          if (question && question.options) {
+            return userAnswer.map(index => question.options[index]).join(', ');
+          }
+        }
+        return 'Not selected';
+      } else if (item.questionType === 'TRUE_FALSE') {
+        if (userAnswer === true) return 'True';
+        if (userAnswer === false) return 'False';
+        return 'Not answered';
+      } else if (item.questionType === 'SHORT_ANSWER') {
+        return userAnswer || 'Not answered';
       }
-      return `option ${optionIndex}`;
+      
+      return JSON.stringify(userAnswer);
     },
-    
-    // Format correct answer for display in feedback
     formatCorrectAnswerForDisplay(item) {
-      return item.correctAnswer;
+      // 如果有预先计算的显示值，直接使用它
+      if (item.correctAnswerDisplay) {
+        return item.correctAnswerDisplay;
+      }
+      
+      if (item.questionType === 'MULTIPLE_CHOICE') {
+        const question = this.exercise.questions.find(q => q.id === item.questionId);
+        if (question && question.options && item.correctAnswer && Array.isArray(item.correctAnswer)) {
+          return item.correctAnswer.map(index => question.options[index]).join(', ');
+        }
+      } else if (item.questionType === 'TRUE_FALSE') {
+        return item.correctAnswer ? 'True' : 'False';
+      } else if (item.questionType === 'SHORT_ANSWER') {
+        if (!item.correctAnswer) return '';
+        // 显示所有可能的正确答案，用"或"连接
+        if (Array.isArray(item.correctAnswer)) {
+          return item.correctAnswer.join(' 或 ');
+        } else {
+          return item.correctAnswer;
+        }
+      }
+      
+      return JSON.stringify(item.correctAnswer);
     },
-    
-    // Close teacher feedback and return to test
     closeTeacherFeedback() {
-      this.showTeacherFeedback = false;
+      // Clear feedback data, return to exercise view
+      this.teacherFeedback = {
+        correctCount: 0,
+        totalCount: 0,
+        items: []
+      };
     }
   }
 };
@@ -772,55 +509,34 @@ export default {
   width: 100%;
   box-sizing: border-box;
   font-family: Arial, sans-serif;
-  position: relative;
 }
 
-.test-mode-indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  background-color: #ffcc00;
-  color: #333;
-  text-align: center;
-  padding: 8px;
-  font-weight: bold;
-  z-index: 100;
-}
-
-/* Teacher Test Feedback styles */
+/* Teacher feedback container */
 .teacher-feedback-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #f5f5f5;
-  z-index: 50;
-  padding: 50px 20px 20px;
+  grid-column: 1 / span 2;
+  grid-row: 1 / span 2;
+  padding: 30px;
+  background-color: #fff;
   overflow-y: auto;
 }
 
 .feedback-header {
   text-align: center;
   margin-bottom: 30px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #ddd;
 }
 
 .feedback-header h2 {
-  font-size: 24px;
+  font-size: 1.8rem;
   margin-bottom: 10px;
-  color: #333;
 }
 
-.feedback-header .summary {
-  font-size: 18px;
+.summary {
+  font-size: 1.2rem;
 }
 
-.feedback-header .score {
+.score {
   font-weight: bold;
-  color: #4361ee;
+  font-size: 1.4rem;
 }
 
 .feedback-list {
@@ -829,49 +545,48 @@ export default {
 }
 
 .feedback-item {
-  background-color: white;
-  border-radius: 8px;
+  margin-bottom: 25px;
   padding: 20px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   position: relative;
-  overflow: hidden;
 }
 
 .feedback-item.correct {
-  border-left: 5px solid #4caf50;
+  background-color: #f0f9f0;
+  border-left: 5px solid #4CAF50;
 }
 
 .feedback-item.incorrect {
-  border-left: 5px solid #f44336;
+  background-color: #fff9f9;
+  border-left: 5px solid #F44336;
 }
 
 .question-number {
   font-weight: bold;
-  color: #666;
-  margin-bottom: 5px;
+  margin-bottom: 10px;
+  font-size: 1.1rem;
 }
 
 .question-text {
-  font-size: 18px;
   margin-bottom: 15px;
-  padding-right: 30px;
+  font-size: 1.1rem;
 }
 
 .result-icon {
   position: absolute;
-  top: 20px;
-  right: 20px;
-  font-size: 24px;
+  top: 15px;
+  right: 15px;
+  font-size: 1.5rem;
   font-weight: bold;
 }
 
 .feedback-item.correct .result-icon {
-  color: #4caf50;
+  color: #4CAF50;
 }
 
 .feedback-item.incorrect .result-icon {
-  color: #f44336;
+  color: #F44336;
 }
 
 .answer-details {
@@ -886,58 +601,31 @@ export default {
 
 .explanation {
   margin-top: 15px;
-  padding-top: 15px;
-  border-top: 1px dashed #ddd;
-  color: #666;
+  font-style: italic;
+  color: #555;
 }
 
 .feedback-actions {
-  display: flex;
-  justify-content: center;
-  margin-top: 30px;
-  margin-bottom: 30px;
+  text-align: center;
+  margin-top: 40px;
 }
 
 .back-to-test-btn {
-  background-color: #4361ee;
+  padding: 12px 24px;
+  background-color: #4a90e2;
   color: white;
   border: none;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
+  border-radius: 4px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  font-size: 1rem;
+  font-weight: bold;
 }
 
 .back-to-test-btn:hover {
-  background-color: #3a0ca3;
-  transform: translateY(-2px);
+  background-color: #3a7bc8;
 }
 
-/* Navbar placeholder */
-.navbar-placeholder {
-  grid-column: 1 / span 3;
-  background-color: #f8f8f8;
-  padding: 10px 20px;
-  border-bottom: 1px solid #e0e0e0;
-}
-
-.nav-items {
-  display: flex;
-  justify-content: center;
-  gap: 50px;
-}
-
-.nav-item {
-  padding: 10px;
-  cursor: pointer;
-}
-
-.user-icon {
-  margin-left: auto;
-}
-
-/* Exercise header - spans full width */
+/* 以下是从 ExerciseView 复制的样式 */
 .exercise-header {
   grid-column: 1 / span 2;
   grid-row: 1;
@@ -1098,40 +786,34 @@ export default {
 }
 
 .submit-btn {
-  width: 100%;
-  padding: 15px;
-  background-color: #4CAF50;
+  padding: 12px 20px;
+  background-color: #4caf50;
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 4px;
   cursor: pointer;
   font-weight: bold;
   margin-top: 20px;
+  width: 100%;
   transition: background-color 0.3s;
 }
 
 .submit-btn:hover {
-  background-color: #3e8e41;
-}
-
-.submit-btn:disabled {
-  background-color: #cccccc;
-  cursor: not-allowed;
+  background-color: #3e9142;
 }
 
 .submit-btn.warning {
-  background-color: #ff3b30;
+  background-color: #ff9800;
 }
 
 .submit-btn.warning:hover {
-  background-color: #e62e28;
+  background-color: #e68a00;
 }
 
 /* Question navigation dots */
 .progress-indicator {
   margin-top: 15px;
 }
-
 
 .nav-button:hover:not(:disabled) {
   background-color: #3a7bc8;
@@ -1165,132 +847,5 @@ export default {
   background-color: #ff9999;
   border-color: #ff9999;
   color: #990000;
-}
-
-.submit-btn {
-  padding: 12px 20px;
-  background-color: #4caf50;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: bold;
-  margin-top: 20px;
-  width: 100%;
-  transition: background-color 0.3s;
-}
-
-.submit-btn:hover:not(:disabled) {
-  background-color: #3e9142;
-}
-
-.submit-btn:disabled {
-  background-color: #a5d6a7;
-  cursor: not-allowed;
-}
-
-/* Add styles for student feedback view */
-.student-feedback-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #f5f5f5;
-  z-index: 50;
-  padding: 50px 20px 20px;
-  overflow-y: auto;
-}
-
-.score-summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 30px;
-  margin-top: 30px;
-}
-
-.score-circle {
-  width: 120px;
-  height: 120px;
-}
-
-.score-message {
-  text-align: left;
-}
-
-.score-message h2 {
-  margin-top: 0;
-  margin-bottom: 10px;
-  color: #333;
-}
-
-.feedback-content {
-  margin-bottom: 40px;
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.question-feedback {
-  background-color: #f9f9f9;
-  border-radius: 8px;
-  padding: 20px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.question-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 15px;
-}
-
-.question-status {
-  font-weight: bold;
-}
-
-.question-status.correct {
-  color: #4CAF50;
-}
-
-.question-status.incorrect {
-  color: #F44336;
-}
-
-.user-answer {
-  background-color: #fff;
-  padding: 15px;
-  border-radius: 6px;
-  border: 1px solid #e0e0e0;
-}
-
-.user-answer h4 {
-  margin-top: 0;
-  margin-bottom: 10px;
-  color: #555;
-}
-
-.action-button {
-  padding: 12px 20px;
-  border: none;
-  border-radius: 4px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.action-button.list {
-  background-color: #2196F3;
-  color: white;
-}
-
-.action-button.list:hover {
-  background-color: #0b7dda;
-}
-
-@media (max-width: 768px) {
-  .score-summary {
-    flex-direction: column;
-  }
 }
 </style>
