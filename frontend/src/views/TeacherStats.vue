@@ -1,4 +1,3 @@
-
 <template>
   <div class="container">
     <h1 class="page-title">Exercise Statistics</h1>
@@ -75,6 +74,12 @@
               </RouterLink>
             </li>
           </ul>
+        </div>
+        
+        <div class="card action-card">
+          <RouterLink :to="`/StudentAttemptsOverview/${exerciseId}`" class="view-attempts-button">
+            View All Student Attempts
+          </RouterLink>
         </div>
       </div>
     </div>
@@ -309,5 +314,30 @@ export default {
   color: red;
   font-weight: bold;
   text-align: center; 
+}
+
+.action-card {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  margin-top: 20px;
+}
+
+.view-attempts-button {
+  display: inline-block;
+  padding: 10px 20px;
+  background-color: #3498db;
+  color: white;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 500;
+  text-align: center;
+  transition: background-color 0.3s;
+  width: 100%;
+}
+
+.view-attempts-button:hover {
+  background-color: #2980b9;
 }
 </style>
