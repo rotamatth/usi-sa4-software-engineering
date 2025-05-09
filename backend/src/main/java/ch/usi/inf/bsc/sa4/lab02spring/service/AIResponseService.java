@@ -92,8 +92,7 @@ public class AIResponseService {
    * @param attemptId attempt ID
    * @param questionIndex answer index in the attempt
    * @return Optional containing an AIAttemptResponse if successful, or an empty Optional if the
-   *     attempt is not found or the answer index is invalid (out of bounds or for a correct
-   *     answer)
+   *     attempt is not found or the answer index is invalid (out of bounds or for a correct answer)
    */
   public Optional<AIAttemptResponse> generateResponseForIncorrectAnswer(
       String attemptId, int questionIndex) {
@@ -134,8 +133,7 @@ public class AIResponseService {
     final String aiResponseText = aiService.questionAnswer(prompt);
 
     // save the AI response into the database
-    AIAttemptResponse aiResponse =
-        new AIAttemptResponse(aiResponseText, attemptId, questionIndex);
+    AIAttemptResponse aiResponse = new AIAttemptResponse(aiResponseText, attemptId, questionIndex);
     aiResponse = aiResponseRepository.save(aiResponse);
 
     // update the attempt with the new AI response
