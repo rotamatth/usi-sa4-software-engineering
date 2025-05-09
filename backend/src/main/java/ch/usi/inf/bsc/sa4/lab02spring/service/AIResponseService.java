@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIMaterialResponse;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.IOException;
@@ -34,7 +35,19 @@ public class AIResponseService {
   }
 
   /**
-   * Sends a question to the AI with context from a file and retrieves the answer.
+   * Creates a new AIResponse from the specified question. Persists the response in the database.
+   *
+   * @param question the question to be asked
+   * @return the AIResponse containing the answer
+   */
+  public AIResponse createAIResponse(String question) {
+    String answer = aiService.questionAnswer(question);
+    return aiResponseRepository.save(new AIResponse(answer));
+  }
+
+  /**
+   * Creates a new AIResponse from the specified question and file context. Persists the response in
+   * database.
    *
    * @param fileAIPromptDTO the DTO containing the file ID, text selected by the user, and the
    *     question they have about it

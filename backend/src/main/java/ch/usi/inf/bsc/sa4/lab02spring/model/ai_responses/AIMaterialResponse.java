@@ -6,7 +6,7 @@ import org.springframework.data.annotation.PersistenceCreator;
  * Represents an AI-generated response associated with a specific material. This class extends
  * {@code AbstractAIResponse} and adds fields for the material ID and the user's original prompt.
  */
-public class AIMaterialResponse extends AbstractAIResponse {
+public class AIMaterialResponse extends AIResponse {
   /** MaterialId of the material that the response was given in */
   private String materialId;
 

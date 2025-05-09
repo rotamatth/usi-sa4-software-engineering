@@ -1,6 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
-import ch.usi.inf.bsc.sa4.lab02spring.utils.Pair;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.data.annotation.Id;
@@ -54,28 +54,5 @@ public class AIFeedback {
    */
   public List<AIResponse> getResponses() {
     return new ArrayList<>(responses);
-  }
-
-  /**
-   * Updates the rating of an AI response at a specific index.
-   *
-   * @param index the index of the response to update
-   * @param newLike the new like rating
-   * @param newDislike the new dislike rating
-   */
-  public void updateRatingAtIndex(int index, int newLike, int newDislike) {
-    final Pair newRating = new Pair(newLike, newDislike);
-    final AIResponse resp = this.responses.get(index);
-    this.responses.set(index, new AIResponse(resp.response(), newRating, resp.published()));
-  }
-
-  /**
-   * Updates the published status of an AI response at a specific index.
-   *
-   * @param index
-   */
-  public void togglePublishedAtIndex(int index) {
-    final AIResponse resp = this.responses.get(index);
-    this.responses.set(index, new AIResponse(resp.response(), resp.rating(), !resp.published()));
   }
 }
