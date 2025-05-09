@@ -16,6 +16,24 @@ public class Rating {
   }
 
   /**
+   * Gets the number of likes.
+   *
+   * @return the number of likes
+   */
+  public int getLikes() {
+    return likes;
+  }
+
+  /**
+   * Gets the number of dislikes.
+   *
+   * @return the number of dislikes
+   */
+  public int getDislikes() {
+    return dislikes;
+  }
+
+  /**
    * Increments the number of likes by one.
    *
    * @return the new number of likes
