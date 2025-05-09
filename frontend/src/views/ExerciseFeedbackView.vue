@@ -59,7 +59,6 @@
               <h4>AI feedback:</h4>
               <div>{{  }}</div>
           </div>
-          <!-- <div class="explanation">{{ item.explanation }}</div> -->
         </div>
       </div>
     </div>
@@ -262,12 +261,6 @@ function formatUserAnswer(item, index) {
   color: #555;
 }
 
-.explanation {
-  background-color: #e8f4fd;
-  padding: 15px;
-  border-radius: 6px;
-  color: #0277bd;
-}
 
 .feedback-actions {
   display: flex;
