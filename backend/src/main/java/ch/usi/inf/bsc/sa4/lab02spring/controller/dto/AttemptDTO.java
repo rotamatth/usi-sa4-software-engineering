@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * DTO representing an attempt made by a user to solve an exercise.
@@ -13,7 +14,7 @@ import java.util.List;
  * @param successful Indicates whether the attempt was successful
  * @param feedback Feedback provided after the attempt
  * @param checkedAnswers List indicating which answers were correct
- * @param aiFeedback AI Feedback provided after the attempt
+ * @param aiResponses AI responses for the attempt (could be null)
  */
 public record AttemptDTO(
     String attemptid,
@@ -23,7 +24,7 @@ public record AttemptDTO(
     boolean successful,
     String feedback,
     List<Boolean> checkedAnswers,
-    AIFeedbackDTO aiFeedback) {
+    List<Optional<AIResponseDTO>> aiResponses) {
   /**
    * Constructs AttemptDTO based on an Attempt entity.
    *
@@ -38,12 +39,14 @@ public record AttemptDTO(
         attempt.isSuccessful(),
         attempt.getFeedback(),
         attempt.getCheckedAnswers(),
-        getAIFeedback(attempt));
+        getAIResponses(attempt));
   }
 
-  private static AIFeedbackDTO getAIFeedback(Attempt attempt) {
-    if (attempt.getAiFeedback() != null) {
-      return new AIFeedbackDTO(attempt.getAiFeedback());
+  private static List<Optional<AIResponseDTO>> getAIResponses(Attempt attempt) {
+    if (attempt.getAiResponses() != null) {
+      return attempt.getAiResponses().stream()
+          .map(optional -> optional.map(AIResponseDTO::new))
+          .toList();
     }
     return null;
   }

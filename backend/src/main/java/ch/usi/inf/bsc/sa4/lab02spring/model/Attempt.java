@@ -1,8 +1,10 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -34,8 +36,8 @@ public class Attempt {
   /** Indicates whether the attempt was successful. */
   private boolean successful;
 
-  /** AI feedback for wrong answers */
-  private AIFeedback aiFeedback;
+  /** For each answer, there is optionally an AI evaluation of it. */
+  private final List<Optional<AIAttemptResponse>> aiResponses;
 
   /**
    * Constructor used by MongoDB when loading persisted attempts (searching an attempt).
@@ -47,7 +49,7 @@ public class Attempt {
    * @param successful whether the attempt was successful
    * @param feedback feedback provided for the attempt
    * @param checkedAnswers list of booleans indicating correct answers
-   * @param aiFeedback AI feedback for wrong answers
+   * @param aiResponses AI feedback for wrong answers
    */
   @PersistenceConstructor
   public Attempt(
@@ -58,7 +60,7 @@ public class Attempt {
       boolean successful,
       String feedback,
       List<Boolean> checkedAnswers,
-      AIFeedback aiFeedback) {
+      List<Optional<AIAttemptResponse>> aiResponses) {
     this.attemptid = attemptid;
     this.userid = userid;
     this.exerciseid = exerciseid;
@@ -66,12 +68,12 @@ public class Attempt {
     this.feedback = feedback;
     this.successful = successful;
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
-    this.aiFeedback = aiFeedback;
+    this.aiResponses = aiResponses;
   }
 
   /**
    * Constructor to create a new attempt from a list of AnswerDTOs. Initializes feedback as empty
-   * and sets successful to false.
+   * and sets successful to false. There are no AI responses at this point.
    *
    * @param userid ID of the user
    * @param exerciseid ID of the exercise
@@ -87,7 +89,10 @@ public class Attempt {
     this.feedback = "";
     this.successful = false;
     this.checkedAnswers = new ArrayList<>();
-    this.aiFeedback = new AIFeedback(new ArrayList<>());
+    this.aiResponses = new ArrayList<>();
+    for (int i = 0; i < this.answers.size(); i++) {
+      this.aiResponses.add(Optional.empty());
+    }
   }
 
   public String getAttemptid() {
@@ -130,12 +135,8 @@ public class Attempt {
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
   }
 
-  public AIFeedback getAiFeedback() {
-    return aiFeedback;
-  }
-
-  public void setAiFeedback(AIFeedback aiFeedback) {
-    this.aiFeedback = aiFeedback;
+  public List<Optional<AIAttemptResponse>> getAiResponses() {
+    return aiResponses;
   }
 
   /**
