@@ -91,4 +91,5 @@ public class AIResponse {
   public int addDislike() {
     return this.rating.addDislike();
   }
+
 }

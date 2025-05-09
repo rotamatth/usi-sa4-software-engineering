@@ -127,4 +127,31 @@ public class AIResponseService {
   public List<AIFileResponse> getAllPublicResponsesFromAFile(String fileId) {
     return aiResponseRepository.findByFileIdAndPublished(fileId);
   }
+
+    /**
+     * Increments the thumbs up count for a specific AIResponse.
+     *
+     * @param aiId the ID of the AIResponse to be updated
+     * @return the updated AIResponse
+     */
+  public AIResponse thumbsUp(String aiId) {
+    AIResponse r = aiResponseRepository.findById(aiId)
+        .orElseThrow(() -> new IllegalArgumentException("No AIResponse found with id: " + aiId));
+    r.addLike();
+    return aiResponseRepository.save(r);
+  }
+
+  /**
+   * Decrements the thumbs down count for a specific AIResponse.
+   *
+   * @param aiId the ID of the AIResponse to be updated
+   * @return the updated AIResponse
+   ***
+   **/
+    public AIResponse thumbsDown(String aiId) {
+      AIResponse r = aiResponseRepository.findById(aiId)
+              .orElseThrow(() -> new IllegalArgumentException("No AIResponse found with id: " + aiId));
+      r.addDislike();
+      return aiResponseRepository.save(r);
+    }
 }
