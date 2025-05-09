@@ -137,7 +137,7 @@ public class AIResponseService {
     aiResponse = aiResponseRepository.save(aiResponse);
 
     // update the attempt with the new AI response
-    attempt.setAIResponseAtIndex(questionIndex, aiResponse);
+    attempt.addAIResponse(aiResponse);
     attemptRepository.save(attempt);
 
     return Optional.of(aiResponse);
