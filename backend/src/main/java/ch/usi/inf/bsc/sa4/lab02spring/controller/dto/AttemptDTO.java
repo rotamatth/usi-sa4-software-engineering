@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import java.util.List;
 
 /**
@@ -45,7 +46,7 @@ public record AttemptDTO(
     if (attempt.getAiResponses() != null) {
       return attempt.getAiResponses().stream()
           .map(
-              aiResponse -> {
+              (AIAttemptResponse aiResponse) -> {
                 if (aiResponse != null) {
                   return new AIResponseDTO(aiResponse);
                 } else {
