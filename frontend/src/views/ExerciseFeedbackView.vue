@@ -54,7 +54,11 @@
               <h4>Your Answer:</h4>
               <div>{{ formatUserAnswer(item, index) }}</div>
           </div>
-
+          <div v-if = "!item.isCorrect"
+               class="user-answer">
+              <h4>AI feedback:</h4>
+              <div>{{  }}</div>
+          </div>
           <!-- <div class="explanation">{{ item.explanation }}</div> -->
         </div>
       </div>
