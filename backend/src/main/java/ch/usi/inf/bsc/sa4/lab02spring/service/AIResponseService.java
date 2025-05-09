@@ -88,11 +88,11 @@ public class AIResponseService {
   }
 
   /**
-   * 为特定问题生成AI反馈
+   * Generates AI feedback for a specific question
    *
-   * @param attemptId 尝试ID
-   * @param questionIndex 问题索引
-   * @return 包含AI响应的Optional
+   * @param attemptId attempt ID
+   * @param questionIndex question index
+   * @return Optional containing AI response
    */
   public Optional<AIResponse> generateFeedbackForQuestion(String attemptId, int questionIndex) {
     final Optional<Attempt> attemptOpt = attemptRepository.findById(attemptId);
@@ -131,23 +131,19 @@ public class AIResponseService {
 
     final AIResponse aiResponse = createAIResponse(prompt);
 
-    // 获取现有的AI反馈或创建新的
     AIFeedback aiFeedback = attempt.getAiFeedback();
     if (aiFeedback == null) {
       aiFeedback = new AIFeedback(new ArrayList<>());
     }
 
-    // 确保问题索引对应的位置有AI响应
     List<AIResponse> responses = aiFeedback.getResponses();
     while (responses.size() <= questionIndex) {
       responses.add(null);
     }
 
-    // 更新特定问题的AI响应
     responses.set(questionIndex, aiResponse);
     aiFeedback = new AIFeedback(responses);
 
-    // 更新尝试的AI反馈
     attempt.setAiFeedback(aiFeedback);
     attemptRepository.save(attempt);
 

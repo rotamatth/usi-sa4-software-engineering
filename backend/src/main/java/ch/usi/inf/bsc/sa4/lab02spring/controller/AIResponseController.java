@@ -78,11 +78,11 @@ public class AIResponseController {
   }
 
   /**
-   * 为特定问题生成AI响应
+   * Generates AI response for a specific question
    *
-   * @param attemptId 尝试ID
-   * @param questionIndex 问题索引
-   * @return AI响应
+   * @param attemptId attempt ID
+   * @param questionIndex question index
+   * @return AI response
    */
   @PostMapping("/generateFeedback/{attemptId}/{questionIndex}")
   public ResponseEntity<AIResponseDTO> generateFeedbackForQuestion(
