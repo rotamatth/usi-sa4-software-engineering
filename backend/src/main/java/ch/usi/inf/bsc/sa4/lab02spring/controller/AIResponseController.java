@@ -39,9 +39,9 @@ public class AIResponseController {
   }
 
   /**
-   * Endpoint to get a response from the AI based on a question.
+   * Endpoint to post a question to the AI and get a response.
    *
-   * @param question the question to be asked
+   * @param fileAIPromptDTO
    * @return the AI response
    */
   @PostMapping("/materialPrompt")
@@ -52,10 +52,10 @@ public class AIResponseController {
   }
 
   /**
-   * Endpoint to get a response from the AI based on a question.
+   * Endpoint to get all responses by its file ID.
    *
-   * @param question the question to be asked
-   * @return the AI response
+   * @param fileId
+   * @return the list of responses
    */
   @GetMapping("/getAllResponses/{fileId}")
   public List<AIFileResponseDTO> getAllResponses(@PathVariable String fileId) {
