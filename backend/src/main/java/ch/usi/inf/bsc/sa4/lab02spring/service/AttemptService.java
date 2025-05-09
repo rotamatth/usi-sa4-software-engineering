@@ -1,12 +1,9 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.AIFeedback;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
-import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import java.util.ArrayList;

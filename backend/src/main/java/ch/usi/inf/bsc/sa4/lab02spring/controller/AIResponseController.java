@@ -78,18 +78,18 @@ public class AIResponseController {
   }
 
   /**
-   * Generates AI response for a specific question
+   * Generates an AI response for a specific incorrect answer of an attempt.
    *
    * @param attemptId attempt ID
-   * @param questionIndex question index
+   * @param answerIndex the index of the answer in the attempt
    * @return AI response
    */
-  @PostMapping("/generateFeedback/{attemptId}/{questionIndex}")
+  @PostMapping("/generateResponse/{attemptId}/{answerIndex}")
   public ResponseEntity<AIResponseDTO> generateFeedbackForQuestion(
-      @PathVariable String attemptId, @PathVariable int questionIndex) {
+      @PathVariable String attemptId, @PathVariable int answerIndex) {
     return ResponseEntity.of(
         aiResponseService
-            .generateFeedbackForQuestion(attemptId, questionIndex)
+            .generateResponseForIncorrectAnswer(attemptId, answerIndex)
             .map(AIResponseDTO::new));
   }
 }

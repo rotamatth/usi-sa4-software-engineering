@@ -166,4 +166,15 @@ public class Attempt {
   public void setAttemptId(String attemptId) {
     this.attemptid = attemptId;
   }
+
+  /**
+   * Sets the AI response at a specific index in this attempt.
+   *
+   * @param index the index to set the AI response at
+   * @param aiResponse the AI response to set
+   * @throws IndexOutOfBoundsException if the index is out of bounds
+   */
+  public void setAIResponseAtIndex(int index, AIAttemptResponse aiResponse) {
+    aiResponses.set(index, aiResponse);
+  }
 }

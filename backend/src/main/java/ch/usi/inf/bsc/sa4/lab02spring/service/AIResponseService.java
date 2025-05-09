@@ -1,10 +1,10 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.AIFeedback;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
@@ -13,7 +13,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -91,10 +90,13 @@ public class AIResponseService {
    * Generates AI feedback for a specific question
    *
    * @param attemptId attempt ID
-   * @param questionIndex question index
-   * @return Optional containing AI response
+   * @param questionIndex answer index in the attempt
+   * @return Optional containing an AIAttemptResponse if successful, or an empty Optional if the
+   *     attempt is not found or the answer index is invalid (out of bounds or for a correct
+   *     answer)
    */
-  public Optional<AIResponse> generateFeedbackForQuestion(String attemptId, int questionIndex) {
+  public Optional<AIAttemptResponse> generateResponseForIncorrectAnswer(
+      String attemptId, int questionIndex) {
     final Optional<Attempt> attemptOpt = attemptRepository.findById(attemptId);
     if (attemptOpt.isEmpty()) {
       return Optional.empty();
@@ -129,22 +131,15 @@ public class AIResponseService {
                 + "Please provide feedback on why this answer is incorrect and how to improve it.",
             question, answer, correctAnswer);
 
-    final AIResponse aiResponse = createAIResponse(prompt);
+    final String aiResponseText = aiService.questionAnswer(prompt);
 
-    AIFeedback aiFeedback = attempt.getAiFeedback();
-    if (aiFeedback == null) {
-      aiFeedback = new AIFeedback(new ArrayList<>());
-    }
+    // save the AI response into the database
+    AIAttemptResponse aiResponse =
+        new AIAttemptResponse(aiResponseText, attemptId, questionIndex);
+    aiResponse = aiResponseRepository.save(aiResponse);
 
-    List<AIResponse> responses = aiFeedback.getResponses();
-    while (responses.size() <= questionIndex) {
-      responses.add(null);
-    }
-
-    responses.set(questionIndex, aiResponse);
-    aiFeedback = new AIFeedback(responses);
-
-    attempt.setAiFeedback(aiFeedback);
+    // update the attempt with the new AI response
+    attempt.setAIResponseAtIndex(questionIndex, aiResponse);
     attemptRepository.save(attempt);
 
     return Optional.of(aiResponse);

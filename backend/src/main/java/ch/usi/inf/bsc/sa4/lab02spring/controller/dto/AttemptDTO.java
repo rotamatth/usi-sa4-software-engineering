@@ -2,7 +2,6 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * DTO representing an attempt made by a user to solve an exercise.
