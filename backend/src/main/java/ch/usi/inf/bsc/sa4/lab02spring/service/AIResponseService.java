@@ -8,9 +8,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.IOException;
 import java.io.InputStream;
@@ -62,13 +62,12 @@ public class AIResponseService {
    *
    * @param aiService the AI service
    * @param aiResponseRepository the AI response repository
-   * @param gridFsTemplate the GridFS template
-<<<<<<< src/main/java/ch/usi/inf/bsc/sa4/lab02spring/service/AIResponseService.java
-   * @param userRepository the user repository for retrieving user information
-=======
+   * @param gridFsTemplate the GridFS template <<<<<<<
+   *     src/main/java/ch/usi/inf/bsc/sa4/lab02spring/service/AIResponseService.java
+   * @param userRepository the user repository for retrieving user information =======
    * @param attemptRepository the attempt repository
-   * @param exerciseRepository the exercise repository
->>>>>>> src/main/java/ch/usi/inf/bsc/sa4/lab02spring/service/AIResponseService.java
+   * @param exerciseRepository the exercise repository >>>>>>>
+   *     src/main/java/ch/usi/inf/bsc/sa4/lab02spring/service/AIResponseService.java
    */
   @Autowired
   public AIResponseService(

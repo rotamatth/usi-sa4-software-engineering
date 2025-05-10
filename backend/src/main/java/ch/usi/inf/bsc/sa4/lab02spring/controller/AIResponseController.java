@@ -79,7 +79,7 @@ public class AIResponseController {
   }
 
   /**
-<<<<<<< src/main/java/ch/usi/inf/bsc/sa4/lab02spring/controller/AIResponseController.java
+   * <<<<<<< src/main/java/ch/usi/inf/bsc/sa4/lab02spring/controller/AIResponseController.java
    * Endpoint to update an AI response with a thumbs up.
    *
    * @param aiId the ID of the AI response
@@ -104,8 +104,9 @@ public class AIResponseController {
     AIResponse updated = aiResponseService.thumbsDown(aiId, principal.getName());
     return ResponseEntity.ok(new AIResponseDTO(updated));
   }
-  
-   /** Generates an AI response for a specific incorrect answer of an attempt.
+
+  /**
+   * Generates an AI response for a specific incorrect answer of an attempt.
    *
    * @param attemptId attempt ID
    * @param answerIndex the index of the answer in the attempt
