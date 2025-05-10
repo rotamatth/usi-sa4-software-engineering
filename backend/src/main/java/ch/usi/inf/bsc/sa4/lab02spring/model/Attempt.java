@@ -73,7 +73,11 @@ public class Attempt {
     this.feedback = feedback;
     this.successful = successful;
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
-    this.aiResponses = new HashSet<>(aiResponses);
+    if (aiResponses != null) {
+      this.aiResponses = new HashSet<>(aiResponses);
+    } else {
+      this.aiResponses = new HashSet<>();
+    }
   }
 
   /**

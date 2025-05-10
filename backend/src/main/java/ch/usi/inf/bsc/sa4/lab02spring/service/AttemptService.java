@@ -206,19 +206,21 @@ public class AttemptService {
    * @return a list of names of users who successfully solved the exercise
    */
   public List<String> getUserNamesPassed(Iterable<String> uid) {
+    if (uid == null || !uid.iterator().hasNext()) {
+      throw new IllegalArgumentException("The list of user IDs cannot be null or empty");
+    }
+
     final List<User> users = userService.getAllUsers();
-
     final List<String> names = new ArrayList<>();
-
     int iter = 0;
     for (final String id : uid) {
       for (final User user : users) {
         if (user.getId().equals(id)) {
           names.add(iter, user.getName());
+          iter++;
           break;
         }
       }
-      iter++;
     }
 
     return names;
