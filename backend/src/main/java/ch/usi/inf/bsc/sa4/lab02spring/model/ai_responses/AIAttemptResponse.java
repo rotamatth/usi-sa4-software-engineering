@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
+import java.util.HashSet;
 import org.springframework.data.annotation.PersistenceCreator;
 
 /**
@@ -46,7 +47,7 @@ public class AIAttemptResponse extends AIResponse {
    * @param index The index of question (in an exercise) / the index of answer (in an attempt)
    */
   public AIAttemptResponse(String response, String attemptId, int index) {
-    super(response);
+    super(response, new HashSet<>());
     this.attemptId = attemptId;
     this.index = index;
   }

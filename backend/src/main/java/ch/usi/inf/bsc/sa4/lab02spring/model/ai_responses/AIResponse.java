@@ -5,7 +5,6 @@ import java.util.Set;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.Field;
 
 /**
  * Class representing an AI response. This class is used as a base for different types of AI
@@ -29,8 +28,7 @@ public class AIResponse {
   private Boolean published;
 
   /** Set of user's ID who have voted on the AiResponse. */
-  @Field("voter_ids")
-  private final Set<String> voterIds = new HashSet<>();
+  private final Set<String> voterIds;
 
   /**
    * Constructor used by the persistence framework (e.g., MongoDB).
@@ -46,6 +44,7 @@ public class AIResponse {
     this.response = response;
     this.rating = rating;
     this.published = published;
+    this.voterIds = new HashSet<>();
   }
 
   /**
@@ -53,8 +52,9 @@ public class AIResponse {
    *
    * @param response The actual response text from the AI.
    */
-  public AIResponse(String response) {
+  public AIResponse(String response, Set<String> voterIds) {
     this.response = response;
+    this.voterIds = voterIds;
     this.rating = new Rating();
     this.published = false;
   }
@@ -92,22 +92,22 @@ public class AIResponse {
   /**
    * @return {@code true} if {@code userId} has already liked/disliked.
    */
-  public boolean hasAlreadyVoted(String userId) {
+  public synchronized boolean hasAlreadyVoted(String userId) {
     return voterIds.contains(userId);
   }
 
   /** Records that {@code userId} has voted. */
-  public void recordVote(String userId) {
+  public synchronized void recordVote(String userId) {
     voterIds.add(userId);
   }
 
   /** Returns the set of users ID who have voted. */
-  public int addLike(String userId) {
+  public synchronized void addLike(String userId) {
     if (hasAlreadyVoted(userId)) {
       throw new IllegalStateException("User '" + userId + "' has already rated this answer.");
     }
     recordVote(userId);
-    return rating.addLike();
+    rating.addLike();
   }
 
   /**
@@ -116,11 +116,11 @@ public class AIResponse {
    * @param userId The user's ID who disliked the response.
    * @return The updated dislike count.
    */
-  public int addDislike(String userId) {
+  public synchronized void addDislike(String userId) {
     if (hasAlreadyVoted(userId)) {
       throw new IllegalStateException("User '" + userId + "' has already rated this answer.");
     }
     recordVote(userId);
-    return rating.addDislike();
+    rating.addDislike();
   }
 }
