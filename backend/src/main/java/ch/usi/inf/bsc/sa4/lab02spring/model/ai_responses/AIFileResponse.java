@@ -7,6 +7,7 @@ import org.springframework.data.annotation.PersistenceCreator;
  * {@code AbstractAIResponse} and adds fields for the material ID and the user's original prompt.
  */
 public class AIFileResponse extends AIResponse {
+
   /** MaterialId of the material that the response was given in */
   private final String fileId;
 

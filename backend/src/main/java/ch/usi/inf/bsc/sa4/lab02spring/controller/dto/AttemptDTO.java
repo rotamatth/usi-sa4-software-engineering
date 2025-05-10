@@ -1,6 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -13,7 +15,7 @@ import java.util.List;
  * @param successful Indicates whether the attempt was successful
  * @param feedback Feedback provided after the attempt
  * @param checkedAnswers List indicating which answers were correct
- * @param aiFeedback AI Feedback provided after the attempt
+ * @param aiResponses AI responses for the attempt (could be null)
  */
 public record AttemptDTO(
     String attemptid,
@@ -23,7 +25,7 @@ public record AttemptDTO(
     boolean successful,
     String feedback,
     List<Boolean> checkedAnswers,
-    AIFeedbackDTO aiFeedback) {
+    List<AIResponseDTO> aiResponses) {
   /**
    * Constructs AttemptDTO based on an Attempt entity.
    *
@@ -38,13 +40,22 @@ public record AttemptDTO(
         attempt.isSuccessful(),
         attempt.getFeedback(),
         attempt.getCheckedAnswers(),
-        getAIFeedback(attempt));
+        getAIResponses(attempt));
   }
 
-  private static AIFeedbackDTO getAIFeedback(Attempt attempt) {
-    if (attempt.getAiFeedback() != null) {
-      return new AIFeedbackDTO(attempt.getAiFeedback());
+  private static List<AIResponseDTO> getAIResponses(Attempt attempt) {
+    if (attempt.getAiResponses() != null) {
+      return attempt.getAiResponses().stream()
+          .map(
+              (AIAttemptResponse aiResponse) -> {
+                if (aiResponse != null) {
+                  return new AIResponseDTO(aiResponse);
+                } else {
+                  return null;
+                }
+              })
+          .toList();
     }
-    return null;
+    return Collections.emptyList();
   }
 }

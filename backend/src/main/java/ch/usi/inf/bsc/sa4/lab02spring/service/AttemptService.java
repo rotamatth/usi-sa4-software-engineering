@@ -1,12 +1,9 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.AIFeedback;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
-import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import java.util.ArrayList;
@@ -34,61 +31,21 @@ public class AttemptService {
   /** Service for managing user-related operations. */
   private final UserService userService;
 
-  /** Service for managing AI responses. */
-  private final AIResponseService aiResponseService;
-
   /**
    * Constructs a new AttemptService with the specified repositories and user service.
    *
    * @param attemptRepository the repository for managing attempt data persistence operations
    * @param exerciseRepository the repository for managing exercise data persistence operations
    * @param userService the service for managing user-related operations
-   * @param aiResponseService the service for managing AI responses
    */
   @Autowired
   public AttemptService(
       AttemptRepository attemptRepository,
       ExerciseRepository exerciseRepository,
-      UserService userService,
-      AIResponseService aiResponseService) {
+      UserService userService) {
     this.attemptRepository = attemptRepository;
     this.exerciseRepository = exerciseRepository;
     this.userService = userService;
-    this.aiResponseService = aiResponseService;
-  }
-
-  /**
-   * Generates AI feedback for an attempt based on the exercise and the user's answers.
-   *
-   * @param attempt the attempt to generate feedback for
-   * @param exercise the exercise associated with the attempt
-   */
-  private void generateAIFeedbackForAttempt(Attempt attempt, Exercise exercise) {
-    final List<AIResponse> responses = new ArrayList<>();
-    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
-    final List<Answer> answers = attempt.getAnswers();
-
-    for (int i = 0; i < checkedAnswers.size(); i++) {
-      if (!Boolean.TRUE.equals(checkedAnswers.get(i))) {
-        final String question = exercise.getQuestions().get(i).getText();
-        final String answer = answers.get(i).toString();
-        final String correctAnswer =
-            exercise.getQuestions().get(i).getCorrectAnswerValue().toString();
-
-        final String prompt =
-            String.format(
-                "Question: %s%nStudent's answer: %s%nCorrect answer: %s%n"
-                    + "Please provide feedback on why this answer is incorrect and how to improve it.",
-                question, answer, correctAnswer);
-
-        final AIResponse aiResponse = aiResponseService.createAIResponse(prompt);
-        responses.add(aiResponse);
-      }
-    }
-
-    if (!responses.isEmpty()) {
-      attempt.setAiFeedback(new AIFeedback(responses));
-    }
   }
 
   /**
@@ -116,11 +73,6 @@ public class AttemptService {
       if (exercise.isValidAttempt(newAttempt)) {
         final boolean status = exercise.checkAttempt(newAttempt);
         newAttempt.setSuccessful(status);
-
-        if (!status) {
-          generateAIFeedbackForAttempt(newAttempt, exercise);
-        }
-
         return Optional.of(this.attemptRepository.save(newAttempt));
       }
     }

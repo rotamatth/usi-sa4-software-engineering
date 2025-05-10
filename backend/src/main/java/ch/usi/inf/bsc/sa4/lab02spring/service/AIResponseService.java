@@ -1,9 +1,15 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -40,21 +46,33 @@ public class AIResponseService {
   /** Template for GridFS operations. */
   private final GridFsTemplate gridFsTemplate;
 
+  /** Repository for managing attempt data persistence operations. */
+  private final AttemptRepository attemptRepository;
+
+  /** Repository for managing exercise data persistence operations. */
+  private final ExerciseRepository exerciseRepository;
+
   /**
    * Constructor for AIResponseService. Used by Spring Boot to inject dependencies.
    *
    * @param aiService the AI service
    * @param aiResponseRepository the AI response repository
    * @param gridFsTemplate the GridFS template
+   * @param attemptRepository the attempt repository
+   * @param exerciseRepository the exercise repository
    */
   @Autowired
   public AIResponseService(
       AIService aiService,
       AIResponseRepository aiResponseRepository,
-      GridFsTemplate gridFsTemplate) {
+      GridFsTemplate gridFsTemplate,
+      AttemptRepository attemptRepository,
+      ExerciseRepository exerciseRepository) {
     this.aiService = aiService;
     this.aiResponseRepository = aiResponseRepository;
     this.gridFsTemplate = gridFsTemplate;
+    this.attemptRepository = attemptRepository;
+    this.exerciseRepository = exerciseRepository;
   }
 
   /**
@@ -66,6 +84,59 @@ public class AIResponseService {
   public AIResponse createAIResponse(String question) {
     final String answer = aiService.questionAnswer(question);
     return aiResponseRepository.save(new AIResponse(answer));
+  }
+
+  /**
+   * Generates AI feedback for a specific question
+   *
+   * @param attemptId attempt ID
+   * @param questionIndex answer index in the attempt
+   * @return Optional containing an AIAttemptResponse if successful, or an empty Optional if the
+   *     attempt is not found or the answer index is invalid (out of bounds or for a correct answer)
+   */
+  public Optional<AIAttemptResponse> generateResponseForIncorrectAnswer(
+      String attemptId, int questionIndex) {
+    final Optional<Attempt> attemptOpt = attemptRepository.findById(attemptId);
+    final Optional<Exercise> exerciseOpt =
+        attemptOpt.flatMap(attempt -> exerciseRepository.findById(attempt.getExerciseid()));
+
+    if (attemptOpt.isEmpty() || exerciseOpt.isEmpty()) {
+      return Optional.empty();
+    }
+
+    final Attempt attempt = attemptOpt.get();
+    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
+    final List<Answer> answers = attempt.getAnswers();
+
+    if (questionIndex >= checkedAnswers.size()
+        || questionIndex >= answers.size()
+        || Boolean.TRUE.equals(checkedAnswers.get(questionIndex))) {
+      return Optional.empty();
+    }
+
+    final Exercise exercise = exerciseOpt.get();
+    final String question = exercise.getQuestions().get(questionIndex).getText();
+    final String answer = answers.get(questionIndex).toString();
+    final String correctAnswer =
+        exercise.getQuestions().get(questionIndex).getCorrectAnswerValue().toString();
+
+    final String prompt =
+        String.format(
+            "Question: %s%nStudent's answer: %s%nCorrect answer: %s%n"
+                + "Please provide feedback on why this answer is incorrect and how to improve it.",
+            question, answer, correctAnswer);
+
+    final String aiResponseText = aiService.questionAnswer(prompt);
+
+    // save the AI response into the database
+    AIAttemptResponse aiResponse = new AIAttemptResponse(aiResponseText, attemptId, questionIndex);
+    aiResponse = aiResponseRepository.save(aiResponse);
+
+    // update the attempt with the new AI response
+    attempt.addAIResponse(aiResponse);
+    attemptRepository.save(attempt);
+
+    return Optional.of(aiResponse);
   }
 
   /**
