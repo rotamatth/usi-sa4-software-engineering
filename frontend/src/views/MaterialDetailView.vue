@@ -137,6 +137,13 @@
                                 </div>
                             </div>
                         </div>
+                        
+                        <!-- Highlight Tool -->
+                        <HighlightTool 
+                            v-if="material && material.fileId && !loading && (isMarkdownContent || isPdfContent)"
+                            :fileId="material.fileId"
+                            :container="isMarkdownContent ? '.markdown-viewer' : '.pdf-viewer'"
+                        />
                     </div>
                 </div>
             </div>
@@ -148,6 +155,7 @@
 import { onMounted, ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import PdfViewer from "@/components/PdfViewer.vue";
+import HighlightTool from "@/components/HighlightTool.vue";
 import * as pdfjsLib from "pdfjs-dist";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
@@ -287,6 +295,7 @@ export default {
     name: "MaterialDetailView",
     components: {
         PdfViewer,
+        HighlightTool,
     },
     setup() {
         const route = useRoute();
@@ -1742,5 +1751,20 @@ export default {
     color: #666;
     word-break: break-word;
     font-family: monospace;
+}
+
+/* Highlight styles */
+:deep(.highlight) {
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+
+:deep(.highlight:hover) {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+:deep(.highlight-yellow) {
+  background-color: rgba(255, 255, 0, 0.3);
 }
 </style>
