@@ -28,8 +28,9 @@ public class AIResponse {
    */
   private Boolean published;
 
-  @Field("user votes")
-  private Set<String> userVotes = new HashSet<>();
+  /** Set of user's ID who have voted on the AiResponse. */
+  @Field("voter_ids")
+  private final Set<String> voterIds = new HashSet<>();
 
   /**
    * Constructor used by the persistence framework (e.g., MongoDB).
@@ -89,33 +90,33 @@ public class AIResponse {
   }
 
   /**
-   * @return {@code true} if {@code username} has already liked/disliked.
+   * @return {@code true} if {@code userId} has already liked/disliked.
    */
-  public boolean hasAlreadyVoted(String username) {
-    return userVotes.contains(username);
+  public boolean hasAlreadyVoted(String userId) {
+    return voterIds.contains(userId);
   }
 
-  /** Records that {@code username} has voted. */
-  public void recordVote(String username) {
-    userVotes.add(username);
+  /** Records that {@code userId} has voted. */
+  public void recordVote(String userId) {
+    voterIds.add(userId);
   }
 
-  /** Returns the set of users who have voted. */
-  public int addLike(String username) {
-    if (hasAlreadyVoted(username)) {
-      throw new IllegalStateException("User '" + username + "' has already rated this answer.");
+  /** Returns the set of users ID who have voted. */
+  public int addLike(String userId) {
+    if (hasAlreadyVoted(userId)) {
+      throw new IllegalStateException("User '" + userId + "' has already rated this answer.");
     }
-    recordVote(username);
+    recordVote(userId);
     return rating.addLike();
   }
 
   /**
    * Adds a dislike to the response and returns the updated dislike count.
    *
-   * @param username The username of the user who disliked the response.
+   * @param userId The user's ID who disliked the response.
    * @return The updated dislike count.
    */
-  public int addDislike(String username) {
+  public int addDislike(String userId) {
     if (hasAlreadyVoted(username)) {
       throw new IllegalStateException("User '" + username + "' has already rated this answer.");
     }
