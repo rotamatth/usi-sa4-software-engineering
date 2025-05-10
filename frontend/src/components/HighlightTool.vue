@@ -105,7 +105,7 @@
       const error = ref('');
       const questionInput = ref(null);
       const isHighlightedText = ref(false);
-      const isProcessingEvent = ref(false); // Event processing flag
+      const isProcessingEvent = ref(false);
       
       // Dialog dragging variables
       const aiDialog = ref(null);
@@ -175,7 +175,6 @@
       
       // Handle text selection
       const handleTextSelection = () => {
-        // Skip if already processing an event
         if (isProcessingEvent.value) {
           isProcessingEvent.value = false;
           return;
@@ -184,14 +183,6 @@
         const selection = window.getSelection();
         const selectedStr = selection.toString().trim();
         
-        // Add debug logs
-        console.log('Text selection event triggered:', {
-          hasSelection: !!selection,
-          selectedText: selectedStr,
-          selectionLength: selectedStr.length,
-          rangeCount: selection.rangeCount
-        });
-        
         if (selection && selectedStr && selection.rangeCount > 0 && isInContainer(selection)) {
           selectedText.value = selectedStr;
           selectedRange.value = selection.getRangeAt(0);
@@ -199,87 +190,41 @@
           // Check if selected text is already highlighted
           const node = selection.anchorNode;
           const parentElement = node.parentElement || node.parentNode;
-          isHighlightedText.value = parentElement && parentElement.classList && 
-                                    parentElement.classList.contains('highlight');
+          isHighlightedText.value = parentElement?.classList?.contains('highlight');
           
-          // If it's highlighted text, save reference for later operations
           if (isHighlightedText.value) {
             highlightedElement.value = parentElement;
           }
           
-          // Calculate floating toolbar position
+          // Calculate toolbar position
           const range = selection.getRangeAt(0);
-          let rect;
+          let rect = range.getBoundingClientRect();
           
-          // Handle multi-line text selection
-          try {
-            // First try to get the bounding rectangle of the entire selection
-            rect = range.getBoundingClientRect();
-            
-            // If rectangle width is 0 but height is not 0, it might be a multi-line selection
-            // In this case, we use all client rectangles in the selection to determine position
-            if (rect.width === 0 && rect.height > 0) {
-              console.log('Detected possible multi-line selection');
-              const rects = range.getClientRects();
-              if (rects.length > 0) {
-                // Use the last rectangle (usually the bottom of the selection)
-                const lastRect = rects[rects.length - 1];
-                rect = {
-                  bottom: lastRect.bottom,
-                  left: lastRect.left,
-                  width: lastRect.width,
-                  height: lastRect.height,
-                  right: lastRect.right,
-                  top: lastRect.top
-                };
-                console.log('Using last rectangle of multi-line selection:', rect);
-              }
+          // Handle multi-line selection
+          if (rect.width === 0 && rect.height > 0) {
+            const rects = range.getClientRects();
+            if (rects.length > 0) {
+              const lastRect = rects[rects.length - 1];
+              rect = {
+                bottom: lastRect.bottom,
+                left: lastRect.left,
+                width: lastRect.width,
+                height: lastRect.height,
+                right: lastRect.right,
+                top: lastRect.top
+              };
             }
-          } catch (e) {
-            console.error('Error getting selection rectangle:', e);
-            // If error, use a default rectangle
-            rect = { width: 0, height: 0, top: 0, left: 0, bottom: 0, right: 0 };
           }
           
-          console.log('Selection rectangle info:', {
-            width: rect.width,
-            height: rect.height,
-            top: rect.top,
-            left: rect.left,
-            bottom: rect.bottom,
-            right: rect.right
-          });
+          // Position toolbar
+          const centerX = rect.left + (rect.width / 2);
+          floatingToolbarStyle.value = {
+            top: `${window.scrollY + rect.bottom + 10}px`,
+            left: `${window.scrollX + centerX - 100}px`,
+          };
           
-          // Check if rect is valid
-          if (rect.width === 0 && rect.height === 0) {
-            // For special cases, use mouse position
-            const mouseX = window.lastMouseX || window.innerWidth / 2;
-            const mouseY = window.lastMouseY || window.innerHeight / 2;
-            
-            console.log('Using mouse position:', { mouseX, mouseY });
-            
-            floatingToolbarStyle.value = {
-              top: `${mouseY + 10}px`,
-              left: `${mouseX - 100}px`, // Center display
-            };
-          } else {
-            // Normal case, display below the selection center
-            const centerX = rect.left + (rect.width / 2);
-            
-            floatingToolbarStyle.value = {
-              top: `${window.scrollY + rect.bottom + 10}px`,
-              left: `${window.scrollX + centerX - 100}px`, // Center display
-            };
-            
-            console.log('Using selection position:', { centerX, bottom: rect.bottom });
-          }
-          
-          // Show floating toolbar
           showFloatingToolbar.value = true;
-          // Hide question button
           showQuestionButton.value = false;
-          
-          console.log('Show floating toolbar:', floatingToolbarStyle.value, 'Is highlighted text:', isHighlightedText.value);
         } else if (!selectedStr) {
           hideToolbar();
         }
@@ -404,10 +349,9 @@
         if (!selectedRange.value) return;
         
         const range = selectedRange.value;
-        
-        // Create highlight element
         const span = document.createElement('span');
         span.className = 'highlight highlight-yellow';
+        span.setAttribute('data-selected-text', selectedText.value);
         span.setAttribute('title', 'Hover to ask questions');
         
         try {
@@ -415,7 +359,7 @@
           hideToolbar();
         } catch (e) {
           console.error('Highlight failed:', e);
-          error.value = 'Cannot highlight selected text, it may span multiple elements';
+          error.value = 'Cannot highlight selected text, may span multiple elements';
         }
       };
       

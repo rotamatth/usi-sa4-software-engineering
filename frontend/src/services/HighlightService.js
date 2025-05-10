@@ -1,35 +1,41 @@
 /**
- * Highlight Service - Provides operations related to highlights
+ * Highlight Service - Provides highlight-related operations
  * 
- * This service uses localStorage to store highlight information
- * In a real project, this could be replaced with API calls to save to a backend
+ * This service manages highlighted text in documents and interacts with the backend API
  */
 
-const HIGHLIGHT_STORAGE_KEY = 'document_highlights';
+const API_BASE_URL = 'http://localhost:8080';
 
 /**
  * Save highlight information
  * @param {Object} highlight - Highlight information
- * @param {string} highlight.id - Highlight ID
  * @param {string} highlight.fileId - File ID
+ * @param {string} highlight.selectedText - Selected text
  * @param {string} highlight.color - Highlight color
- * @param {string} highlight.text - Highlighted text
  * @param {string} highlight.xpath - XPath of the highlighted element
- * @param {string} highlight.timestamp - Creation time
- * @returns {Promise<Object>} - Returns a Promise with the saved highlight information
+ * @returns {Promise<Object>} - Returns the saved highlight information
  */
 export const saveHighlight = async (highlight) => {
   try {
-    // Get existing highlights
-    const highlights = await getAllHighlights();
-    
-    // Add new highlight
-    highlights.push(highlight);
-    
-    // Save to localStorage
-    localStorage.setItem(HIGHLIGHT_STORAGE_KEY, JSON.stringify(highlights));
-    
-    return highlight;
+    const response = await fetch(`${API_BASE_URL}/highlights`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({
+        fileId: highlight.fileId,
+        selectedText: highlight.selectedText,
+        color: highlight.color || 'yellow',
+        xpath: highlight.xpath
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to save highlight: ${response.statusText}`);
+    }
+
+    return await response.json();
   } catch (error) {
     console.error('Failed to save highlight:', error);
     throw error;
@@ -42,8 +48,15 @@ export const saveHighlight = async (highlight) => {
  */
 export const getAllHighlights = async () => {
   try {
-    const highlightsJson = localStorage.getItem(HIGHLIGHT_STORAGE_KEY);
-    return highlightsJson ? JSON.parse(highlightsJson) : [];
+    const response = await fetch(`${API_BASE_URL}/highlights`, {
+      credentials: 'include'
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to get highlights: ${response.statusText}`);
+    }
+
+    return await response.json();
   } catch (error) {
     console.error('Failed to get all highlights:', error);
     return [];
@@ -57,8 +70,15 @@ export const getAllHighlights = async () => {
  */
 export const getHighlights = async (fileId) => {
   try {
-    const highlights = await getAllHighlights();
-    return highlights.filter(h => h.fileId === fileId);
+    const response = await fetch(`${API_BASE_URL}/highlights/file/${fileId}`, {
+      credentials: 'include'
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to get file highlights: ${response.statusText}`);
+    }
+
+    return await response.json();
   } catch (error) {
     console.error(`Failed to get highlights for file (${fileId}):`, error);
     return [];
@@ -72,8 +92,18 @@ export const getHighlights = async (fileId) => {
  */
 export const getHighlightById = async (id) => {
   try {
-    const highlights = await getAllHighlights();
-    return highlights.find(h => h.id === id) || null;
+    const response = await fetch(`${API_BASE_URL}/highlights/${id}`, {
+      credentials: 'include'
+    });
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        return null;
+      }
+      throw new Error(`Failed to get highlight: ${response.statusText}`);
+    }
+
+    return await response.json();
   } catch (error) {
     console.error(`Failed to get highlight (${id}):`, error);
     return null;
@@ -88,18 +118,23 @@ export const getHighlightById = async (id) => {
  */
 export const updateHighlight = async (id, updatedData) => {
   try {
-    const highlights = await getAllHighlights();
-    const index = highlights.findIndex(h => h.id === id);
-    
-    if (index === -1) return null;
-    
-    // Update highlight
-    highlights[index] = { ...highlights[index], ...updatedData };
-    
-    // Save to localStorage
-    localStorage.setItem(HIGHLIGHT_STORAGE_KEY, JSON.stringify(highlights));
-    
-    return highlights[index];
+    const response = await fetch(`${API_BASE_URL}/highlights/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify(updatedData)
+    });
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        return null;
+      }
+      throw new Error(`Failed to update highlight: ${response.statusText}`);
+    }
+
+    return await response.json();
   } catch (error) {
     console.error(`Failed to update highlight (${id}):`, error);
     throw error;
@@ -113,12 +148,15 @@ export const updateHighlight = async (id, updatedData) => {
  */
 export const removeHighlightById = async (id) => {
   try {
-    const highlights = await getAllHighlights();
-    const filteredHighlights = highlights.filter(h => h.id !== id);
-    
-    // Save to localStorage
-    localStorage.setItem(HIGHLIGHT_STORAGE_KEY, JSON.stringify(filteredHighlights));
-    
+    const response = await fetch(`${API_BASE_URL}/highlights/${id}`, {
+      method: 'DELETE',
+      credentials: 'include'
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to delete highlight: ${response.statusText}`);
+    }
+
     return true;
   } catch (error) {
     console.error(`Failed to delete highlight (${id}):`, error);
@@ -133,12 +171,15 @@ export const removeHighlightById = async (id) => {
  */
 export const removeHighlightsByFileId = async (fileId) => {
   try {
-    const highlights = await getAllHighlights();
-    const filteredHighlights = highlights.filter(h => h.fileId !== fileId);
-    
-    // Save to localStorage
-    localStorage.setItem(HIGHLIGHT_STORAGE_KEY, JSON.stringify(filteredHighlights));
-    
+    const response = await fetch(`${API_BASE_URL}/highlights/file/${fileId}`, {
+      method: 'DELETE',
+      credentials: 'include'
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to delete file highlights: ${response.statusText}`);
+    }
+
     return true;
   } catch (error) {
     console.error(`Failed to delete highlights for file (${fileId}):`, error);
@@ -152,7 +193,15 @@ export const removeHighlightsByFileId = async (fileId) => {
  */
 export const clearAllHighlights = async () => {
   try {
-    localStorage.removeItem(HIGHLIGHT_STORAGE_KEY);
+    const response = await fetch(`${API_BASE_URL}/highlights`, {
+      method: 'DELETE',
+      credentials: 'include'
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to clear all highlights: ${response.statusText}`);
+    }
+
     return true;
   } catch (error) {
     console.error('Failed to clear all highlights:', error);
