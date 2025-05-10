@@ -69,8 +69,12 @@ export default {
     
     const fetchAllAttempts = async () => {
       try {
-        loading.value = true
-        error.value = null
+        loading.value = true;
+        error.value = null;
+        
+        // add timeout
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
         
         const response = await fetch('http://localhost:8080/attempts/stuattempts', {
           method: 'GET',
@@ -78,18 +82,60 @@ export default {
             'Content-Type': 'application/json',
             'Accept': 'application/json'
           },
-          credentials: 'include'
-        })
+          credentials: 'include',
+          signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
         
         if (!response.ok) {
-          throw new Error(`Failed to get attempts: ${response.status}`)
+          console.error('Server responded with status:', response.status);
+          if (response.status === 500) {
+            // try to use alternative method to fetch data
+            console.log('Trying alternative approach to fetch data');
+            const allUsers = await usersStore.fetchAllUsers();
+            const userIds = usersStore.allUsers
+              .filter(user => user.userType === 'STUDENT' || user.userType === 'student')
+              .map(user => user.id);
+            
+            // collect all student attempts data
+            const allStudentAttempts = [];
+            for (const userId of userIds) {
+              try {
+                const userResponse = await fetch(`http://localhost:8080/attempts/myattempts/${userId}`, {
+                  method: 'GET',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                  },
+                  credentials: 'include'
+                });
+                
+                if (userResponse.ok) {
+                  const userAttempts = await userResponse.json();
+                  allStudentAttempts.push(...userAttempts);
+                }
+              } catch (userErr) {
+                console.error(`Error fetching attempts for user ${userId}:`, userErr);
+              }
+            }
+            
+            allAttempts.value = allStudentAttempts;
+            return;
+          }
+          
+          throw new Error(`Failed to get attempts: ${response.status}`);
         }
         
-        const data = await response.json()
-        allAttempts.value = data
+        const data = await response.json();
+        allAttempts.value = data;
       } catch (err) {
-        console.error('Error fetching attempts:', err)
-        error.value = err.message || 'Failed to fetch attempts'
+        console.error('Error fetching attempts:', err);
+        if (err.name === 'AbortError') {
+          error.value = 'Request timeout, please try again later';
+        } else {
+          error.value = err.message || 'Failed to fetch attempts';
+        }
       }
     }
     
