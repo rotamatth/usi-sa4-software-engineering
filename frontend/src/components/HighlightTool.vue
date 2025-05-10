@@ -28,8 +28,8 @@
   
       <!-- AI Q&A Dialog -->
       <teleport to="body">
-        <div v-if="showAIDialog" class="ai-dialog">
-          <div class="dialog-header">
+        <div v-if="showAIDialog" class="ai-dialog" :style="dialogPosition" ref="aiDialog">
+          <div class="dialog-header" @mousedown="startDrag">
             <h3>Ask AI</h3>
             <button @click="closeAIDialog" class="close-button">
               <i class="pi pi-times"></i>
@@ -106,6 +106,72 @@
       const questionInput = ref(null);
       const isHighlightedText = ref(false);
       const isProcessingEvent = ref(false); // Event processing flag
+      
+      // Dialog dragging variables
+      const aiDialog = ref(null);
+      const dialogPosition = ref({
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)'
+      });
+      const isDragging = ref(false);
+      const dragOffset = ref({ x: 0, y: 0 });
+      
+      // Start drag operation
+      const startDrag = (event) => {
+        if (!aiDialog.value) return;
+        
+        // Only allow dragging from the header
+        if (!event.target.closest('.dialog-header')) return;
+        
+        // Prevent text selection during drag
+        event.preventDefault();
+        
+        // Get dialog element's current position
+        const rect = aiDialog.value.getBoundingClientRect();
+        
+        // Calculate the offset between mouse position and dialog position
+        dragOffset.value = {
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top
+        };
+        
+        // Set dragging flag
+        isDragging.value = true;
+        
+        // Change cursor style
+        document.body.style.cursor = 'move';
+        
+        // Add event listeners for drag operations
+        document.addEventListener('mousemove', handleDrag);
+        document.addEventListener('mouseup', stopDrag);
+      };
+      
+      // Handle drag movement
+      const handleDrag = (event) => {
+        if (!isDragging.value) return;
+        
+        // Calculate new position
+        const x = event.clientX - dragOffset.value.x;
+        const y = event.clientY - dragOffset.value.y;
+        
+        // Update dialog position with absolute coordinates
+        dialogPosition.value = {
+          top: `${y}px`,
+          left: `${x}px`,
+          transform: 'none' // Remove the centering transform
+        };
+      };
+      
+      // Stop drag operation
+      const stopDrag = () => {
+        isDragging.value = false;
+        document.body.style.cursor = '';
+        
+        // Remove event listeners
+        document.removeEventListener('mousemove', handleDrag);
+        document.removeEventListener('mouseup', stopDrag);
+      };
       
       // Handle text selection
       const handleTextSelection = () => {
@@ -398,6 +464,13 @@
         showAIDialog.value = true;
         hideToolbar();
         
+        // Reset dialog position to center when opening
+        dialogPosition.value = {
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)'
+        };
+        
         // Focus on question input
         nextTick(() => {
           if (questionInput.value) {
@@ -465,6 +538,10 @@
         document.removeEventListener('mousemove', trackMousePosition);
         document.removeEventListener('mouseover', trackHighlightHover);
         document.removeEventListener('click', handleHighlightClick);
+        
+        // Clean up drag event listeners if they exist
+        document.removeEventListener('mousemove', handleDrag);
+        document.removeEventListener('mouseup', stopDrag);
       });
       
       return {
@@ -487,7 +564,11 @@
         closeAIDialog,
         submitQuestion,
         hideToolbar,
-        removeHighlight
+        removeHighlight,
+        // Drag-related
+        aiDialog,
+        dialogPosition,
+        startDrag
       };
     }
   };
@@ -608,9 +689,6 @@
   /* AI dialog styles */
   .ai-dialog {
     position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
     background-color: white;
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
@@ -629,6 +707,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    cursor: move; /* Indicate draggable */
+    background-color: #f8f9fa;
+    user-select: none; /* Prevent text selection during drag */
   }
   
   .dialog-header h3 {
