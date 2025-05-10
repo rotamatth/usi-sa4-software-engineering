@@ -210,15 +210,19 @@ public class AttemptService {
 
     final List<String> names = new ArrayList<>();
 
+    if (uid == null || !uid.iterator().hasNext()) {
+      throw new IllegalArgumentException("The list of user IDs cannot be null or empty");
+    }
+
     int iter = 0;
     for (final String id : uid) {
       for (final User user : users) {
         if (user.getId().equals(id)) {
           names.add(iter, user.getName());
+          iter++;
           break;
         }
       }
-      iter++;
     }
 
     return names;
