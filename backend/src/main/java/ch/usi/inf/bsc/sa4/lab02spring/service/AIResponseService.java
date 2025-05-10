@@ -97,25 +97,21 @@ public class AIResponseService {
   public Optional<AIAttemptResponse> generateResponseForIncorrectAnswer(
       String attemptId, int questionIndex) {
     final Optional<Attempt> attemptOpt = attemptRepository.findById(attemptId);
-    if (attemptOpt.isEmpty()) {
+    final Optional<Exercise> exerciseOpt =
+        attemptOpt.flatMap(attempt -> exerciseRepository.findById(attempt.getExerciseid()));
+
+    if (attemptOpt.isEmpty() || exerciseOpt.isEmpty()) {
       return Optional.empty();
     }
 
     final Attempt attempt = attemptOpt.get();
-    final Optional<Exercise> exerciseOpt = exerciseRepository.findById(attempt.getExerciseid());
-    if (exerciseOpt.isEmpty()) {
-      return Optional.empty();
-    }
-
     final Exercise exercise = exerciseOpt.get();
     final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
     final List<Answer> answers = attempt.getAnswers();
 
-    if (questionIndex >= checkedAnswers.size() || questionIndex >= answers.size()) {
-      return Optional.empty();
-    }
-
-    if (Boolean.TRUE.equals(checkedAnswers.get(questionIndex))) {
+    if (questionIndex >= checkedAnswers.size()
+        || questionIndex >= answers.size()
+        || Boolean.TRUE.equals(checkedAnswers.get(questionIndex))) {
       return Optional.empty();
     }
 

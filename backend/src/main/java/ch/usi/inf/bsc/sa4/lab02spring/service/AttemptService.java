@@ -31,27 +31,21 @@ public class AttemptService {
   /** Service for managing user-related operations. */
   private final UserService userService;
 
-  /** Service for managing AI responses. */
-  private final AIResponseService aiResponseService;
-
   /**
    * Constructs a new AttemptService with the specified repositories and user service.
    *
    * @param attemptRepository the repository for managing attempt data persistence operations
    * @param exerciseRepository the repository for managing exercise data persistence operations
    * @param userService the service for managing user-related operations
-   * @param aiResponseService the service for managing AI responses
    */
   @Autowired
   public AttemptService(
       AttemptRepository attemptRepository,
       ExerciseRepository exerciseRepository,
-      UserService userService,
-      AIResponseService aiResponseService) {
+      UserService userService) {
     this.attemptRepository = attemptRepository;
     this.exerciseRepository = exerciseRepository;
     this.userService = userService;
-    this.aiResponseService = aiResponseService;
   }
 
   /**

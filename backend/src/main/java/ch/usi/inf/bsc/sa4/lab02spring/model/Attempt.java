@@ -138,7 +138,7 @@ public class Attempt {
   }
 
   public Set<AIAttemptResponse> getAiResponses() {
-    return aiResponses;
+    return new HashSet<>(aiResponses);
   }
 
   /**

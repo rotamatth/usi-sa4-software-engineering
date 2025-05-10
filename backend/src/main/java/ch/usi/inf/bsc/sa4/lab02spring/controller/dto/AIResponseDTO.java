@@ -21,6 +21,26 @@ public record AIResponseDTO(
     String selectedText,
     String attemptId,
     int index) {
+
+  /**
+   * Constructor for creating an AIResponseDTO object from an AIResponse object.
+   *
+   * @param aiResponse The AIResponse object to convert to a DTO.
+   */
+  public AIResponseDTO(AIResponse aiResponse) {
+    this(
+        aiResponse.getId(),
+        aiResponse.getResponse(),
+        aiResponse.getRating().getLikes(),
+        aiResponse.getRating().getDislikes(),
+        aiResponse.isPublished(),
+        getFileId(aiResponse),
+        getUserPrompt(aiResponse),
+        getSelectedText(aiResponse),
+        getAttemptId(aiResponse),
+        getIndex(aiResponse));
+  }
+
   private static String getFileId(AIResponse response) {
     if (response instanceof AIFileResponse r) {
       return r.getFileId();
@@ -54,24 +74,5 @@ public record AIResponseDTO(
       return r.getIndex();
     }
     return -1;
-  }
-
-  /**
-   * Constructor for creating an AIResponseDTO object from an AIResponse object.
-   *
-   * @param aiResponse The AIResponse object to convert to a DTO.
-   */
-  public AIResponseDTO(AIResponse aiResponse) {
-    this(
-        aiResponse.getId(),
-        aiResponse.getResponse(),
-        aiResponse.getRating().getLikes(),
-        aiResponse.getRating().getDislikes(),
-        aiResponse.isPublished(),
-        getFileId(aiResponse),
-        getUserPrompt(aiResponse),
-        getSelectedText(aiResponse),
-        getAttemptId(aiResponse),
-        getIndex(aiResponse));
   }
 }
