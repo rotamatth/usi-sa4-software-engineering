@@ -155,6 +155,75 @@ export const useFeedbackStore = defineStore('feedback', {
                 console.error('Error generating AI response:', error)
                 throw error
             }
+        },
+
+        // thumbsUp
+        async thumbsUp(aiId, userId) {
+            try {
+                const response = await fetch(`http://localhost:8080/ai/${aiId}/thumbsUp?userId=${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                })
+
+                if (!response.ok) {
+                    throw new Error('Failed to thumbs up')
+                }
+
+                const updatedResponse = await response.json()
+
+                // renew ai response
+                if (this.feedbackData?.aiResponses) {
+                    const index = this.feedbackData.aiResponses.findIndex(r => r.id === aiId)
+                    if (index !== -1) {
+                        this.feedbackData.aiResponses[index] = updatedResponse
+                    }
+                }
+
+                return updatedResponse
+            } catch (error) {
+                console.error('Error thumbs up:', error)
+                throw error
+            }
+        },
+
+        // thumbsDown
+        async thumbsDown(aiId, userId) {
+            try {
+                const response = await fetch(`http://localhost:8080/ai/${aiId}/thumbsDown?userId=${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                })
+
+                if (!response.ok) {
+                    throw new Error('Failed to thumbs down')
+                }
+
+                const updatedResponse = await response.json()
+
+                if (this.feedbackData?.aiResponses) {
+                    const index = this.feedbackData.aiResponses.findIndex(r => r.id === aiId)
+                    if (index !== -1) {
+                        this.feedbackData.aiResponses[index] = updatedResponse
+                    }
+                }
+
+                return updatedResponse
+            } catch (error) {
+                console.error('Error thumbs down:', error)
+                throw error
+            }
         }
     }
 })
