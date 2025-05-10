@@ -403,54 +403,33 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
                 (material) => material.topicId === topicId
             );
         },
-        // 在actions中添加
+
         async fetchAIHistory(materialId) {
-            // this.loading = true;
-            // try {
-            //     const res = await fetch(
-            //         `http://localhost:8080/materials/${materialId}/ai-history`,
-            //         {
-            //             method: 'GET',
-            //             credentials: 'include',
-            //             headers: {
-            //                 'Accept': 'application/json',
-            //                 'Content-Type': 'application/json'
-            //             }
-            //         }
-            //     );
+            this.loading = true;
+            try {
+                const res = await fetch(
+                    `http://localhost:8080/ai/getAllResponses/${materialId}`,
+                    {
+                        method: 'GET',
+                        credentials: 'include',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
                 
-            //     if (!res.ok) throw new Error('Failed to fetch AI history');
+                if (!res.ok) throw new Error('Failed to fetch AI history');
                 
-            //     return await res.json();
-            // } catch (error) {
-            //     console.error('Error fetching AI history:', error);
-            //     throw error;
-            // } finally {
-            //     this.loading = false;
-            // }
-            console.log(`Fetching AI history for material ${materialId}`);
+                return await res.json();
+            } catch (error) {
+                console.error('Error fetching AI history:', error);
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+
     
-    // 返回模拟数据
-            return [
-                {
-                    id: 'ai1',
-                    timestamp: new Date(Date.now() - 86400000).toISOString(),
-                    question: "How can I make this material more engaging for students?",
-                    response: "You could add interactive elements like quizzes or discussion questions. Also consider breaking up long sections with visuals or examples."
-                },
-                {
-                    id: 'ai2',
-                    timestamp: new Date(Date.now() - 172800000).toISOString(),
-                    question: "Suggest improvements for this content",
-                    response: "1. Add real-world applications of the concepts<br>2. Include a summary at the end of each section<br>3. Provide additional resources for advanced learners"
-                },
-                {
-                    id: 'ai3',
-                    timestamp: new Date(Date.now() - 259200000).toISOString(),
-                    question: "Generate assessment questions for this material",
-                    response: "1. What are the key differences between X and Y?<br>2. Explain how Z concept applies in scenario A<br>3. Compare and contrast B and C approaches"
-                }
-            ];
         },
     },
     getters: {
