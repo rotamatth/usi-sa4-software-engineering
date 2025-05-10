@@ -62,8 +62,20 @@
                    class="ai-response-box">
                 <div class="ai-response-content">{{ response.response }}</div>
                 <div class="ai-response-stats">
-                  <span class="likes">👍 {{ response.likes }}</span>
-                  <span class="dislikes">👎 {{ response.dislikes }}</span>
+                  <span 
+                    class="likes" 
+                    :class="{ 'clicked': response.likes > 0 }"
+                    @click="handleThumbsUp(response.id)"
+                  >
+                    👍 {{ response.likes }}
+                  </span>
+                  <span 
+                    class="dislikes" 
+                    :class="{ 'clicked': response.dislikes > 0 }"
+                    @click="handleThumbsDown(response.id)"
+                  >
+                    👎 {{ response.dislikes }}
+                  </span>
                 </div>
               </div>
               <div v-if="isGenerating && currentGeneratingIndex === index" class="ai-response-box loading">
@@ -197,6 +209,33 @@ const handleGenerateAIResponse = async (index) => {
   } finally {
     isGenerating.value = false
     currentGeneratingIndex.value = null
+  }
+}
+
+// For like or dislike
+const handleThumbsUp = async (aiId) => {
+  try {
+    const userId = feedbackStore.feedbackData?.userid
+    if (!userId) {
+      console.error('No user ID found')
+      return
+    }
+    await feedbackStore.thumbsUp(aiId, userId)
+  } catch (error) {
+    console.error('Error handling thumbs up:', error)
+  }
+}
+
+const handleThumbsDown = async (aiId) => {
+  try {
+    const userId = feedbackStore.feedbackData?.userid
+    if (!userId) {
+      console.error('No user ID found')
+      return
+    }
+    await feedbackStore.thumbsDown(aiId, userId)
+  } catch (error) {
+    console.error('Error handling thumbs down:', error)
   }
 }
 
@@ -373,6 +412,22 @@ const handleGenerateAIResponse = async (index) => {
   display: flex;
   align-items: center;
   gap: 5px;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 4px;
+  transition: background-color 0.3s;
+}
+
+.likes:hover, .dislikes:hover {
+  background-color: #f0f0f0;
+}
+
+.likes.clicked {
+  color: #4CAF50;
+}
+
+.dislikes.clicked {
+  color: #F44336;
 }
 
 .generate-ai-btn {
