@@ -12,6 +12,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
@@ -53,13 +54,13 @@ public class AIResponseService {
   private final ExerciseRepository exerciseRepository;
 
   /**
-   * Constructor for AIResponseService. Used by Spring Boot to inject dependencies.
+   * Constructs a new AIResponseService with the specified dependencies.
    *
-   * @param aiService the AI service
-   * @param aiResponseRepository the AI response repository
-   * @param gridFsTemplate the GridFS template
-   * @param attemptRepository the attempt repository
-   * @param exerciseRepository the exercise repository
+   * @param aiService the AI service for generating answers
+   * @param aiResponseRepository the repository for AI responses
+   * @param gridFsTemplate the GridFS template for file operations
+   * @param attemptRepository the repository for attempts
+   * @param exerciseRepository the repository for exercises
    */
   @Autowired
   public AIResponseService(
@@ -156,8 +157,8 @@ public class AIResponseService {
     }
     final GridFsResource resource = gridFsTemplate.getResource(file);
     final String context;
-    try {
-      context = new String(resource.getContent().readAllBytes(), StandardCharsets.UTF_8);
+    try (InputStream inputStream = resource.getContent()) {
+      context = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
     } catch (IOException e) {
       LOGGER.error("Failed to read file content: {}", e.getMessage(), e);
       return Optional.empty();
@@ -197,5 +198,39 @@ public class AIResponseService {
    */
   public List<AIFileResponse> getAllPublicResponsesFromAFile(String fileId) {
     return aiResponseRepository.findByFileIdAndPublished(fileId);
+  }
+
+  /**
+   * Increments the thumbs up count for a specific AIResponse.
+   *
+   * @param aiId the ID of the AIResponse to be updated
+   * @param userId the user's unique indentifier
+   * @return the updated AIResponse
+   */
+  public AIResponse thumbsUp(String aiId, String userId) {
+    final AIResponse r =
+        aiResponseRepository
+            .findById(aiId)
+            .orElseThrow(
+                () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
+    r.like(userId);
+    return aiResponseRepository.save(r);
+  }
+
+  /**
+   * Increments the thumbs down count for a specific AIResponse.
+   *
+   * @param aiId the ID of the AIResponse to be updated
+   * @param userId the user's Identifier ID
+   * @return the updated AIResponse
+   */
+  public AIResponse thumbsDown(String aiId, String userId) {
+    final AIResponse r =
+        aiResponseRepository
+            .findById(aiId)
+            .orElseThrow(
+                () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
+    r.dislike(userId);
+    return aiResponseRepository.save(r);
   }
 }

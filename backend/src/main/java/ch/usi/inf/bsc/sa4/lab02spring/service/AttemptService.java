@@ -82,7 +82,7 @@ public class AttemptService {
   /**
    * Looks for an attempt by its id.
    *
-   * @param attemptid
+   * @param attemptid the ID of the attempt to find
    * @return an optional which contains the user with the given id if it exists, otherwise an empty
    *     optional.
    * @spec.requires <code>attemptId != null</code>

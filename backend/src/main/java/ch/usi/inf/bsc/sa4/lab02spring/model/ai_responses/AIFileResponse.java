@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
+import java.util.Set;
 import org.springframework.data.annotation.PersistenceCreator;
 
 /**
@@ -38,10 +39,11 @@ public class AIFileResponse extends AIResponse {
       String response,
       Rating rating,
       Boolean published,
+      Set<String> voterIds,
       String fileId,
       String userPrompt,
       String selectedText) {
-    super(id, response, rating, published);
+    super(id, response, rating, published, voterIds);
     this.fileId = fileId;
     this.userPrompt = userPrompt;
     this.selectedText = selectedText;

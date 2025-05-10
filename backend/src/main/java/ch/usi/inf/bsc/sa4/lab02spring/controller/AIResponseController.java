@@ -2,7 +2,9 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIResponseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
+import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * This class is responsible for managing the endpoints related to AI responses. It is annotated
- * with @RestController to indicate that it is a RESTful controller. The @RequestMapping annotation
+ * with @RestController to indicate that it is a REST.ful controller. The @RequestMapping annotation
  * specifies the base URL for all endpoints in this controller.
  */
 @CrossOrigin(origins = "http://localhost:3000")
@@ -33,14 +35,14 @@ public class AIResponseController {
    * @param aiResponseService the AI response service
    */
   @Autowired
-  public AIResponseController(AIResponseService aiResponseService) {
+  public AIResponseController(AIResponseService aiResponseService, UserService userService) {
     this.aiResponseService = aiResponseService;
   }
 
   /**
    * Endpoint to post a question to the AI and get a response.
    *
-   * @param fileAIPromptDTO
+   * @param fileAIPromptDTO the DTO containing the question and file information
    * @return the AI response
    */
   @PostMapping("/materialPrompt")
@@ -53,7 +55,7 @@ public class AIResponseController {
   /**
    * Endpoint to get all responses by its file ID.
    *
-   * @param fileId
+   * @param fileId the ID of the file
    * @return the list of responses
    */
   @GetMapping("/getAllResponses/{fileId}")
@@ -74,6 +76,31 @@ public class AIResponseController {
     return aiResponseService.getAllPublicResponsesFromAFile(fileId).stream()
         .map(AIResponseDTO::new)
         .toList();
+  }
+
+  /**
+   * Endpoint to update an AI response with a thumbs up.
+   *
+   * @param aiId the ID of the AI response
+   * @return the updated AI response
+   */
+  @PostMapping("/{aiID}/thumbsUp")
+  public ResponseEntity<AIResponseDTO> thumbsUp(@PathVariable("aiID") String aiId, String userId) {
+    final AIResponse updated = aiResponseService.thumbsUp(aiId, userId);
+    return ResponseEntity.ok(new AIResponseDTO(updated));
+  }
+
+  /**
+   * Endpoint to update an AI response with a thumbs down.
+   *
+   * @param aiId the ID of the AI response
+   * @return the updated AI response
+   */
+  @PostMapping("/{aiID}/thumbsDown")
+  public ResponseEntity<AIResponseDTO> thumbsDown(
+      @PathVariable("aiID") String aiId, String userId) {
+    final AIResponse updated = aiResponseService.thumbsDown(aiId, userId);
+    return ResponseEntity.ok(new AIResponseDTO(updated));
   }
 
   /**
