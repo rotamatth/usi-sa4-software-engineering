@@ -1,6 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
-import java.util.HashSet;
+import java.util.Set;
 import org.springframework.data.annotation.PersistenceCreator;
 
 /**
@@ -39,10 +39,11 @@ public class AIFileResponse extends AIResponse {
       String response,
       Rating rating,
       Boolean published,
+      Set<String> voterIds,
       String fileId,
       String userPrompt,
       String selectedText) {
-    super(id, response, rating, published);
+    super(id, response, rating, published, voterIds);
     this.fileId = fileId;
     this.userPrompt = userPrompt;
     this.selectedText = selectedText;
@@ -58,7 +59,7 @@ public class AIFileResponse extends AIResponse {
    * @param selectedText The portion of the text file that was selected by the user
    */
   public AIFileResponse(String response, String fileId, String question, String selectedText) {
-    super(response, new HashSet<>());
+    super(response);
     this.fileId = fileId;
     this.userPrompt = question;
     this.selectedText = selectedText;

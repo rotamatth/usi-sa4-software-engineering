@@ -2,6 +2,8 @@ package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
 import java.util.HashSet;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -30,6 +32,8 @@ public class AIResponse {
   /** Set of user's ID who have voted on the AiResponse. */
   private final Set<String> voterIds;
 
+  private static final Logger logger = LoggerFactory.getLogger(AIResponse.class);
+
   /**
    * Constructor used by the persistence framework (e.g., MongoDB).
    *
@@ -39,12 +43,13 @@ public class AIResponse {
    * @param published A flag indicating whether the response is published.
    */
   @PersistenceCreator
-  public AIResponse(String id, String response, Rating rating, Boolean published) {
+  public AIResponse(
+      String id, String response, Rating rating, Boolean published, Set<String> voterIds) {
     this.id = id;
     this.response = response;
     this.rating = rating;
     this.published = published;
-    this.voterIds = new HashSet<>();
+    this.voterIds = voterIds;
   }
 
   /**
@@ -52,9 +57,9 @@ public class AIResponse {
    *
    * @param response The actual response text from the AI.
    */
-  public AIResponse(String response, Set<String> voterIds) {
+  public AIResponse(String response) {
     this.response = response;
-    this.voterIds = voterIds;
+    this.voterIds = new HashSet<>();
     this.rating = new Rating();
     this.published = false;
   }
@@ -89,16 +94,11 @@ public class AIResponse {
     this.id = id;
   }
 
-  /**
-   * @return {@code true} if {@code userId} has already liked/disliked.
-   */
-  public synchronized boolean hasAlreadyVoted(String userId) {
-    return voterIds.contains(userId);
-  }
-
-  /** Records that {@code userId} has voted. */
-  public synchronized void recordVote(String userId) {
-    voterIds.add(userId);
+  /** Returns the set of user IDs who have voted. */
+  public boolean hasAlreadyVoted(String userId) {
+    synchronized (voterIds) {
+      return voterIds.contains(userId);
+    }
   }
 
   /**
@@ -106,12 +106,14 @@ public class AIResponse {
    *
    * @param userId The user's ID who liked the response.
    */
-  public synchronized void addLike(String userId) {
-    if (hasAlreadyVoted(userId)) {
-      throw new IllegalStateException("User '" + userId + "' has already rated this answer.");
+  public void like(String userId) {
+    synchronized (voterIds) {
+      if (voterIds.contains(userId)) {
+        return;
+      }
+      voterIds.add(userId);
+      this.rating.addLike();
     }
-    recordVote(userId);
-    rating.addLike();
   }
 
   /**
@@ -119,11 +121,12 @@ public class AIResponse {
    *
    * @param userId The user's ID who disliked the response.
    */
-  public synchronized void addDislike(String userId) {
-    if (hasAlreadyVoted(userId)) {
-      throw new IllegalStateException("User '" + userId + "' has already rated this answer.");
+  public void dislike(String userId) {
+    synchronized (voterIds) {
+      if (!voterIds.add(userId)) {
+        throw new IllegalStateException("User '" + userId + "' has already rated this answer.");
+      }
+      rating.addDislike();
     }
-    recordVote(userId);
-    rating.addDislike();
   }
 }

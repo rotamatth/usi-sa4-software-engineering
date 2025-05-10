@@ -15,7 +15,6 @@ import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -92,7 +91,7 @@ public class AIResponseService {
    */
   public AIResponse createAIResponse(String question) {
     final String answer = aiService.questionAnswer(question);
-    return aiResponseRepository.save(new AIResponse(answer, new HashSet<>()));
+    return aiResponseRepository.save(new AIResponse(answer));
   }
 
   /**
@@ -221,7 +220,7 @@ public class AIResponseService {
             .findById(aiId)
             .orElseThrow(
                 () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
-    r.addLike(userId);
+    r.like(userId);
     return aiResponseRepository.save(r);
   }
 
@@ -238,7 +237,7 @@ public class AIResponseService {
             .findById(aiId)
             .orElseThrow(
                 () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
-    r.addDislike(userId);
+    r.dislike(userId);
     return aiResponseRepository.save(r);
   }
 
@@ -259,9 +258,9 @@ public class AIResponseService {
                 () -> new IllegalArgumentException("No AIResponse found with id: " + aiResponseId));
 
     if (ratingValue > 0) {
-      response.addLike(userId);
+      response.like(userId);
     } else {
-      response.addDislike(userId);
+      response.dislike(userId);
     }
     aiResponseRepository.save(response);
   }

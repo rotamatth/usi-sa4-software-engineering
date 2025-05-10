@@ -33,22 +33,14 @@ public class Rating {
     return dislikes;
   }
 
-  /**
-   * Increments the number of likes by one.
-   *
-   * @return the new number of likes
-   */
-  public int addLike() {
-    return ++likes;
+  /** Increments the number of likes by one. */
+  public void addLike() {
+    ++likes;
   }
 
-  /**
-   * Increments the number of dislikes by one.
-   *
-   * @return the new number of dislikes
-   */
-  public int addDislike() {
-    return ++dislikes;
+  /** Increments the number of dislikes by one. */
+  public void addDislike() {
+    ++dislikes;
   }
 
   /**
