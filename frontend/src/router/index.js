@@ -184,6 +184,15 @@ const router = createRouter({
             component: () => import("../views/CreateExerciseView.vue"),
             meta: { requiresAuth: true, requiresTeacher: true },
         },
+        {
+            path: "/teacher/materials/:materialId/ai-history",
+            name: "AIHistoryView",
+            component: () => import("../views/AIHistoryView.vue"),
+            meta: {
+                requiresAuth: true,
+                requiresTeacher: true
+            }
+        }
     ],
 });
 
