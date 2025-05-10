@@ -210,11 +210,11 @@ md.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
     return `<${token.tag} id="${slug}">
             <a class="heading-anchor" href="#${slug}">
                 <span class="anchor-link">#</span>
-                <span class="header-content">`;
+            </a>`;
 };
 
 md.renderer.rules.heading_close = (tokens, idx) => {
-    return `</span></a></${tokens[idx].tag}>`;
+    return `</${tokens[idx].tag}>`;
 };
 
 // Function to render markdown content
@@ -1291,9 +1291,9 @@ export default {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    user-select: text;
-    -webkit-user-select: text;
-    -moz-user-select: text;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
 }
 
 .markdown-viewer :deep(.anchor-link) {
@@ -1310,6 +1310,15 @@ export default {
     -moz-user-select: none;
 }
 
+.markdown-viewer :deep(h1:hover .anchor-link),
+.markdown-viewer :deep(h2:hover .anchor-link),
+.markdown-viewer :deep(h3:hover .anchor-link),
+.markdown-viewer :deep(h4:hover .anchor-link),
+.markdown-viewer :deep(h5:hover .anchor-link),
+.markdown-viewer :deep(h6:hover .anchor-link) {
+    opacity: 1;
+}
+
 .markdown-viewer :deep(h1),
 .markdown-viewer :deep(h2),
 .markdown-viewer :deep(h3),
@@ -1322,52 +1331,29 @@ export default {
     -moz-user-select: text;
 }
 
-.markdown-viewer :deep(.code-block) {
-    margin: 1.5em 0;
-    padding: 0;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    position: relative;
-    overflow: hidden;
-    transition: all 0.3s ease;
-}
-
-.markdown-viewer :deep(.code-header) {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: 8px;
-    background: rgba(0, 0, 0, 0.2);
-    border-bottom-left-radius: 8px;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
-
-.markdown-viewer :deep(.code-block:hover .code-header) {
-    opacity: 1;
-}
-
-.markdown-viewer :deep(.theme-toggle) {
-    background: none;
-    border: none;
-    color: #fff;
+/* Highlight styles */
+:deep(.highlight) {
     cursor: pointer;
-    padding: 4px 8px;
-    font-size: 16px;
-    opacity: 0.8;
-    transition: opacity 0.2s ease;
+    border-radius: 2px;
+    transition: all 0.2s;
+    display: inline;
+    user-select: text;
+    -webkit-user-select: text;
+    -moz-user-select: text;
 }
 
-.markdown-viewer :deep(.theme-toggle:hover) {
-    opacity: 1;
+:deep(.highlight:hover) {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-.markdown-viewer :deep(.code-block code) {
-    padding: 1.2em !important;
-    font-family: "Fira Code", "JetBrains Mono", Consolas, monospace !important;
-    font-size: 0.9em !important;
-    line-height: 1.5 !important;
-    display: block;
+:deep(.highlight-yellow) {
+    background-color: rgba(255, 255, 0, 0.3);
+}
+
+:deep(.highlight) * {
+    user-select: text;
+    -webkit-user-select: text;
+    -moz-user-select: text;
 }
 
 /* Theme-specific styles */
