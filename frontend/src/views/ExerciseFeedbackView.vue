@@ -57,7 +57,28 @@
           <div v-if = "!item.isCorrect"
                class="user-answer">
               <h4>AI feedback:</h4>
-              <div>{{  }}</div>
+              <div v-for="(response, responseIndex) in getAIResponse(index)" 
+                   :key="responseIndex" 
+                   class="ai-response-box">
+                <div class="ai-response-content">{{ response.response }}</div>
+                <div class="ai-response-stats">
+                  <span class="likes">👍 {{ response.likes }}</span>
+                  <span class="dislikes">👎 {{ response.dislikes }}</span>
+                </div>
+              </div>
+              <div v-if="isGenerating && currentGeneratingIndex === index" class="ai-response-box loading">
+                <div class="ai-response-content">
+                  <div class="loading-spinner"></div>
+                  <p>AI is thinking, please wait......</p>
+                </div>
+              </div>
+              <button 
+                class="generate-ai-btn"
+                @click="handleGenerateAIResponse(index)"
+                :disabled="isGenerating"
+              >
+                {{ isGenerating && currentGeneratingIndex === index ? 'Generating...' : 'Generate AI Response' }}
+              </button>
           </div>
         </div>
       </div>
@@ -155,7 +176,29 @@ function formatUserAnswer(item, index) {
   return JSON.stringify(item.frontendValue)
 }
 
+// get all AI response
+const getAIResponse = (index) => {
+  const aiResponses = feedbackStore.feedbackData?.aiResponses || []
+  return aiResponses.filter(r => r.index === index)
+}
 
+const isGenerating = ref(false)
+const currentGeneratingIndex = ref(null)
+
+const handleGenerateAIResponse = async (index) => {
+  if (isGenerating.value) return
+  
+  isGenerating.value = true
+  currentGeneratingIndex.value = index
+  try {
+    await feedbackStore.generateAIResponse(attemptId, index)
+  } catch (error) {
+    console.error('Error generating AI response:', error)
+  } finally {
+    isGenerating.value = false
+    currentGeneratingIndex.value = null
+  }
+}
 
 </script>
 
@@ -304,5 +347,72 @@ function formatUserAnswer(item, index) {
   .answer-section {
     grid-template-columns: 1fr;
   }
+}
+
+.ai-response-box {
+  background-color: #f0f7ff;
+  border: 1px solid #b3d4ff;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 10px;
+}
+
+.ai-response-content {
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.ai-response-stats {
+  display: flex;
+  gap: 15px;
+  color: #666;
+  font-size: 0.9em;
+}
+
+.likes, .dislikes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.generate-ai-btn {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 10px;
+  transition: background-color 0.3s;
+}
+
+.generate-ai-btn:hover {
+  background-color: #45a049;
+}
+
+.generate-ai-btn:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+.loading {
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+}
+
+.loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #3498db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 10px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 </style>
