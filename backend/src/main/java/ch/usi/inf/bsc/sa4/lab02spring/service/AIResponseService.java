@@ -58,16 +58,14 @@ public class AIResponseService {
   private final ExerciseRepository exerciseRepository;
 
   /**
-   * Constructor for AIResponseService. Used by Spring Boot to inject dependencies.
+   * Constructs a new AIResponseService with the specified dependencies.
    *
-   * @param aiService the AI service
-   * @param aiResponseRepository the AI response repository
-   * @param gridFsTemplate the GridFS template <<<<<<<
-   *     src/main/java/ch/usi/inf/bsc/sa4/lab02spring/service/AIResponseService.java
-   * @param userRepository the user repository for retrieving user information =======
-   * @param attemptRepository the attempt repository
-   * @param exerciseRepository the exercise repository >>>>>>>
-   *     src/main/java/ch/usi/inf/bsc/sa4/lab02spring/service/AIResponseService.java
+   * @param aiService the AI service for generating answers
+   * @param aiResponseRepository the repository for AI responses
+   * @param gridFsTemplate the GridFS template for file operations
+   * @param attemptRepository the repository for attempts
+   * @param exerciseRepository the repository for exercises
+   * @param userRepository the repository for users
    */
   @Autowired
   public AIResponseService(

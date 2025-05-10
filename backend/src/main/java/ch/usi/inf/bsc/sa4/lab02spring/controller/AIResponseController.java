@@ -79,7 +79,6 @@ public class AIResponseController {
   }
 
   /**
-   * <<<<<<< src/main/java/ch/usi/inf/bsc/sa4/lab02spring/controller/AIResponseController.java
    * Endpoint to update an AI response with a thumbs up.
    *
    * @param aiId the ID of the AI response
