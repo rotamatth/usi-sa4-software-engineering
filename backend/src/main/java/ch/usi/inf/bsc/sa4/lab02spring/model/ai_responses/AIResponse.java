@@ -94,6 +94,10 @@ public class AIResponse {
     this.id = id;
   }
 
+  public Set<String> getVoterIds() {
+    return voterIds;
+  }
+
   /** Returns the set of user IDs who have voted. */
   public boolean hasAlreadyVoted(String userId) {
     synchronized (voterIds) {

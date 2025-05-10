@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +14,7 @@ class AIAttemptResponseTest {
   private static final int TEST_INDEX = 1;
   private static final Rating TEST_RATING;
   private static final Boolean TEST_PUBLISHED = true;
+  private static final Set<String> TEST_VOTER_IDS = Set.of("user1", "user2");
 
   static {
     TEST_RATING = new Rating();
@@ -32,7 +34,13 @@ class AIAttemptResponseTest {
   void setUp() {
     responseWithAllParams =
         new AIAttemptResponse(
-            TEST_ID, TEST_RESPONSE, TEST_RATING, TEST_PUBLISHED, TEST_ATTEMPT_ID, TEST_INDEX);
+            TEST_ID,
+            TEST_RESPONSE,
+            TEST_RATING,
+            TEST_PUBLISHED,
+            TEST_VOTER_IDS,
+            TEST_ATTEMPT_ID,
+            TEST_INDEX);
 
     responseWithMinParams = new AIAttemptResponse(TEST_RESPONSE, TEST_ATTEMPT_ID, TEST_INDEX);
   }
@@ -45,6 +53,7 @@ class AIAttemptResponseTest {
     assertEquals(TEST_PUBLISHED, responseWithAllParams.isPublished());
     assertEquals(TEST_ATTEMPT_ID, responseWithAllParams.getAttemptId());
     assertEquals(TEST_INDEX, responseWithAllParams.getIndex());
+    assertEquals(TEST_VOTER_IDS, responseWithAllParams.getVoterIds());
   }
 
   @Test
