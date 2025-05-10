@@ -117,10 +117,10 @@ public class AIResponse {
    * @return The updated dislike count.
    */
   public int addDislike(String userId) {
-    if (hasAlreadyVoted(username)) {
-      throw new IllegalStateException("User '" + username + "' has already rated this answer.");
+    if (hasAlreadyVoted(userId)) {
+      throw new IllegalStateException("User '" + userId + "' has already rated this answer.");
     }
-    recordVote(username);
+    recordVote(userId);
     return rating.addDislike();
   }
 }

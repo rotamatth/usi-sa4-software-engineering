@@ -211,16 +211,16 @@ public class AIResponseService {
    * Increments the thumbs up count for a specific AIResponse.
    *
    * @param aiId the ID of the AIResponse to be updated
-   * @param username the user's name
+   * @param userId the user's unique indentifier
    * @return the updated AIResponse
    */
-  public AIResponse thumbsUp(String aiId, String username) {
+  public AIResponse thumbsUp(String aiId, String userId) {
     AIResponse r =
         aiResponseRepository
             .findById(aiId)
             .orElseThrow(
                 () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
-    r.addLike(username);
+    r.addLike(userId);
     return aiResponseRepository.save(r);
   }
 
@@ -228,16 +228,16 @@ public class AIResponseService {
    * Increments the thumbs down count for a specific AIResponse.
    *
    * @param aiId the ID of the AIResponse to be updated
-   * @param username the user's name
+   * @param userId the user's Identifier ID
    * @return the updated AIResponse
    */
-  public AIResponse thumbsDown(String aiId, String username) {
+  public AIResponse thumbsDown(String aiId, String userId) {
     AIResponse r =
         aiResponseRepository
             .findById(aiId)
             .orElseThrow(
                 () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
-    r.addDislike(username);
+    r.addDislike(userId);
     return aiResponseRepository.save(r);
   }
 
@@ -247,10 +247,10 @@ public class AIResponseService {
    *
    * @param aiResponseId the ID of the AIResponse to be rated
    * @param ratingValue the value of the rating (positive for like, negative for dislike)
-   * @param username the username of the user giving the rating
+   * @param userId the user's ID that is giving the rating
    * @throws IllegalArgumentException if the AI response or user is not found
    */
-  public void rateResponse(String aiResponseId, int ratingValue, String username) {
+  public void rateResponse(String aiResponseId, int ratingValue, String userId) {
     AIResponse response =
         aiResponseRepository
             .findById(aiResponseId)
@@ -258,9 +258,9 @@ public class AIResponseService {
                 () -> new IllegalArgumentException("No AIResponse found with id: " + aiResponseId));
 
     if (ratingValue > 0) {
-      response.addLike(username);
+      response.addLike(userId);
     } else {
-      response.addDislike(username);
+      response.addDislike(userId);
     }
     aiResponseRepository.save(response);
   }

@@ -70,7 +70,7 @@ public class UserService {
    *     optional.
    * @spec.requires <code>userId != null</code>
    */
-  public Optional<User> getById(String userId) {
+  public String getById(String userId) {
     return userRepository.findById(userId);
   }
 

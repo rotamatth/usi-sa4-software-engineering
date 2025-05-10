@@ -4,7 +4,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIResponseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
-import java.security.Principal;
+import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -29,14 +29,17 @@ public class AIResponseController {
   /** The AIResponseService instance for managing AI responses. */
   private final AIResponseService aiResponseService;
 
+  final UserService userService;
+
   /**
    * Constructor for AIResponseController. Used by Spring Boot to inject dependencies.
    *
    * @param aiResponseService the AI response service
    */
   @Autowired
-  public AIResponseController(AIResponseService aiResponseService) {
+  public AIResponseController(AIResponseService aiResponseService, UserService userService) {
     this.aiResponseService = aiResponseService;
+    this.userService = userService;
   }
 
   /**
@@ -84,10 +87,9 @@ public class AIResponseController {
    * @param aiId the ID of the AI response
    * @return the updated AI response
    */
-  @PostMapping("/ai/{aiID}/thumbsUp")
-  public ResponseEntity<AIResponseDTO> thumbsUp(
-      @PathVariable("aiID") String aiId, Principal principal) {
-    AIResponse updated = aiResponseService.thumbsUp(aiId, principal.getName());
+  @PostMapping("/{aiID}/thumbsUp")
+  public ResponseEntity<AIResponseDTO> thumbsUp(@PathVariable("aiID") String aiId, String userId) {
+    AIResponse updated = aiResponseService.thumbsUp(aiId, userService.getById(userId));
     return ResponseEntity.ok(new AIResponseDTO(updated));
   }
 
@@ -97,10 +99,10 @@ public class AIResponseController {
    * @param aiId the ID of the AI response
    * @return the updated AI response
    */
-  @PostMapping("/ai/{aiID}/thumbsDown")
+  @PostMapping("/{aiID}/thumbsDown")
   public ResponseEntity<AIResponseDTO> thumbsDown(
-      @PathVariable("aiID") String aiId, Principal principal) {
-    AIResponse updated = aiResponseService.thumbsDown(aiId, principal.getName());
+      @PathVariable("aiID") String aiId, String userId) {
+    AIResponse updated = aiResponseService.thumbsDown(aiId, userService.getById(userId));
     return ResponseEntity.ok(new AIResponseDTO(updated));
   }
 
