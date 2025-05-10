@@ -91,7 +91,7 @@ public class AIResponse {
   }
 
   public Set<String> getVoterIds() {
-    return voterIds;
+    return new HashSet<>(voterIds);
   }
 
   /** Returns the set of user IDs who have voted. */

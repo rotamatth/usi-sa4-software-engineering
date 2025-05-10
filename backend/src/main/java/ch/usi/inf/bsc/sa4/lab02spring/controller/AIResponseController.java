@@ -29,9 +29,6 @@ public class AIResponseController {
   /** The AIResponseService instance for managing AI responses. */
   private final AIResponseService aiResponseService;
 
-  /** The UserService instance for managing user-related operations. */
-  private final UserService userService;
-
   /**
    * Constructor for AIResponseController. Used by Spring Boot to inject dependencies.
    *
@@ -40,7 +37,6 @@ public class AIResponseController {
   @Autowired
   public AIResponseController(AIResponseService aiResponseService, UserService userService) {
     this.aiResponseService = aiResponseService;
-    this.userService = userService;
   }
 
   /**
