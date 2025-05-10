@@ -58,6 +58,16 @@ public class AIResponse {
     this.published = false;
   }
 
+  /** Returns the ID of the response. */
+  public String getId() {
+    return id;
+  }
+
+  /** Sets the ID of the response. */
+  public void setId(String id) {
+    this.id = id;
+  }
+
   /** Returns the response string. */
   public String getResponse() {
     return response;

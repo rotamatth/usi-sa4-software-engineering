@@ -1,6 +1,5 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIFileResponseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIResponseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
@@ -60,9 +59,9 @@ public class AIResponseController {
    * @return the list of responses
    */
   @GetMapping("/getAllResponses/{fileId}")
-  public List<AIFileResponseDTO> getAllResponses(@PathVariable String fileId) {
+  public List<AIResponseDTO> getAllResponses(@PathVariable String fileId) {
     return aiResponseService.getAllResponsesFromAFile(fileId).stream()
-        .map(AIFileResponseDTO::new)
+        .map(AIResponseDTO::new)
         .toList();
   }
 
@@ -73,13 +72,14 @@ public class AIResponseController {
    * @return a list of public AI responses
    */
   @GetMapping("/getPublicResponses/{fileId}")
-  public List<AIFileResponseDTO> getAllPublicResponses(@PathVariable String fileId) {
+  public List<AIResponseDTO> getAllPublicResponses(@PathVariable String fileId) {
     return aiResponseService.getAllPublicResponsesFromAFile(fileId).stream()
-        .map(AIFileResponseDTO::new)
+        .map(AIResponseDTO::new)
         .toList();
   }
 
   /**
+<<<<<<< src/main/java/ch/usi/inf/bsc/sa4/lab02spring/controller/AIResponseController.java
    * Endpoint to update an AI response with a thumbs up.
    *
    * @param aiId the ID of the AI response
@@ -103,5 +103,20 @@ public class AIResponseController {
       @PathVariable("aiID") String aiId, Principal principal) {
     AIResponse updated = aiResponseService.thumbsDown(aiId, principal.getName());
     return ResponseEntity.ok(new AIResponseDTO(updated));
+  }
+  
+   /** Generates an AI response for a specific incorrect answer of an attempt.
+   *
+   * @param attemptId attempt ID
+   * @param answerIndex the index of the answer in the attempt
+   * @return AI response
+   */
+  @PostMapping("/generateResponse/{attemptId}/{answerIndex}")
+  public ResponseEntity<AIResponseDTO> generateFeedbackForQuestion(
+      @PathVariable String attemptId, @PathVariable int answerIndex) {
+    return ResponseEntity.of(
+        aiResponseService
+            .generateResponseForIncorrectAnswer(attemptId, answerIndex)
+            .map(AIResponseDTO::new));
   }
 }

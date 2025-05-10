@@ -20,7 +20,7 @@ public class Exercise extends Item {
   private static final int HALF = 2;
 
   /** The list of questions in the exercise */
-  private List<AbstractQuestion> questions;
+  private final List<AbstractQuestion> questions;
 
   /** Indicates if the exercise is a draft */
   private boolean draft;
