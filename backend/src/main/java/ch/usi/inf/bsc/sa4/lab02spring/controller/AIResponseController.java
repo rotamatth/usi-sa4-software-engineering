@@ -89,7 +89,7 @@ public class AIResponseController {
    */
   @PostMapping("/{aiID}/thumbsUp")
   public ResponseEntity<AIResponseDTO> thumbsUp(@PathVariable("aiID") String aiId, String userId) {
-    AIResponse updated = aiResponseService.thumbsUp(aiId, userService.getById(userId));
+    AIResponse updated = aiResponseService.thumbsUp(aiId, userId);
     return ResponseEntity.ok(new AIResponseDTO(updated));
   }
 
@@ -102,7 +102,7 @@ public class AIResponseController {
   @PostMapping("/{aiID}/thumbsDown")
   public ResponseEntity<AIResponseDTO> thumbsDown(
       @PathVariable("aiID") String aiId, String userId) {
-    AIResponse updated = aiResponseService.thumbsDown(aiId, userService.getById(userId));
+    AIResponse updated = aiResponseService.thumbsDown(aiId, userId);
     return ResponseEntity.ok(new AIResponseDTO(updated));
   }
 
