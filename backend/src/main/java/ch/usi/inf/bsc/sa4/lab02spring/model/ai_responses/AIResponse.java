@@ -109,6 +109,12 @@ public class AIResponse {
     return rating.addLike();
   }
 
+  /**
+   * Adds a dislike to the response and returns the updated dislike count.
+   *
+   * @param username The username of the user who disliked the response.
+   * @return The updated dislike count.
+   */
   public int addDislike(String username) {
     if (hasAlreadyVoted(username)) {
       throw new IllegalStateException("User '" + username + "' has already rated this answer.");
@@ -116,17 +122,4 @@ public class AIResponse {
     recordVote(username);
     return rating.addDislike();
   }
-
-  /** Increments the number of likes by one. */
-  public int addLike() {
-    return this.rating.addLike();
-  }
-
-  /** Increments the number of dislikes by one. */
-  public int addDislike() {
-    return this.rating.addDislike();
-  }
-
-  /*like and dislike duplicate vote helper */
-
 }
