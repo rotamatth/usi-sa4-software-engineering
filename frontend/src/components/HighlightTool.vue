@@ -75,7 +75,7 @@
   
   <script>
   import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue';
-  import { askQuestionAboutMaterial } from '@/services/AIService';
+  import { askQuestionAboutMaterial, getAIResponsesByFileId, deleteAIResponse } from '@/services/AIService';
   
   export default {
     name: 'HighlightTool',
@@ -345,7 +345,7 @@
       };
       
       // Highlight text
-      const highlightText = () => {
+      const highlightText = async () => {
         if (!selectedRange.value) return;
         
         const range = selectedRange.value;
@@ -355,8 +355,23 @@
         span.setAttribute('title', 'Hover to ask questions');
         
         try {
+          // save the highlight information to AIFileResponse
+          const data = {
+            fileId: props.fileId,
+            selectedText: selectedText.value,
+            prompt: 'Highlighted text'
+          };
+          
+          const response = await askQuestionAboutMaterial(data);
+          
+          // set the ID of the highlight element
+          span.setAttribute('data-highlight-id', response.id);
+          
+          // apply the highlight
           range.surroundContents(span);
           hideToolbar();
+          
+          console.log('Highlight saved:', response);
         } catch (e) {
           console.error('Highlight failed:', e);
           error.value = 'Cannot highlight selected text, may span multiple elements';
@@ -364,26 +379,30 @@
       };
       
       // Remove highlight
-      const removeHighlight = () => {
+      const removeHighlight = async () => {
         if (!highlightedElement.value) return;
         
         try {
-          // Get parent node of the highlight element
-          const parent = highlightedElement.value.parentNode;
+          const selectedText = highlightedElement.value.getAttribute('data-selected-text');
           
-          // Create document fragment, move highlight element's content to the fragment
+          // remove the highlight from the DOM
+          const parent = highlightedElement.value.parentNode;
           const fragment = document.createDocumentFragment();
           while (highlightedElement.value.firstChild) {
             fragment.appendChild(highlightedElement.value.firstChild);
           }
-          
-          // Replace highlight element with fragment
           parent.replaceChild(fragment, highlightedElement.value);
           
-          // Hide toolbar
-          hideToolbar();
+          // delete the highlight information from AIFileResponse
+          if (selectedText) {
+            const responses = await getAIResponsesByFileId(props.fileId);
+            const highlightResponse = responses.find(r => r.selectedText === selectedText);
+            if (highlightResponse) {
+              await deleteAIResponse(highlightResponse.id);
+            }
+          }
           
-          console.log('Highlight removed');
+          hideToolbar();
         } catch (e) {
           console.error('Failed to remove highlight:', e);
           error.value = 'Cannot remove highlight, operation failed';
@@ -467,11 +486,16 @@
       };
       
       // Add event listeners when component is mounted
-      onMounted(() => {
+      onMounted(async () => {
         document.addEventListener('mouseup', handleTextSelection);
         document.addEventListener('mousemove', trackMousePosition);
         document.addEventListener('mouseover', trackHighlightHover);
         document.addEventListener('click', handleHighlightClick);
+        
+        // 等待 DOM 完全加载
+        await nextTick();
+        // 加载保存的高亮
+        await loadSavedHighlights();
         
         console.log('HighlightTool component mounted, event listeners set up');
       });
@@ -487,6 +511,83 @@
         document.removeEventListener('mousemove', handleDrag);
         document.removeEventListener('mouseup', stopDrag);
       });
+      
+      // add to setup function
+      const loadSavedHighlights = async () => {
+        try {
+          console.log('Loading saved highlights for file:', props.fileId);
+          const responses = await getAIResponsesByFileId(props.fileId);
+          console.log('Loaded responses:', responses);
+          
+          responses.forEach(response => {
+            if (response.selectedText) {
+              try {
+                // find the element containing the selected text
+                const elements = document.querySelectorAll(props.container + ' *');
+                elements.forEach(element => {
+                  if (element.textContent.includes(response.selectedText)) {
+                    // get all text nodes
+                    const walker = document.createTreeWalker(
+                      element,
+                      NodeFilter.SHOW_TEXT,
+                      null,
+                      false
+                    );
+                    
+                    let node;
+                    let found = false;
+                    let startNode = null;
+                    let startOffset = 0;
+                    let endNode = null;
+                    let endOffset = 0;
+                    let currentOffset = 0;
+                    
+                    // traverse all text nodes
+                    while ((node = walker.nextNode())) {
+                      const nodeText = node.textContent;
+                      const nodeLength = nodeText.length;
+                      
+                      // if not found the start position
+                      if (!startNode) {
+                        const startPos = nodeText.indexOf(response.selectedText);
+                        if (startPos !== -1) {
+                          startNode = node;
+                          startOffset = startPos;
+                          endNode = node;
+                          endOffset = startPos + response.selectedText.length;
+                          found = true;
+                          break;
+                        }
+                      }
+                      
+                      currentOffset += nodeLength;
+                    }
+                    
+                    if (found) {
+                      const span = document.createElement('span');
+                      span.className = 'highlight highlight-yellow';
+                      span.setAttribute('data-selected-text', response.selectedText);
+                      span.setAttribute('data-highlight-id', response.id);
+                      span.setAttribute('title', 'Hover to ask questions');
+                      
+                      const range = document.createRange();
+                      range.setStart(startNode, startOffset);
+                      range.setEnd(endNode, endOffset);
+                      
+                      range.surroundContents(span);
+                      console.log('Restored highlight:', response.selectedText);
+                    }
+                  }
+                });
+              } catch (e) {
+                console.error('Failed to restore highlight:', e);
+              }
+            }
+          });
+        } catch (error) {
+          console.error('Failed to load saved highlights:', error);
+        }
+      };
       
       return {
         showFloatingToolbar,
@@ -512,7 +613,9 @@
         // Drag-related
         aiDialog,
         dialogPosition,
-        startDrag
+        startDrag,
+        // add to setup function
+        loadSavedHighlights
       };
     }
   };

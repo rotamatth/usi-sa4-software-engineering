@@ -51,7 +51,7 @@ export const getPublicResponses = async (fileId) => {
  * @param {string} fileId - File ID
  * @returns {Promise<Array>} - Returns a Promise with the list of responses
  */
-export const getAllResponses = async (fileId) => {
+export const getAIResponsesByFileId = async (fileId) => {
   const response = await fetch(`${API_BASE_URL}/ai/getAllResponses/${fileId}`, {
     method: 'GET',
     credentials: 'include'
@@ -118,6 +118,24 @@ export const dislikeResponse = async (responseId) => {
     headers: {
       'Content-Type': 'application/json',
     },
+    credentials: 'include'
+  });
+
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.statusText}`);
+  }
+
+  return await response.json();
+};
+
+/**
+ * Delete an AI response
+ * @param {string} responseId - Response ID
+ * @returns {Promise<Object>} - Returns a Promise with the operation result
+ */
+export const deleteAIResponse = async (responseId) => {
+  const response = await fetch(`${API_BASE_URL}/ai/responses/${responseId}`, {
+    method: 'DELETE',
     credentials: 'include'
   });
 
