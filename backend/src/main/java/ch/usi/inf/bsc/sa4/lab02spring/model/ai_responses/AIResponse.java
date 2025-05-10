@@ -101,7 +101,11 @@ public class AIResponse {
     voterIds.add(userId);
   }
 
-  /** Returns the set of users ID who have voted. */
+  /**
+   * Adds a like to the response and returns the updated like count.
+   *
+   * @param userId The user's ID who liked the response.
+   */
   public synchronized void addLike(String userId) {
     if (hasAlreadyVoted(userId)) {
       throw new IllegalStateException("User '" + userId + "' has already rated this answer.");
@@ -114,7 +118,6 @@ public class AIResponse {
    * Adds a dislike to the response and returns the updated dislike count.
    *
    * @param userId The user's ID who disliked the response.
-   * @return The updated dislike count.
    */
   public synchronized void addDislike(String userId) {
     if (hasAlreadyVoted(userId)) {
