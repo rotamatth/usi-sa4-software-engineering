@@ -689,6 +689,7 @@ export default {
   font-family: inherit;
   margin-bottom: 5px;
   transition: border-color 0.3s;
+  box-sizing: border-box; /* make sure padding is included in width */
 }
 
 .question-input:focus {
