@@ -1288,9 +1288,12 @@ export default {
 .markdown-viewer :deep(.heading-anchor) {
     color: inherit;
     text-decoration: none;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
+    user-select: text;
+    -webkit-user-select: text;
+    -moz-user-select: text;
 }
 
 .markdown-viewer :deep(.anchor-link) {
@@ -1302,15 +1305,9 @@ export default {
     position: absolute;
     transform: translateX(-100%);
     padding-right: 4px;
-}
-
-.markdown-viewer :deep(h1:hover .anchor-link),
-.markdown-viewer :deep(h2:hover .anchor-link),
-.markdown-viewer :deep(h3:hover .anchor-link),
-.markdown-viewer :deep(h4:hover .anchor-link),
-.markdown-viewer :deep(h5:hover .anchor-link),
-.markdown-viewer :deep(h6:hover .anchor-link) {
-    opacity: 1;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
 }
 
 .markdown-viewer :deep(h1),
@@ -1320,9 +1317,11 @@ export default {
 .markdown-viewer :deep(h5),
 .markdown-viewer :deep(h6) {
     position: relative;
+    user-select: text;
+    -webkit-user-select: text;
+    -moz-user-select: text;
 }
 
-/* Code blocks */
 .markdown-viewer :deep(.code-block) {
     margin: 1.5em 0;
     padding: 0;
