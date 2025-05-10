@@ -193,7 +193,7 @@ export default {
           console.log('Using mouse position:', { mouseX, mouseY });
           
           floatingToolbarStyle.value = {
-            top: `${mouseY + 10}px`,
+            top: `${mouseY - 5}px`,
             left: `${mouseX - 100}px`, // Center display
           };
         } else {
@@ -201,7 +201,7 @@ export default {
           const centerX = rect.left + (rect.width / 2);
           
           floatingToolbarStyle.value = {
-            top: `${window.scrollY + rect.bottom + 10}px`,
+            top: `${window.scrollY + rect.bottom - 5}px`,
             left: `${window.scrollX + centerX - 100}px`, // Center display
           };
           
@@ -278,7 +278,7 @@ export default {
         
         // Set floating toolbar position
         floatingToolbarStyle.value = {
-          top: `${window.scrollY + rect.bottom + 10}px`,
+          top: `${window.scrollY + rect.bottom - 5}px`,
           left: `${window.scrollX + rect.left + (rect.width / 2) - 110}px`, // Center display
         };
         
@@ -503,15 +503,15 @@ export default {
   position: fixed;
   background-color: white;
   border-radius: 30px; /* Rounded borders */
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  padding: 6px 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  padding: 3px 12px;
   z-index: 9999;
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 8px;
   min-width: 220px;
-  height: 40px;
+  height: 36px;
   transition: all 0.2s ease;
   border: 1px solid #eaeaea;
 }
