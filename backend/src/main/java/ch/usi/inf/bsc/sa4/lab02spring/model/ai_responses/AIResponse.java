@@ -2,8 +2,6 @@ package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
 import java.util.HashSet;
 import java.util.Set;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -32,8 +30,6 @@ public class AIResponse {
   /** Set of user's ID who have voted on the AiResponse. */
   private final Set<String> voterIds;
 
-  private static final Logger logger = LoggerFactory.getLogger(AIResponse.class);
-
   /**
    * Constructor used by the persistence framework (e.g., MongoDB).
    *
@@ -49,7 +45,7 @@ public class AIResponse {
     this.response = response;
     this.rating = rating;
     this.published = published;
-    this.voterIds = voterIds;
+    this.voterIds = new HashSet<>(voterIds);
   }
 
   /**

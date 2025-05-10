@@ -29,7 +29,8 @@ public class AIResponseController {
   /** The AIResponseService instance for managing AI responses. */
   private final AIResponseService aiResponseService;
 
-  final UserService userService;
+  /** The UserService instance for managing user-related operations. */
+  private final UserService userService;
 
   /**
    * Constructor for AIResponseController. Used by Spring Boot to inject dependencies.
@@ -89,7 +90,7 @@ public class AIResponseController {
    */
   @PostMapping("/{aiID}/thumbsUp")
   public ResponseEntity<AIResponseDTO> thumbsUp(@PathVariable("aiID") String aiId, String userId) {
-    AIResponse updated = aiResponseService.thumbsUp(aiId, userId);
+    final AIResponse updated = aiResponseService.thumbsUp(aiId, userId);
     return ResponseEntity.ok(new AIResponseDTO(updated));
   }
 
@@ -102,7 +103,7 @@ public class AIResponseController {
   @PostMapping("/{aiID}/thumbsDown")
   public ResponseEntity<AIResponseDTO> thumbsDown(
       @PathVariable("aiID") String aiId, String userId) {
-    AIResponse updated = aiResponseService.thumbsDown(aiId, userId);
+    final AIResponse updated = aiResponseService.thumbsDown(aiId, userId);
     return ResponseEntity.ok(new AIResponseDTO(updated));
   }
 

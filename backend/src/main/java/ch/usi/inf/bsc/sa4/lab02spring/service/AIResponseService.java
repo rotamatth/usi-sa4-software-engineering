@@ -10,7 +10,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.IOException;
 import java.io.InputStream;
@@ -48,9 +47,6 @@ public class AIResponseService {
   /** Template for GridFS operations. */
   private final GridFsTemplate gridFsTemplate;
 
-  /** User repository for retrieving user information. */
-  final UserRepository userRepository;
-
   /** Repository for managing attempt data persistence operations. */
   private final AttemptRepository attemptRepository;
 
@@ -65,7 +61,6 @@ public class AIResponseService {
    * @param gridFsTemplate the GridFS template for file operations
    * @param attemptRepository the repository for attempts
    * @param exerciseRepository the repository for exercises
-   * @param userRepository the repository for users
    */
   @Autowired
   public AIResponseService(
@@ -73,14 +68,12 @@ public class AIResponseService {
       AIResponseRepository aiResponseRepository,
       GridFsTemplate gridFsTemplate,
       AttemptRepository attemptRepository,
-      ExerciseRepository exerciseRepository,
-      UserRepository userRepository) {
+      ExerciseRepository exerciseRepository) {
     this.aiService = aiService;
     this.aiResponseRepository = aiResponseRepository;
     this.gridFsTemplate = gridFsTemplate;
     this.attemptRepository = attemptRepository;
     this.exerciseRepository = exerciseRepository;
-    this.userRepository = userRepository;
   }
 
   /**
@@ -215,7 +208,7 @@ public class AIResponseService {
    * @return the updated AIResponse
    */
   public AIResponse thumbsUp(String aiId, String userId) {
-    AIResponse r =
+    final AIResponse r =
         aiResponseRepository
             .findById(aiId)
             .orElseThrow(
@@ -232,36 +225,12 @@ public class AIResponseService {
    * @return the updated AIResponse
    */
   public AIResponse thumbsDown(String aiId, String userId) {
-    AIResponse r =
+    final AIResponse r =
         aiResponseRepository
             .findById(aiId)
             .orElseThrow(
                 () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
     r.dislike(userId);
     return aiResponseRepository.save(r);
-  }
-
-  /**
-   * Adds a rating to an AI response. This method updates the like or dislike count based on the
-   * rating value.
-   *
-   * @param aiResponseId the ID of the AIResponse to be rated
-   * @param ratingValue the value of the rating (positive for like, negative for dislike)
-   * @param userId the user's ID that is giving the rating
-   * @throws IllegalArgumentException if the AI response or user is not found
-   */
-  public void rateResponse(String aiResponseId, int ratingValue, String userId) {
-    AIResponse response =
-        aiResponseRepository
-            .findById(aiResponseId)
-            .orElseThrow(
-                () -> new IllegalArgumentException("No AIResponse found with id: " + aiResponseId));
-
-    if (ratingValue > 0) {
-      response.like(userId);
-    } else {
-      response.dislike(userId);
-    }
-    aiResponseRepository.save(response);
   }
 }
