@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -55,6 +56,6 @@ public record AttemptDTO(
               })
           .toList();
     }
-    return null;
+    return Collections.emptyList();
   }
 }

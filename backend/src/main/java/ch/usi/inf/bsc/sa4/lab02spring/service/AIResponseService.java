@@ -105,7 +105,6 @@ public class AIResponseService {
     }
 
     final Attempt attempt = attemptOpt.get();
-    final Exercise exercise = exerciseOpt.get();
     final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
     final List<Answer> answers = attempt.getAnswers();
 
@@ -115,6 +114,7 @@ public class AIResponseService {
       return Optional.empty();
     }
 
+    final Exercise exercise = exerciseOpt.get();
     final String question = exercise.getQuestions().get(questionIndex).getText();
     final String answer = answers.get(questionIndex).toString();
     final String correctAnswer =
