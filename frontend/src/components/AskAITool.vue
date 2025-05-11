@@ -5,6 +5,7 @@
         <div v-if="showFloatingToolbar" class="floating-toolbar" :style="floatingToolbarStyle">
           <button @click="askAI" class="toolbar-button ask-button">
             <i class="pi pi-comments"></i> Ask AI
+            <span v-if="hasExistingResponse" class="existing-badge">{{ existingQuestions.length }}</span>
           </button>
           <button @click="hideToolbar" class="close-toolbar-button">
             <i class="pi pi-times"></i>
@@ -26,6 +27,29 @@
               <h4>Selected Text:</h4>
               <div class="selected-text">{{ selectedText }}</div>
             </div>
+            
+            <!-- Existing Questions Section -->
+            <div v-if="existingQuestions.length > 0" class="existing-questions-container">
+              <h4>Previous Questions:</h4>
+              <div class="existing-questions-list">
+                <div 
+                  v-for="(item, index) in existingQuestions" 
+                  :key="index" 
+                  class="existing-question-item"
+                  @click="loadExistingResponse(item)"
+                >
+                  <div class="question-preview">
+                    <div class="question-title">
+                      <i class="pi pi-question-circle"></i> {{ item.question }}
+                    </div>
+                    <div class="response-preview">
+                      <i class="pi pi-comment"></i> {{ truncateText(item.response, 80) }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
             <div class="input-container">
               <textarea
                 v-model="question"
@@ -60,8 +84,8 @@
   </template>
   
   <script>
-  import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue';
-  import { askQuestionAboutMaterial } from '@/services/AIService';
+  import { ref, onMounted, onBeforeUnmount, nextTick, watch } from 'vue';
+  import { askQuestionAboutMaterial, getAIResponsesByFileId } from '@/services/AIService';
   
   export default {
     name: 'AskAITool',
@@ -88,6 +112,9 @@
       const error = ref('');
       const questionInput = ref(null);
       const isProcessingEvent = ref(false);
+      const cachedResponses = ref([]);
+      const hasExistingResponse = ref(false);
+      const existingQuestions = ref([]);
       
       // Dialog dragging variables
       const aiDialog = ref(null);
@@ -98,6 +125,43 @@
       });
       const isDragging = ref(false);
       const dragOffset = ref({ x: 0, y: 0 });
+      
+      // Load cached responses
+      const loadCachedResponses = async () => {
+        try {
+          const responses = await getAIResponsesByFileId(props.fileId);
+          cachedResponses.value = responses;
+          console.log('Loaded cached responses:', responses);
+        } catch (err) {
+          console.error('Error loading cached responses:', err);
+        }
+      };
+      
+      // Check for existing responses when selected text changes
+      watch(selectedText, (newText) => {
+        if (!newText) {
+          hasExistingResponse.value = false;
+          existingQuestions.value = [];
+          return;
+        }
+        
+        // Find responses that match the selected text
+        const matchingResponses = cachedResponses.value.filter(
+          response => response.selectedText === newText
+        );
+        
+        if (matchingResponses.length > 0) {
+          hasExistingResponse.value = true;
+          existingQuestions.value = matchingResponses.map(r => ({
+            question: r.prompt,
+            response: r.response,
+            id: r.id
+          }));
+        } else {
+          hasExistingResponse.value = false;
+          existingQuestions.value = [];
+        }
+      });
       
       // Start drag operation
       const startDrag = (event) => {
@@ -267,10 +331,26 @@
         error.value = '';
       };
       
+      // Load existing response
+      const loadExistingResponse = (existingQuestion) => {
+        question.value = existingQuestion.question;
+        aiResponse.value = existingQuestion.response;
+      };
+      
       // Submit question to AI
       const submitQuestion = async () => {
         if (!selectedText.value || !question.value) {
           error.value = 'Please select text and enter a question';
+          return;
+        }
+        
+        // Check if we already have a cached response for this exact text and question
+        const existingResponse = cachedResponses.value.find(
+          r => r.selectedText === selectedText.value && r.prompt === question.value
+        );
+        
+        if (existingResponse) {
+          aiResponse.value = existingResponse.response;
           return;
         }
         
@@ -286,6 +366,14 @@
           
           const response = await askQuestionAboutMaterial(data);
           aiResponse.value = response.response;
+          
+          // Add to cached responses
+          cachedResponses.value.push({
+            id: response.id,
+            selectedText: selectedText.value,
+            prompt: question.value,
+            response: response.response
+          });
         } catch (err) {
           error.value = `Error: ${err.message}`;
           console.error('Error submitting question:', err);
@@ -294,10 +382,19 @@
         }
       };
       
+      // Truncate text helper function
+      const truncateText = (text, maxLength) => {
+        if (text.length <= maxLength) return text;
+        return text.substring(0, maxLength) + '...';
+      };
+      
       // Add event listeners when component is mounted
-      onMounted(() => {
+      onMounted(async () => {
         document.addEventListener('mouseup', handleTextSelection);
         document.addEventListener('mousemove', trackMousePosition);
+        
+        // Load cached responses when component is mounted
+        await loadCachedResponses();
       });
       
       // Remove event listeners when component is unmounted
@@ -326,7 +423,11 @@
         askAI,
         closeAIDialog,
         submitQuestion,
-        startDrag
+        startDrag,
+        hasExistingResponse,
+        existingQuestions,
+        loadExistingResponse,
+        truncateText
       };
     }
   };
@@ -368,6 +469,22 @@
     transition: all 0.2s;
     color: #555;
     flex: 1;
+    justify-content: center;
+    position: relative;
+  }
+  
+  .existing-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: #e74c3c;
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
     justify-content: center;
   }
   
@@ -469,6 +586,79 @@
     line-height: 1.5;
     max-height: 100px;
     overflow-y: auto;
+  }
+  
+  /* Existing questions styles */
+  .existing-questions-container {
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 15px;
+  }
+  
+  .existing-questions-container h4 {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    margin-bottom: 8px;
+    margin-top: 0;
+  }
+  
+  .existing-questions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  
+  .existing-question-item {
+    background-color: #edf2f7;
+    border-radius: 4px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    border-left: 3px solid #3498db;
+  }
+  
+  .existing-question-item:hover {
+    background-color: #e2e8f0;
+  }
+  
+  .question-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .question-title {
+    font-size: 0.9rem;
+    color: #2c3e50;
+    font-weight: 500;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  
+  .question-title i {
+    color: #3498db;
+    font-size: 0.8rem;
+    margin-top: 3px;
+  }
+  
+  .response-preview {
+    font-size: 0.8rem;
+    color: #7f8c8d;
+    white-space: normal;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  
+  .response-preview i {
+    color: #27ae60;
+    font-size: 0.8rem;
+    margin-top: 2px;
   }
   
   .input-container {
