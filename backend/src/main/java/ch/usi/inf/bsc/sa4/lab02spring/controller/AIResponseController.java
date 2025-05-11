@@ -66,6 +66,21 @@ public class AIResponseController {
   }
 
   /**
+   * Endpoint to get all responses by its file ID and user ID.
+   *
+   * @param fileId
+   * @param userId
+   * @return
+   */
+  @GetMapping("/getSpecificUserResponses/{fileId}/{userId}")
+  public List<AIResponseDTO> getSpecificUserResponses(
+      @PathVariable String fileId, @PathVariable String userId) {
+    return aiResponseService.getAllResponsesFromAFileForUser(fileId, userId).stream()
+        .map(AIResponseDTO::new)
+        .toList();
+  }
+
+  /**
    * Endpoint to get all public responses for a specific file.
    *
    * @param fileId the ID of the file
