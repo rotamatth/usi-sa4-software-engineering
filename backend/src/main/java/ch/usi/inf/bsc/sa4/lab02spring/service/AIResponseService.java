@@ -88,7 +88,7 @@ public class AIResponseService {
 
   private boolean isValidAnswerIndex(Attempt attempt, int questionIndex) {
     List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
-    List<Answer> answers = attempt.getAnswers();
+    final List<Answer> answers = attempt.getAnswers();
     return questionIndex < checkedAnswers.size()
         && questionIndex < answers.size()
         && !Boolean.TRUE.equals(checkedAnswers.get(questionIndex));
@@ -96,17 +96,17 @@ public class AIResponseService {
 
   private String buildMultipleChoicePrompt(
       MultipleChoiceQuestion question, Set<Integer> selectedOptions) {
-    StringBuilder bld = new StringBuilder();
+    final StringBuilder bld = new StringBuilder(512);
     bld.append(
         """
-                    This is a multiple choice question where one selects which options
-                    they think are correct from a list of options. To answer correctly,
-                    one needs to select all correct options and no incorrect options out of that list of options.
-                    If I miss a correct option, tell me I should have selected it and why.
-                    If I select an incorrect option, tell me I should have not selected it and why. The question has these options:
-                    """);
+        This is a multiple choice question where one selects which options they think are correct
+        from a list of options. To answer correctly, one needs to select all correct options and
+        no incorrect options out of that list of options. If I miss a correct option, tell me I
+        should have selected it and why. If I select an incorrect option, tell me I should have
+        not selected it and why. The question has these options:
+        """);
 
-    List<String> options = question.getOptions();
+    final List<String> options = question.getOptions();
     Set<Integer> correctOptions = question.getCorrectAnswerValue();
 
     for (int i = 0; i < options.size(); i++) {
@@ -120,7 +120,7 @@ public class AIResponseService {
       bld.append("not answered\n");
     } else {
       for (int selectedOption : selectedOptions) {
-        bld.append(options.get(selectedOption)).append("\n");
+        bld.append(options.get(selectedOption)).append('\n');
       }
     }
 
@@ -136,15 +136,16 @@ public class AIResponseService {
   private String buildShortAnswerPrompt(ShortQuestion question, ShortAnswer answer) {
     return String.format(
         "%nThis is a short answer question. For an answer to be correct, "
-            + "it should contain these keywords: %s%nMy answer was: %s%nPlease understand my answer as a whole sentence.: ",
+            + "it should contain these keywords: %s%n"
+            + "My answer was: %s%n"
+            + "Please understand my answer as a whole sentence.: ",
         String.join(", ", question.getCorrectAnswerValue()),
         answer == null ? "not answered" : answer.originalText());
   }
 
   private String buildQuestionPrompt(AbstractQuestion question, Answer answer) {
-    if (question instanceof MultipleChoiceQuestion q
-        && answer instanceof MultipleChoiceAnswer(Set<Integer> value)) {
-      return buildMultipleChoicePrompt(q, value);
+    if (question instanceof MultipleChoiceQuestion q && answer instanceof MultipleChoiceAnswer a) {
+      return buildMultipleChoicePrompt(q, a.value());
     } else if (question instanceof TrueFalseQuestion q && answer instanceof TrueFalseAnswer a) {
       return buildTrueFalsePrompt(q, a);
     } else if (question instanceof ShortQuestion q && answer instanceof ShortAnswer a) {
@@ -180,7 +181,7 @@ public class AIResponseService {
     final AbstractQuestion question = exercise.getQuestions().get(questionIndex);
     final Answer answer = attempt.getAnswers().get(questionIndex);
 
-    String prompt =
+    final String prompt =
         "Please give me feedback why my answer is incorrect. The questions asks:\n"
             + question.getText()
             + buildQuestionPrompt(question, answer);
