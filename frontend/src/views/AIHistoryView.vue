@@ -31,17 +31,22 @@
 
                         <div v-else class="history-items">
                             <div v-for="item in history" :key="item.id" class="history-card">
-                                <div class="card-header">
-                                    <span class="timestamp">{{ formatDate(item.timestamp) }}</span>
-                                </div>
                                 <div class="card-body">
-                                    <div class="question-section">
+                                    <div class="selected-text-section" v-if="item.selectedText">
+                                        <h3>Selected Text:</h3>
+                                        <p>{{ item.selectedText }}</p>
+                                    </div>
+                                    <div class="question-section" v-if="item.userPrompt">
                                         <h3>Question:</h3>
-                                        <p>{{ item.question }}</p>
+                                        <p>{{ item.userPrompt }}</p>
                                     </div>
                                     <div class="response-section">
                                         <h3>Response:</h3>
                                         <div class="response-content" v-html="item.response"></div>
+                                    </div>
+                                    <div class="rating-section" v-if="item.likes || item.dislikes">
+                                        <span class="likes">👍 {{ item.likes }}</span>
+                                        <span class="dislikes">👎 {{ item.dislikes }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -60,7 +65,7 @@ import { useTeacherMaterialStore } from '../stores/teacherMaterial';
 
 const route = useRoute();
 const materialsStore = useTeacherMaterialStore();
-const materialId = route.params.materialId;
+const fileId = route.params.fileId;
 
 const history = ref([]);
 const loading = ref(false);
@@ -70,9 +75,26 @@ const loadHistory = async () => {
     try {
         loading.value = true;
         error.value = '';
-        history.value = await materialsStore.fetchAIHistory(materialId);
+        
+        // print current fileId
+        console.log('Current fileId:', fileId);
+        
+        if (!fileId) {
+            error.value = "Invalid file ID";
+            console.error('Error: fileId is missing or invalid');
+            return;
+        }
+        
+        // call API to get history data
+        const response = await materialsStore.fetchAIHistory(fileId);
+        history.value = response;
+        
+        // print history data
+        console.log('AI History data:', response);
+        
     } catch (err) {
         error.value = 'Failed to load AI history: ' + err.message;
+        console.error('Error loading AI history:', err);
     } finally {
         loading.value = false;
     }
@@ -83,6 +105,10 @@ const formatDate = (timestamp) => {
 };
 
 onMounted(() => {
+    if (!fileId) {
+        error.value = "Invalid file ID";
+        return;
+    }
     loadHistory();
 });
 </script>
@@ -244,19 +270,6 @@ onMounted(() => {
     transform: translateY(-5px);
 }
 
-.card-header {
-    padding: 15px 20px;
-    background-color: #f8f9fa;
-    border-bottom: 1px solid #e0e0e0;
-    display: flex;
-    justify-content: flex-end;
-}
-
-.timestamp {
-    color: #6c757d;
-    font-size: 14px;
-}
-
 .card-body {
     padding: 20px;
 }
@@ -280,6 +293,40 @@ onMounted(() => {
     line-height: 1.8;
     white-space: pre-wrap;
     word-break: break-word;
+}
+
+.selected-text-section {
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #6c757d;
+}
+
+.selected-text-section h3 {
+    color: #2c3e50;
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.selected-text-section p {
+    color: #495057;
+    line-height: 1.6;
+}
+
+.rating-section {
+    margin-top: 15px;
+    display: flex;
+    gap: 15px;
+}
+
+.likes {
+    color: #28a745;
+}
+
+.dislikes {
+    color: #dc3545;
 }
 
 @media (max-width: 768px) {

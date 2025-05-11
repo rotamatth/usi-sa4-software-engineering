@@ -185,7 +185,7 @@ const router = createRouter({
             meta: { requiresAuth: true, requiresTeacher: true },
         },
         {
-            path: "/teacher/materials/:materialId/ai-history",
+            path: "/teacher/ai/getAllResponses/:fileId",
             name: "AIHistoryView",
             component: () => import("../views/AIHistoryView.vue"),
             meta: {
