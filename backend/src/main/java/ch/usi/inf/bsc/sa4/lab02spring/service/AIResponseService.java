@@ -177,7 +177,8 @@ public class AIResponseService {
                 answer,
                 fileAIPromptDTO.fileId(),
                 fileAIPromptDTO.prompt(),
-                fileAIPromptDTO.selectedText())));
+                fileAIPromptDTO.selectedText(),
+                fileAIPromptDTO.ownerUserId())));
   }
 
   /**
@@ -198,6 +199,17 @@ public class AIResponseService {
    */
   public List<AIFileResponse> getAllPublicResponsesFromAFile(String fileId) {
     return aiResponseRepository.findByFileIdAndPublished(fileId);
+  }
+
+  /**
+   * Retrieves all AIFileResponse objects associated with a specific file ID and owner user ID.
+   *
+   * @param fileId
+   * @param ownerUserId
+   * @return a list of AIFileResponse objects matching the given file ID and owner user ID.
+   */
+  public List<AIFileResponse> getAllResponsesFromAFileForUser(String fileId, String ownerUserId) {
+    return aiResponseRepository.findByFileIdAndOwnerUserId(fileId, ownerUserId);
   }
 
   /**
