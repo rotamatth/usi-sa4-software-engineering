@@ -1,4 +1,3 @@
-
 <template>
   <div class="container">
     <h1 class="page-title">Exercise Statistics</h1>
@@ -76,6 +75,42 @@
             </li>
           </ul>
         </div>
+        
+        <div class="card student-attempts-card">
+          <h3>All Student Attempts</h3>
+          <div v-if="loadingAttempts" class="loading-attempts">
+            Loading attempts data...
+          </div>
+          <div v-else-if="attemptsError" class="error">
+            {{ attemptsError }}
+          </div>
+          <div v-else>
+            <table class="attempts-table" v-if="studentsWithAttempts.length > 0">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Attempt Count</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="student in studentsWithAttempts" :key="student.id">
+                  <td>{{ student.name }}</td>
+                  <td>{{ student.attemptCount }}</td>
+                  <td>
+                    <RouterLink
+                      :to="`/StudentAttempts/${exerciseId}/${student.id}`"
+                      class="view-details-link"
+                    >
+                      Details
+                    </RouterLink>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <p v-else class="no-attempts">No attempts data available</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -86,6 +121,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { ref, computed, onMounted } from 'vue'
 import { useExerciseStatsStore } from '@/stores/TeacherStats'
 import { useExerciseStore } from '@/stores/exercise'
+import { useUsersStore } from '@/stores/users'
 
 export default {
   name: 'TeacherStatsView',
@@ -102,9 +138,17 @@ export default {
     
     const statsStore = useExerciseStatsStore()
     const exerciseStore = useExerciseStore()
+    const usersStore = useUsersStore()
     
     const loading = computed(() => statsStore.loading)
     const error = computed(() => statsStore.error)
+    
+    // For student attempts data
+    const loadingAttempts = ref(true)
+    const attemptsError = ref(null)
+    const allAttempts = ref([])
+    const students = ref([])
+    const studentsWithAttempts = ref([])
     
     const fetchExerciseDetails = async () => {
       try {
@@ -115,13 +159,102 @@ export default {
       }
     }
     
+    const fetchAllAttempts = async () => {
+      try {
+        loadingAttempts.value = true
+        attemptsError.value = null
+        
+        const response = await fetch('http://localhost:8080/attempts/stuattempts', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          credentials: 'include'
+        })
+        
+        if (!response.ok) {
+          throw new Error(`Failed to get attempts: ${response.status}`)
+        }
+        
+        const data = await response.json()
+        allAttempts.value = data
+      } catch (err) {
+        console.error('Error fetching attempts:', err)
+        attemptsError.value = err.message || 'Failed to fetch attempts'
+      }
+    }
+    
+    const fetchAllStudents = async () => {
+      try {
+        await usersStore.fetchAllUsers()
+        students.value = usersStore.allUsers.filter(user => 
+          user.userType === 'STUDENT' || user.userType === 'student'
+        )
+      } catch (err) {
+        console.error('Error fetching student information:', err)
+        attemptsError.value = err.message || 'Failed to fetch student information'
+      }
+    }
+    
+    const processAttemptsData = () => {
+      if (!allAttempts.value.length || !students.value.length) return
+      
+      // Filter attempts for current exercise
+      const exerciseAttempts = allAttempts.value.filter(
+        attempt => attempt.exerciseid === exerciseId
+      )
+      
+      // Calculate attempt count for each student
+      const studentAttemptsMap = {}
+      
+      exerciseAttempts.forEach(attempt => {
+        if (!studentAttemptsMap[attempt.userid]) {
+          studentAttemptsMap[attempt.userid] = 0
+        }
+        studentAttemptsMap[attempt.userid]++
+      })
+      
+      // Combine student information with attempt counts
+      studentsWithAttempts.value = students.value.map(student => ({
+        id: student.id,
+        name: student.name,
+        attemptCount: studentAttemptsMap[student.id] || 0
+      }))
+      
+      // Add users with attempts who might not be in the student list
+      const studentIds = new Set(students.value.map(student => student.id))
+      
+      Object.keys(studentAttemptsMap).forEach(userId => {
+        if (!studentIds.has(userId)) {
+          studentsWithAttempts.value.push({
+            id: userId,
+            name: `User ${userId.substring(0, 8)}...`,
+            attemptCount: studentAttemptsMap[userId]
+          })
+        }
+      })
+      
+      // Sort by attempt count in descending order
+      studentsWithAttempts.value.sort((a, b) => b.attemptCount - a.attemptCount)
+      
+      // Only show students with attempts
+      studentsWithAttempts.value = studentsWithAttempts.value.filter(student => student.attemptCount > 0)
+    }
+    
     onMounted(async () => {
       await Promise.all([
         statsStore.fetchExerciseStats(exerciseId),
-        fetchExerciseDetails()
+        fetchExerciseDetails(),
+        fetchAllAttempts(),
+        fetchAllStudents()
       ])
+      
       stats.value = statsStore.stats
       questionStats.value = statsStore.questionStats
+      processAttemptsData()
+      loadingAttempts.value = false
+      
       console.log('Stats loaded:', stats.value)
       console.log('questionStats loaded:', questionStats.value)
     })
@@ -156,7 +289,11 @@ export default {
       currentQuestionIndex,
       nextQuestion,
       prevQuestion,
-      formatPercentage
+      formatPercentage,
+      // Student attempts data
+      loadingAttempts,
+      attemptsError,
+      studentsWithAttempts
     }
   }
 }
@@ -309,5 +446,79 @@ export default {
   color: red;
   font-weight: bold;
   text-align: center; 
+}
+
+.action-card {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  margin-top: 20px;
+}
+
+.view-attempts-button {
+  display: inline-block;
+  padding: 10px 20px;
+  background-color: #3498db;
+  color: white;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 500;
+  text-align: center;
+  transition: background-color 0.3s;
+  width: 100%;
+}
+
+.view-attempts-button:hover {
+  background-color: #2980b9;
+}
+
+.student-attempts-card {
+  height: auto; /* Allow the card to expand based on content */
+  max-height: 400px; /* Set a maximum height */
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto; /* Add scrolling if content exceeds max height */
+}
+
+.student-attempts-card h3 {
+  margin-bottom: 5px;
+  font-size: 20px;
+  color: #34495e;
+  text-align: center;
+}
+
+.loading-attempts {
+  text-align: center;
+  padding: 10px;
+}
+
+.attempts-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.attempts-table th, .attempts-table td {
+  padding: 8px;
+  text-align: center;
+  border-bottom: 1px solid #ddd;
+}
+
+.attempts-table th {
+  background-color: #f8f8f8;
+}
+
+.view-details-link {
+  color: #3498db;
+  text-decoration: none;
+}
+
+.view-details-link:hover {
+  text-decoration: underline;
+}
+
+.no-attempts {
+  text-align: center;
+  padding: 10px;
 }
 </style>
