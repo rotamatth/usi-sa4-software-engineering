@@ -115,6 +115,7 @@
                                                 </button>
 
                                                 <button
+                                                    v-if="material.contentType === 'md'"
                                                     class="action-icon ai-history-button"
                                                     @click="viewAIHistory(material)"
                                                 >
@@ -266,6 +267,18 @@ export default {
                 }
 
                 await materialsStore.fetchAllMaterialsByTopics(topics);
+                const materials = await materialsStore.fetchAllMaterialsByTopics(topics);
+        
+                // print all file IDs in materials
+                console.group("All FileIDs in Materials");
+                materials.forEach(m => {
+                    if (m.fileId) {
+                        console.log(`Material fileid ${m.id}:`, m.fileId);
+                    } else {
+                        console.warn(`Material ${m.id}: MISSING fileId`);
+                    }
+                });
+                console.groupEnd();
             } catch (error) {
                 console.error("Failed to load initial data:", error);
             }
@@ -382,11 +395,30 @@ export default {
             await loadInitialData();
         };
 
-        const viewAIHistory = (material) => {
+        const viewAIHistory = async (material) => {
+        try {
+            loading.value = true;
+            
+            // if material has fileId, fetch material with fileId, otherwise fetch material by id
+            const materialWithFileId = material.fileId 
+                ? material 
+                : await materialsStore.fetchMaterialById(material.id);
+            
+            if (!materialWithFileId.fileId) {
+                alert('This material has no associated file ID');
+                return;
+            }
+            
             router.push({
                 name: 'AIHistoryView',
-                params: { materialId: material.id }
+                params: { fileId: materialWithFileId.fileId }
             });
+        } catch (error) {
+            console.error('Failed to view AI history:', error);
+            alert('Failed to load material details: ' + error.message);
+        } finally {
+            loading.value = false;
+        }
         };
 
         return {
