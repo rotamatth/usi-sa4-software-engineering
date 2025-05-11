@@ -304,6 +304,10 @@
       onBeforeUnmount(() => {
         document.removeEventListener('mouseup', handleTextSelection);
         document.removeEventListener('mousemove', trackMousePosition);
+        
+        // Clean up drag event listeners if they exist
+        document.removeEventListener('mousemove', handleDrag);
+        document.removeEventListener('mouseup', stopDrag);
       });
       
       return {
@@ -322,9 +326,9 @@
         askAI,
         closeAIDialog,
         submitQuestion,
-        startDrag,
+        startDrag
       };
-    },
+    }
   };
   </script>
   
@@ -333,215 +337,221 @@
     position: relative;
   }
   
-  /* Floating toolbar */
+  /* Floating toolbar styles */
   .floating-toolbar {
-    position: absolute;
-    z-index: 1000;
-    background-color: var(--surface-card);
-    border-radius: 8px;
+    position: fixed;
+    background-color: white;
+    border-radius: 30px; /* Rounded borders */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    padding: 8px;
+    padding: 6px 12px;
+    z-index: 9999;
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 8px;
-    animation: fadeIn 0.2s ease-out;
+    min-width: 140px;
+    height: 40px;
+    transition: all 0.2s ease;
+    border: 1px solid #eaeaea;
   }
   
   .toolbar-button {
+    background-color: transparent;
+    border: none;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    cursor: pointer;
     display: flex;
     align-items: center;
     gap: 6px;
-    background-color: var(--primary-color);
-    color: white;
-    border: none;
-    border-radius: 4px;
-    padding: 6px 12px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: background-color 0.2s;
-  }
-  
-  .toolbar-button:hover {
-    background-color: var(--primary-600);
+    transition: all 0.2s;
+    color: #555;
+    flex: 1;
+    justify-content: center;
   }
   
   .close-toolbar-button {
-    background: none;
+    background-color: transparent;
     border: none;
-    color: var(--text-color-secondary);
-    cursor: pointer;
-    padding: 4px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.2s;
+    cursor: pointer;
+    color: #999;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+    margin-left: 4px;
   }
   
   .close-toolbar-button:hover {
-    background-color: var(--surface-hover);
+    background-color: #f0f0f0;
+    color: #333;
   }
   
-  .toolbar-divider {
-    width: 1px;
-    height: 20px;
-    background-color: var(--surface-border);
+  .toolbar-button:hover {
+    background-color: #f5f5f5;
+    color: #333;
   }
   
-  /* AI Dialog */
+  .ask-button:hover {
+    color: #3498db;
+  }
+  
+  /* AI dialog styles */
   .ai-dialog {
     position: fixed;
-    z-index: 1001;
-    width: 500px;
-    max-width: 90vw;
-    background-color: var(--surface-card);
-    border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    width: 90%;
+    max-width: 600px;
+    max-height: 80vh;
+    z-index: 1100;
     display: flex;
     flex-direction: column;
-    animation: scaleIn 0.2s ease-out;
+    overflow: hidden;
   }
   
   .dialog-header {
+    padding: 16px;
+    border-bottom: 1px solid #e0e0e0;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--surface-border);
-    cursor: move;
+    cursor: move; /* Indicate draggable */
+    background-color: #f8f9fa;
+    user-select: none; /* Prevent text selection during drag */
   }
   
   .dialog-header h3 {
     margin: 0;
-    font-size: 1.1rem;
-    color: var(--text-color);
+    font-size: 1.25rem;
+    color: #2c3e50;
   }
   
   .close-button {
     background: none;
     border: none;
-    color: var(--text-color-secondary);
+    font-size: 1.25rem;
     cursor: pointer;
+    color: #6c757d;
     padding: 4px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.2s;
-  }
-  
-  .close-button:hover {
-    background-color: var(--surface-hover);
   }
   
   .dialog-body {
     padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    max-height: 70vh;
     overflow-y: auto;
+    max-height: calc(80vh - 60px);
   }
   
   .selected-text-container {
-    background-color: var(--surface-ground);
+    background-color: #f8f9fa;
     border-radius: 6px;
-    padding: 12px;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-left: 4px solid #3498db;
   }
   
   .selected-text-container h4 {
-    margin: 0 0 8px 0;
     font-size: 0.9rem;
-    color: var(--text-color-secondary);
+    color: #7f8c8d;
+    margin-bottom: 5px;
+    margin-top: 0;
   }
   
   .selected-text {
     font-size: 0.95rem;
+    color: #2c3e50;
     line-height: 1.5;
-    color: var(--text-color);
-    white-space: pre-wrap;
-    max-height: 150px;
+    max-height: 100px;
     overflow-y: auto;
   }
   
   .input-container {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    margin-bottom: 15px;
   }
   
   .question-input {
     width: 100%;
-    height: 80px;
-    padding: 10px;
-    border: 1px solid var(--surface-border);
+    padding: 12px;
+    border: 1px solid #ddd;
     border-radius: 6px;
     resize: vertical;
+    min-height: 80px;
     font-family: inherit;
-    font-size: 0.95rem;
-    background-color: var(--surface-section);
-    color: var(--text-color);
+    margin-bottom: 5px;
+    transition: border-color 0.3s;
+    box-sizing: border-box; /* make sure padding is included in width */
   }
   
   .question-input:focus {
     outline: none;
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 1px var(--primary-200);
+    border-color: #3498db;
+  }
+  
+  .input-tip {
+    font-size: 0.8rem;
+    color: #7f8c8d;
+    margin-bottom: 10px;
+    text-align: right;
   }
   
   .submit-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background-color: var(--primary-color);
+    background-color: #3498db;
     color: white;
     border: none;
     border-radius: 6px;
-    padding: 10px;
+    padding: 10px 15px;
+    font-size: 0.9rem;
     cursor: pointer;
-    font-size: 0.95rem;
-    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.3s;
   }
   
-  .submit-button:hover:not(:disabled) {
-    background-color: var(--primary-600);
+  .submit-button:hover {
+    background-color: #2980b9;
   }
   
   .submit-button:disabled {
-    background-color: var(--surface-300);
+    background-color: #bdc3c7;
     cursor: not-allowed;
   }
   
   .error-message {
+    background-color: #ffebee;
+    color: #e74c3c;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 15px;
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px;
-    background-color: var(--red-50);
-    border: 1px solid var(--red-200);
-    border-radius: 6px;
-    color: var(--red-700);
-    font-size: 0.9rem;
   }
   
   .response-container {
-    background-color: var(--surface-ground);
+    background-color: #f0f7ff;
     border-radius: 6px;
-    padding: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
   }
   
   .response-container h4 {
-    margin: 0 0 8px 0;
     font-size: 0.9rem;
-    color: var(--text-color-secondary);
+    color: #7f8c8d;
+    margin-bottom: 5px;
+    margin-top: 0;
   }
   
   .ai-response {
-    font-size: 0.95rem;
+    font-size: 1rem;
+    color: #2c3e50;
     line-height: 1.6;
-    color: var(--text-color);
-    white-space: pre-wrap;
   }
   
   /* Animations */
