@@ -132,6 +132,12 @@
           const responses = await getAIResponsesByFileId(props.fileId);
           cachedResponses.value = responses;
           console.log('Loaded cached responses:', responses);
+          
+          // Debug: Log the structure of the first response if available
+          if (responses && responses.length > 0) {
+            console.log('First response structure:', Object.keys(responses[0]));
+            console.log('First response details:', responses[0]);
+          }
         } catch (err) {
           console.error('Error loading cached responses:', err);
         }
@@ -153,10 +159,11 @@
         if (matchingResponses.length > 0) {
           hasExistingResponse.value = true;
           existingQuestions.value = matchingResponses.map(r => ({
-            question: r.prompt,
+            question: r.userPrompt,
             response: r.response,
             id: r.id
           }));
+          console.log('Found existing questions:', existingQuestions.value);
         } else {
           hasExistingResponse.value = false;
           existingQuestions.value = [];
@@ -346,7 +353,7 @@
         
         // Check if we already have a cached response for this exact text and question
         const existingResponse = cachedResponses.value.find(
-          r => r.selectedText === selectedText.value && r.prompt === question.value
+          r => r.selectedText === selectedText.value && r.userPrompt === question.value
         );
         
         if (existingResponse) {
@@ -371,7 +378,7 @@
           cachedResponses.value.push({
             id: response.id,
             selectedText: selectedText.value,
-            prompt: question.value,
+            userPrompt: question.value,
             response: response.response
           });
         } catch (err) {
