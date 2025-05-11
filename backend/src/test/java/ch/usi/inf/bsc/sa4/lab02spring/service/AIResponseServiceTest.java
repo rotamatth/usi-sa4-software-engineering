@@ -58,7 +58,7 @@ class AIResponseServiceTest {
 
     Optional<AIFileResponse> result =
         aiResponseService.questionAnswerWithFileContext(
-            new FileAIPromptDTO("fileId", "selected text", "What is this?"));
+            new FileAIPromptDTO("userId", "fileId", "selected text", "What is this?"));
 
     assertTrue(result.isEmpty());
   }
@@ -79,7 +79,7 @@ class AIResponseServiceTest {
     // When
     Optional<AIFileResponse> result =
         aiResponseService.questionAnswerWithFileContext(
-            new FileAIPromptDTO("fileId", "selected text", "What is this?"));
+            new FileAIPromptDTO("userId", "fileId", "selected text", "What is this?"));
 
     // Then
     assertTrue(result.isEmpty());
@@ -100,7 +100,7 @@ class AIResponseServiceTest {
         .thenAnswer(invocation -> invocation.getArgument(0));
 
     // When
-    FileAIPromptDTO dto = new FileAIPromptDTO("fileId", "selected text", "What is this?");
+    FileAIPromptDTO dto = new FileAIPromptDTO("userId", "fileId", "selected text", "What is this?");
     Optional<AIFileResponse> result = aiResponseService.questionAnswerWithFileContext(dto);
 
     // Then
