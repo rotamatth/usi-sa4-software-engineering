@@ -133,17 +133,34 @@
       // Load cached responses
       const loadCachedResponses = async () => {
         try {
+          console.log('Loading cached responses for fileId:', props.fileId, 'userId:', props.userId);
+          
+          if (!props.fileId || !props.userId) {
+            console.error('Missing fileId or userId for loading cached responses');
+            return;
+          }
+          
           const responses = await getSpecificUserResponses(props.fileId, props.userId);
+          console.log('API response for cached responses:', responses);
+          
+          if (!responses || !Array.isArray(responses)) {
+            console.error('Invalid response format, expected array but got:', typeof responses);
+            return;
+          }
+          
           cachedResponses.value = responses;
-          console.log('Loaded user-specific cached responses:', responses);
+          console.log('Loaded user-specific cached responses:', responses.length, 'items');
           
           // Debug: Log the structure of the first response if available
           if (responses && responses.length > 0) {
             console.log('First response structure:', Object.keys(responses[0]));
             console.log('First response details:', responses[0]);
+          } else {
+            console.log('No cached responses found');
           }
         } catch (err) {
           console.error('Error loading user-specific cached responses:', err);
+          error.value = `Failed to load previous questions: ${err.message}`;
         }
       };
       
@@ -155,7 +172,7 @@
           return;
         }
         
-        // Find responses that match the selected text
+        // Find responses that match the selected text (strict matching only)
         const matchingResponses = cachedResponses.value.filter(
           response => response.selectedText === newText
         );
@@ -326,6 +343,26 @@
           transform: 'translate(-50%, -50%)'
         };
         
+        // check if selected text has existing questions
+        if (selectedText.value) {
+          console.log('Checking existing responses for selected text:', selectedText.value);
+          
+          // use strict matching only
+          const matchingResponses = cachedResponses.value.filter(
+            response => response.selectedText === selectedText.value
+          );
+          
+          if (matchingResponses.length > 0) {
+            hasExistingResponse.value = true;
+            existingQuestions.value = matchingResponses.map(r => ({
+              question: r.userPrompt,
+              response: r.response,
+              id: r.id
+            }));
+            console.log('Found existing questions when opening dialog:', existingQuestions.value);
+          }
+        }
+        
         // Focus on question input
         nextTick(() => {
           if (questionInput.value) {
@@ -361,6 +398,7 @@
         );
         
         if (existingResponse) {
+          console.log('Using existing response:', existingResponse);
           aiResponse.value = existingResponse.response;
           return;
         }
@@ -372,19 +410,41 @@
           const data = {
             fileId: props.fileId,
             selectedText: selectedText.value,
-            prompt: question.value
+            prompt: question.value,
+            ownerUserId: props.userId
           };
           
+          console.log('Submitting question with data:', data);
+          
           const response = await askQuestionAboutMaterial(data);
+          console.log('Received AI response:', response);
+          
           aiResponse.value = response.response;
           
           // Add to cached responses
-          cachedResponses.value.push({
+          const newCachedResponse = {
             id: response.id,
             selectedText: selectedText.value,
             userPrompt: question.value,
-            response: response.response
+            response: response.response,
+            ownerUserId: props.userId
+          };
+          
+          cachedResponses.value.push(newCachedResponse);
+          console.log('Added new response to cache:', newCachedResponse);
+          
+          // Update existing questions list
+          existingQuestions.value.push({
+            question: question.value,
+            response: response.response,
+            id: response.id
           });
+          
+          hasExistingResponse.value = true;
+          console.log('Updated existing questions list:', existingQuestions.value);
+          
+          // Reload cached responses
+          await loadCachedResponses();
         } catch (err) {
           error.value = `Error: ${err.message}`;
           console.error('Error submitting question:', err);

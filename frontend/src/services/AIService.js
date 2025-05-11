@@ -6,7 +6,7 @@ const API_BASE_URL = 'http://localhost:8080';
 
 /**
  * Ask AI a question about specific material
- * @param {Object} data - Object containing fileId, selectedText and prompt
+ * @param {Object} data - Object containing fileId, selectedText, prompt and ownerUserId
  * @returns {Promise<Object>} - Returns a Promise with the AI response
  */
 export const askQuestionAboutMaterial = async (data) => {
@@ -14,6 +14,7 @@ export const askQuestionAboutMaterial = async (data) => {
   formData.append('fileId', data.fileId);
   formData.append('selectedText', data.selectedText);
   formData.append('prompt', data.prompt);
+  formData.append('ownerUserId', data.ownerUserId);
 
   const response = await fetch(`${API_BASE_URL}/ai/materialPrompt`, {
     method: 'POST',
