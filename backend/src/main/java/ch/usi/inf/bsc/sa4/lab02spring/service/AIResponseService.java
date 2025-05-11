@@ -63,11 +63,11 @@ public class AIResponseService {
    */
   @Autowired
   public AIResponseService(
-          AIService aiService,
-          AIResponseRepository aiResponseRepository,
-          GridFsTemplate gridFsTemplate,
-          AttemptRepository attemptRepository,
-          ExerciseRepository exerciseRepository) {
+      AIService aiService,
+      AIResponseRepository aiResponseRepository,
+      GridFsTemplate gridFsTemplate,
+      AttemptRepository attemptRepository,
+      ExerciseRepository exerciseRepository) {
     this.aiService = aiService;
     this.aiResponseRepository = aiResponseRepository;
     this.gridFsTemplate = gridFsTemplate;
@@ -90,15 +90,15 @@ public class AIResponseService {
     List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
     List<Answer> answers = attempt.getAnswers();
     return questionIndex < checkedAnswers.size()
-            && questionIndex < answers.size()
-            && !Boolean.TRUE.equals(checkedAnswers.get(questionIndex));
+        && questionIndex < answers.size()
+        && !Boolean.TRUE.equals(checkedAnswers.get(questionIndex));
   }
 
   private String buildMultipleChoicePrompt(
-          MultipleChoiceQuestion question, Set<Integer> selectedOptions) {
+      MultipleChoiceQuestion question, Set<Integer> selectedOptions) {
     StringBuilder bld = new StringBuilder();
     bld.append(
-            """
+        """
                     This is a multiple choice question where one selects which options
                     they think are correct from a list of options. To answer correctly,
                     one needs to select all correct options and no incorrect options out of that list of options.
@@ -111,8 +111,8 @@ public class AIResponseService {
 
     for (int i = 0; i < options.size(); i++) {
       bld.append(options.get(i))
-              .append(correctOptions.contains(i) ? " (correct)" : " (incorrect)")
-              .append("\n");
+          .append(correctOptions.contains(i) ? " (correct)" : " (incorrect)")
+          .append("\n");
     }
 
     bld.append("\nI have selected these options:\n");
@@ -129,21 +129,21 @@ public class AIResponseService {
 
   private String buildTrueFalsePrompt(TrueFalseQuestion question, TrueFalseAnswer answer) {
     return String.format(
-            "%nThis is a true/false question. The correct answer is: %b%nMy answer is: %s",
-            question.getCorrectAnswerValue(), answer == null ? "not answered" : answer.value());
+        "%nThis is a true/false question. The correct answer is: %b%nMy answer is: %s",
+        question.getCorrectAnswerValue(), answer == null ? "not answered" : answer.value());
   }
 
   private String buildShortAnswerPrompt(ShortQuestion question, ShortAnswer answer) {
     return String.format(
-            "%nThis is a short answer question. For an answer to be correct, "
-                    + "it should contain these keywords: %s%nMy answer was: %s%nPlease understand my answer as a whole sentence.: ",
-            String.join(", ", question.getCorrectAnswerValue()),
-            answer == null ? "not answered" : answer.originalText());
+        "%nThis is a short answer question. For an answer to be correct, "
+            + "it should contain these keywords: %s%nMy answer was: %s%nPlease understand my answer as a whole sentence.: ",
+        String.join(", ", question.getCorrectAnswerValue()),
+        answer == null ? "not answered" : answer.originalText());
   }
 
   private String buildQuestionPrompt(AbstractQuestion question, Answer answer) {
     if (question instanceof MultipleChoiceQuestion q
-            && answer instanceof MultipleChoiceAnswer(Set<Integer> value)) {
+        && answer instanceof MultipleChoiceAnswer(Set<Integer> value)) {
       return buildMultipleChoicePrompt(q, value);
     } else if (question instanceof TrueFalseQuestion q && answer instanceof TrueFalseAnswer a) {
       return buildTrueFalsePrompt(q, a);
@@ -162,10 +162,10 @@ public class AIResponseService {
    *     attempt is not found or the answer index is invalid (out of bounds or for a correct answer)
    */
   public Optional<AIAttemptResponse> generateResponseForIncorrectAnswer(
-          String attemptId, int questionIndex) {
+      String attemptId, int questionIndex) {
     final Optional<Attempt> attemptOpt = attemptRepository.findById(attemptId);
     final Optional<Exercise> exerciseOpt =
-            attemptOpt.flatMap(attempt -> exerciseRepository.findById(attempt.getExerciseid()));
+        attemptOpt.flatMap(attempt -> exerciseRepository.findById(attempt.getExerciseid()));
 
     if (attemptOpt.isEmpty() || exerciseOpt.isEmpty()) {
       return Optional.empty();
@@ -181,9 +181,9 @@ public class AIResponseService {
     final Answer answer = attempt.getAnswers().get(questionIndex);
 
     String prompt =
-            "Please give me feedback why my answer is incorrect. The questions asks:\n"
-                    + question.getText()
-                    + buildQuestionPrompt(question, answer);
+        "Please give me feedback why my answer is incorrect. The questions asks:\n"
+            + question.getText()
+            + buildQuestionPrompt(question, answer);
 
     final String aiResponseText = aiService.questionAnswer(prompt);
 
@@ -207,7 +207,7 @@ public class AIResponseService {
    */
   public Optional<AIFileResponse> questionAnswerWithFileContext(FileAIPromptDTO fileAIPromptDTO) {
     final GridFSFile file =
-            gridFsTemplate.findOne(new Query(Criteria.where("_id").is(fileAIPromptDTO.fileId())));
+        gridFsTemplate.findOne(new Query(Criteria.where("_id").is(fileAIPromptDTO.fileId())));
     if (file == null) {
       return Optional.empty();
     }
@@ -220,20 +220,20 @@ public class AIResponseService {
       return Optional.empty();
     }
     final String answer =
-            aiService.questionAnswer(
-                    "Take into consideration the content of this file: "
-                            + context
-                            + "\nThe user selected this part of the text: "
-                            + fileAIPromptDTO.selectedText()
-                            + "\nAnd wants you to answer this question: "
-                            + fileAIPromptDTO.prompt());
+        aiService.questionAnswer(
+            "Take into consideration the content of this file: "
+                + context
+                + "\nThe user selected this part of the text: "
+                + fileAIPromptDTO.selectedText()
+                + "\nAnd wants you to answer this question: "
+                + fileAIPromptDTO.prompt());
     return Optional.of(
-            aiResponseRepository.save(
-                    new AIFileResponse(
-                            answer,
-                            fileAIPromptDTO.fileId(),
-                            fileAIPromptDTO.prompt(),
-                            fileAIPromptDTO.selectedText())));
+        aiResponseRepository.save(
+            new AIFileResponse(
+                answer,
+                fileAIPromptDTO.fileId(),
+                fileAIPromptDTO.prompt(),
+                fileAIPromptDTO.selectedText())));
   }
 
   /**
@@ -265,10 +265,10 @@ public class AIResponseService {
    */
   public AIResponse thumbsUp(String aiId, String userId) {
     final AIResponse r =
-            aiResponseRepository
-                    .findById(aiId)
-                    .orElseThrow(
-                            () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
+        aiResponseRepository
+            .findById(aiId)
+            .orElseThrow(
+                () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
     r.like(userId);
     return aiResponseRepository.save(r);
   }
@@ -282,10 +282,10 @@ public class AIResponseService {
    */
   public AIResponse thumbsDown(String aiId, String userId) {
     final AIResponse r =
-            aiResponseRepository
-                    .findById(aiId)
-                    .orElseThrow(
-                            () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
+        aiResponseRepository
+            .findById(aiId)
+            .orElseThrow(
+                () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
     r.dislike(userId);
     return aiResponseRepository.save(r);
   }
