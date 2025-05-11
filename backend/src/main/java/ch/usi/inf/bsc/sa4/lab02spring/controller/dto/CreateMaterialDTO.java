@@ -113,8 +113,15 @@ public class CreateMaterialDTO {
       LOGGER.error("Both URL and file provided. Only one is allowed.");
       return false;
     }
-    final boolean hasValidUrl = isValidUrl(url);
+
+    final boolean hasValidUrl = hasUrl() && isValidUrl(url);
     final boolean hasValidFile = isValidFile(file);
+
+    if (!hasValidUrl && !hasValidFile) {
+      LOGGER.error("Neither URL nor file provided. One is required.");
+      return false;
+    }
+
     return hasValidUrl ^ hasValidFile;
   }
 
@@ -122,8 +129,8 @@ public class CreateMaterialDTO {
    * Checks if the MultipartFile is valid. A valid file is not null, not empty, and has a valid MIME
    * type and extension.
    *
-   * @param file
-   * @return
+   * @param file the MultipartFile to check
+   * @return true if the file is valid, false otherwise
    */
   private boolean isValidFile(MultipartFile file) {
     if (file == null || file.isEmpty()) {
@@ -150,7 +157,7 @@ public class CreateMaterialDTO {
   /**
    * Checks if the URL is not null and not blank.
    *
-   * @return
+   * @return true if the URL is not null and not blank, false otherwise
    */
   private boolean hasUrl() {
     return url != null && !url.isBlank() && !"null".equals(url);
@@ -159,7 +166,7 @@ public class CreateMaterialDTO {
   /**
    * Checks if the file is not null and not empty.
    *
-   * @return
+   * @return true if the file is not null and not empty, false otherwise
    */
   private boolean hasFile() {
     return file != null && !file.isEmpty();

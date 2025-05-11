@@ -14,7 +14,7 @@ class UpdateMaterialDTOTest {
   @DisplayName("Should create DTO with all fields")
   void testCreateWithAllFields() {
     MultipartFile file =
-        new MockMultipartFile("test.pdf", "test.pdf", "application/pdf", "test content".getBytes());
+        new MockMultipartFile("test.pdf", "test.pdf", "resources/pdf", "test content".getBytes());
 
     UpdateMaterialDTO dto =
         new UpdateMaterialDTO(
@@ -66,7 +66,7 @@ class UpdateMaterialDTOTest {
   void testSetFile() {
     UpdateMaterialDTO dto = new UpdateMaterialDTO(null, null, null, null);
     MultipartFile file =
-        new MockMultipartFile("test.pdf", "test.pdf", "application/pdf", "test content".getBytes());
+        new MockMultipartFile("test.pdf", "test.pdf", "resources/pdf", "test content".getBytes());
     dto.setFile(file);
     assertEquals(file, dto.getFile());
   }

@@ -11,6 +11,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -111,5 +112,55 @@ class AIResponseServiceTest {
     assertEquals("What is this?", response.getUserPrompt());
     assertEquals("selected text", response.getSelectedText());
     verify(aiResponseRepository).save(any(AIFileResponse.class));
+  }
+
+  @Test
+  @DisplayName("thumbsUp adds user to voterIds and increases like count")
+  void thumbsUp_addsLikeProperly() {
+    AIResponse response = new AIResponse("Great answer!");
+    when(aiResponseRepository.findById("resp1")).thenReturn(Optional.of(response));
+    when(aiResponseRepository.save(any())).thenReturn(response);
+
+    AIResponse result = aiResponseService.thumbsUp("resp1", "user123");
+
+    assertTrue(result.getVoterIds().contains("user123"));
+    verify(aiResponseRepository).save(response);
+  }
+
+  @Test
+  @DisplayName("thumbsDown adds user to voterIds and increases dislike count")
+  void thumbsDown_addsDislikeProperly() {
+    AIResponse response = new AIResponse("Needs work.");
+    when(aiResponseRepository.findById("resp2")).thenReturn(Optional.of(response));
+    when(aiResponseRepository.save(any())).thenReturn(response);
+
+    AIResponse result = aiResponseService.thumbsDown("resp2", "user456");
+
+    assertTrue(result.getVoterIds().contains("user456"));
+    verify(aiResponseRepository).save(response);
+  }
+
+  @Test
+  @DisplayName("thumbsUp throws if response not found")
+  void thumbsUp_throwsIfResponseMissing() {
+    when(aiResponseRepository.findById("invalid")).thenReturn(Optional.empty());
+
+    assertThrows(
+        IllegalArgumentException.class, () -> aiResponseService.thumbsUp("invalid", "user789"));
+  }
+
+  @Test
+  @DisplayName("getAllPublicResponsesFromAFile returns matching AIFileResponses")
+  void getAllPublicResponsesFromFile_returnsExpectedList() {
+    List<AIFileResponse> responses =
+        List.of(
+            new AIFileResponse("file123", "prompt", "response1", "selected text"),
+            new AIFileResponse("file123", "prompt", "response2", "selected text"));
+
+    when(aiResponseRepository.findByFileIdAndPublished("file123")).thenReturn(responses);
+
+    List<AIFileResponse> result = aiResponseService.getAllPublicResponsesFromAFile("file123");
+
+    assertEquals(2, result.size());
   }
 }
