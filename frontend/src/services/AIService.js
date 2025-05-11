@@ -144,4 +144,23 @@ export const deleteAIResponse = async (responseId) => {
   }
 
   return await response.json();
+};
+
+/**
+ * Get AI responses for a specific file and user
+ * @param {string} fileId - File ID
+ * @param {string} userId - User ID
+ * @returns {Promise<Array>} - Returns a Promise with the list of responses for the specific user
+ */
+export const getSpecificUserResponses = async (fileId, userId) => {
+  const response = await fetch(`${API_BASE_URL}/ai/getSpecificUserResponses/${fileId}/${userId}`, {
+    method: 'GET',
+    credentials: 'include'
+  });
+
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.statusText}`);
+  }
+
+  return await response.json();
 }; 

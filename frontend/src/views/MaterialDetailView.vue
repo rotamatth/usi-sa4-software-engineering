@@ -140,9 +140,10 @@
                         
                         <!-- Ask AI Tool -->
                         <AskAITool 
-                            v-if="material && material.fileId && !loading && (isMarkdownContent || isPdfContent)"
+                            v-if="material && material.fileId && !loading && (isMarkdownContent || isPdfContent) && currentUserId"
                             :fileId="material.fileId"
                             :container="isMarkdownContent ? '.markdown-viewer' : '.pdf-viewer'"
+                            :userId="currentUserId"
                         />
                     </div>
                 </div>
@@ -154,6 +155,7 @@
 <script>
 import { onMounted, ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
+import { useUsersStore } from "@/stores/users";
 import PdfViewer from "@/components/PdfViewer.vue";
 import AskAITool from "@/components/AskAITool.vue";
 import * as pdfjsLib from "pdfjs-dist";
@@ -299,10 +301,12 @@ export default {
     },
     setup() {
         const route = useRoute();
+        const usersStore = useUsersStore();
         const loading = ref(false);
         const error = ref(null);
         const material = ref(null);
         const wikipediaContent = ref("");
+        const currentUserId = ref(null);
 
         // Determine the icon based on the material type
         const getResourceIcon = (icon) => {
@@ -377,9 +381,26 @@ export default {
             return url && url.startsWith("http");
         });
 
+        // Fetch current user information
+        const fetchCurrentUser = async () => {
+            try {
+                await usersStore.fetchUsers();
+                if (usersStore.users && usersStore.users.length > 0) {
+                    currentUserId.value = usersStore.users[0].id;
+                    console.log('Current user ID:', currentUserId.value);
+                }
+            } catch (err) {
+                console.error('Error fetching current user:', err);
+            }
+        };
+
         // Fetch material details on mount
         onMounted(async () => {
             loading.value = true;
+            
+            // Fetch current user first
+            await fetchCurrentUser();
+            
             try {
                 const materialId = route.params.materialId;
 
@@ -464,6 +485,7 @@ export default {
             canEmbedUrl,
             isWikipediaContent,
             wikipediaContent,
+            currentUserId,
         };
     },
 };

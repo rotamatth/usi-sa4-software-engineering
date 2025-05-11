@@ -85,7 +85,7 @@
   
   <script>
   import { ref, onMounted, onBeforeUnmount, nextTick, watch } from 'vue';
-  import { askQuestionAboutMaterial, getAIResponsesByFileId } from '@/services/AIService';
+  import { askQuestionAboutMaterial, getSpecificUserResponses } from '@/services/AIService';
   
   export default {
     name: 'AskAITool',
@@ -97,6 +97,10 @@
       container: {
         type: String,
         default: '.markdown-viewer'
+      },
+      userId: {
+        type: String,
+        required: true
       }
     },
     setup(props) {
@@ -129,9 +133,9 @@
       // Load cached responses
       const loadCachedResponses = async () => {
         try {
-          const responses = await getAIResponsesByFileId(props.fileId);
+          const responses = await getSpecificUserResponses(props.fileId, props.userId);
           cachedResponses.value = responses;
-          console.log('Loaded cached responses:', responses);
+          console.log('Loaded user-specific cached responses:', responses);
           
           // Debug: Log the structure of the first response if available
           if (responses && responses.length > 0) {
@@ -139,7 +143,7 @@
             console.log('First response details:', responses[0]);
           }
         } catch (err) {
-          console.error('Error loading cached responses:', err);
+          console.error('Error loading user-specific cached responses:', err);
         }
       };
       
