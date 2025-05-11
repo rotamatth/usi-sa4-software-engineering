@@ -300,10 +300,9 @@ public class StatisticService {
   public List<GenericQuestionStats> getQuestionStatistics(String eid) {
     final Optional<Exercise> exercise = exerciseService.getExercise(eid);
     if (exercise.isPresent()) {
-      final List<GenericQuestionStats> genericQuestionStats = new ArrayList<>();
+
       final Exercise exerciseObject = exercise.get();
-      final List<AbstractQuestion> questions = exerciseObject.getQuestions();
-      List<List<Boolean>> checkedAnswersList = attemptService.getListCheckedAnswers(eid);
+      final List<List<Boolean>> checkedAnswersList = attemptService.getListCheckedAnswers(eid);
       if (checkedAnswersList == null || checkedAnswersList.isEmpty()) {
         return Collections.singletonList(new GenericQuestionStats(0, 0, 0.0, 0, 0.0));
       }
@@ -314,12 +313,13 @@ public class StatisticService {
       if (correctAnswersPerQuestion == null || correctAnswersPerQuestion.isEmpty()) {
         correctAnswersPerQuestion = Collections.emptyList();
       }
-
+      final List<AbstractQuestion> questions = exerciseObject.getQuestions();
       final int numberOfQuestions = questions.size();
       if (correctAnswersPerQuestion.size() != numberOfQuestions) {
         correctAnswersPerQuestion = new ArrayList<>(Collections.nCopies(numberOfQuestions, 0));
       }
 
+      final List<GenericQuestionStats> genericQuestionStats = new ArrayList<>();
       for (int i = 0; i < numberOfQuestions; i++) {
         genericQuestionStats.add(
             getStatsAtIndex(checkedAnswersList, i, correctAnswersPerQuestion.get(i), eid));

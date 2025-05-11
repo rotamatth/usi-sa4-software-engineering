@@ -129,9 +129,6 @@ class StatisticServiceExerciseTest {
   void testGetQuestionStatistics_WithExercise() {
     Exercise mockExercise = mock(Exercise.class);
     when(exerciseService.getExercise(EXERCISE_ID)).thenReturn(Optional.of(mockExercise));
-    when(mockExercise.getQuestions()).thenReturn(Collections.emptyList());
-    when(attemptService.getListCheckedAnswers(EXERCISE_ID)).thenReturn(Collections.emptyList());
-
     // Act
     List<GenericQuestionStats> statsList = statisticService.getQuestionStatistics(EXERCISE_ID);
 
