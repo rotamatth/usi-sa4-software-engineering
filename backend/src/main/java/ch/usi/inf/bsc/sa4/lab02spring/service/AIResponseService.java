@@ -122,10 +122,10 @@ public class AIResponseService {
     StringBuilder bld = new StringBuilder();
     if (question instanceof MultipleChoiceQuestion q
         && answer instanceof MultipleChoiceAnswer(Set<Integer> value)) {
-      bld.append("Please give me feedback why my answer is incorrect. The questions asks: ");
+      bld.append("Please give me feedback why my answer is incorrect. The questions asks:\n");
       bld.append(question.getText());
       bld.append(
-          "This is a multiple choice question where one selects which options they think are correct from a list of options. To answer correctly, one needs to select all correct options and no incorrect options out of that list of options. If I miss a correct option, tell me I should have selected it. If I select an incorrect option, tell me I should have not selected it. The question has these options:\n");
+          "\nThis is a multiple choice question where one selects which options they think are correct from a list of options. To answer correctly, one needs to select all correct options and no incorrect options out of that list of options. If I miss a correct option, tell me I should have selected it and why. If I select an incorrect option, tell me I should have not selected it and why. The question has these options:\n");
       List<String> options = q.getOptions();
       Set<Integer> correctOptions = q.getCorrectAnswerValue();
       for (int i = 0; i < options.size(); i++) {
@@ -140,20 +140,8 @@ public class AIResponseService {
         bld.append(options.get(selectedOption)).append("\n");
       }
     } else if (question instanceof TrueFalseQuestion q && answer instanceof TrueFalseAnswer a) {
-      bld.append("Please give me feedback why my answer is incorrect. The question asks: ");
-      bld.append(question.getText());
-      bld.append("\nThis is a true/false question. The correct answer is: ");
-      bld.append(q.getCorrectAnswerValue() ? "True" : "False");
-      bld.append("\nMy answer was: ");
-      bld.append(a.value() ? "True" : "False");
+
     } else if (question instanceof ShortQuestion q && answer instanceof ShortAnswer a) {
-      bld.append("Please give me feedback why my answer is incorrect. The question asks: ");
-      bld.append(question.getText());
-      bld.append(
-          "\nThis is a short answer question. The correct answer(s) should contain these keywords: ");
-      bld.append(String.join(", ", q.getCorrectAnswerValue()));
-      bld.append("\nMy answer was: ");
-      bld.append(a.value());
     } else {
       throw new IllegalArgumentException("Invalid question or answer type");
     }
