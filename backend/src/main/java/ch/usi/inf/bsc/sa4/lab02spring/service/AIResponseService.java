@@ -156,6 +156,7 @@ public class AIResponseService {
       bld.append(String.join(", ", q.getCorrectAnswerValue()));
       bld.append("\nMy answer was: ");
       bld.append(a.originalText());
+      bld.append("\nPlease understand my answer as a whole sentence.: ");
 
     } else {
       throw new IllegalArgumentException("Invalid question or answer type");
