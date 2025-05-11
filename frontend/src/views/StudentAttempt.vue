@@ -47,7 +47,7 @@
             </div>
           </div>
 
-          <div class="question-text">{{ item.questionText }}</div>
+          <div class="question-text">{{ exerciseData?.questions?.[index]?.text || 'Loading question...' }}</div>
 
           <!-- user's answer -->
           <div class="user-answer">
@@ -86,14 +86,15 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute,useRouter  } from 'vue-router'
 import { useFeedbackStore } from '@/stores/feedback' 
+import { useExerciseStore } from '@/stores/exercise'
 
 const feedbackStore = useFeedbackStore()
+const exerciseStore = useExerciseStore()
 const route = useRoute()
 const router = useRouter()
 const attemptId = route.params.attemptId
 const exerciseId = computed(() => feedbackStore.feedbackData?.exerciseid)
 const studentId = computed(() => feedbackStore.feedbackData?.userid)
-
 const exerciseData = ref(null)  
 
 onMounted(async () => {
@@ -102,14 +103,8 @@ onMounted(async () => {
   const id = feedbackStore.feedbackData?.exerciseid
   if (id) {
     try {
-      const res = await fetch(`http://localhost:8080/exercises/${id}`, {
-        credentials: 'include'
-      })
-      if (res.ok) {
-        exerciseData.value = await res.json()
-      } else {
-        console.error('Failed to fetch exercise data')
-      }
+      const exercise = await exerciseStore.fetchExercise(id)
+      exerciseData.value = exercise
     } catch (err) {
       console.error('Error fetching exercise:', err)
     }
