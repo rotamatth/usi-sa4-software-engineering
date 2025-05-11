@@ -101,6 +101,10 @@
       userId: {
         type: String,
         required: true
+      },
+      debug: {
+        type: Boolean,
+        default: false
       }
     },
     setup(props) {
@@ -264,12 +268,78 @@
           // Calculate toolbar position
           const range = selection.getRangeAt(0);
           let rect = range.getBoundingClientRect();
+          let centerX = rect.left + (rect.width / 2);
+          
+          // check if in markdown container
+          const markdownContainer = document.querySelector(props.container);
+          const isMarkdown = markdownContainer && markdownContainer.contains(range.startContainer);
+          
+          if (props.debug) {
+            console.log('Selection details:', {
+              isMarkdown,
+              originalRect: {
+                left: rect.left,
+                right: rect.right,
+                top: rect.top,
+                bottom: rect.bottom,
+                width: rect.width,
+                height: rect.height
+              },
+              centerX
+            });
+          }
+          
+          // get all client rects of the selection
+          const rects = range.getClientRects();
           
           // Handle multi-line selection
-          if (rect.width === 0 && rect.height > 0) {
-            const rects = range.getClientRects();
-            if (rects.length > 0) {
+          if (rect.width === 0 && rect.height > 0 && rects.length > 0) {
+            if (isMarkdown && rects.length > 1) {
+              // in markdown, for multi-line selection, calculate the center of the entire selection area
+              // find the boundaries of the selection area
+              let minLeft = Infinity;
+              let maxRight = 0;
+              let totalWidth = 0;
+              
+              // find the bottom position of the last line
               const lastRect = rects[rects.length - 1];
+              const bottom = lastRect.bottom;
+              
+              // calculate the horizontal range of the entire selection area
+              for (const r of rects) {
+                if (r.left < minLeft) minLeft = r.left;
+                if (r.right > maxRight) maxRight = r.right;
+                totalWidth += r.width;
+              }
+              
+              // calculate the center of the entire selection area
+              centerX = minLeft + (maxRight - minLeft) / 2;
+              
+              // update the rect object
+              rect = {
+                bottom: bottom,
+                left: minLeft,
+                width: maxRight - minLeft,
+                right: maxRight,
+                // keep the original height and top position
+                height: rect.height,
+                top: rect.top
+              };
+              
+              if (props.debug) {
+                console.log('Markdown multi-line selection calculation:', {
+                  minLeft,
+                  maxRight,
+                  centerX,
+                  rectsCount: rects.length,
+                  adjustedRect: rect
+                });
+              }
+            } else {
+              // non-markdown or single-line selection
+              const lastRect = rects[rects.length - 1];
+              centerX = lastRect.left + (lastRect.width / 2);
+              
               rect = {
                 bottom: lastRect.bottom,
                 left: lastRect.left,
@@ -278,15 +348,73 @@
                 right: lastRect.right,
                 top: lastRect.top
               };
+              
+              if (props.debug) {
+                console.log('non-markdown or single-line selection:', {
+                  lastRect: {
+                    left: lastRect.left,
+                    right: lastRect.right,
+                    width: lastRect.width
+                  },
+                  centerX
+                });
+              }
             }
           }
           
           // Position toolbar
-          const centerX = rect.left + (rect.width / 2);
-          floatingToolbarStyle.value = {
-            top: `${window.scrollY + rect.bottom + 10}px`,
-            left: `${window.scrollX + centerX - 100}px`,
-          };
+          // set the vertical distance to 12px
+          const verticalGap = 12;
+          
+          // calculate the horizontal position of the floating toolbar
+          const toolbarWidth = 140; // the minimum width of the floating toolbar
+          const screenWidth = window.innerWidth;
+          
+          // check if it will exceed the screen boundaries
+          let horizontalPosition = centerX;
+          let originalPosition = horizontalPosition;
+          
+          // if in markdown, ensure the floating toolbar is centered below the text
+          if (isMarkdown) {
+            // ensure the floating toolbar will not exceed the screen boundaries
+            if (horizontalPosition - (toolbarWidth / 2) < 10) {
+              // when close to the left boundary, adjust
+              horizontalPosition = 10 + (toolbarWidth / 2);
+            } else if (horizontalPosition + (toolbarWidth / 2) > screenWidth - 10) {
+              // when close to the right boundary, adjust
+              horizontalPosition = screenWidth - 10 - (toolbarWidth / 2);
+            }
+            
+            // set the floating toolbar position - in markdown, centered below the text
+            floatingToolbarStyle.value = {
+              top: `${window.scrollY + rect.bottom + verticalGap}px`,
+              left: `${window.scrollX + horizontalPosition - (toolbarWidth / 2)}px`,
+            };
+          } else {
+            // non-markdown container's original logic
+            if (horizontalPosition - (toolbarWidth / 2) < 10) {
+              horizontalPosition = 10 + (toolbarWidth / 2);
+            } else if (horizontalPosition + (toolbarWidth / 2) > screenWidth - 10) {
+              horizontalPosition = screenWidth - 10 - (toolbarWidth / 2);
+            }
+            
+            floatingToolbarStyle.value = {
+              top: `${window.scrollY + rect.bottom + verticalGap}px`,
+              left: `${window.scrollX + horizontalPosition - (toolbarWidth / 2)}px`,
+            };
+          }
+          
+          if (props.debug) {
+            console.log('final floating toolbar position calculation:', {
+              originalPosition,
+              adjustedPosition: horizontalPosition,
+              boundaryCheck: {
+                leftBoundary: horizontalPosition - (toolbarWidth / 2) < 10,
+                rightBoundary: horizontalPosition + (toolbarWidth / 2) > screenWidth - 10
+              },
+              finalStyle: floatingToolbarStyle.value
+            });
+          }
           
           showFloatingToolbar.value = true;
         } else if (!selectedStr) {
@@ -525,6 +653,19 @@
     height: 40px;
     transition: all 0.2s ease;
     border: 1px solid #eaeaea;
+    animation: fadeInUp 0.3s ease-out;
+    transform-origin: bottom center;
+  }
+  
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
   
   .toolbar-button {
