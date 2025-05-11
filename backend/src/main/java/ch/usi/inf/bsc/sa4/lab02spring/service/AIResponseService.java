@@ -140,6 +140,9 @@ public class AIResponseService {
       for (int selectedOption : value) {
         bld.append(options.get(selectedOption)).append("\n");
       }
+      if (value.isEmpty()) {
+        bld.append("no options selected");
+      }
 
     } else if (question instanceof TrueFalseQuestion q && answer instanceof TrueFalseAnswer a) {
       bld.append("\nThis is a true/false question. The correct answer is: ");
