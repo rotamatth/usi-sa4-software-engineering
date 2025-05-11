@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AttemptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.service.AIService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.StatisticService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -44,7 +45,8 @@ public class AttemptController {
    * @param statisticService the statistic service
    */
   @Autowired
-  public AttemptController(AttemptService attemptService, StatisticService statisticService) {
+  public AttemptController(
+      AttemptService attemptService, StatisticService statisticService, AIService aiService) {
     this.attemptService = attemptService;
     this.statisticService = statisticService;
   }
@@ -111,6 +113,7 @@ public class AttemptController {
       final Attempt actualAttempt = attempt.get();
       this.statisticService.updateStatistics(actualAttempt.getUserid());
       this.statisticService.updateExerciseStatistics(actualAttempt.getExerciseid());
+      this.attemptService.updateCheckedAnswers(actualAttempt);
       return ResponseEntity.of(attempt.map(AttemptDTO::new));
     }
   }

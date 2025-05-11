@@ -37,10 +37,11 @@ public class ExerciseService {
   public ExerciseService(
       ExerciseRepository exerciseRepository,
       AttemptRepository attemptRepository,
-      UserService userService) {
+      UserService userService,
+      AttemptService attemptService) {
     this.exerciseRepository = exerciseRepository;
     this.attemptRepository = attemptRepository;
-    this.attemptService = new AttemptService(attemptRepository, exerciseRepository, userService);
+    this.attemptService = attemptService;
   }
 
   /**
