@@ -125,7 +125,7 @@ public class AIResponseService {
       } else {
         bld.append(" (incorrect)");
       }
-      bld.append("\n");
+      bld.append('\n');
     }
 
     bld.append("\nI have selected these options:\n");
@@ -167,7 +167,7 @@ public class AIResponseService {
         String.join(", ", question.getCorrectAnswerValue()), answerText);
   }
 
-  private String buildQuestionPrompt(AbstractQuestion question, Answer answer) {
+  private static String buildQuestionPrompt(AbstractQuestion question, Answer answer) {
     if (question instanceof MultipleChoiceQuestion q && answer instanceof MultipleChoiceAnswer a) {
       return buildMultipleChoicePrompt(q, a.value());
     } else if (question instanceof TrueFalseQuestion q && answer instanceof TrueFalseAnswer a) {
