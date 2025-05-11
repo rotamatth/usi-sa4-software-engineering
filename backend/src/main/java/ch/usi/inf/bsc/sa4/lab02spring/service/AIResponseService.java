@@ -95,15 +95,15 @@ public class AIResponseService {
     return aiResponseRepository.save(new AIResponse(answer));
   }
 
-  private boolean isValidAnswerIndex(Attempt attempt, int questionIndex) {
-    List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
+  private static boolean isValidAnswerIndex(Attempt attempt, int questionIndex) {
+    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
     final List<Answer> answers = attempt.getAnswers();
     return questionIndex < checkedAnswers.size()
         && questionIndex < answers.size()
         && !Boolean.TRUE.equals(checkedAnswers.get(questionIndex));
   }
 
-  private String buildMultipleChoicePrompt(
+  private static String buildMultipleChoicePrompt(
       MultipleChoiceQuestion question, Set<Integer> selectedOptions) {
     final StringBuilder bld = new StringBuilder(512);
     bld.append(
@@ -116,7 +116,7 @@ public class AIResponseService {
         """);
 
     final List<String> options = question.getOptions();
-    Set<Integer> correctOptions = question.getCorrectAnswerValue();
+    final Set<Integer> correctOptions = question.getCorrectAnswerValue();
 
     for (int i = 0; i < options.size(); i++) {
       bld.append(options.get(i));
@@ -141,7 +141,7 @@ public class AIResponseService {
   }
 
   private static String buildTrueFalsePrompt(TrueFalseQuestion question, TrueFalseAnswer answer) {
-    String answerValue;
+    final String answerValue;
     if (answer == null) {
       answerValue = "not answered";
     } else {
@@ -153,7 +153,7 @@ public class AIResponseService {
   }
 
   private static String buildShortAnswerPrompt(ShortQuestion question, ShortAnswer answer) {
-    String answerText;
+    final String answerText;
     if (answer == null) {
       answerText = "not answered";
     } else {
