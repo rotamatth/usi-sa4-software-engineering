@@ -176,6 +176,9 @@ public class StatisticService {
    */
   public List<Integer> getNumberOfCorrectAnswersPerQuestion(
       List<List<Boolean>> checkedAnswers, String eid) {
+    if (checkedAnswers == null || checkedAnswers.isEmpty()) {
+      return Collections.emptyList();
+    }
     final int numberOfQuestions = checkedAnswers.getFirst().size();
     final Set<String> uidOfStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid);
     final List<Attempt> attempts = attemptService.getAttemptsByExerciseId(eid);
@@ -297,22 +300,26 @@ public class StatisticService {
   public List<GenericQuestionStats> getQuestionStatistics(String eid) {
     final Optional<Exercise> exercise = exerciseService.getExercise(eid);
     if (exercise.isPresent()) {
-      final List<GenericQuestionStats> genericQuestionStats = new ArrayList<>();
-      final Exercise exerciseObject = exercise.get();
-      final List<AbstractQuestion> questions = exerciseObject.getQuestions();
-      List<List<Boolean>> checkedAnswersList = attemptService.getListCheckedAnswers(eid);
+
+      final List<List<Boolean>> checkedAnswersList = attemptService.getListCheckedAnswers(eid);
       if (checkedAnswersList == null || checkedAnswersList.isEmpty()) {
-        checkedAnswersList = Collections.emptyList();
+        return Collections.singletonList(new GenericQuestionStats(0, 0, 0.0, 0, 0.0));
       }
 
       List<Integer> correctAnswersPerQuestion =
           getNumberOfCorrectAnswersPerQuestion(checkedAnswersList, eid);
 
+      if (correctAnswersPerQuestion == null || correctAnswersPerQuestion.isEmpty()) {
+        correctAnswersPerQuestion = Collections.emptyList();
+      }
+      final Exercise exerciseObject = exercise.get();
+      final List<AbstractQuestion> questions = exerciseObject.getQuestions();
       final int numberOfQuestions = questions.size();
       if (correctAnswersPerQuestion.size() != numberOfQuestions) {
         correctAnswersPerQuestion = new ArrayList<>(Collections.nCopies(numberOfQuestions, 0));
       }
 
+      final List<GenericQuestionStats> genericQuestionStats = new ArrayList<>();
       for (int i = 0; i < numberOfQuestions; i++) {
         genericQuestionStats.add(
             getStatsAtIndex(checkedAnswersList, i, correctAnswersPerQuestion.get(i), eid));

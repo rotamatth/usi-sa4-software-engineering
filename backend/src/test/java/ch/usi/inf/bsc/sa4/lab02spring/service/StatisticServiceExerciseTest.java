@@ -1,7 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.mock;
 
@@ -125,24 +124,23 @@ class StatisticServiceExerciseTest {
   }
 
   @Test
-  @DisplayName("getQuestionStatistics returns stats list when exercise exists")
+  @DisplayName(
+      "getQuestionStatistics returns stats list with default stats when exercise exists but data is empty")
   void testGetQuestionStatistics_WithExercise() {
     Exercise mockExercise = mock(Exercise.class);
     when(exerciseService.getExercise(EXERCISE_ID)).thenReturn(Optional.of(mockExercise));
-    when(mockExercise.getQuestions()).thenReturn(Collections.emptyList());
-    when(attemptService.getListCheckedAnswers(EXERCISE_ID)).thenReturn(Collections.emptyList());
-
-    StatisticService spyService = spy(statisticService);
-    doReturn(Collections.emptyList())
-        .when(spyService)
-        .getNumberOfCorrectAnswersPerQuestion(anyList(), eq(EXERCISE_ID));
-
     // Act
-    List<GenericQuestionStats> statsList = spyService.getQuestionStatistics(EXERCISE_ID);
+    List<GenericQuestionStats> statsList = statisticService.getQuestionStatistics(EXERCISE_ID);
 
     // Assert
     assertNotNull(statsList);
-    verify(spyService).getNumberOfCorrectAnswersPerQuestion(anyList(), eq(EXERCISE_ID));
+    assertEquals(1, statsList.size());
+    GenericQuestionStats defaultStats = statsList.getFirst();
+    assertEquals(0, defaultStats.numberOfCorrectAnswersOfAllAttempts());
+    assertEquals(0, defaultStats.totalNumberOfAnswers());
+    assertEquals(0.0, defaultStats.averageCorrectAnswers());
+    assertEquals(0, defaultStats.howManyStudentsAnsweredThisCorrectly());
+    assertEquals(0.0, defaultStats.averageSuccessRate());
   }
 
   @Test

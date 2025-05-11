@@ -45,7 +45,11 @@ public class AIResponse {
     this.response = response;
     this.rating = rating;
     this.published = published;
-    this.voterIds = new HashSet<>(voterIds);
+    if (voterIds == null) {
+      this.voterIds = new HashSet<>();
+    } else {
+      this.voterIds = new HashSet<>(voterIds);
+    }
   }
 
   /**
