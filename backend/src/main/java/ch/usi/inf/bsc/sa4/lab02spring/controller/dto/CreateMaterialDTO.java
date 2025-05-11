@@ -113,8 +113,15 @@ public class CreateMaterialDTO {
       LOGGER.error("Both URL and file provided. Only one is allowed.");
       return false;
     }
-    final boolean hasValidUrl = isValidUrl(url);
-    final boolean hasValidFile = isValidFile(file);
+
+    boolean hasValidUrl = hasUrl() && isValidUrl(url);
+    boolean hasValidFile = isValidFile(file);
+
+    if (!hasValidUrl && !hasValidFile) {
+      LOGGER.error("Neither URL nor file provided. One is required.");
+      return false;
+    }
+
     return hasValidUrl ^ hasValidFile;
   }
 

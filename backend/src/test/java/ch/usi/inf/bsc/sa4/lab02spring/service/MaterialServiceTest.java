@@ -39,14 +39,14 @@ class MaterialServiceTest {
   void createMaterial_shouldReturnPDFMaterial() throws IOException {
     // Given
     MultipartFile file = mock(MultipartFile.class);
-    when(file.getContentType()).thenReturn("resources/pdf");
+    when(file.getContentType()).thenReturn("application/pdf");
     when(file.getOriginalFilename()).thenReturn("lecture.pdf");
     when(file.getSize()).thenReturn(1024L);
     when(file.getInputStream()).thenReturn(null);
 
     CreateMaterialDTO createDTO = new CreateMaterialDTO("Intro to AI", "Basics of AI", null, file);
     ObjectId fileId = new ObjectId();
-    when(gridFsTemplate.store(any(), eq("lecture.pdf"), eq("resources/pdf"))).thenReturn(fileId);
+    when(gridFsTemplate.store(any(), eq("lecture.pdf"), eq("application/pdf"))).thenReturn(fileId);
 
     PDFMaterial savedMaterial =
         new PDFMaterial("Intro to AI", "Basics of AI", fileId.toString(), "lecture.pdf", 1024L);
@@ -67,7 +67,7 @@ class MaterialServiceTest {
     assertEquals("lecture.pdf", pdfMaterial.getOriginalFilename());
     assertEquals(1024L, pdfMaterial.getFileSize());
 
-    verify(gridFsTemplate).store(any(), eq("lecture.pdf"), eq("resources/pdf"));
+    verify(gridFsTemplate).store(any(), eq("lecture.pdf"), eq("application/pdf"));
     verify(materialRepository).save(any(PDFMaterial.class));
   }
 
