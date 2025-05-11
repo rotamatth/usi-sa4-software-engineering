@@ -1,7 +1,16 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceAnswer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ShortAnswer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ShortQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseAnswer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
@@ -110,16 +119,20 @@ public class AIResponseService {
     Set<Integer> correctOptions = question.getCorrectAnswerValue();
 
     for (int i = 0; i < options.size(); i++) {
-      bld.append(options.get(i))
-          .append(correctOptions.contains(i) ? " (correct)" : " (incorrect)")
-          .append("\n");
+      bld.append(options.get(i));
+      if (correctOptions.contains(i)) {
+        bld.append(" (correct)");
+      } else {
+        bld.append(" (incorrect)");
+      }
+      bld.append("\n");
     }
 
     bld.append("\nI have selected these options:\n");
     if (selectedOptions == null || selectedOptions.isEmpty()) {
       bld.append("not answered\n");
     } else {
-      for (int selectedOption : selectedOptions) {
+      for (final int selectedOption : selectedOptions) {
         bld.append(options.get(selectedOption)).append('\n');
       }
     }
@@ -127,20 +140,31 @@ public class AIResponseService {
     return bld.toString();
   }
 
-  private String buildTrueFalsePrompt(TrueFalseQuestion question, TrueFalseAnswer answer) {
+  private static String buildTrueFalsePrompt(TrueFalseQuestion question, TrueFalseAnswer answer) {
+    String answerValue;
+    if (answer == null) {
+      answerValue = "not answered";
+    } else {
+      answerValue = String.valueOf(answer.value());
+    }
     return String.format(
         "%nThis is a true/false question. The correct answer is: %b%nMy answer is: %s",
-        question.getCorrectAnswerValue(), answer == null ? "not answered" : answer.value());
+        question.getCorrectAnswerValue(), answerValue);
   }
 
-  private String buildShortAnswerPrompt(ShortQuestion question, ShortAnswer answer) {
+  private static String buildShortAnswerPrompt(ShortQuestion question, ShortAnswer answer) {
+    String answerText;
+    if (answer == null) {
+      answerText = "not answered";
+    } else {
+      answerText = answer.originalText();
+    }
     return String.format(
         "%nThis is a short answer question. For an answer to be correct, "
             + "it should contain these keywords: %s%n"
             + "My answer was: %s%n"
             + "Please understand my answer as a whole sentence.: ",
-        String.join(", ", question.getCorrectAnswerValue()),
-        answer == null ? "not answered" : answer.originalText());
+        String.join(", ", question.getCorrectAnswerValue()), answerText);
   }
 
   private String buildQuestionPrompt(AbstractQuestion question, Answer answer) {
@@ -150,8 +174,9 @@ public class AIResponseService {
       return buildTrueFalsePrompt(q, a);
     } else if (question instanceof ShortQuestion q && answer instanceof ShortAnswer a) {
       return buildShortAnswerPrompt(q, a);
+    } else {
+      throw new IllegalArgumentException("Invalid question or answer type");
     }
-    throw new IllegalArgumentException("Invalid question or answer type");
   }
 
   /**
