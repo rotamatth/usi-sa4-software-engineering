@@ -5,7 +5,6 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import ch.usi.inf.bsc.sa4.lab02spring.configuration.SecurityBypassConfig;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
@@ -17,18 +16,17 @@ import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(controllers = AIResponseController.class)
-@Import(SecurityBypassConfig.class) // it's a Custom config below to bypass all security
+@AutoConfigureMockMvc(addFilters = false) // disables security filters like CSRF etc.
 class AIResponseControllerTest {
-  @Autowired private MockMvc mockMvc;
+  @Autowired MockMvc mockMvc;
 
   @MockBean private AIResponseService aiResponseService;
-
   @MockBean private UserService userService;
 
   @Test
