@@ -29,7 +29,7 @@ class CreateMaterialDTOTest {
   @DisplayName("Should create DTO with file")
   void testCreateWithFile() {
     MultipartFile file =
-        new MockMultipartFile("test.pdf", "test.pdf", "application/pdf", "test content".getBytes());
+        new MockMultipartFile("test.pdf", "test.pdf", "resources/pdf", "test content".getBytes());
 
     CreateMaterialDTO dto = new CreateMaterialDTO("Test Title", "Test Description", null, file);
 
@@ -44,7 +44,7 @@ class CreateMaterialDTOTest {
   @DisplayName("Should be invalid with both URL and file")
   void testInvalidWithBothUrlAndFile() {
     MultipartFile file =
-        new MockMultipartFile("test.pdf", "test.pdf", "application/pdf", "test content".getBytes());
+        new MockMultipartFile("test.pdf", "test.pdf", "resources/pdf", "test content".getBytes());
 
     CreateMaterialDTO dto =
         new CreateMaterialDTO(
@@ -60,7 +60,7 @@ class CreateMaterialDTOTest {
         new MockMultipartFile(
             "test.pdf",
             "test.pdf",
-            "application/pdf",
+            "resources/pdf",
             "test content".getBytes(StandardCharsets.UTF_8));
 
     CreateMaterialDTO dto =
@@ -89,7 +89,7 @@ class CreateMaterialDTOTest {
   @DisplayName("Should be invalid with empty file")
   void testInvalidWithEmptyFile() {
     MultipartFile file =
-        new MockMultipartFile("test.pdf", "test.pdf", "application/pdf", new byte[0]);
+        new MockMultipartFile("test.pdf", "test.pdf", "resources/pdf", new byte[0]);
 
     CreateMaterialDTO dto = new CreateMaterialDTO("Test Title", "Test Description", null, file);
 
