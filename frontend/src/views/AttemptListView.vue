@@ -16,7 +16,6 @@
             <div class="error-actions">
                 <button @click="fetchAttempts" class="retry-button">Retry</button>
                 <button @click="startNewAttempt" class="start-button">Start Exercise</button>
-                <button @click="goToExerciseList" class="back-button">Back to Exercises</button>
             </div>
         </div>
 
@@ -27,7 +26,6 @@
                 <p>You haven't attempted this exercise yet. Would you like to start?</p>
                 <div class="empty-state-actions">
                     <button @click="startNewAttempt" class="start-button">Start Exercise</button>
-                    <button @click="goToExerciseList" class="back-button">Back to Exercises</button>
                 </div>
             </div>
         </div>
@@ -63,9 +61,6 @@
             <div class="attempts-actions">
                 <button @click="startNewAttempt" class="start-button">
                     Start New Attempt
-                </button>
-                <button @click="goToExerciseList" class="back-button">
-                    Back to Exercises
                 </button>
             </div>
         </div>
