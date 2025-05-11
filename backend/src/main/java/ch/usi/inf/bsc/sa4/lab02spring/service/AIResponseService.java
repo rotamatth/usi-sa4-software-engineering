@@ -1,9 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
@@ -16,6 +14,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -116,18 +115,35 @@ public class AIResponseService {
     }
 
     final Exercise exercise = exerciseOpt.get();
-    final String question = exercise.getQuestions().get(questionIndex).getText();
-    final String answer = answers.get(questionIndex).value().toString();
-    final String correctAnswer =
-        exercise.getQuestions().get(questionIndex).getCorrectAnswerValue().toString();
 
-    final String prompt =
-        String.format(
-            "Please give the feedback on why student's answer is wrong according to the correct answer give to you.%n%n"
-                + "Question: %s%n"
-                + "Student's answer: %s%n"
-                + "Correct answer: %s",
-            question, answer, correctAnswer);
+    final AbstractQuestion question = exercise.getQuestions().get(questionIndex);
+    final Answer answer = answers.get(questionIndex);
+
+    StringBuilder bld = new StringBuilder();
+    if (question instanceof MultipleChoiceQuestion q
+        && answer instanceof MultipleChoiceAnswer(Set<Integer> value)) {
+      bld.append(
+          "Please give me feedback why my answer is incorrect. This is a multiple choice question where one selects which options they think are correct from a list of options. To answer correctly one needs to select all correct answers out of that list of options. The questions has these options:\n");
+      List<String> options = q.getOptions();
+      Set<Integer> correctOptions = q.getCorrectAnswerValue();
+      for (int i = 0; i < options.size(); i++) {
+        if (correctOptions.contains(i)) {
+          bld.append(options.get(i)).append(" (correct)").append("\n");
+        } else {
+          bld.append(options.get(i)).append(" (incorrect)").append("\n");
+        }
+      }
+      bld.append("\nI have answered with these options:\n");
+      for (int selectedOption : value) {
+        bld.append(options.get(selectedOption)).append("\n");
+      }
+    } else if (question instanceof TrueFalseQuestion q && answer instanceof TrueFalseAnswer a) {
+    } else if (question instanceof ShortQuestion q && answer instanceof ShortAnswer a) {
+    } else {
+      throw new IllegalArgumentException("Invalid question or answer type");
+    }
+
+    String prompt = bld.toString();
 
     final String aiResponseText = aiService.questionAnswer(prompt);
 
