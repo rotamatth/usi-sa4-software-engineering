@@ -117,14 +117,16 @@ public class AIResponseService {
 
     final Exercise exercise = exerciseOpt.get();
     final String question = exercise.getQuestions().get(questionIndex).getText();
-    final String answer = answers.get(questionIndex).toString();
+    final String answer = answers.get(questionIndex).value().toString();
     final String correctAnswer =
         exercise.getQuestions().get(questionIndex).getCorrectAnswerValue().toString();
 
     final String prompt =
         String.format(
-            "Question: %s%nStudent's answer: %s%nCorrect answer: %s%n"
-                + "Please provide feedback on why this answer is incorrect and how to improve it.",
+                "Please give the feedback on why student's answer is wrong according to the correct answer give to you.%n%n"
+                        + "Question: %s%n"
+                        + "Student's answer: %s%n"
+                        + "Correct answer: %s",
             question, answer, correctAnswer);
 
     final String aiResponseText = aiService.questionAnswer(prompt);
