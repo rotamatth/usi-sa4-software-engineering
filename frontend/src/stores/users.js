@@ -209,6 +209,26 @@ export const useUsersStore = defineStore('users', {
             } finally {
                 this.loading = false;
             }
+        },
+
+        // get current login user info
+        async getCurrentUser() {
+            this.loading = true;
+            this.error = null;
+            try {
+                // use existing checkLogin method to get current user
+                const userData = await this.checkLogin();
+                if (userData) {
+                    return userData;
+                }
+                return null;
+            } catch (error) {
+                console.error('Get current user error:', error);
+                this.error = error.message || 'Failed to get current user';
+                return null;
+            } finally {
+                this.loading = false;
+            }
         }
     }
 })

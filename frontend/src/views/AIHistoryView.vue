@@ -62,14 +62,32 @@
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useTeacherMaterialStore } from '../stores/teacherMaterial';
+import { useUsersStore } from '../stores/users';
 
 const route = useRoute();
 const materialsStore = useTeacherMaterialStore();
+const usersStore = useUsersStore();
 const fileId = route.params.fileId;
 
 const history = ref([]);
 const loading = ref(false);
 const error = ref('');
+const currentUserId = ref('');
+
+// get current user id
+const getCurrentUserId = async () => {
+    try {
+        const user = await usersStore.getCurrentUser();
+        if (user && user.id) {
+            currentUserId.value = user.id;
+            return user.id;
+        }
+        return null;
+    } catch (err) {
+        console.error('Error getting current user:', err);
+        return null;
+    }
+};
 
 const loadHistory = async () => {
     try {
@@ -85,8 +103,11 @@ const loadHistory = async () => {
             return;
         }
         
+        // ensure get user id
+        const userId = currentUserId.value || await getCurrentUserId();
+        
         // call API to get history data
-        const response = await materialsStore.fetchAIHistory(fileId);
+        const response = await materialsStore.fetchAIHistory(fileId, userId);
         history.value = response;
         
         // print history data
@@ -104,11 +125,16 @@ const formatDate = (timestamp) => {
     return new Date(timestamp).toLocaleString();
 };
 
-onMounted(() => {
+onMounted(async () => {
     if (!fileId) {
         error.value = "Invalid file ID";
         return;
     }
+    
+    // first get current user id
+    await getCurrentUserId();
+    
+    // then load history
     loadHistory();
 });
 </script>
