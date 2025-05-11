@@ -363,7 +363,7 @@ export default {
           alert("Your attempt was submitted, but we couldn't get confirmation from the server. Please check the exercises page for your results.");
 
           // Navigate back to exercises
-          this.$router.push(`/exercises`);
+          // this.$router.push(`/exercises`);
         }
 
       } catch (error) {

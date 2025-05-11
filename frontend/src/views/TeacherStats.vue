@@ -161,8 +161,8 @@ export default {
     
     const fetchAllAttempts = async () => {
       try {
-        loadingAttempts.value = true
-        attemptsError.value = null
+        loadingAttempts.value = true;
+        attemptsError.value = null;
         
         const response = await fetch('http://localhost:8080/attempts/stuattempts', {
           method: 'GET',
@@ -171,19 +171,61 @@ export default {
             'Accept': 'application/json'
           },
           credentials: 'include'
-        })
+        });
         
         if (!response.ok) {
-          throw new Error(`Failed to get attempts: ${response.status}`)
+          if (response.status === 500) {
+            // use alternative method to fetch data
+            await fetchAttemptsAlternative();
+            return;
+          }
+          throw new Error(`Failed to get attempts: ${response.status}`);
         }
         
-        const data = await response.json()
-        allAttempts.value = data
+        const data = await response.json();
+        allAttempts.value = data;
       } catch (err) {
-        console.error('Error fetching attempts:', err)
-        attemptsError.value = err.message || 'Failed to fetch attempts'
+        console.error('Error fetching attempts:', err);
+        attemptsError.value = err.message || 'Failed to fetch attempts';
       }
-    }
+    };
+    
+    // add alternative method as a separate function
+    const fetchAttemptsAlternative = async () => {
+      try {
+        await usersStore.fetchAllUsers();
+        const userIds = usersStore.allUsers
+          .filter(user => user.userType === 'STUDENT' || user.userType === 'student')
+          .map(user => user.id);
+        
+        // collect all student attempts data
+        const allStudentAttempts = [];
+        for (const userId of userIds) {
+          try {
+            const userResponse = await fetch(`http://localhost:8080/attempts/myattempts/${userId}`, {
+              method: 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              credentials: 'include'
+            });
+            
+            if (userResponse.ok) {
+              const userAttempts = await userResponse.json();
+              allStudentAttempts.push(...userAttempts);
+            }
+          } catch (userErr) {
+            console.error(`Error fetching attempts for user ${userId}:`, userErr);
+          }
+        }
+        
+        allAttempts.value = allStudentAttempts;
+      } catch (err) {
+        console.error('Error in alternative fetch method:', err);
+        attemptsError.value = 'Failed to get student attempts data';
+      }
+    };
     
     const fetchAllStudents = async () => {
       try {

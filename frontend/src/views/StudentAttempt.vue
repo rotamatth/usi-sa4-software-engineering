@@ -54,6 +54,19 @@
               <h4>Your Answer:</h4>
               <div>{{ formatUserAnswer(item, index) }}</div>
           </div>
+          <div v-if = "!item.isCorrect && getAIResponse(index).length > 0"
+               class="user-answer">
+              <h4>AI feedback:</h4>
+              <div v-for="(response, responseIndex) in getAIResponse(index)" 
+                   :key="responseIndex" 
+                   class="ai-response-box">
+                <div class="ai-response-content">{{ response.response }}</div>
+                <div class="ai-response-stats">
+                  <span class="likes">👍 {{ response.likes }}</span>
+                  <span class="dislikes">👎 {{ response.dislikes }}</span>
+                </div>
+              </div>
+          </div>
 
           <!-- <div class="explanation">{{ item.explanation }}</div> -->
         </div>
@@ -160,6 +173,30 @@ function formatUserAnswer(item, index) {
  const returnToPrevious = () => {
   router.push(`/StudentAttempts/${exerciseId.value}/${studentId.value}`); 
 };
+
+// get all AI response
+const getAIResponse = (index) => {
+  const aiResponses = feedbackStore.feedbackData?.aiResponses || []
+  return aiResponses.filter(r => r.index === index)
+}
+
+const isGenerating = ref(false)
+const currentGeneratingIndex = ref(null)
+
+const handleGenerateAIResponse = async (index) => {
+  if (isGenerating.value) return
+  
+  isGenerating.value = true
+  currentGeneratingIndex.value = index
+  try {
+    await feedbackStore.generateAIResponse(attemptId, index)
+  } catch (error) {
+    console.error('Error generating AI response:', error)
+  } finally {
+    isGenerating.value = false
+    currentGeneratingIndex.value = null
+  }
+}
 
 </script>
 
@@ -315,4 +352,31 @@ function formatUserAnswer(item, index) {
     grid-template-columns: 1fr;
   }
 }
+
+.ai-response-box {
+  background-color: #f0f7ff;
+  border: 1px solid #b3d4ff;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 10px;
+}
+
+.ai-response-content {
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.ai-response-stats {
+  display: flex;
+  gap: 15px;
+  color: #666;
+  font-size: 0.9em;
+}
+
+.likes, .dislikes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 </style>
