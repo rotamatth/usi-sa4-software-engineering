@@ -301,7 +301,6 @@ public class StatisticService {
     final Optional<Exercise> exercise = exerciseService.getExercise(eid);
     if (exercise.isPresent()) {
 
-      final Exercise exerciseObject = exercise.get();
       final List<List<Boolean>> checkedAnswersList = attemptService.getListCheckedAnswers(eid);
       if (checkedAnswersList == null || checkedAnswersList.isEmpty()) {
         return Collections.singletonList(new GenericQuestionStats(0, 0, 0.0, 0, 0.0));
@@ -313,6 +312,7 @@ public class StatisticService {
       if (correctAnswersPerQuestion == null || correctAnswersPerQuestion.isEmpty()) {
         correctAnswersPerQuestion = Collections.emptyList();
       }
+      final Exercise exerciseObject = exercise.get();
       final List<AbstractQuestion> questions = exerciseObject.getQuestions();
       final int numberOfQuestions = questions.size();
       if (correctAnswersPerQuestion.size() != numberOfQuestions) {
