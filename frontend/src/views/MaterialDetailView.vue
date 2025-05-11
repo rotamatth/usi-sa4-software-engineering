@@ -138,8 +138,8 @@
                             </div>
                         </div>
                         
-                        <!-- Highlight Tool -->
-                        <HighlightTool 
+                        <!-- Ask AI Tool -->
+                        <AskAITool 
                             v-if="material && material.fileId && !loading && (isMarkdownContent || isPdfContent)"
                             :fileId="material.fileId"
                             :container="isMarkdownContent ? '.markdown-viewer' : '.pdf-viewer'"
@@ -155,7 +155,7 @@
 import { onMounted, ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import PdfViewer from "@/components/PdfViewer.vue";
-import HighlightTool from "@/components/HighlightTool.vue";
+import AskAITool from "@/components/AskAITool.vue";
 import * as pdfjsLib from "pdfjs-dist";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
@@ -295,7 +295,7 @@ export default {
     name: "MaterialDetailView",
     components: {
         PdfViewer,
-        HighlightTool,
+        AskAITool,
     },
     setup() {
         const route = useRoute();
