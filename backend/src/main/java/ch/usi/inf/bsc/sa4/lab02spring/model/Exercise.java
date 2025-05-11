@@ -3,6 +3,8 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+
+import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -122,7 +124,9 @@ public class Exercise extends Item {
     for (int i = 0; i < numberOfQuestions; i++) {
       final AbstractQuestion question = questions.get(i);
       final Answer answer = studentAttempt.getAnswers().get(i);
-      checkedAnswers.add(question.checkAnswer(answer));
+      if(!(question.getQuestionType() == QuestionType.SHORT_ANSWER))
+        checkedAnswers.add(question.checkAnswer(answer));
+      else{ checkedAnswers.add(false);}
     }
     studentAttempt.setCheckedAnswers(checkedAnswers);
 
@@ -135,13 +139,6 @@ public class Exercise extends Item {
     };
   }
 
-  public List<String> getQuestionTypes() {
-    List<String> questionTypes = new ArrayList<>();
-    for (AbstractQuestion question : questions) {
-      questionTypes.add(question.getQuestionType().toString());
-    }
-    return questionTypes;
-  }
 
   /**
    * Validates whether the given attempt has the right number and type of answers.
