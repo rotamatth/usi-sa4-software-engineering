@@ -137,6 +137,13 @@
                                 </div>
                             </div>
                         </div>
+                        
+                        <!-- Highlight Tool -->
+                        <HighlightTool 
+                            v-if="material && material.fileId && !loading && (isMarkdownContent || isPdfContent)"
+                            :fileId="material.fileId"
+                            :container="isMarkdownContent ? '.markdown-viewer' : '.pdf-viewer'"
+                        />
                     </div>
                 </div>
             </div>
@@ -148,6 +155,7 @@
 import { onMounted, ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import PdfViewer from "@/components/PdfViewer.vue";
+import HighlightTool from "@/components/HighlightTool.vue";
 import * as pdfjsLib from "pdfjs-dist";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
@@ -202,11 +210,11 @@ md.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
     return `<${token.tag} id="${slug}">
             <a class="heading-anchor" href="#${slug}">
                 <span class="anchor-link">#</span>
-                <span class="header-content">`;
+            </a>`;
 };
 
 md.renderer.rules.heading_close = (tokens, idx) => {
-    return `</span></a></${tokens[idx].tag}>`;
+    return `</${tokens[idx].tag}>`;
 };
 
 // Function to render markdown content
@@ -287,6 +295,7 @@ export default {
     name: "MaterialDetailView",
     components: {
         PdfViewer,
+        HighlightTool,
     },
     setup() {
         const route = useRoute();
@@ -1279,9 +1288,12 @@ export default {
 .markdown-viewer :deep(.heading-anchor) {
     color: inherit;
     text-decoration: none;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
 }
 
 .markdown-viewer :deep(.anchor-link) {
@@ -1293,6 +1305,9 @@ export default {
     position: absolute;
     transform: translateX(-100%);
     padding-right: 4px;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
 }
 
 .markdown-viewer :deep(h1:hover .anchor-link),
@@ -1311,55 +1326,34 @@ export default {
 .markdown-viewer :deep(h5),
 .markdown-viewer :deep(h6) {
     position: relative;
+    user-select: text;
+    -webkit-user-select: text;
+    -moz-user-select: text;
 }
 
-/* Code blocks */
-.markdown-viewer :deep(.code-block) {
-    margin: 1.5em 0;
-    padding: 0;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    position: relative;
-    overflow: hidden;
-    transition: all 0.3s ease;
-}
-
-.markdown-viewer :deep(.code-header) {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: 8px;
-    background: rgba(0, 0, 0, 0.2);
-    border-bottom-left-radius: 8px;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
-
-.markdown-viewer :deep(.code-block:hover .code-header) {
-    opacity: 1;
-}
-
-.markdown-viewer :deep(.theme-toggle) {
-    background: none;
-    border: none;
-    color: #fff;
+/* Highlight styles */
+:deep(.highlight) {
     cursor: pointer;
-    padding: 4px 8px;
-    font-size: 16px;
-    opacity: 0.8;
-    transition: opacity 0.2s ease;
+    border-radius: 2px;
+    transition: all 0.2s;
+    display: inline;
+    user-select: text;
+    -webkit-user-select: text;
+    -moz-user-select: text;
 }
 
-.markdown-viewer :deep(.theme-toggle:hover) {
-    opacity: 1;
+:deep(.highlight:hover) {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-.markdown-viewer :deep(.code-block code) {
-    padding: 1.2em !important;
-    font-family: "Fira Code", "JetBrains Mono", Consolas, monospace !important;
-    font-size: 0.9em !important;
-    line-height: 1.5 !important;
-    display: block;
+:deep(.highlight-yellow) {
+    background-color: rgba(255, 255, 0, 0.3);
+}
+
+:deep(.highlight) * {
+    user-select: text;
+    -webkit-user-select: text;
+    -moz-user-select: text;
 }
 
 /* Theme-specific styles */
@@ -1742,5 +1736,20 @@ export default {
     color: #666;
     word-break: break-word;
     font-family: monospace;
+}
+
+/* Highlight styles */
+:deep(.highlight) {
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+
+:deep(.highlight:hover) {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+:deep(.highlight-yellow) {
+  background-color: rgba(255, 255, 0, 0.3);
 }
 </style>

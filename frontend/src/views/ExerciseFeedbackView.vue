@@ -54,8 +54,44 @@
               <h4>Your Answer:</h4>
               <div>{{ formatUserAnswer(item, index) }}</div>
           </div>
-
-          <!-- <div class="explanation">{{ item.explanation }}</div> -->
+          <div v-if = "!item.isCorrect"
+               class="user-answer">
+              <h4>AI feedback:</h4>
+              <div v-for="(response, responseIndex) in getAIResponse(index)" 
+                   :key="responseIndex" 
+                   class="ai-response-box">
+                <div class="ai-response-content">{{ response.response }}</div>
+                <div class="ai-response-stats">
+                  <span 
+                    class="likes" 
+                    :class="{ 'clicked': response.likes > 0 }"
+                    @click="handleThumbsUp(response.id)"
+                  >
+                    👍 {{ response.likes }}
+                  </span>
+                  <span 
+                    class="dislikes" 
+                    :class="{ 'clicked': response.dislikes > 0 }"
+                    @click="handleThumbsDown(response.id)"
+                  >
+                    👎 {{ response.dislikes }}
+                  </span>
+                </div>
+              </div>
+              <div v-if="isGenerating && currentGeneratingIndex === index" class="ai-response-box loading">
+                <div class="ai-response-content">
+                  <div class="loading-spinner"></div>
+                  <p>AI is thinking, please wait......</p>
+                </div>
+              </div>
+              <button 
+                class="generate-ai-btn"
+                @click="handleGenerateAIResponse(index)"
+                :disabled="isGenerating"
+              >
+                {{ isGenerating && currentGeneratingIndex === index ? 'Generating...' : 'Generate AI Response' }}
+              </button>
+          </div>
         </div>
       </div>
     </div>
@@ -152,7 +188,56 @@ function formatUserAnswer(item, index) {
   return JSON.stringify(item.frontendValue)
 }
 
+// get all AI response
+const getAIResponse = (index) => {
+  const aiResponses = feedbackStore.feedbackData?.aiResponses || []
+  return aiResponses.filter(r => r.index === index)
+}
 
+const isGenerating = ref(false)
+const currentGeneratingIndex = ref(null)
+
+const handleGenerateAIResponse = async (index) => {
+  if (isGenerating.value) return
+  
+  isGenerating.value = true
+  currentGeneratingIndex.value = index
+  try {
+    await feedbackStore.generateAIResponse(attemptId, index)
+  } catch (error) {
+    console.error('Error generating AI response:', error)
+  } finally {
+    isGenerating.value = false
+    currentGeneratingIndex.value = null
+  }
+}
+
+// For like or dislike
+const handleThumbsUp = async (aiId) => {
+  try {
+    const userId = feedbackStore.feedbackData?.userid
+    if (!userId) {
+      console.error('No user ID found')
+      return
+    }
+    await feedbackStore.thumbsUp(aiId, userId)
+  } catch (error) {
+    console.error('Error handling thumbs up:', error)
+  }
+}
+
+const handleThumbsDown = async (aiId) => {
+  try {
+    const userId = feedbackStore.feedbackData?.userid
+    if (!userId) {
+      console.error('No user ID found')
+      return
+    }
+    await feedbackStore.thumbsDown(aiId, userId)
+  } catch (error) {
+    console.error('Error handling thumbs down:', error)
+  }
+}
 
 </script>
 
@@ -258,12 +343,6 @@ function formatUserAnswer(item, index) {
   color: #555;
 }
 
-.explanation {
-  background-color: #e8f4fd;
-  padding: 15px;
-  border-radius: 6px;
-  color: #0277bd;
-}
 
 .feedback-actions {
   display: flex;
@@ -307,5 +386,88 @@ function formatUserAnswer(item, index) {
   .answer-section {
     grid-template-columns: 1fr;
   }
+}
+
+.ai-response-box {
+  background-color: #f0f7ff;
+  border: 1px solid #b3d4ff;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 10px;
+}
+
+.ai-response-content {
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.ai-response-stats {
+  display: flex;
+  gap: 15px;
+  color: #666;
+  font-size: 0.9em;
+}
+
+.likes, .dislikes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 4px;
+  transition: background-color 0.3s;
+}
+
+.likes:hover, .dislikes:hover {
+  background-color: #f0f0f0;
+}
+
+.likes.clicked {
+  color: #4CAF50;
+}
+
+.dislikes.clicked {
+  color: #F44336;
+}
+
+.generate-ai-btn {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 10px;
+  transition: background-color 0.3s;
+}
+
+.generate-ai-btn:hover {
+  background-color: #45a049;
+}
+
+.generate-ai-btn:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+.loading {
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+}
+
+.loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #3498db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 10px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 </style>
