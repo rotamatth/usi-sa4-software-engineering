@@ -154,8 +154,8 @@ class AIResponseServiceTest {
   void getAllPublicResponsesFromFile_returnsExpectedList() {
     List<AIFileResponse> responses =
         List.of(
-            new AIFileResponse("file123", "prompt", "response1", "selected text"),
-            new AIFileResponse("file123", "prompt", "response2", "selected text"));
+            new AIFileResponse("file123", "prompt", "response1", "selected text", "owner123"),
+            new AIFileResponse("file123", "prompt", "response2", "selected text", "owner123"));
 
     when(aiResponseRepository.findByFileIdAndPublished("file123")).thenReturn(responses);
 

@@ -32,9 +32,9 @@ class AIResponseControllerTest {
   @Test
   @DisplayName("POST /ai/materialPrompt returns AIResponseDTO")
   void postMaterialQuestionForAI_returnsResponse() throws Exception {
-    FileAIPromptDTO promptDTO = new FileAIPromptDTO("file123", "selected", "What?");
+    FileAIPromptDTO promptDTO = new FileAIPromptDTO("user123", "file123", "selected", "What?");
     Optional<AIFileResponse> mockOptional =
-        Optional.of(new AIFileResponse("answer", "file123", "What?", "selected"));
+        Optional.of(new AIFileResponse("answer", "file123", "What?", "selected", "owner123"));
 
     when(aiResponseService.questionAnswerWithFileContext(any(FileAIPromptDTO.class)))
         .thenReturn(mockOptional);
@@ -50,8 +50,8 @@ class AIResponseControllerTest {
   void getAllResponses_returnsList() throws Exception {
     List<AIFileResponse> responses =
         List.of(
-            new AIFileResponse("r1", "file123", "prompt", "selected"),
-            new AIFileResponse("r2", "file123", "prompt", "selected"));
+            new AIFileResponse("r1", "file123", "prompt", "selected", "user123"),
+            new AIFileResponse("r2", "file123", "prompt", "selected", "user123"));
 
     when(aiResponseService.getAllResponsesFromAFile("file123")).thenReturn(responses);
 
@@ -66,8 +66,8 @@ class AIResponseControllerTest {
   void getAllPublicResponses_returnsList() throws Exception {
     List<AIFileResponse> responses =
         List.of(
-            new AIFileResponse("r1", "file123", "prompt", "selected"),
-            new AIFileResponse("r2", "file123", "prompt", "selected"));
+            new AIFileResponse("r1", "file123", "prompt", "selected", "user123"),
+            new AIFileResponse("r2", "file123", "prompt", "selected", "user123"));
 
     when(aiResponseService.getAllPublicResponsesFromAFile("file123")).thenReturn(responses);
 
