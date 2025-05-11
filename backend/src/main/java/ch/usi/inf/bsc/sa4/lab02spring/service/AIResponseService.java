@@ -63,11 +63,11 @@ public class AIResponseService {
    */
   @Autowired
   public AIResponseService(
-      AIService aiService,
-      AIResponseRepository aiResponseRepository,
-      GridFsTemplate gridFsTemplate,
-      AttemptRepository attemptRepository,
-      ExerciseRepository exerciseRepository) {
+          AIService aiService,
+          AIResponseRepository aiResponseRepository,
+          GridFsTemplate gridFsTemplate,
+          AttemptRepository attemptRepository,
+          ExerciseRepository exerciseRepository) {
     this.aiService = aiService;
     this.aiResponseRepository = aiResponseRepository;
     this.gridFsTemplate = gridFsTemplate;
@@ -86,6 +86,73 @@ public class AIResponseService {
     return aiResponseRepository.save(new AIResponse(answer));
   }
 
+  private boolean isValidAnswerIndex(Attempt attempt, int questionIndex) {
+    List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
+    List<Answer> answers = attempt.getAnswers();
+    return questionIndex < checkedAnswers.size()
+            && questionIndex < answers.size()
+            && !Boolean.TRUE.equals(checkedAnswers.get(questionIndex));
+  }
+
+  private String buildMultipleChoicePrompt(
+          MultipleChoiceQuestion question, Set<Integer> selectedOptions) {
+    StringBuilder bld = new StringBuilder();
+    bld.append(
+            """
+                    This is a multiple choice question where one selects which options
+                    they think are correct from a list of options. To answer correctly,
+                    one needs to select all correct options and no incorrect options out of that list of options.
+                    If I miss a correct option, tell me I should have selected it and why.
+                    If I select an incorrect option, tell me I should have not selected it and why. The question has these options:
+                    """);
+
+    List<String> options = question.getOptions();
+    Set<Integer> correctOptions = question.getCorrectAnswerValue();
+
+    for (int i = 0; i < options.size(); i++) {
+      bld.append(options.get(i))
+              .append(correctOptions.contains(i) ? " (correct)" : " (incorrect)")
+              .append("\n");
+    }
+
+    bld.append("\nI have selected these options:\n");
+    if (selectedOptions == null || selectedOptions.isEmpty()) {
+      bld.append("not answered\n");
+    } else {
+      for (int selectedOption : selectedOptions) {
+        bld.append(options.get(selectedOption)).append("\n");
+      }
+    }
+
+    return bld.toString();
+  }
+
+  private String buildTrueFalsePrompt(TrueFalseQuestion question, TrueFalseAnswer answer) {
+    return String.format(
+            "%nThis is a true/false question. The correct answer is: %b%nMy answer is: %s",
+            question.getCorrectAnswerValue(), answer == null ? "not answered" : answer.value());
+  }
+
+  private String buildShortAnswerPrompt(ShortQuestion question, ShortAnswer answer) {
+    return String.format(
+            "%nThis is a short answer question. For an answer to be correct, "
+                    + "it should contain these keywords: %s%nMy answer was: %s%nPlease understand my answer as a whole sentence.: ",
+            String.join(", ", question.getCorrectAnswerValue()),
+            answer == null ? "not answered" : answer.originalText());
+  }
+
+  private String buildQuestionPrompt(AbstractQuestion question, Answer answer) {
+    if (question instanceof MultipleChoiceQuestion q
+            && answer instanceof MultipleChoiceAnswer(Set<Integer> value)) {
+      return buildMultipleChoicePrompt(q, value);
+    } else if (question instanceof TrueFalseQuestion q && answer instanceof TrueFalseAnswer a) {
+      return buildTrueFalsePrompt(q, a);
+    } else if (question instanceof ShortQuestion q && answer instanceof ShortAnswer a) {
+      return buildShortAnswerPrompt(q, a);
+    }
+    throw new IllegalArgumentException("Invalid question or answer type");
+  }
+
   /**
    * Generates AI feedback for a specific question
    *
@@ -95,85 +162,34 @@ public class AIResponseService {
    *     attempt is not found or the answer index is invalid (out of bounds or for a correct answer)
    */
   public Optional<AIAttemptResponse> generateResponseForIncorrectAnswer(
-      String attemptId, int questionIndex) {
+          String attemptId, int questionIndex) {
     final Optional<Attempt> attemptOpt = attemptRepository.findById(attemptId);
     final Optional<Exercise> exerciseOpt =
-        attemptOpt.flatMap(attempt -> exerciseRepository.findById(attempt.getExerciseid()));
+            attemptOpt.flatMap(attempt -> exerciseRepository.findById(attempt.getExerciseid()));
 
     if (attemptOpt.isEmpty() || exerciseOpt.isEmpty()) {
       return Optional.empty();
     }
 
     final Attempt attempt = attemptOpt.get();
-    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
-    final List<Answer> answers = attempt.getAnswers();
-
-    if (questionIndex >= checkedAnswers.size()
-        || questionIndex >= answers.size()
-        || Boolean.TRUE.equals(checkedAnswers.get(questionIndex))) {
+    if (!isValidAnswerIndex(attempt, questionIndex)) {
       return Optional.empty();
     }
 
     final Exercise exercise = exerciseOpt.get();
-
     final AbstractQuestion question = exercise.getQuestions().get(questionIndex);
-    final Answer answer = answers.get(questionIndex);
+    final Answer answer = attempt.getAnswers().get(questionIndex);
 
-    StringBuilder bld = new StringBuilder();
-    bld.append("Please give me feedback why my answer is incorrect. The questions asks:\n");
-    bld.append(question.getText());
-
-    if (question instanceof MultipleChoiceQuestion q
-        && answer instanceof MultipleChoiceAnswer(Set<Integer> value)) {
-      bld.append(
-          "\nThis is a multiple choice question where one selects which options they think are correct from a list of options. To answer correctly, one needs to select all correct options and no incorrect options out of that list of options. If I miss a correct option, tell me I should have selected it and why. If I select an incorrect option, tell me I should have not selected it and why. The question has these options:\n");
-      List<String> options = q.getOptions();
-      Set<Integer> correctOptions = q.getCorrectAnswerValue();
-      for (int i = 0; i < options.size(); i++) {
-        if (correctOptions.contains(i)) {
-          bld.append(options.get(i)).append(" (correct)").append("\n");
-        } else {
-          bld.append(options.get(i)).append(" (incorrect)").append("\n");
-        }
-      }
-      bld.append("\nI have selected these options:\n");
-      for (int selectedOption : value) {
-        bld.append(options.get(selectedOption)).append("\n");
-      }
-      if (value.isEmpty()) {
-        bld.append("no options selected");
-      }
-
-    } else if (question instanceof TrueFalseQuestion q && answer instanceof TrueFalseAnswer a) {
-      bld.append("\nThis is a true/false question. The correct answer is: ");
-      bld.append(q.getCorrectAnswerValue() ? "True" : "False");
-      bld.append("\nMy answer was: ");
-      if (a.value() == null) {
-        bld.append("no answer");
-      } else {
-        bld.append(a.value() ? "True" : "False");
-      }
-    } else if (question instanceof ShortQuestion q && answer instanceof ShortAnswer a) {
-      bld.append(
-          "\nThis is a short answer question. For an answer to be correct, it should contain these keywords: ");
-      bld.append(String.join(", ", q.getCorrectAnswerValue()));
-      bld.append("\nMy answer was: ");
-      bld.append(a.originalText());
-      bld.append("\nPlease understand my answer as a whole sentence.: ");
-
-    } else {
-      throw new IllegalArgumentException("Invalid question or answer type");
-    }
-
-    String prompt = bld.toString();
+    String prompt =
+            "Please give me feedback why my answer is incorrect. The questions asks:\n"
+                    + question.getText()
+                    + buildQuestionPrompt(question, answer);
 
     final String aiResponseText = aiService.questionAnswer(prompt);
 
-    // save the AI response into the database
     AIAttemptResponse aiResponse = new AIAttemptResponse(aiResponseText, attemptId, questionIndex);
     aiResponse = aiResponseRepository.save(aiResponse);
 
-    // update the attempt with the new AI response
     attempt.addAIResponse(aiResponse);
     attemptRepository.save(attempt);
 
@@ -191,7 +207,7 @@ public class AIResponseService {
    */
   public Optional<AIFileResponse> questionAnswerWithFileContext(FileAIPromptDTO fileAIPromptDTO) {
     final GridFSFile file =
-        gridFsTemplate.findOne(new Query(Criteria.where("_id").is(fileAIPromptDTO.fileId())));
+            gridFsTemplate.findOne(new Query(Criteria.where("_id").is(fileAIPromptDTO.fileId())));
     if (file == null) {
       return Optional.empty();
     }
@@ -204,20 +220,20 @@ public class AIResponseService {
       return Optional.empty();
     }
     final String answer =
-        aiService.questionAnswer(
-            "Take into consideration the content of this file: "
-                + context
-                + "\nThe user selected this part of the text: "
-                + fileAIPromptDTO.selectedText()
-                + "\nAnd wants you to answer this question: "
-                + fileAIPromptDTO.prompt());
+            aiService.questionAnswer(
+                    "Take into consideration the content of this file: "
+                            + context
+                            + "\nThe user selected this part of the text: "
+                            + fileAIPromptDTO.selectedText()
+                            + "\nAnd wants you to answer this question: "
+                            + fileAIPromptDTO.prompt());
     return Optional.of(
-        aiResponseRepository.save(
-            new AIFileResponse(
-                answer,
-                fileAIPromptDTO.fileId(),
-                fileAIPromptDTO.prompt(),
-                fileAIPromptDTO.selectedText())));
+            aiResponseRepository.save(
+                    new AIFileResponse(
+                            answer,
+                            fileAIPromptDTO.fileId(),
+                            fileAIPromptDTO.prompt(),
+                            fileAIPromptDTO.selectedText())));
   }
 
   /**
@@ -249,10 +265,10 @@ public class AIResponseService {
    */
   public AIResponse thumbsUp(String aiId, String userId) {
     final AIResponse r =
-        aiResponseRepository
-            .findById(aiId)
-            .orElseThrow(
-                () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
+            aiResponseRepository
+                    .findById(aiId)
+                    .orElseThrow(
+                            () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
     r.like(userId);
     return aiResponseRepository.save(r);
   }
@@ -266,10 +282,10 @@ public class AIResponseService {
    */
   public AIResponse thumbsDown(String aiId, String userId) {
     final AIResponse r =
-        aiResponseRepository
-            .findById(aiId)
-            .orElseThrow(
-                () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
+            aiResponseRepository
+                    .findById(aiId)
+                    .orElseThrow(
+                            () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
     r.dislike(userId);
     return aiResponseRepository.save(r);
   }
