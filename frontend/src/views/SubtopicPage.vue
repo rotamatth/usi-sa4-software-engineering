@@ -279,7 +279,7 @@ export default {
                         console.warn(
                             "Could not fetch attempt ID, going to exercise page instead"
                         );
-                        router.push(`/exercises/${item.id}`);
+                        router.push(`/exercise/${item.id}`);
                     } catch (error) {
                         console.error("Error fetching attempt ID:", error);
                         router.push(`/exercise/${item.id}`);
