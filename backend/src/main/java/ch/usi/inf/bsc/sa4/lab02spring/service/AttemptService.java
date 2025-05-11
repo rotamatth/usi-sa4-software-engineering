@@ -1,11 +1,10 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.User;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -31,6 +30,8 @@ public class AttemptService {
   /** Service for managing user-related operations. */
   private final UserService userService;
 
+  private final AIService aiService;
+
   /**
    * Constructs a new AttemptService with the specified repositories and user service.
    *
@@ -42,10 +43,12 @@ public class AttemptService {
   public AttemptService(
       AttemptRepository attemptRepository,
       ExerciseRepository exerciseRepository,
-      UserService userService) {
+      UserService userService,
+      AIService aiService) {
     this.attemptRepository = attemptRepository;
     this.exerciseRepository = exerciseRepository;
     this.userService = userService;
+    this.aiService = aiService;
   }
 
   /**
@@ -77,6 +80,47 @@ public class AttemptService {
       }
     }
     return Optional.empty();
+  }
+
+  public void updateCheckedAnswers(Attempt attempt) {
+    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
+    final List<Answer> answers = attempt.getAnswers();
+    final Optional<Exercise> exerciseOpt = exerciseRepository.findById(attempt.getExerciseid());
+
+    if (exerciseOpt.isPresent()) {
+      final List<AbstractQuestion> questions = exerciseOpt.get().getQuestions();
+      for (int i = 0; i < checkedAnswers.size(); i++) {
+        if (questions.get(i).getQuestionType() == QuestionType.SHORT_ANSWER) {
+          checkedAnswers.set(
+              i,
+              isCorrectShortAnswer(
+                  answers.get(i).value().toString(),
+                  (Set<String>) questions.get(i).getCorrectAnswerValue(),
+                  questions.get(i).getText()));
+        }
+      }
+    }
+  }
+
+  /**
+   * Checks if the student's answer is correct based on the provided keywords and question text.
+   *
+   * @param answer the student's answer
+   * @param correctAnswer the list of keywords for the correct answer
+   * @param questionText the text of the question
+   * @return true if the answer is correct, false otherwise
+   */
+  public Boolean isCorrectShortAnswer(
+      String answer, Set<String> correctAnswer, String questionText) {
+    String prompt =
+        String.format(
+            "Student's answer: %s%nKeywords: %s%nQuestion text: %s%n"
+                + "Please take into account the keywords, the student answer and the question text and"
+                + "provide just a true or false based on if the answer is correct at least for at least 60 percent, no extra comments.",
+            answer, correctAnswer, questionText);
+
+    String response = aiService.questionAnswer(prompt);
+    return response.equalsIgnoreCase("true");
   }
 
   /**

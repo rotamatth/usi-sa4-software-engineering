@@ -114,10 +114,6 @@ public class Exercise extends Item {
       return false;
     }
 
-    // Having a new list of booleans that starts empty ensures that the checkedAnswers list is
-    // always of the same size as the number of answers
-    // Threre will never be a case of duplicating the size of the list. Furthermore, the method
-    // checkAttempt is called once and only once from one place, so it can't be the case any ways
     final List<Boolean> checkedAnswers = new ArrayList<>();
 
     int countOfCorrectAnswers = 0;
@@ -137,6 +133,14 @@ public class Exercise extends Item {
       case TWO_CORRECT_ANSWERS -> countOfCorrectAnswers >= numberOfQuestions - 1;
       default -> countOfCorrectAnswers >= numberOfQuestions / HALF + 1;
     };
+  }
+
+  public List<String> getQuestionTypes() {
+    List<String> questionTypes = new ArrayList<>();
+    for (AbstractQuestion question : questions) {
+      questionTypes.add(question.getQuestionType().toString());
+    }
+    return questionTypes;
   }
 
   /**
