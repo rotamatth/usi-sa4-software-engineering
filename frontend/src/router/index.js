@@ -118,8 +118,7 @@ const router = createRouter({
             path: '/exercise-feedback/:attemptId',
             name: 'ExerciseFeedback',
             component: () => import('../views/ExerciseFeedbackView.vue'),
-            meta: { requiresAuth: true, requiresStudent: true },
-
+            meta: { requiresAuth: true },
         },
         {
             path: "/exercise-feedback/:attemptId",
@@ -173,9 +172,15 @@ const router = createRouter({
             // meta: { requiresAuth: true, requiresTeacher: true},
         },
         {
+            path: '/StudentAttemptsOverview/:id',
+            name: 'StudentAttemptsOverview',
+            component: () => import('../views/StudentAttemptsOverview.vue'),
+            meta: { requiresAuth: true, requiresTeacher: true },
+        },
+        {
             path: "/teacher/exercises/:id/test",
             name: "TeacherExerciseTest",
-            component: () => import("../views/ExerciseView.vue"),
+            component: () => import("../views/TeacherFeedbackView.vue"),
             props: true,
             meta: { requiresAuth: true, requiresTeacher: true },
         },
@@ -185,6 +190,15 @@ const router = createRouter({
             component: () => import("../views/CreateExerciseView.vue"),
             meta: { requiresAuth: true, requiresTeacher: true },
         },
+        {
+            path: "/teacher/materials/:materialId/ai-history",
+            name: "AIHistoryView",
+            component: () => import("../views/AIHistoryView.vue"),
+            meta: {
+                requiresAuth: true,
+                requiresTeacher: true
+            }
+        }
     ],
 });
 
