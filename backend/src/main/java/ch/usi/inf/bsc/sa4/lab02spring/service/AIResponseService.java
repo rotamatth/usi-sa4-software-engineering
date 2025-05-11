@@ -140,9 +140,20 @@ public class AIResponseService {
         bld.append(options.get(selectedOption)).append("\n");
       }
     } else if (question instanceof TrueFalseQuestion q && answer instanceof TrueFalseAnswer a) {
-
-
+      bld.append("Please give me feedback why my answer is incorrect. The question asks: ");
+      bld.append(question.getText());
+      bld.append("\nThis is a true/false question. The correct answer is: ");
+      bld.append(q.getCorrectAnswerValue() ? "True" : "False");
+      bld.append("\nMy answer was: ");
+      bld.append(a.value() ? "True" : "False");
     } else if (question instanceof ShortQuestion q && answer instanceof ShortAnswer a) {
+      bld.append("Please give me feedback why my answer is incorrect. The question asks: ");
+      bld.append(question.getText());
+      bld.append(
+          "\nThis is a short answer question. The correct answer(s) should contain these keywords: ");
+      bld.append(String.join(", ", q.getCorrectAnswerValue()));
+      bld.append("\nMy answer was: ");
+      bld.append(a.value());
     } else {
       throw new IllegalArgumentException("Invalid question or answer type");
     }
