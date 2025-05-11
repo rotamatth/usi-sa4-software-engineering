@@ -59,7 +59,7 @@ class AIResponseServiceTest {
 
     Optional<AIFileResponse> result =
         aiResponseService.questionAnswerWithFileContext(
-            new FileAIPromptDTO("fileId", "selected text", "What is this?"));
+            new FileAIPromptDTO("userId", "fileId", "selected text", "What is this?"));
 
     assertTrue(result.isEmpty());
   }
@@ -80,7 +80,7 @@ class AIResponseServiceTest {
     // When
     Optional<AIFileResponse> result =
         aiResponseService.questionAnswerWithFileContext(
-            new FileAIPromptDTO("fileId", "selected text", "What is this?"));
+            new FileAIPromptDTO("userId", "fileId", "selected text", "What is this?"));
 
     // Then
     assertTrue(result.isEmpty());
@@ -101,7 +101,7 @@ class AIResponseServiceTest {
         .thenAnswer(invocation -> invocation.getArgument(0));
 
     // When
-    FileAIPromptDTO dto = new FileAIPromptDTO("fileId", "selected text", "What is this?");
+    FileAIPromptDTO dto = new FileAIPromptDTO("userId", "fileId", "selected text", "What is this?");
     Optional<AIFileResponse> result = aiResponseService.questionAnswerWithFileContext(dto);
 
     // Then
@@ -154,8 +154,8 @@ class AIResponseServiceTest {
   void getAllPublicResponsesFromFile_returnsExpectedList() {
     List<AIFileResponse> responses =
         List.of(
-            new AIFileResponse("file123", "prompt", "response1", "selected text"),
-            new AIFileResponse("file123", "prompt", "response2", "selected text"));
+            new AIFileResponse("file123", "prompt", "response1", "selected text", "owner123"),
+            new AIFileResponse("file123", "prompt", "response2", "selected text", "owner123"));
 
     when(aiResponseRepository.findByFileIdAndPublished("file123")).thenReturn(responses);
 

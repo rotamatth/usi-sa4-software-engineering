@@ -32,4 +32,14 @@ public interface AIResponseRepository extends MongoRepository<AIResponse, String
   @Query(
       "{'_class': 'ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse', 'fileId': ?0, 'published': true}")
   List<AIFileResponse> findByFileIdAndPublished(String fileId);
+
+  /**
+   * Finds a list of AIFileResponse objects by the specified file ID and user ID.
+   *
+   * @param fileId the ID of the file associated with the AI responses
+   * @param ownerUserId the ID of the user associated with the AI responses
+   */
+  @Query(
+      "{'_class': 'ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse', 'fileId': ?0, 'ownerUserId': ?1}")
+  List<AIFileResponse> findByFileIdAndOwnerUserId(String fileId, String ownerUserId);
 }
