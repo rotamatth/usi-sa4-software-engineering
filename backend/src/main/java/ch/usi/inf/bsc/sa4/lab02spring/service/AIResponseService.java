@@ -123,10 +123,10 @@ public class AIResponseService {
 
     final String prompt =
         String.format(
-                "Please give the feedback on why student's answer is wrong according to the correct answer give to you.%n%n"
-                        + "Question: %s%n"
-                        + "Student's answer: %s%n"
-                        + "Correct answer: %s",
+            "Please give the feedback on why student's answer is wrong according to the correct answer give to you.%n%n"
+                + "Question: %s%n"
+                + "Student's answer: %s%n"
+                + "Correct answer: %s",
             question, answer, correctAnswer);
 
     final String aiResponseText = aiService.questionAnswer(prompt);
