@@ -5,6 +5,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import ch.usi.inf.bsc.sa4.lab02spring.configuration.SecurityBypassConfig;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
@@ -16,15 +17,14 @@ import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest(AIResponseController.class)
-@AutoConfigureMockMvc(addFilters = false) // Disable security filters for testing
+@WebMvcTest(controllers = AIResponseController.class)
+@Import(SecurityBypassConfig.class) // it's a Custom config below to bypass all security
 class AIResponseControllerTest {
-
   @Autowired private MockMvc mockMvc;
 
   @MockBean private AIResponseService aiResponseService;
@@ -50,12 +50,12 @@ class AIResponseControllerTest {
   @Test
   @DisplayName("GET /ai/getAllResponses/{fileId} returns all responses")
   void getAllResponses_returnsList() throws Exception {
-    List<AIFileResponse> allResponses =
+    List<AIFileResponse> responses =
         List.of(
-            new AIFileResponse("file123", "prompt", "r1", "selected"),
-            new AIFileResponse("file123", "prompt", "r2", "selected"));
+            new AIFileResponse("r1", "file123", "prompt", "selected"),
+            new AIFileResponse("r2", "file123", "prompt", "selected"));
 
-    when(aiResponseService.getAllResponsesFromAFile("file123")).thenReturn(allResponses);
+    when(aiResponseService.getAllResponsesFromAFile("file123")).thenReturn(responses);
 
     mockMvc
         .perform(get("/ai/getAllResponses/file123"))
@@ -68,8 +68,9 @@ class AIResponseControllerTest {
   void getAllPublicResponses_returnsList() throws Exception {
     List<AIFileResponse> responses =
         List.of(
-            new AIFileResponse("file123", "prompt", "r1", "selected"),
-            new AIFileResponse("file123", "prompt", "r2", "selected"));
+            new AIFileResponse("r1", "file123", "prompt", "selected"),
+            new AIFileResponse("r2", "file123", "prompt", "selected"));
+
     when(aiResponseService.getAllPublicResponsesFromAFile("file123")).thenReturn(responses);
 
     mockMvc
@@ -82,6 +83,7 @@ class AIResponseControllerTest {
   @DisplayName("POST /ai/{aiID}/thumbsUp returns updated response")
   void thumbsUp_returnsUpdatedResponse() throws Exception {
     AIResponse updated = new AIResponse("upvoted");
+
     when(aiResponseService.thumbsUp("r1", "u1")).thenReturn(updated);
 
     mockMvc
@@ -94,6 +96,7 @@ class AIResponseControllerTest {
   @DisplayName("POST /ai/{aiID}/thumbsDown returns updated response")
   void thumbsDown_returnsUpdatedResponse() throws Exception {
     AIResponse updated = new AIResponse("downvoted");
+
     when(aiResponseService.thumbsDown("r2", "u2")).thenReturn(updated);
 
     mockMvc
@@ -105,10 +108,10 @@ class AIResponseControllerTest {
   @Test
   @DisplayName("POST /ai/generateResponse/{attemptId}/{answerIndex} returns generated response")
   void generateFeedbackForQuestion_returnsAIAttemptResponse() throws Exception {
-    Optional<AIAttemptResponse> generatedOpt =
+    Optional<AIAttemptResponse> generated =
         Optional.of(new AIAttemptResponse("generated", "a10", 1));
 
-    when(aiResponseService.generateResponseForIncorrectAnswer("a10", 1)).thenReturn(generatedOpt);
+    when(aiResponseService.generateResponseForIncorrectAnswer("a10", 1)).thenReturn(generated);
 
     mockMvc
         .perform(post("/ai/generateResponse/a10/1"))
