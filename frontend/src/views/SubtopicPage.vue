@@ -258,7 +258,7 @@ export default {
                     },
                 });
             } else if (item.type === "exercise") {
-                if (item.progress === 100) {
+                if (item.progress >= 0 && item.progress <= 100) {
                     try {
                         const response = await fetch(
                             `http://localhost:8080/exercises/${currentUserId.value}/${item.id}/attempts`,
