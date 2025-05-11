@@ -6,7 +6,7 @@ const API_BASE_URL = 'http://localhost:8080';
 
 /**
  * Ask AI a question about specific material
- * @param {Object} data - Object containing fileId, selectedText and prompt
+ * @param {Object} data - Object containing fileId, selectedText, prompt and ownerUserId
  * @returns {Promise<Object>} - Returns a Promise with the AI response
  */
 export const askQuestionAboutMaterial = async (data) => {
@@ -14,6 +14,7 @@ export const askQuestionAboutMaterial = async (data) => {
   formData.append('fileId', data.fileId);
   formData.append('selectedText', data.selectedText);
   formData.append('prompt', data.prompt);
+  formData.append('ownerUserId', data.ownerUserId);
 
   const response = await fetch(`${API_BASE_URL}/ai/materialPrompt`, {
     method: 'POST',
@@ -136,6 +137,25 @@ export const dislikeResponse = async (responseId) => {
 export const deleteAIResponse = async (responseId) => {
   const response = await fetch(`${API_BASE_URL}/ai/responses/${responseId}`, {
     method: 'DELETE',
+    credentials: 'include'
+  });
+
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.statusText}`);
+  }
+
+  return await response.json();
+};
+
+/**
+ * Get AI responses for a specific file and user
+ * @param {string} fileId - File ID
+ * @param {string} userId - User ID
+ * @returns {Promise<Array>} - Returns a Promise with the list of responses for the specific user
+ */
+export const getSpecificUserResponses = async (fileId, userId) => {
+  const response = await fetch(`${API_BASE_URL}/ai/getSpecificUserResponses/${fileId}/${userId}`, {
+    method: 'GET',
     credentials: 'include'
   });
 
