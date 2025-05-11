@@ -98,7 +98,12 @@ public class AIResponse {
     return new HashSet<>(voterIds);
   }
 
-  /** Returns the set of user IDs who have voted. */
+  /**
+   * ** Checks if a user has already voted on the response.
+   *
+   * @param userId The user's ID to check.
+   * @return True if the user has already voted, false otherwise.
+   */
   public boolean hasAlreadyVoted(String userId) {
     synchronized (voterIds) {
       return voterIds.contains(userId);
