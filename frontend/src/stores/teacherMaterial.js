@@ -81,6 +81,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
                 const data = await res.json();
                 const formattedMaterials = data.map((item) => ({
                     id: item._id || item.id || "",
+                    fileId: item.fileId || "",
                     title: item.title || "Untitled",
                     description: item.description || "No description",
                     content: item.content || "",
@@ -248,6 +249,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
                 content: material.content || "",
                 type: this.getTypeFromContent(material.content || ""),
                 topicId: topicId, // Ensure material has topic ID
+                fileId: material.fileId || "",
             };
 
             // Add to all materials list
@@ -404,11 +406,49 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             );
         },
 
-        async fetchAIHistory(materialId) {
+        async fetchMaterialById(materialId) {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/ai/getAllResponses/${materialId}`,
+                    `http://localhost:8080/materials/${materialId}`,
+                    {
+                        method: "GET",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Accept: "application/json",
+                        },
+                        credentials: "include",
+                        mode: "cors",
+                    }
+                );
+
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`);
+                }
+
+                const data = await res.json();
+                return {
+                    id: data._id || data.id || "",
+                    title: data.title || "Untitled",
+                    description: data.description || "No description",
+                    content: data.content || "",
+                    fileId: data.fileId || null,  
+                    topicId: data.topicId || "",
+                    contentType: data.contentType || "Unknown",
+                };
+            } catch (error) {
+                console.error("Error fetching material:", error);
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async fetchAIHistory(fileId) {
+            this.loading = true;
+            try {
+                const res = await fetch(
+                    `http://localhost:8080/ai/getAllResponses/${fileId}`,
                     {
                         method: 'GET',
                         credentials: 'include',
