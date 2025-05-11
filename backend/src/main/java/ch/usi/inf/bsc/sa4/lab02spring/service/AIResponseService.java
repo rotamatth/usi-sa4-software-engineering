@@ -145,8 +145,11 @@ public class AIResponseService {
       bld.append("\nThis is a true/false question. The correct answer is: ");
       bld.append(q.getCorrectAnswerValue() ? "True" : "False");
       bld.append("\nMy answer was: ");
-      bld.append(a.value() ? "True" : "False");
-
+      if (a.value() == null) {
+        bld.append("no answer");
+      } else {
+        bld.append(a.value() ? "True" : "False");
+      }
     } else if (question instanceof ShortQuestion q && answer instanceof ShortAnswer a) {
       bld.append(
           "\nThis is a short answer question. For an answer to be correct, it should contain these keywords: ");
