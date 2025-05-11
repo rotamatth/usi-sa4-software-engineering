@@ -123,7 +123,7 @@ public class AIResponseService {
     if (question instanceof MultipleChoiceQuestion q
         && answer instanceof MultipleChoiceAnswer(Set<Integer> value)) {
       bld.append(
-          "Please give me feedback why my answer is incorrect. This is a multiple choice question where one selects which options they think are correct from a list of options. To answer correctly one needs to select all correct answers out of that list of options. The questions has these options:\n");
+          "Please give me feedback why my answer is incorrect. This is a multiple choice question where one selects which options they think are correct from a list of options. To answer correctly one needs to select all correct options and no incorrect options out of that list of options. The questions has these options:\n");
       List<String> options = q.getOptions();
       Set<Integer> correctOptions = q.getCorrectAnswerValue();
       for (int i = 0; i < options.size(); i++) {
