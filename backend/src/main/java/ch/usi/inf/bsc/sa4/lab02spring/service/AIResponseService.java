@@ -302,11 +302,8 @@ public class AIResponseService {
    * @return a list of AIAttemptResponse objects matching the given exercise ID
    */
   public List<AIAttemptResponse> getAllResponsesFromAttemptsOfExercise(String exerciseId) {
-    // pull all attempts for that exercise
-    List<String> attemptIds =
-        attemptRepository
-            .findByExerciseidContaining(exerciseId) // find all attempts for that exercise
-            .stream()
+    final List<String> attemptIds =
+        attemptRepository.findByExerciseidContaining(exerciseId).stream()
             .map(Attempt::getAttemptid)
             .toList();
 
@@ -314,7 +311,6 @@ public class AIResponseService {
       return List.of();
     }
 
-    // fetch only the published AIAttemptResponses
     return aiResponseRepository.findByAttemptIdInAndPublished(attemptIds);
   }
 
@@ -325,7 +321,7 @@ public class AIResponseService {
    * @return save the updated AIResponse with the proper published flag
    */
   public AIResponse setPublished(String aiId, boolean published) {
-    AIResponse r =
+    final AIResponse r =
         aiResponseRepository
             .findById(aiId)
             .orElseThrow(

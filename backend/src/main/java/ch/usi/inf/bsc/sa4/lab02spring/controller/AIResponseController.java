@@ -8,7 +8,14 @@ import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * This class is responsible for managing the endpoints related to AI responses. It is annotated
@@ -135,7 +142,7 @@ public class AIResponseController {
   @PostMapping("/{aiID}/publish")
   public AIResponseDTO publish(
       @PathVariable("aiID") String aiID, @RequestParam("published") boolean published) {
-    AIResponse updated = aiResponseService.setPublished(aiID, published);
+    final AIResponse updated = aiResponseService.setPublished(aiID, published);
     return new AIResponseDTO(updated);
   }
 
