@@ -48,18 +48,44 @@
       
       <!-- Question Variants Management -->
       <div class="question-variants">
-        <button 
-          type="button" 
-          class="toggle-variants-button" 
-          @click="toggleVariantsManager(index)"
-        >
-          {{ showVariantsManager[index] ? 'Hide Variants' : 'Manage Variants' }}
-        </button>
+        <div class="variants-buttons">
+          <button 
+            type="button" 
+            class="toggle-variants-button" 
+            @click="toggleVariantsManager(index, 'text')"
+          >
+            Question Variants
+          </button>
+          <button 
+            v-if="question.questionType === 'MULTIPLE_CHOICE'"
+            type="button" 
+            class="toggle-variants-button" 
+            @click="toggleVariantsManager(index, 'options')"
+          >
+            Options Variants
+          </button>
+          <button 
+            type="button" 
+            class="toggle-variants-button" 
+            @click="toggleVariantsManager(index, 'answer')"
+          >
+            Answer Variants
+          </button>
+          <button 
+            type="button" 
+            class="toggle-variants-button secondary" 
+            v-if="showVariantsManager[index]"
+            @click="toggleVariantsManager(index)"
+          >
+            {{ 'Hide Variants' }}
+          </button>
+        </div>
         <QuestionVariantsManager 
           v-if="showVariantsManager[index]"
           :exerciseId="exercise.id"
           :questionIndex="index"
           :questionType="question.questionType"
+          :variantMode="variantModes[index] || 'text'"
         />
       </div>
     </div>
@@ -156,7 +182,8 @@ export default {
         requiredKeywords: []
       },
       keywordInput: '',
-      showVariantsManager: {} // Tracks which questions have their variants manager open
+      showVariantsManager: {}, // Tracks which questions have their variants manager open
+      variantModes: {} // Tracks which mode is active for each question's variants manager
     };
   },
   created() {
@@ -324,9 +351,15 @@ export default {
     /**
      * Toggles the visibility of the variants manager for a question
      * @param {number} index - The index of the question
+     * @param {string} mode - The variant mode ('text', 'options', or 'answer')
      */
-    toggleVariantsManager(index) {
-      this.$set(this.showVariantsManager, index, !this.showVariantsManager[index]);
+    toggleVariantsManager(index, mode) {
+      if (mode) {
+        this.$set(this.variantModes, index, mode);
+        this.$set(this.showVariantsManager, index, true);
+      } else {
+        this.$set(this.showVariantsManager, index, !this.showVariantsManager[index]);
+      }
     }
   }
 };
@@ -593,6 +626,13 @@ select:focus {
   margin-top: 10px;
 }
 
+.variants-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
 .toggle-variants-button {
   padding: 8px 16px;
   background-color: #4a90e2;
@@ -602,8 +642,16 @@ select:focus {
   cursor: pointer;
 }
 
+.toggle-variants-button.secondary {
+  background-color: #6c757d;
+}
+
 .toggle-variants-button:hover:not(:disabled) {
   background-color: #3a7bc8;
+}
+
+.toggle-variants-button.secondary:hover:not(:disabled) {
+  background-color: #5a6268;
 }
 
 .toggle-variants-button:disabled {
