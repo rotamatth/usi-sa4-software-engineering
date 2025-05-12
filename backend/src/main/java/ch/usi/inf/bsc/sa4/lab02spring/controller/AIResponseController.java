@@ -8,13 +8,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * This class is responsible for managing the endpoints related to AI responses. It is annotated
@@ -68,9 +62,9 @@ public class AIResponseController {
   /**
    * Endpoint to get all responses by its file ID and user ID.
    *
-   * @param fileId
-   * @param userId
-   * @return
+   * @param fileId the ID of the file
+   * @param userId the ID of the user
+   * @return the list of responses based on a file for the specific user
    */
   @GetMapping("/getSpecificUserResponses/{fileId}/{userId}")
   public List<AIResponseDTO> getSpecificUserResponses(
@@ -116,6 +110,33 @@ public class AIResponseController {
       @PathVariable("aiID") String aiId, String userId) {
     final AIResponse updated = aiResponseService.thumbsDown(aiId, userId);
     return ResponseEntity.ok(new AIResponseDTO(updated));
+  }
+
+  /**
+   * Retrieves the AIAnswers for attempts given an exerciseID (eid).
+   *
+   * @param eid the exercise ID
+   * @return a list of AIResponseDTO objects
+   */
+  @GetMapping("/{eid}/getAllAnswers")
+  public List<AIResponseDTO> getAllAnswers(@PathVariable("eid") String eid) {
+    return aiResponseService.getAllResponsesFromAttemptsOfExercise(eid).stream()
+        .map(AIResponseDTO::new)
+        .toList();
+  }
+
+  /**
+   * Change the published status of an AIResponse given its ID and the new status.
+   *
+   * @param aiID the ID of the AIResponse
+   * @param published published status
+   * @return the updated AIResponseDTO object
+   */
+  @PostMapping("/{aiID}/publish")
+  public AIResponseDTO publish(
+      @PathVariable("aiID") String aiID, @RequestParam("published") boolean published) {
+    AIResponse updated = aiResponseService.setPublished(aiID, published);
+    return new AIResponseDTO(updated);
   }
 
   /**
