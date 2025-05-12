@@ -212,8 +212,8 @@ export default {
             }
             try {
                 const url = new URL(this.material.url);
-                if (!["http:", "https:"].includes(url.protocol)) {
-                    this.urlError = "URL must use HTTP or HTTPS protocol";
+                if (!["https:"].includes(url.protocol)) {
+                    this.urlError = "URL must use HTTPS protocol";
                     return;
                 }
                 this.urlError = null;
