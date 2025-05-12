@@ -207,7 +207,7 @@ public class AttemptService {
    */
   public List<String> getUserNamesPassed(Iterable<String> uid) {
     if (uid == null || !uid.iterator().hasNext()) {
-      throw new IllegalArgumentException("The list of user IDs cannot be null or empty");
+      return new ArrayList<>();
     }
 
     final List<User> users = userService.getAllUsers();
