@@ -45,6 +45,23 @@
       <div class="question-body">
         <component :is="getQuestionComponent(question.questionType)" :question="question"></component>
       </div>
+      
+      <!-- Question Variants Management -->
+      <div class="question-variants">
+        <button 
+          type="button" 
+          class="toggle-variants-button" 
+          @click="toggleVariantsManager(index)"
+        >
+          {{ showVariantsManager[index] ? 'Hide Variants' : 'Manage Variants' }}
+        </button>
+        <QuestionVariantsManager 
+          v-if="showVariantsManager[index]"
+          :exerciseId="exercise.id"
+          :questionIndex="index"
+          :questionType="question.questionType"
+        />
+      </div>
     </div>
     <p v-else style="color: lightgrey">No questions yet, add some question first.</p>
 
@@ -107,6 +124,7 @@
 import MultipleChoiceQuestionPreview from '../components/MultipleChoiceQuestionPreview.vue';
 import TrueFalseQuestionPreview from '../components/TrueFalseQuestionPreview.vue';
 import ShortAnswerQuestionPreview from '../components/ShortAnswerQuestionPreview.vue';
+import QuestionVariantsManager from '../components/QuestionVariantsManager.vue';
 
 import {useExerciseStore} from "@/stores/exercise.js";
 
@@ -115,7 +133,8 @@ export default {
   components: {
     MultipleChoiceQuestionPreview,
     TrueFalseQuestionPreview,
-    ShortAnswerQuestionPreview
+    ShortAnswerQuestionPreview,
+    QuestionVariantsManager
   },
   data() {
     return {
@@ -136,7 +155,8 @@ export default {
         correctAnswerValue: true,
         requiredKeywords: []
       },
-      keywordInput: ''
+      keywordInput: '',
+      showVariantsManager: {} // Tracks which questions have their variants manager open
     };
   },
   created() {
@@ -300,6 +320,13 @@ export default {
     },
     exit() {
       window.location.href = "http://localhost:3000/teacher/exercises";
+    },
+    /**
+     * Toggles the visibility of the variants manager for a question
+     * @param {number} index - The index of the question
+     */
+    toggleVariantsManager(index) {
+      this.$set(this.showVariantsManager, index, !this.showVariantsManager[index]);
     }
   }
 };
@@ -560,6 +587,28 @@ select:focus {
 
 .keyword-input-group input {
   flex: 1;
+}
+
+.question-variants {
+  margin-top: 10px;
+}
+
+.toggle-variants-button {
+  padding: 8px 16px;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.toggle-variants-button:hover:not(:disabled) {
+  background-color: #3a7bc8;
+}
+
+.toggle-variants-button:disabled {
+  background-color: #a0a0a0;
+  cursor: not-allowed;
 }
 
 </style>

@@ -196,6 +196,93 @@ export const useExerciseStore = defineStore('exercise', {
             } catch (error) {
                 console.error('Error updating exercise description:', error);
             }
+        },
+        /**
+         * Add a true/false variant to a question
+         * @param {string} exerciseId - The ID of the exercise
+         * @param {number} questionIndex - The index of the question to add a variant to
+         * @param {Object} variantData - The variant data
+         */
+        async addTrueFalseVariant(exerciseId, questionIndex, variantData) {
+            try {
+                const response = await api.post(
+                    `/exercises/${exerciseId}/questions/${questionIndex}/addTrueFalseVariant`,
+                    variantData
+                );
+                return response.data;
+            } catch (error) {
+                console.error('Error adding true/false variant:', error);
+                throw error;
+            }
+        },
+        /**
+         * Add a short answer variant to a question
+         * @param {string} exerciseId - The ID of the exercise
+         * @param {number} questionIndex - The index of the question to add a variant to
+         * @param {Object} variantData - The variant data
+         */
+        async addShortAnswerVariant(exerciseId, questionIndex, variantData) {
+            try {
+                const response = await api.post(
+                    `/exercises/${exerciseId}/questions/${questionIndex}/addShortAnswerVariant`,
+                    variantData
+                );
+                return response.data;
+            } catch (error) {
+                console.error('Error adding short answer variant:', error);
+                throw error;
+            }
+        },
+        /**
+         * Add a multiple choice variant to a question
+         * @param {string} exerciseId - The ID of the exercise
+         * @param {number} questionIndex - The index of the question to add a variant to
+         * @param {Object} variantData - The variant data
+         */
+        async addMultipleChoiceVariant(exerciseId, questionIndex, variantData) {
+            try {
+                const response = await api.post(
+                    `/exercises/${exerciseId}/questions/${questionIndex}/addMultipleChoiceVariant`,
+                    variantData
+                );
+                return response.data;
+            } catch (error) {
+                console.error('Error adding multiple choice variant:', error);
+                throw error;
+            }
+        },
+        /**
+         * Get all variants of a question
+         * @param {string} exerciseId - The ID of the exercise
+         * @param {number} questionIndex - The index of the question
+         */
+        async getQuestionVariants(exerciseId, questionIndex) {
+            try {
+                const response = await api.get(
+                    `/exercises/${exerciseId}/questions/${questionIndex}/variants`
+                );
+                return response.data;
+            } catch (error) {
+                console.error('Error getting question variants:', error);
+                throw error;
+            }
+        },
+        /**
+         * Delete a variant from a question
+         * @param {string} exerciseId - The ID of the exercise
+         * @param {number} questionIndex - The index of the question
+         * @param {number} variantIndex - The index of the variant to delete
+         */
+        async deleteQuestionVariant(exerciseId, questionIndex, variantIndex) {
+            try {
+                const response = await api.delete(
+                    `/exercises/${exerciseId}/questions/${questionIndex}/variants/${variantIndex}`
+                );
+                return response.data;
+            } catch (error) {
+                console.error('Error deleting question variant:', error);
+                throw error;
+            }
         }
     }
 })
