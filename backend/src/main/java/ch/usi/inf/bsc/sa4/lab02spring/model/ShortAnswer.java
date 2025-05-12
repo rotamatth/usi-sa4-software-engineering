@@ -28,13 +28,7 @@ public record ShortAnswer(Set<String> value, String originalText, Locale locale)
    * @param originalText the full response submitted by the user
    */
   public ShortAnswer(String originalText, Locale locale) {
-    this(
-        new HashSet<>(
-            Arrays.asList(
-                WORD_SPLIT_PATTERN.split(
-                    SYMBOLS_PATTERN.matcher(originalText).replaceAll("").toLowerCase(locale)))),
-        originalText,
-        locale);
+    this(Set.of(originalText), originalText, locale);
   }
 
   /**
