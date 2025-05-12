@@ -13,6 +13,8 @@ import java.util.Optional;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** A service class to support attempt management. */
 @Service
@@ -31,6 +33,9 @@ public class AttemptService {
   private final UserService userService;
 
   private final AIService aiService;
+
+  private static final Logger logger = LoggerFactory.getLogger(AttemptService.class);
+
 
   /**
    * Constructs a new AttemptService with the specified repositories and user service.
@@ -97,8 +102,12 @@ public class AttemptService {
                   answers.get(i).value().toString(),
                   (Set<String>) questions.get(i).getCorrectAnswerValue(),
                   questions.get(i).getText()));
+          logger.info("Checking short answer: answerValue={}, correctAnswerValue={}, questionText={}",
+                  answers.get(i).value().toString(), (Set<String>) questions.get(i).getCorrectAnswerValue(), questions.get(i).getText());
+
         }
       }
+        attempt.setCheckedAnswers(checkedAnswers);
     }
   }
 
@@ -113,11 +122,21 @@ public class AttemptService {
   public Boolean isCorrectShortAnswer(
       String answer, Set<String> correctAnswer, String questionText) {
     String prompt =
-        String.format(
-            "Student's answer: %s%nKeywords: %s%nQuestion text: %s%n"
-                + "Please take into account the keywords, the student answer and the question text and"
-                + "provide just a true or false based on if the answer is correct at least for at least 60 percent, no extra comments.",
-            answer, correctAnswer, questionText);
+            String.format(
+                    "Analyze the following information and respond ONLY with 'true' or 'false' (lowercase, no punctuation):\n"
+                            + "1. Student answer: \"%s\"\n"
+                            + "2. Required keywords: %s\n"
+                            + "3. Question: \"%s\"\n\n"
+                            + "Rules for evaluation:\n"
+                            + "- Respond 'true' ONLY IF:\n"
+                            + "  a) The answer contains at least 60%% of the keywords (count matches, not percentage of words)\n"
+                            + "  b) The answer is relevant to the question\n"
+                            + "  c) The answer is brief (as expected for short answers)\n"
+                            + "- Respond 'false' if any of the above conditions are not met\n"
+                            + "- Ignore minor spelling errors if the meaning is clear\n"
+                            + "- Consider synonyms or closely related terms as keyword matches when appropriate\n"
+                            + "- The response must be exactly 'true' or 'false' with no additional text",
+                    answer, correctAnswer, questionText);
 
     String response = aiService.questionAnswer(prompt);
     return response.equalsIgnoreCase("true");
@@ -251,7 +270,7 @@ public class AttemptService {
    */
   public List<String> getUserNamesPassed(Iterable<String> uid) {
     if (uid == null || !uid.iterator().hasNext()) {
-      throw new IllegalArgumentException("The list of user IDs cannot be null or empty");
+      return new ArrayList<>();
     }
 
     final List<User> users = userService.getAllUsers();
