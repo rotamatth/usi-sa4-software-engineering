@@ -171,22 +171,17 @@ class AIResponseServiceTest {
   @Test
   @DisplayName("getAllResponsesFromAttemptsOfExercise returns published responses")
   void getAllResponsesFromAttemptsOfExercise_returnsPublishedResponses() {
-    // — given —
-    // mock an Attempt, stub getId()
     Attempt mockAttempt = mock(Attempt.class);
     when(mockAttempt.getAttemptid()).thenReturn("x1");
     when(attemptRepo.findByExerciseidContaining("e1")).thenReturn(List.of(mockAttempt));
 
-    // mock an AIAttemptResponse list
     AIAttemptResponse mockResp = mock(AIAttemptResponse.class);
     List<AIAttemptResponse> publishedList = List.of(mockResp);
     when(aiResponseRepository.findByAttemptIdInAndPublished(List.of("x1")))
         .thenReturn(publishedList);
 
-    // — when —
     List<AIAttemptResponse> result = aiResponseService.getAllResponsesFromAttemptsOfExercise("e1");
 
-    // — then —
     // we get exactly the list the repo returned
     assertSame(publishedList, result);
     verify(attemptRepo).findByExerciseidContaining("e1");
@@ -196,15 +191,13 @@ class AIResponseServiceTest {
   @Test
   @DisplayName("setPublished calls repository save and returns result")
   void setPublished_callsRepositorySaveAndReturnsResult() {
-    // — given —
+
     AIAttemptResponse mockResp = mock(AIAttemptResponse.class);
     when(aiResponseRepository.findById("r2")).thenReturn(Optional.of(mockResp));
     when(aiResponseRepository.save(mockResp)).thenReturn(mockResp);
-
-    // — when —
+    
     AIAttemptResponse result = (AIAttemptResponse) aiResponseService.setPublished("r2", true);
 
-    // — then —
     assertSame(mockResp, result);
     verify(aiResponseRepository).findById("r2");
     verify(aiResponseRepository).save(mockResp);
