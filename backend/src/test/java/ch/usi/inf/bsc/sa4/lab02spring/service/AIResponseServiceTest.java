@@ -193,9 +193,9 @@ class AIResponseServiceTest {
   void setPublished_callsRepositorySaveAndReturnsResult() {
 
     AIAttemptResponse mockResp = mock(AIAttemptResponse.class);
+
     when(aiResponseRepository.findById("r2")).thenReturn(Optional.of(mockResp));
     when(aiResponseRepository.save(mockResp)).thenReturn(mockResp);
-    
     AIAttemptResponse result = (AIAttemptResponse) aiResponseService.setPublished("r2", true);
 
     assertSame(mockResp, result);
