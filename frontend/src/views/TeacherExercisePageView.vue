@@ -47,6 +47,7 @@
             <th>Topic</th>
             <th>Status</th>
             <th>Actions</th>
+            <th>AI Feedbacks</th>
           </tr>
           </thead>
           <tbody>
@@ -86,6 +87,14 @@
                   :disabled="exercise.questionsCount === 0"
               >
                 Publish
+              </button>
+            </td>
+            <td>
+              <button
+                  class="action-button view-feedback"
+                  @click="$router.push(`/teacher/ai/${exercise.id}/getAllAnswers`)"
+              >
+                View
               </button>
             </td>
           </tr>
@@ -553,6 +562,11 @@ tr:hover {
 
 .action-button.publish {
   background-color: #cc2e38;
+  color: white;
+}
+
+.action-button.view-feedback {
+  background-color: #5048c4;
   color: white;
 }
 
