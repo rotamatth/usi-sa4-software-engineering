@@ -305,7 +305,7 @@ public class AIResponseService {
   public Optional<AIResponse> likeResponse(String aiId, String userId) {
     final Optional<AIResponse> rOpt = aiResponseRepository.findById(aiId);
     if (rOpt.isPresent()) {
-      AIResponse r = rOpt.get();
+      final AIResponse r = rOpt.get();
       r.like(userId);
       return Optional.of(aiResponseRepository.save(r));
     } else {
@@ -323,7 +323,7 @@ public class AIResponseService {
   public Optional<AIResponse> dislikeResponse(String aiId, String userId) {
     final Optional<AIResponse> rOpt = aiResponseRepository.findById(aiId);
     if (rOpt.isPresent()) {
-      AIResponse r = rOpt.get();
+      final AIResponse r = rOpt.get();
       r.dislike(userId);
       return Optional.of(aiResponseRepository.save(r));
     } else {
