@@ -32,7 +32,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/ai")
 public class AIResponseController {
 
-  private static final Logger logger = LoggerFactory.getLogger(AIResponseController.class);
+  /** Logger for logging messages and errors. */
+  private static final Logger LOGGER = LoggerFactory.getLogger(AIResponseController.class);
 
   /** The AIResponseService instance for managing AI responses. */
   private final AIResponseService aiResponseService;
@@ -196,7 +197,7 @@ public class AIResponseController {
       final AIResponse updated = aiResponseService.updateComment(aiId, commentDTO.getComment());
       return ResponseEntity.ok(new AIResponseDTO(updated));
     } catch (IllegalArgumentException e) {
-      logger.error("Error updating AI comment", e);
+      LOGGER.error("Error updating AI comment", e);
       return ResponseEntity.badRequest().build();
     }
   }
