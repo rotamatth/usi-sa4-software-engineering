@@ -4,6 +4,9 @@ import java.util.HashMap;
 import java.util.Map;
 import org.springframework.data.annotation.PersistenceCreator;
 
+import static ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.VoteType.DISLIKE;
+import static ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.VoteType.LIKE;
+
 /** Represents a rating with the number of likes and dislikes. */
 public class Rating {
 
@@ -25,7 +28,7 @@ public class Rating {
    */
   @PersistenceCreator
   public Rating(Map<String, VoteType> voters) {
-    this.voters = voters;
+    this.voters = new HashMap<>(voters);
   }
 
   /**
@@ -34,7 +37,7 @@ public class Rating {
    * @return the number of likes
    */
   public int getLikes() {
-    return (int) voters.values().stream().filter(vote -> vote == VoteType.LIKE).count();
+    return (int) voters.values().stream().filter(vote -> vote == LIKE).count();
   }
 
   /**
@@ -43,7 +46,7 @@ public class Rating {
    * @return the number of dislikes
    */
   public int getDislikes() {
-    return (int) voters.values().stream().filter(vote -> vote == VoteType.DISLIKE).count();
+    return (int) voters.values().stream().filter(vote -> vote == DISLIKE).count();
   }
 
   /**
@@ -51,7 +54,7 @@ public class Rating {
    * they disliked, the dislike is also removed
    */
   public void addLike(String userId) {
-    voters.put(userId, VoteType.LIKE);
+    voters.put(userId, LIKE);
   }
 
   /**
@@ -59,6 +62,6 @@ public class Rating {
    * and if they liked, the like is also removed
    */
   public void addDislike(String userId) {
-    voters.put(userId, VoteType.DISLIKE);
+    voters.put(userId, DISLIKE);
   }
 }
