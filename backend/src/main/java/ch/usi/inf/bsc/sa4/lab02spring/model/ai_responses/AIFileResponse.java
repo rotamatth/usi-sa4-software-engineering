@@ -88,6 +88,7 @@ public class AIFileResponse extends AIResponse {
   }
 
   /** Returns the user ID of the User that asked the prompt. */
+  @Override
   public String getOwnerUserId() {
     return ownerUserId;
   }
