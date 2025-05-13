@@ -69,7 +69,11 @@ public interface AIResponseRepository extends MongoRepository<AIResponse, String
    * @return a list of AIAttemptResponse objects matching the given attempt IDs and published status
    */
   @Query(
-      "{ '_class': 'ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse', 'attemptId': { $in: ?0 }, 'published': ?1 }")
+      "{"
+          + "'_class': 'ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse',"
+          + "'attemptId': { $in: ?0 },"
+          + "'published': ?1"
+          + "}")
   List<AIAttemptResponse> findByAttemptIdAndPublishedStatus(
       List<String> attemptIds, boolean published);
 }
