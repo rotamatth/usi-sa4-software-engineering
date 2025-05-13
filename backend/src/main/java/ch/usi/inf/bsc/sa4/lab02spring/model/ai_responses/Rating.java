@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.data.annotation.PersistenceCreator;
 
 /** Represents a rating with the number of likes and dislikes. */
 public class Rating {
@@ -15,6 +16,16 @@ public class Rating {
   /** Constructor for creating a new Rating with default values, i.e., 0 likes and 0 dislikes. */
   public Rating() {
     this.voters = new HashMap<>();
+  }
+
+  /**
+   * Constructor for creating a new Rating with the given map of voters.
+   *
+   * @param voters the map of voters
+   */
+  @PersistenceCreator
+  public Rating(Map<String, VoteType> voters) {
+    this.voters = voters;
   }
 
   /**
