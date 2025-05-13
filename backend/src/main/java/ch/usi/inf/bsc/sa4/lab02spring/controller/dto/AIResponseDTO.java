@@ -50,7 +50,7 @@ public record AIResponseDTO(
         getSelectedText(aiResponse),
         getAttemptId(aiResponse),
         getIndex(aiResponse),
-        aiResponse.getOwnerUserId());
+        getOwnerUserId(aiResponse));
   }
 
   private static String getFileId(AIResponse response) {
@@ -89,6 +89,17 @@ public record AIResponseDTO(
   }
 
   public static AIResponseDTO fromEntity(AIResponse response) {
-    return new AIResponseDTO(response);
+    return new AIResponseDTO(
+            response.getId(), response.getOwnerUserId(), response.getResponse(), response.isPublished()
+    );
   }
+
+  private static String getOwnerUserId(AIResponse response) {
+    if (response instanceof AIFileResponse r) {
+      return r.getOwnerUserId();
+    }
+    return null;
+  }
+
+
 }
