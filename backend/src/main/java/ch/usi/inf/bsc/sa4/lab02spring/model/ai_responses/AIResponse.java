@@ -1,7 +1,5 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
-import java.util.HashSet;
-import java.util.Set;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -27,9 +25,6 @@ public class AIResponse {
    */
   private Boolean published;
 
-  /** Set of user's ID who have voted on the AiResponse. */
-  private final Set<String> voterIds;
-
   /**
    * Constructor used by the persistence framework (e.g., MongoDB).
    *
@@ -39,17 +34,11 @@ public class AIResponse {
    * @param published A flag indicating whether the response is published.
    */
   @PersistenceCreator
-  public AIResponse(
-      String id, String response, Rating rating, Boolean published, Set<String> voterIds) {
+  public AIResponse(String id, String response, Rating rating, Boolean published) {
     this.id = id;
     this.response = response;
     this.rating = rating;
     this.published = published;
-    if (voterIds == null) {
-      this.voterIds = new HashSet<>();
-    } else {
-      this.voterIds = new HashSet<>(voterIds);
-    }
   }
 
   /**
@@ -59,7 +48,6 @@ public class AIResponse {
    */
   public AIResponse(String response) {
     this.response = response;
-    this.voterIds = new HashSet<>();
     this.rating = new Rating();
     this.published = false;
   }
@@ -94,48 +82,23 @@ public class AIResponse {
     this.id = id;
   }
 
-  public Set<String> getVoterIds() {
-    return new HashSet<>(voterIds);
-  }
-
   /**
-   * ** Checks if a user has already voted on the response.
-   *
-   * @param userId The user's ID to check.
-   * @return True if the user has already voted, false otherwise.
-   */
-  public boolean hasAlreadyVoted(String userId) {
-    synchronized (voterIds) {
-      return voterIds.contains(userId);
-    }
-  }
-
-  /**
-   * Adds a like to the response and returns the updated like count.
+   * Adds a like to the response. If the user has already liked, nothing happens. If the user has
+   * previously disliked, the dislike is removed.
    *
    * @param userId The user's ID who liked the response.
    */
   public void like(String userId) {
-    synchronized (voterIds) {
-      if (voterIds.contains(userId)) {
-        return;
-      }
-      voterIds.add(userId);
-      this.rating.addLike();
-    }
+    this.rating.addLike(userId);
   }
 
   /**
-   * Adds a dislike to the response and returns the updated dislike count.
+   * Adds a dislike to the response. If the user has already disliked, nothing happens. If the user
+   * has previously liked, the like is removed.
    *
    * @param userId The user's ID who disliked the response.
    */
   public void dislike(String userId) {
-    synchronized (voterIds) {
-      if (!voterIds.add(userId)) {
-        throw new IllegalStateException("User '" + userId + "' has already rated this answer.");
-      }
-      rating.addDislike();
-    }
+    this.rating.addDislike(userId);
   }
 }

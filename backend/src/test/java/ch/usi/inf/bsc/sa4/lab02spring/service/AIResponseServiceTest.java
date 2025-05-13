@@ -115,52 +115,109 @@ class AIResponseServiceTest {
   }
 
   @Test
-  @DisplayName("thumbsUp adds user to voterIds and increases like count")
-  void thumbsUp_addsLikeProperly() {
-    AIResponse response = new AIResponse("Great answer!");
+  @DisplayName("likeResponse adds like and persists it")
+  void likeResponse_addsLikeAndPersists() {
+    // Given
+    AIResponse response = new AIResponse("Test response");
     when(aiResponseRepository.findById("resp1")).thenReturn(Optional.of(response));
-    when(aiResponseRepository.save(any())).thenReturn(response);
+    when(aiResponseRepository.save(any(AIResponse.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
 
-    AIResponse result = aiResponseService.thumbsUp("resp1", "user123");
+    // When
+    Optional<AIResponse> result = aiResponseService.likeResponse("resp1", "user123");
 
-    assertTrue(result.getVoterIds().contains("user123"));
+    // Then
+    assertTrue(result.isPresent());
+    assertEquals(1, result.get().getRating().getLikes());
+    assertEquals(0, result.get().getRating().getDislikes());
     verify(aiResponseRepository).save(response);
   }
 
   @Test
-  @DisplayName("thumbsDown adds user to voterIds and increases dislike count")
-  void thumbsDown_addsDislikeProperly() {
-    AIResponse response = new AIResponse("Needs work.");
+  @DisplayName("dislikeResponse adds dislike and persists it")
+  void dislikeResponse_addsDislikeAndPersists() {
+    // Given
+    AIResponse response = new AIResponse("Test response");
     when(aiResponseRepository.findById("resp2")).thenReturn(Optional.of(response));
-    when(aiResponseRepository.save(any())).thenReturn(response);
+    when(aiResponseRepository.save(any(AIResponse.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
 
-    AIResponse result = aiResponseService.thumbsDown("resp2", "user456");
+    // When
+    Optional<AIResponse> result = aiResponseService.dislikeResponse("resp2", "user456");
 
-    assertTrue(result.getVoterIds().contains("user456"));
+    // Then
+    assertTrue(result.isPresent());
+    assertEquals(0, result.get().getRating().getLikes());
+    assertEquals(1, result.get().getRating().getDislikes());
     verify(aiResponseRepository).save(response);
   }
 
   @Test
-  @DisplayName("thumbsUp throws if response not found")
-  void thumbsUp_throwsIfResponseMissing() {
+  @DisplayName("Repeated like and dislike do not increment counts")
+  void repeatedLikeAndDislike_doNotIncrementCounts() {
+    // Given
+    AIResponse response = new AIResponse("Test response");
+    when(aiResponseRepository.findById("resp1")).thenReturn(Optional.of(response));
+    when(aiResponseRepository.save(any(AIResponse.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
+
+    // When
+    aiResponseService.likeResponse("resp1", "user123");
+    aiResponseService.likeResponse("resp1", "user123"); // Repeated like
+    aiResponseService.dislikeResponse("resp1", "user123");
+    aiResponseService.dislikeResponse("resp1", "user123"); // Repeated dislike
+
+    // Then
+    assertEquals(0, response.getRating().getLikes());
+    assertEquals(1, response.getRating().getDislikes());
+    verify(aiResponseRepository, times(4)).save(response);
+  }
+
+  @Test
+  @DisplayName("likeResponse returns empty when response not found")
+  void likeResponse_returnsEmptyIfResponseNotFound() {
+    // Given
     when(aiResponseRepository.findById("invalid")).thenReturn(Optional.empty());
 
-    assertThrows(
-        IllegalArgumentException.class, () -> aiResponseService.thumbsUp("invalid", "user789"));
+    // When
+    Optional<AIResponse> result = aiResponseService.likeResponse("invalid", "user789");
+
+    // Then
+    assertTrue(result.isEmpty());
+    verify(aiResponseRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("dislikeResponse returns empty when response not found")
+  void dislikeResponse_returnsEmptyIfResponseNotFound() {
+    // Given
+    when(aiResponseRepository.findById("invalid")).thenReturn(Optional.empty());
+
+    // When
+    Optional<AIResponse> result = aiResponseService.dislikeResponse("invalid", "user789");
+
+    // Then
+    assertTrue(result.isEmpty());
+    verify(aiResponseRepository, never()).save(any());
   }
 
   @Test
   @DisplayName("getAllPublicResponsesFromAFile returns matching AIFileResponses")
   void getAllPublicResponsesFromFile_returnsExpectedList() {
+    // Given
     List<AIFileResponse> responses =
         List.of(
-            new AIFileResponse("file123", "prompt", "response1", "selected text", "owner123"),
-            new AIFileResponse("file123", "prompt", "response2", "selected text", "owner123"));
+            new AIFileResponse("response1", "file123", "prompt", "selected text", "owner123"),
+            new AIFileResponse("response2", "file123", "prompt", "selected text", "owner123"));
 
     when(aiResponseRepository.findByFileIdAndPublished("file123")).thenReturn(responses);
 
+    // When
     List<AIFileResponse> result = aiResponseService.getAllPublicResponsesFromAFile("file123");
 
+    // Then
     assertEquals(2, result.size());
+    assertEquals("response1", result.get(0).getResponse());
+    assertEquals("response2", result.get(1).getResponse());
   }
 }
