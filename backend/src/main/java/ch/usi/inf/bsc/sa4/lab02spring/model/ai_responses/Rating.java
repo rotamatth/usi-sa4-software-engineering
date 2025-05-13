@@ -6,12 +6,6 @@ import java.util.Map;
 /** Represents a rating with the number of likes and dislikes. */
 public class Rating {
 
-  /** The number of likes. */
-  private int likes;
-
-  /** The number of dislikes. */
-  private int dislikes;
-
   /**
    * Stored the ID of users who have voted along with the information whether they liked or
    * disliked.
@@ -20,27 +14,25 @@ public class Rating {
 
   /** Constructor for creating a new Rating with default values, i.e., 0 likes and 0 dislikes. */
   public Rating() {
-    this.likes = 0;
-    this.dislikes = 0;
     this.voters = new HashMap<>();
   }
 
   /**
-   * Gets the number of likes.
+   * Gets the number of likes of this rating.
    *
    * @return the number of likes
    */
   public int getLikes() {
-    return likes;
+    return (int) voters.values().stream().filter(vote -> vote == VoteType.LIKE).count();
   }
 
   /**
-   * Gets the number of dislikes.
+   * Gets the number of dislikes of this rating.
    *
    * @return the number of dislikes
    */
   public int getDislikes() {
-    return dislikes;
+    return (int) voters.values().stream().filter(vote -> vote == VoteType.DISLIKE).count();
   }
 
   /**
@@ -48,20 +40,7 @@ public class Rating {
    * they disliked, the dislike is also removed
    */
   public void addLike(String userId) {
-    // Check if the user has already voted
-    if (voters.containsKey(userId)) {
-      VoteType voteType = voters.get(userId);
-      if (voteType == VoteType.LIKE) {
-        // User has already liked, do nothing
-        return;
-      } else {
-        // User has disliked, remove the dislike
-        --dislikes;
-      }
-    }
-    // Add the like
     voters.put(userId, VoteType.LIKE);
-    ++likes;
   }
 
   /**
@@ -69,20 +48,7 @@ public class Rating {
    * and if they liked, the like is also removed
    */
   public void addDislike(String userId) {
-    // Check if the user has already voted
-    if (voters.containsKey(userId)) {
-      VoteType voteType = voters.get(userId);
-      if (voteType == VoteType.DISLIKE) {
-        // User has already disliked, do nothing
-        return;
-      } else {
-        // User has liked, remove the like
-        --likes;
-      }
-    }
-    // Add the dislike
     voters.put(userId, VoteType.DISLIKE);
-    ++dislikes;
   }
 
   /**
@@ -90,14 +56,6 @@ public class Rating {
    * nothing happens.
    */
   public void removeVote(String userId) {
-    if (voters.containsKey(userId)) {
-      VoteType voteType = voters.get(userId);
-      if (voteType == VoteType.LIKE) {
-        --likes;
-      } else {
-        --dislikes;
-      }
-      voters.remove(userId);
-    }
+    voters.remove(userId);
   }
 }
