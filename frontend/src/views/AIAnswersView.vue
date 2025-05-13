@@ -33,7 +33,22 @@
                             <div class="history-items">
                                 <div v-for="item in paginatedResponses" :key="item.id" class="history-card">
                                     <div class="card-body">
-                                        <div class="question-section" >
+                                        <div class="card-header">
+                                            <div class="publish-status" :class="{ 'published': item.published }">
+                                                {{ item.published ? 'Published' : 'Unpublished' }}
+                                            </div>
+                                            <button 
+                                                class="publish-button" 
+                                                :class="{ 'published': item.published }"
+                                                @click="handlePublish(item)"
+                                                :disabled="publishing === item.id"
+                                            >
+                                                <i class="pi" :class="item.published ? 'pi-check' : 'pi-send'"></i>
+                                                {{ item.published ? 'Unpublish' : 'Publish' }}
+                                                <span v-if="publishing === item.id" class="loading-spinner"></span>
+                                            </button>
+                                        </div>
+                                        <div class="question-section">
                                             <h3>Question:</h3>
                                             <p>{{ questionTexts[item.id] || 'Loading question...' }}</p>
                                         </div>
@@ -116,6 +131,31 @@ const calculateTotalPages = () => {
 const changePage = (page) => {
     if (page >= 1 && page <= totalPages.value) {
         currentPage.value = page;
+    }
+};
+
+const publishing = ref(null); // Used to track answers being posted
+
+const handlePublish = async (item) => {
+    try {
+        publishing.value = item.id;
+        
+        const newPublishedStatus = !item.published;
+        
+        const updatedResponse = await feedbackStore.togglePublish(item.id, newPublishedStatus);
+        
+        const index = responses.value.findIndex(r => r.id === item.id);
+        if (index !== -1) {
+            responses.value[index] = updatedResponse;
+            console.log('Updated local data:', responses.value[index]);
+        } else {
+            console.warn('Could not find item to update:', item.id);
+        }
+    } catch (err) {
+        console.error('Error toggling publish status:', err);
+        error.value = 'Failed to toggle publish status: ' + err.message;
+    } finally {
+        publishing.value = null;
     }
 };
 
@@ -325,6 +365,76 @@ onMounted(() => {
 
 .card-body {
     padding: 20px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.publish-status {
+    font-size: 14px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background-color: #dc3545;
+    color: white;
+}
+
+.publish-status.published {
+    background-color: #28a745;
+}
+
+.publish-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    background-color: #6c757d;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    min-width: 100px;
+    justify-content: center;
+}
+
+.publish-button.published {
+    background-color: #dc3545;
+}
+
+.publish-button .loading-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s linear infinite;
+    margin-left: 8px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.publish-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.publish-button:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.publish-button i {
+    font-size: 12px;
 }
 
 .question-section h3,
