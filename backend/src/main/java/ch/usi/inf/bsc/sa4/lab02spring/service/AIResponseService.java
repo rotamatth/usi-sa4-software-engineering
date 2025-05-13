@@ -333,36 +333,38 @@ public class AIResponseService {
   }
 
   /**
-   * Increments the thumbs up count for a specific AIResponse.
+   * Adds a like by the user to the AIResponse if the response is found.
    *
    * @param aiId the ID of the AIResponse to be updated
-   * @param userId the user's unique identifier
+   * @param userId the user's unique indentifier
    * @return the updated AIResponse
    */
-  public AIResponse thumbsUp(String aiId, String userId) {
-    final AIResponse r =
-        aiResponseRepository
-            .findById(aiId)
-            .orElseThrow(
-                () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
-    r.like(userId);
-    return aiResponseRepository.save(r);
+  public Optional<AIResponse> likeResponse(String aiId, String userId) {
+    final Optional<AIResponse> rOpt = aiResponseRepository.findById(aiId);
+    if (rOpt.isPresent()) {
+      final AIResponse r = rOpt.get();
+      r.like(userId);
+      return Optional.of(aiResponseRepository.save(r));
+    } else {
+      return Optional.empty();
+    }
   }
 
   /**
-   * Increments the thumbs down count for a specific AIResponse.
+   * Adds a dislike by the user to the AIResponse if the response is found.
    *
    * @param aiId the ID of the AIResponse to be updated
    * @param userId the user's Identifier ID
    * @return the updated AIResponse
    */
-  public AIResponse thumbsDown(String aiId, String userId) {
-    final AIResponse r =
-        aiResponseRepository
-            .findById(aiId)
-            .orElseThrow(
-                () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
-    r.dislike(userId);
-    return aiResponseRepository.save(r);
+  public Optional<AIResponse> dislikeResponse(String aiId, String userId) {
+    final Optional<AIResponse> rOpt = aiResponseRepository.findById(aiId);
+    if (rOpt.isPresent()) {
+      final AIResponse r = rOpt.get();
+      r.dislike(userId);
+      return Optional.of(aiResponseRepository.save(r));
+    } else {
+      return Optional.empty();
+    }
   }
 }
