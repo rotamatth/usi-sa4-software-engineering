@@ -108,6 +108,7 @@ public class AttemptService {
         }
       }
         attempt.setCheckedAnswers(checkedAnswers);
+      logger.info("Updated checked answers: {}", checkedAnswers);
     }
   }
 
@@ -139,7 +140,9 @@ public class AttemptService {
                     answer, correctAnswer, questionText);
 
     String response = aiService.questionAnswer(prompt);
-    return response.equalsIgnoreCase("true");
+    logger.info("AI response: {}", response);
+    logger.info("Comparison: {}", response.equals("1. true"));
+    return response.equals("1. true");
   }
 
   /**
