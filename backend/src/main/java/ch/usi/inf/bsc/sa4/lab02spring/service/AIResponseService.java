@@ -386,4 +386,27 @@ public class AIResponseService {
       return Optional.empty();
     }
   }
+
+  /**
+   * Updates the comment for an AI response.
+   *
+   * @param aiId the ID of the AI response to update
+   * @param comment the new comment text
+   * @return the updated AI response
+   * @throws IllegalArgumentException if the AI response is not found
+   */
+  public AIResponse updateComment(String aiId, String comment) {
+    final AIResponse r =
+        aiResponseRepository
+            .findById(aiId)
+            .orElseThrow(
+                () ->
+                    new IllegalArgumentException(
+                        "AIResponse has not been found with this id: " + aiId));
+    if (r instanceof AIAttemptResponse attemptResponse) {
+      attemptResponse.setComment(comment);
+      return aiResponseRepository.save(attemptResponse);
+    }
+    throw new IllegalArgumentException("Comment can only be added to AIAttemptResponse");
+  }
 }

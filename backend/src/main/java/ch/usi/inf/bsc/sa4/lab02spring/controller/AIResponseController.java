@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIResponseDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CommentDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -174,5 +176,23 @@ public class AIResponseController {
         aiResponseService
             .generateResponseForIncorrectAnswer(attemptId, answerIndex)
             .map(AIResponseDTO::new));
+  }
+
+  /**
+   * Updates the comment for an AI response.
+   *
+   * @param aiId the ID of the AI response
+   * @param commentDTO the new comment text
+   * @return the updated AI response
+   */
+  @PostMapping("/{aiID}/comment")
+  public ResponseEntity<AIResponseDTO> updateComment(
+      @PathVariable("aiID") String aiId, @RequestBody CommentDTO commentDTO) {
+    try {
+      final AIResponse updated = aiResponseService.updateComment(aiId, commentDTO.getComment());
+      return ResponseEntity.ok(new AIResponseDTO(updated));
+    } catch (IllegalArgumentException e) {
+      return ResponseEntity.badRequest().build();
+    }
   }
 }

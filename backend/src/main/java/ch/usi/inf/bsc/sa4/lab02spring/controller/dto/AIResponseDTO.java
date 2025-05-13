@@ -21,7 +21,8 @@ public record AIResponseDTO(
     String selectedText,
     String attemptId,
     int index,
-    String ownerUserId) {
+    String ownerUserId,
+    String comment) {
 
   /**
    * Constructor for creating an AIResponseDTO object from an AIResponse object.
@@ -40,7 +41,8 @@ public record AIResponseDTO(
         getSelectedText(aiResponse),
         getAttemptId(aiResponse),
         getIndex(aiResponse),
-        getOwnerUserId(aiResponse));
+        getOwnerUserId(aiResponse),
+        getComment(aiResponse));
   }
 
   private static String getFileId(AIResponse response) {
@@ -81,6 +83,13 @@ public record AIResponseDTO(
   private static String getOwnerUserId(AIResponse response) {
     if (response instanceof AIFileResponse r) {
       return r.getOwnerUserId();
+    }
+    return null;
+  }
+
+  private static String getComment(AIResponse response) {
+    if (response instanceof AIAttemptResponse r) {
+      return r.getComment();
     }
     return null;
   }

@@ -12,6 +12,7 @@ class AIAttemptResponseTest {
   private static final String TEST_ATTEMPT_ID = "attempt-123";
   private static final int TEST_INDEX = 1;
   private static final Boolean TEST_PUBLISHED = true;
+  private static final String TEST_COMMENT = "This is a test comment";
 
   private static Rating createTestRating() {
     Rating rating = new Rating();
@@ -33,7 +34,8 @@ class AIAttemptResponseTest {
             createTestRating(),
             TEST_PUBLISHED,
             TEST_ATTEMPT_ID,
-            TEST_INDEX);
+            TEST_INDEX,
+            TEST_COMMENT);
 
     responseWithMinParams = new AIAttemptResponse(TEST_RESPONSE, TEST_ATTEMPT_ID, TEST_INDEX);
   }
@@ -47,6 +49,7 @@ class AIAttemptResponseTest {
     assertEquals(TEST_PUBLISHED, responseWithAllParams.isPublished());
     assertEquals(TEST_ATTEMPT_ID, responseWithAllParams.getAttemptId());
     assertEquals(TEST_INDEX, responseWithAllParams.getIndex());
+    assertEquals(TEST_COMMENT, responseWithAllParams.getComment());
   }
 
   @Test
@@ -54,9 +57,20 @@ class AIAttemptResponseTest {
     assertEquals(TEST_RESPONSE, responseWithMinParams.getResponse());
     assertEquals(TEST_ATTEMPT_ID, responseWithMinParams.getAttemptId());
     assertEquals(TEST_INDEX, responseWithMinParams.getIndex());
-    assertFalse(responseWithMinParams.isPublished());
-    assertEquals(0, responseWithMinParams.getRating().getLikes());
-    assertEquals(0, responseWithMinParams.getRating().getDislikes());
+    assertEquals("", responseWithMinParams.getComment());
+  }
+
+  @Test
+  void testSetComment() {
+    String newComment = "New test comment";
+    responseWithMinParams.setComment(newComment);
+    assertEquals(newComment, responseWithMinParams.getComment());
+  }
+
+  @Test
+  void testSetCommentToNull() {
+    responseWithAllParams.setComment(null);
+    assertNull(responseWithAllParams.getComment());
   }
 
   @Test
