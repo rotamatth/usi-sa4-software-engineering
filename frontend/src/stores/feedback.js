@@ -28,7 +28,10 @@ export const useFeedbackStore = defineStore('feedback', {
         // get exerciseId from feedback data
         exerciseId: (state) => state.feedbackData?.exerciseid || null
     },
+
     actions: {
+        
+
         async fetchFeedback(attemptId) {
             this.loading = true
             this.error = null
@@ -253,6 +256,39 @@ export const useFeedbackStore = defineStore('feedback', {
             } catch (err) {
                 console.error('Error getting question text:', err);
                 return 'Failed to get question text';
+            }
+        },
+
+        // Publish/Unpublish AI Answers
+        async togglePublish(aiId, published) {
+            try {
+                const url = `http://localhost:8080/ai/${aiId}/publish?published=${published}`;
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                });
+
+                console.log('Response status:', response.status);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Server error response:', errorText);
+                    throw new Error(`Failed to toggle publish status: ${response.status} - ${errorText}`);
+                }
+
+                const updatedResponse = await response.json();
+                console.log('Server response data:', updatedResponse);
+                return updatedResponse;
+            } catch (error) {
+                console.error('Error in togglePublish:', error);
+                throw error;
             }
         }
     }
