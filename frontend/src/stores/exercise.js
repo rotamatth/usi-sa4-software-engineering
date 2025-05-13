@@ -1,4 +1,4 @@
-import {defineStore} from 'pinia'
+import { defineStore } from 'pinia'
 //import {createRouter as $router} from "vue-router/dist/vue-router.esm-browser.js";
 import router from '../router/index' // Import your router instance
 
@@ -25,13 +25,13 @@ export const useExerciseStore = defineStore('exercise', {
         },
         async submitAttempt(attempt) {
             console.log('Submitting attempt:', attempt);
-            
+
             // validate attempt data structure
             if (!attempt || !attempt.userid || !attempt.exerciseid || !Array.isArray(attempt.answers)) {
                 console.error('submit attempt data structure error:', attempt);
                 throw new Error('submit data structure error, please ensure all necessary information is filled');
             }
-            
+
             try {
                 const res = await fetch('http://localhost:8080/attempts', {
                     method: 'POST',
@@ -41,7 +41,7 @@ export const useExerciseStore = defineStore('exercise', {
                     credentials: 'include',
                     body: JSON.stringify(attempt)
                 });
-                
+
                 if (!res.ok) {
                     // try to read error message
                     let errorMessage = 'server return error: ' + res.status;
@@ -54,10 +54,10 @@ export const useExerciseStore = defineStore('exercise', {
                     }
                     throw new Error(errorMessage);
                 }
-                
+
                 const returnAttempt = await res.json();
                 console.log('attempt submission successful, received:', returnAttempt);
-                
+
                 // Make sure we have a valid attempt ID before redirecting
                 if (returnAttempt && returnAttempt.id) {
                     console.log('redirecting to feedback with attempt ID:', returnAttempt.id);
@@ -80,7 +80,7 @@ export const useExerciseStore = defineStore('exercise', {
                         'Content-Type': 'application/json'
                     },
                     credentials: 'include',
-                    body: JSON.stringify({first: firstIndex, second: secondIndex})
+                    body: JSON.stringify({ first: firstIndex, second: secondIndex })
                 });
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
@@ -195,6 +195,32 @@ export const useExerciseStore = defineStore('exercise', {
                 exercise.description = newDescription;
             } catch (error) {
                 console.error('Error updating exercise description:', error);
+            }
+        },
+        async fetchAIAnswers(exerciseId) {
+            try {
+                const response = await fetch(`http://localhost:8080/ai/${exerciseId}/getAllAnswers`, {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 403) {
+                        console.warn('Authentication failed, redirecting to login page');
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('Failed to fetch AI responses');
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching AI answers:', error);
+                throw error;
             }
         }
     }
