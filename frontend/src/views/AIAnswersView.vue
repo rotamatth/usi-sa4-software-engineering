@@ -29,22 +29,47 @@
                             No AI feedbacks found
                         </div>
 
-                        <div v-else class="history-items">
-                            <div v-for="item in responses" :key="item.id" class="history-card">
-                                <div class="card-body">
-                                    <div class="question-section" v-if="item.userPrompt">
-                                        <h3>Question:</h3>
-                                        <p>{{ questionTexts[item.id] || 'Loading question...' }}</p>
-                                    </div>
-                                    <div class="response-section">
-                                        <h3>Response:</h3>
-                                        <div class="response-content" v-html="item.response"></div>
-                                    </div>
-                                    <div class="rating-section">
-                                        <span class="likes">👍 {{ item.likes }}</span>
-                                        <span class="dislikes">👎 {{ item.dislikes }}</span>
+                        <div v-else>
+                            <div class="history-items">
+                                <div v-for="item in paginatedResponses" :key="item.id" class="history-card">
+                                    <div class="card-body">
+                                        <div class="question-section" >
+                                            <h3>Question:</h3>
+                                            <p>{{ questionTexts[item.id] || 'Loading question...' }}</p>
+                                        </div>
+                                        <div class="response-section">
+                                            <h3>Response:</h3>
+                                            <div class="response-content" v-html="item.response"></div>
+                                        </div>
+                                        <div class="rating-section">
+                                            <span class="likes">👍 {{ item.likes }}</span>
+                                            <span class="dislikes">👎 {{ item.dislikes }}</span>
+                                        </div>
                                     </div>
                                 </div>
+                            </div>
+
+                            
+                            <div class="pagination-controls">
+                                <button 
+                                    class="pagination-button" 
+                                    :disabled="currentPage === 1"
+                                    @click="changePage(currentPage - 1)"
+                                >
+                                    <i class="pi pi-chevron-left"></i> Previous
+                                </button>
+                                
+                                <span class="page-info">
+                                    Page {{ currentPage }} of {{ totalPages }}
+                                </span>
+                                
+                                <button 
+                                    class="pagination-button" 
+                                    :disabled="currentPage === totalPages"
+                                    @click="changePage(currentPage + 1)"
+                                >
+                                    Next <i class="pi pi-chevron-right"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -55,7 +80,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useFeedbackStore } from '../stores/feedback';
 import { useExerciseStore } from '../stores/exercise';
@@ -70,6 +95,30 @@ const loading = ref(false);
 const error = ref('');
 const questionTexts = ref({});
 
+// For set page
+const currentPage = ref(1);
+const pageSize = 10;
+const totalPages = ref(1);
+
+// Calculate the answers for this page
+const paginatedResponses = computed(() => {
+    const start = (currentPage.value - 1) * pageSize;
+    const end = start + pageSize;
+    return responses.value.slice(start, end);
+});
+
+// Calculate total number of pages
+const calculateTotalPages = () => {
+    totalPages.value = Math.ceil(responses.value.length / pageSize);
+};
+
+// Switch Page
+const changePage = (page) => {
+    if (page >= 1 && page <= totalPages.value) {
+        currentPage.value = page;
+    }
+};
+
 const loadResponses = async () => {
     try {
         loading.value = true;
@@ -78,7 +127,11 @@ const loadResponses = async () => {
         responses.value = await exerciseStore.fetchAIAnswers(eid);
         console.log('AI Responses:', responses.value);
         
-        for (const response of responses.value) {
+        // Calculate total number of pages
+        calculateTotalPages();
+        
+        // Get the question text for the answer on the current page
+        for (const response of paginatedResponses.value) {
             if (response.attemptId && response.index !== undefined) {
                 questionTexts.value[response.id] = await feedbackStore.getQuestionText(response.attemptId, response.index);
             }
@@ -91,6 +144,22 @@ const loadResponses = async () => {
         loading.value = false;
     }
 };
+
+// Monitor page changes and load the question text of the new page
+watch(currentPage, async (newPage) => {
+    loading.value = true;
+    try {
+        for (const response of paginatedResponses.value) {
+            if (response.attemptId && response.index !== undefined && !questionTexts.value[response.id]) {
+                questionTexts.value[response.id] = await feedbackStore.getQuestionText(response.attemptId, response.index);
+            }
+        }
+    } catch (err) {
+        console.error('Error loading question texts for new page:', err);
+    } finally {
+        loading.value = false;
+    }
+});
 
 onMounted(() => {
     loadResponses();
@@ -313,6 +382,47 @@ onMounted(() => {
     color: #dc3545;
 }
 
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-top: 30px;
+    padding: 20px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.pagination-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: #6c757d;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.pagination-button:disabled {
+    background-color: #dee2e6;
+    cursor: not-allowed;
+}
+
+.pagination-button:not(:disabled):hover {
+    background-color: #5a6268;
+    transform: translateY(-2px);
+}
+
+.page-info {
+    font-size: 16px;
+    color: #495057;
+    font-weight: 500;
+}
+
 @media (max-width: 768px) {
     .content-wrapper {
         padding: 20px;
@@ -324,6 +434,15 @@ onMounted(() => {
     
     .history-content {
         padding: 20px;
+    }
+
+    .pagination-controls {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .page-info {
+        order: -1;
     }
 }
 
