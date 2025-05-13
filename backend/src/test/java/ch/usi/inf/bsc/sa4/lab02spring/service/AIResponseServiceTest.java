@@ -236,7 +236,8 @@ class AIResponseServiceTest {
     List<AIAttemptResponse> publishedList = List.of(mockResp);
     when(aiResponseRepository.findByAttemptIdAndPublished(List.of("x1"))).thenReturn(publishedList);
 
-    List<AIAttemptResponse> result = aiResponseService.getAllResponsesFromAttemptsOfExercise("e1");
+    List<AIAttemptResponse> result =
+        aiResponseService.getAllPublishedResponsesFromAttemptsOfExercise("e1");
 
     // we get exactly the list the repo returned
     assertSame(publishedList, result);

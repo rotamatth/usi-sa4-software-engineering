@@ -301,7 +301,7 @@ public class AIResponseService {
    * @param exerciseId the ID of the exercise associated with the AI responses
    * @return a list of AIAttemptResponse objects matching the given exercise ID
    */
-  public List<AIAttemptResponse> getAllResponsesFromAttemptsOfExercise(String exerciseId) {
+  public List<AIAttemptResponse> getAllPublishedResponsesFromAttemptsOfExercise(String exerciseId) {
     final List<String> attemptIds =
         attemptRepository.findByExerciseidContaining(exerciseId).stream()
             .map(Attempt::getAttemptid)
@@ -312,6 +312,25 @@ public class AIResponseService {
     }
 
     return aiResponseRepository.findByAttemptIdAndPublished(attemptIds);
+  }
+
+  /**
+   * Retrieves all AI‐generated feedback for every attempt of the given exercise.
+   *
+   * @param exerciseId the ID of the exercise associated with the AI responses
+   * @return a list of AIAttemptResponse objects matching the given exercise ID
+   */
+  public List<AIAttemptResponse> getAllResponsesFromAttemptsOfExercise(String exerciseId) {
+    final List<String> attemptIds =
+        attemptRepository.findByExerciseidContaining(exerciseId).stream()
+            .map(Attempt::getAttemptid)
+            .toList();
+
+    if (attemptIds.isEmpty()) {
+      return List.of();
+    }
+
+    return aiResponseRepository.findByAttemptId(attemptIds);
   }
 
   /**
@@ -330,18 +349,6 @@ public class AIResponseService {
                         "AIResponse has not been found with this id: " + aiId));
     r.setPublished(published);
     return aiResponseRepository.save(r);
-  }
-
-  /**
-   * Retrieves all AI responses for a list of attempt IDs, regardless of their published status.
-   *
-   * @param attemptIds the list of attempt IDs to search for
-   * @param published the published status to filter by
-   * @return a list of AIAttemptResponse objects matching the given attempt IDs and published status
-   */
-  public List<AIAttemptResponse> getAllAIAttemptResponsesForAttemptIds(
-      List<String> attemptIds, boolean published) {
-    return aiResponseRepository.findByAttemptIdAndPublishedStatus(attemptIds, published);
   }
 
   /**

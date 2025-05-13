@@ -11,17 +11,17 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
  * <p>This DTO contains the response from the AI.
  */
 public record AIResponseDTO(
-        String id,
-        String response,
-        int likes,
-        int dislikes,
-        boolean published,
-        String fileId,
-        String userPrompt,
-        String selectedText,
-        String attemptId,
-        int index,
-        String ownerUserId) {
+    String id,
+    String response,
+    int likes,
+    int dislikes,
+    boolean published,
+    String fileId,
+    String userPrompt,
+    String selectedText,
+    String attemptId,
+    int index,
+    String ownerUserId) {
 
   /**
    * Constructor for creating an AIResponseDTO object from an AIResponse object.
@@ -30,17 +30,17 @@ public record AIResponseDTO(
    */
   public AIResponseDTO(AIResponse aiResponse) {
     this(
-            aiResponse.getId(),
-            aiResponse.getResponse(),
-            aiResponse.getRating().getLikes(),
-            aiResponse.getRating().getDislikes(),
-            aiResponse.isPublished(),
-            getFileId(aiResponse),
-            getUserPrompt(aiResponse),
-            getSelectedText(aiResponse),
-            getAttemptId(aiResponse),
-            getIndex(aiResponse),
-            getOwnerUserId(aiResponse));
+        aiResponse.getId(),
+        aiResponse.getResponse(),
+        aiResponse.getRating().getLikes(),
+        aiResponse.getRating().getDislikes(),
+        aiResponse.isPublished(),
+        getFileId(aiResponse),
+        getUserPrompt(aiResponse),
+        getSelectedText(aiResponse),
+        getAttemptId(aiResponse),
+        getIndex(aiResponse),
+        getOwnerUserId(aiResponse));
   }
 
   private static String getFileId(AIResponse response) {

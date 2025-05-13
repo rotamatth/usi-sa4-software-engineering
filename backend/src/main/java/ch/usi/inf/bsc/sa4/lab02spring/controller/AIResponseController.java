@@ -2,7 +2,6 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIResponseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
@@ -127,27 +126,18 @@ public class AIResponseController {
    * @param eid the exercise ID
    * @return a list of AIResponseDTO objects
    */
-  @GetMapping("/{eid}/getAllAnswers")
+  @GetMapping("/{eid}/getAllAnswersPublished")
   public List<AIResponseDTO> getAllAnswers(@PathVariable("eid") String eid) {
-    return aiResponseService.getAllResponsesFromAttemptsOfExercise(eid).stream()
+    return aiResponseService.getAllPublishedResponsesFromAttemptsOfExercise(eid).stream()
         .map(AIResponseDTO::new)
         .toList();
   }
 
-  /**
-   * Retrieves the AIResponses for attempts given a list of attempt IDs and their published status.
-   *
-   * @param attemptIds the list of attempt IDs to search responses for
-   * @param published whether to fetch only published responses or unpublished ones
-   * @return a list of AIResponseDTOs matching the filter criteria
-   */
-  @GetMapping("/ai-responses/attempts")
-  public ResponseEntity<List<AIResponseDTO>> getAIAttemptResponses(
-      @RequestParam List<String> attemptIds, @RequestParam boolean published) {
-    List<AIAttemptResponse> responses =
-        aiResponseService.getAllAIAttemptResponsesForAttemptIds(attemptIds, published);
-    List<AIResponseDTO> dtos = responses.stream().map(AIResponseDTO::fromEntity).toList();
-    return ResponseEntity.ok(dtos);
+  @GetMapping("/{eid}/getAllAnswers")
+  public List<AIResponseDTO> getAllAnswersUnpublished(@PathVariable("eid") String eid) {
+    return aiResponseService.getAllResponsesFromAttemptsOfExercise(eid).stream()
+        .map(AIResponseDTO::new)
+        .toList();
   }
 
   /**
