@@ -50,12 +50,4 @@ public class Rating {
   public void addDislike(String userId) {
     voters.put(userId, VoteType.DISLIKE);
   }
-
-  /**
-   * Remove the vote of a user. If the user has already voted, the vote is removed; otherwise
-   * nothing happens.
-   */
-  public void removeVote(String userId) {
-    voters.remove(userId);
-  }
 }
