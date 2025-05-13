@@ -1,12 +1,15 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIResponseDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CommentDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,6 +31,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/ai")
 public class AIResponseController {
+
+  /** Logger for logging messages and errors. */
+  private static final Logger LOGGER = LoggerFactory.getLogger(AIResponseController.class);
 
   /** The AIResponseService instance for managing AI responses. */
   private final AIResponseService aiResponseService;
@@ -174,5 +181,24 @@ public class AIResponseController {
         aiResponseService
             .generateResponseForIncorrectAnswer(attemptId, answerIndex)
             .map(AIResponseDTO::new));
+  }
+
+  /**
+   * Updates the comment for an AI response.
+   *
+   * @param aiId the ID of the AI response
+   * @param commentDTO the new comment text
+   * @return the updated AI response
+   */
+  @PostMapping("/{aiID}/comment")
+  public ResponseEntity<AIResponseDTO> updateComment(
+      @PathVariable("aiID") String aiId, @RequestBody CommentDTO commentDTO) {
+    try {
+      final AIResponse updated = aiResponseService.updateComment(aiId, commentDTO.getComment());
+      return ResponseEntity.ok(new AIResponseDTO(updated));
+    } catch (IllegalArgumentException e) {
+      LOGGER.error("Error updating AI comment", e);
+      return ResponseEntity.badRequest().build();
+    }
   }
 }
