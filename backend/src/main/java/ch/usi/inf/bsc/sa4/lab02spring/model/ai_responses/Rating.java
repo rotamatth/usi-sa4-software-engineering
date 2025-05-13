@@ -1,8 +1,9 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
-import static ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.VoteType.DISLIKE;
-import static ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.VoteType.LIKE;
+import static ch.usi.inf.bsc.sa4.lab02spring.utils.VoteType.DISLIKE;
+import static ch.usi.inf.bsc.sa4.lab02spring.utils.VoteType.LIKE;
 
+import ch.usi.inf.bsc.sa4.lab02spring.utils.VoteType;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.data.annotation.PersistenceCreator;
