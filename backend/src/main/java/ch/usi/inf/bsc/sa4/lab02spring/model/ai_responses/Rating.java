@@ -1,11 +1,11 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
+import static ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.VoteType.DISLIKE;
+import static ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.VoteType.LIKE;
+
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.data.annotation.PersistenceCreator;
-
-import static ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.VoteType.DISLIKE;
-import static ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.VoteType.LIKE;
 
 /** Represents a rating with the number of likes and dislikes. */
 public class Rating {
