@@ -287,8 +287,8 @@ public class AIResponseService {
   /**
    * Retrieves all AIFileResponse objects associated with a specific file ID and owner user ID.
    *
-   * @param fileId
-   * @param ownerUserId
+   * @param fileId the ID of the file associated with the AI responses
+   * @param ownerUserId the ID of the user associated with the AI responses
    * @return a list of AIFileResponse objects matching the given file ID and owner user ID.
    */
   public List<AIFileResponse> getAllResponsesFromAFileForUser(String fileId, String ownerUserId) {
@@ -296,10 +296,47 @@ public class AIResponseService {
   }
 
   /**
+   * Retrieves all published AI‐generated feedback for every attempt of the given exercise.
+   *
+   * @param exerciseId the ID of the exercise associated with the AI responses
+   * @return a list of AIAttemptResponse objects matching the given exercise ID
+   */
+  public List<AIAttemptResponse> getAllResponsesFromAttemptsOfExercise(String exerciseId) {
+    final List<String> attemptIds =
+        attemptRepository.findByExerciseidContaining(exerciseId).stream()
+            .map(Attempt::getAttemptid)
+            .toList();
+
+    if (attemptIds.isEmpty()) {
+      return List.of();
+    }
+
+    return aiResponseRepository.findByAttemptIdInAndPublished(attemptIds);
+  }
+
+  /**
+   * Toggles the published flag on any AIResponse (file or attempt).
+   *
+   * @param aiId the ID of the AIResponse to be updated
+   * @return save the updated AIResponse with the proper published flag
+   */
+  public AIResponse setPublished(String aiId, boolean published) {
+    final AIResponse r =
+        aiResponseRepository
+            .findById(aiId)
+            .orElseThrow(
+                () ->
+                    new IllegalArgumentException(
+                        "AIResponse has not been found with this id: " + aiId));
+    r.setPublished(published);
+    return aiResponseRepository.save(r);
+  }
+
+  /**
    * Adds a like by the user to the AIResponse if the response is found.
    *
    * @param aiId the ID of the AIResponse to be updated
-   * @param userId the user's unique identifier
+   * @param userId the user's unique indentifier
    * @return the updated AIResponse
    */
   public Optional<AIResponse> likeResponse(String aiId, String userId) {

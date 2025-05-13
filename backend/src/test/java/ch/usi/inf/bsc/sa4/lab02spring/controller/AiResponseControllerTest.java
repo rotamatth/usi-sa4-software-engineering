@@ -116,4 +116,35 @@ class AIResponseControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.response").value("generated"));
   }
+
+  @Test
+  @DisplayName("GET /ai/{eid}/getAllAnswers returns published attempt responses")
+  void getAllAnswers_returnsPublishedResponsesForExercise() throws Exception {
+    // given
+    List<AIAttemptResponse> stubbed =
+        List.of(
+            new AIAttemptResponse("resp1", "att1", 0), new AIAttemptResponse("resp2", "att2", 1));
+    when(aiResponseService.getAllResponsesFromAttemptsOfExercise("e1")).thenReturn(stubbed);
+
+    // when / then
+    mockMvc
+        .perform(get("/ai/e1/getAllAnswers"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(2))
+        .andExpect(jsonPath("$[0].response").value("resp1"))
+        .andExpect(jsonPath("$[1].response").value("resp2"));
+  }
+
+  @Test
+  @DisplayName("POST /ai/{aiID}/publish toggles published flag")
+  void publish_togglesPublishedFlagAndReturnsUpdated() throws Exception {
+    // given
+    AIAttemptResponse updated = new AIAttemptResponse("updatedAnswer", "attX", 0);
+    when(aiResponseService.setPublished("r1", false)).thenReturn(updated);
+
+    mockMvc
+        .perform(post("/ai/r1/publish").param("published", "false"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.response").value("updatedAnswer"));
+  }
 }

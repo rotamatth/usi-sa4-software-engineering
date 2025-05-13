@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -34,6 +36,8 @@ class AIResponseServiceTest {
   @Mock private AIResponseRepository aiResponseRepository;
 
   @Mock private GridFsTemplate gridFsTemplate;
+
+  @Mock private AttemptRepository attemptRepo;
 
   @Test
   @DisplayName("createAIResponse saves and returns AIResponse with the correct answer")
@@ -88,7 +92,7 @@ class AIResponseServiceTest {
 
   @Test
   @DisplayName("questionAnswerWithFileContext saves and returns AIFileResponse with correct data")
-  void questionAnswerWithFileContext_savesAndReturnsAIFileResponse() throws IOException {
+  void questionAnswerWithFileContext_savesAndReturnsAIFileResponse() {
     // Given
     GridFSFile file = mock(GridFSFile.class);
     GridFsResource resource = mock(GridFsResource.class);
@@ -219,5 +223,48 @@ class AIResponseServiceTest {
     assertEquals(2, result.size());
     assertEquals("response1", result.get(0).getResponse());
     assertEquals("response2", result.get(1).getResponse());
+  }
+
+  @Test
+  @DisplayName("getAllResponsesFromAttemptsOfExercise returns published responses")
+  void getAllResponsesFromAttemptsOfExercise_returnsPublishedResponses() {
+    Attempt mockAttempt = mock(Attempt.class);
+    when(mockAttempt.getAttemptid()).thenReturn("x1");
+    when(attemptRepo.findByExerciseidContaining("e1")).thenReturn(List.of(mockAttempt));
+
+    AIAttemptResponse mockResp = mock(AIAttemptResponse.class);
+    List<AIAttemptResponse> publishedList = List.of(mockResp);
+    when(aiResponseRepository.findByAttemptIdInAndPublished(List.of("x1")))
+        .thenReturn(publishedList);
+
+    List<AIAttemptResponse> result = aiResponseService.getAllResponsesFromAttemptsOfExercise("e1");
+
+    // we get exactly the list the repo returned
+    assertSame(publishedList, result);
+    verify(attemptRepo).findByExerciseidContaining("e1");
+    verify(aiResponseRepository).findByAttemptIdInAndPublished(List.of("x1"));
+  }
+
+  @Test
+  @DisplayName("setPublished calls repository save and returns result")
+  void setPublished_callsRepositorySaveAndReturnsResult() {
+
+    AIAttemptResponse mockResp = mock(AIAttemptResponse.class);
+
+    when(aiResponseRepository.findById("r2")).thenReturn(Optional.of(mockResp));
+    when(aiResponseRepository.save(mockResp)).thenReturn(mockResp);
+    AIAttemptResponse result = (AIAttemptResponse) aiResponseService.setPublished("r2", true);
+
+    assertSame(mockResp, result);
+    verify(aiResponseRepository).findById("r2");
+    verify(aiResponseRepository).save(mockResp);
+  }
+
+  @Test
+  @DisplayName("setPublished throws exception if response not found")
+  void setPublished_throwsExceptionWhenNotFound() {
+    when(aiResponseRepository.findById("x")).thenReturn(Optional.empty());
+
+    assertThrows(IllegalArgumentException.class, () -> aiResponseService.setPublished("x", true));
   }
 }
