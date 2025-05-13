@@ -3,9 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.DBRef;
@@ -42,7 +40,7 @@ public class Attempt {
    * For each answer, there are optionally AI responses to it. This is the set of all AI responses
    * to this attempt.
    */
-  @DBRef private final Set<AIAttemptResponse> aiResponses;
+  @DBRef private final List<AIAttemptResponse> aiResponses;
 
   /**
    * Constructor used by MongoDB when loading persisted attempts (searching an attempt).
@@ -65,7 +63,7 @@ public class Attempt {
       boolean successful,
       String feedback,
       List<Boolean> checkedAnswers,
-      Set<AIAttemptResponse> aiResponses) {
+      List<AIAttemptResponse> aiResponses) {
     this.attemptid = attemptid;
     this.userid = userid;
     this.exerciseid = exerciseid;
@@ -73,11 +71,7 @@ public class Attempt {
     this.feedback = feedback;
     this.successful = successful;
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
-    if (aiResponses != null) {
-      this.aiResponses = new HashSet<>(aiResponses);
-    } else {
-      this.aiResponses = new HashSet<>();
-    }
+    this.aiResponses = new ArrayList<>(aiResponses);
   }
 
   /**
@@ -98,7 +92,7 @@ public class Attempt {
     this.feedback = "";
     this.successful = false;
     this.checkedAnswers = new ArrayList<>();
-    this.aiResponses = new HashSet<>();
+    this.aiResponses = new ArrayList<>();
   }
 
   public String getAttemptid() {
@@ -141,8 +135,8 @@ public class Attempt {
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
   }
 
-  public Set<AIAttemptResponse> getAiResponses() {
-    return new HashSet<>(aiResponses);
+  public List<AIAttemptResponse> getAiResponses() {
+    return new ArrayList<>(aiResponses);
   }
 
   /**

@@ -80,9 +80,9 @@ class AIResponseControllerTest {
   @Test
   @DisplayName("POST /ai/{aiID}/thumbsUp returns updated response")
   void thumbsUp_returnsUpdatedResponse() throws Exception {
-    AIResponse updated = new AIResponse("upvoted");
+    Optional<AIResponse> updated = Optional.of(new AIResponse("upvoted"));
 
-    when(aiResponseService.thumbsUp("r1", "u1")).thenReturn(updated);
+    when(aiResponseService.likeResponse("r1", "u1")).thenReturn(updated);
 
     mockMvc
         .perform(post("/ai/r1/thumbsUp").param("userId", "u1"))
@@ -93,9 +93,9 @@ class AIResponseControllerTest {
   @Test
   @DisplayName("POST /ai/{aiID}/thumbsDown returns updated response")
   void thumbsDown_returnsUpdatedResponse() throws Exception {
-    AIResponse updated = new AIResponse("downvoted");
+    Optional<AIResponse> updated = Optional.of(new AIResponse("downvoted"));
 
-    when(aiResponseService.thumbsDown("r2", "u2")).thenReturn(updated);
+    when(aiResponseService.dislikeResponse("r2", "u2")).thenReturn(updated);
 
     mockMvc
         .perform(post("/ai/r2/thumbsDown").param("userId", "u2"))
