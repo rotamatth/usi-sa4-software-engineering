@@ -7,6 +7,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -103,8 +104,8 @@ public class AIResponseController {
    */
   @PostMapping("/{aiID}/thumbsUp")
   public ResponseEntity<AIResponseDTO> thumbsUp(@PathVariable("aiID") String aiId, String userId) {
-    final AIResponse updated = aiResponseService.thumbsUp(aiId, userId);
-    return ResponseEntity.ok(new AIResponseDTO(updated));
+    final Optional<AIResponse> updated = aiResponseService.likeResponse(aiId, userId);
+    return ResponseEntity.of(updated.map(AIResponseDTO::new));
   }
 
   /**
@@ -116,8 +117,8 @@ public class AIResponseController {
   @PostMapping("/{aiID}/thumbsDown")
   public ResponseEntity<AIResponseDTO> thumbsDown(
       @PathVariable("aiID") String aiId, String userId) {
-    final AIResponse updated = aiResponseService.thumbsDown(aiId, userId);
-    return ResponseEntity.ok(new AIResponseDTO(updated));
+    final Optional<AIResponse> updated = aiResponseService.dislikeResponse(aiId, userId);
+    return ResponseEntity.of(updated.map(AIResponseDTO::new));
   }
 
   /**

@@ -1,6 +1,5 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
-import java.util.Set;
 import org.springframework.data.annotation.PersistenceCreator;
 
 /**
@@ -32,14 +31,8 @@ public class AIAttemptResponse extends AIResponse {
    */
   @PersistenceCreator
   public AIAttemptResponse(
-      String id,
-      String response,
-      Rating rating,
-      Boolean published,
-      Set<String> voterIds,
-      String attemptId,
-      int index) {
-    super(id, response, rating, published, voterIds);
+      String id, String response, Rating rating, Boolean published, String attemptId, int index) {
+    super(id, response, rating, published);
     this.attemptId = attemptId;
     this.index = index;
   }
