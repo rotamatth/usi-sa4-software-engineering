@@ -311,7 +311,7 @@ public class AIResponseService {
       return List.of();
     }
 
-    return aiResponseRepository.findByAttemptIdInAndPublished(attemptIds);
+    return aiResponseRepository.findByAttemptIdAndPublished(attemptIds);
   }
 
   /**
@@ -330,6 +330,18 @@ public class AIResponseService {
                         "AIResponse has not been found with this id: " + aiId));
     r.setPublished(published);
     return aiResponseRepository.save(r);
+  }
+
+  /**
+   * Retrieves all AI responses for a list of attempt IDs, regardless of their published status.
+   *
+   * @param attemptIds the list of attempt IDs to search for
+   * @param published the published status to filter by
+   * @return a list of AIAttemptResponse objects matching the given attempt IDs and published status
+   */
+  public List<AIAttemptResponse> getAllAIAttemptResponsesForAttemptIds(
+      List<String> attemptIds, boolean published) {
+    return aiResponseRepository.findByAttemptIdAndPublishedStatus(attemptIds, published);
   }
 
   /**

@@ -133,6 +133,21 @@ public class AIResponseController {
   }
 
   /**
+   * Retrieves the AIAnswers for attempts given a list of attempt IDs.
+   *
+   * @param attemptIds the list of attempt IDs
+   * @return a list of AIResponseDTO objects
+   */
+  @GetMapping("/ai-responses/attempts")
+  public ResponseEntity<List<AIResponseDTO>> getAIAttemptResponses(
+      @RequestParam List<String> attemptIds, @RequestParam boolean published) {
+    List<AIResponse> responses =
+        aiResponseService.getAllAIAttemptResponsesForAttemptIds(attemptIds, published);
+    List<AIResponseDTO> dtos = responses.stream().map(AIResponseDTO::fromEntity).toList();
+    return ResponseEntity.ok(dtos);
+  }
+
+  /**
    * Change the published status of an AIResponse given its ID and the new status.
    *
    * @param aiID the ID of the AIResponse
