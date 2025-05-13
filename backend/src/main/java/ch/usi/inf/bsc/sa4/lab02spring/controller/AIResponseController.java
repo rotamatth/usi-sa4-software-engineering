@@ -126,8 +126,21 @@ public class AIResponseController {
    * @param eid the exercise ID
    * @return a list of AIResponseDTO objects
    */
-  @GetMapping("/{eid}/getAllAnswers")
+  @GetMapping("/{eid}/getAllAnswersPublished")
   public List<AIResponseDTO> getAllAnswers(@PathVariable("eid") String eid) {
+    return aiResponseService.getAllPublishedResponsesFromAttemptsOfExercise(eid).stream()
+        .map(AIResponseDTO::new)
+        .toList();
+  }
+
+  /**
+   * Retrieves the AIAnswers for attempts given an exerciseID (eid).
+   *
+   * @param eid the exercise ID
+   * @return a list of AIResponseDTO objects
+   */
+  @GetMapping("/{eid}/getAllAnswers")
+  public List<AIResponseDTO> getAllAnswersUnpublished(@PathVariable("eid") String eid) {
     return aiResponseService.getAllResponsesFromAttemptsOfExercise(eid).stream()
         .map(AIResponseDTO::new)
         .toList();

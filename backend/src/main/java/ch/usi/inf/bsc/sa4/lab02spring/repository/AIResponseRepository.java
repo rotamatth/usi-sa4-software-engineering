@@ -58,5 +58,19 @@ public interface AIResponseRepository extends MongoRepository<AIResponse, String
           + "'attemptId':{$in:?0},"
           + "'published':true"
           + "}")
-  List<AIAttemptResponse> findByAttemptIdInAndPublished(List<String> attemptIds);
+  List<AIAttemptResponse> findByAttemptIdAndPublished(List<String> attemptIds);
+
+  /**
+   * Finds all AIAttemptResponse objects whose attemptId is in the given list. Using the $in query
+   * lets us fetch all attempts in one round-trip
+   *
+   * @param attemptIds a list of attempt IDs to search for
+   * @return a list of AIAttemptResponse objects matching the given attempt IDs
+   */
+  @Query(
+      "{"
+          + "'_class':'ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse',"
+          + "'attemptId':{$in:?0}"
+          + "}")
+  List<AIAttemptResponse> findByAttemptId(List<String> attemptIds);
 }

@@ -301,6 +301,25 @@ public class AIResponseService {
    * @param exerciseId the ID of the exercise associated with the AI responses
    * @return a list of AIAttemptResponse objects matching the given exercise ID
    */
+  public List<AIAttemptResponse> getAllPublishedResponsesFromAttemptsOfExercise(String exerciseId) {
+    final List<String> attemptIds =
+        attemptRepository.findByExerciseidContaining(exerciseId).stream()
+            .map(Attempt::getAttemptid)
+            .toList();
+
+    if (attemptIds.isEmpty()) {
+      return List.of();
+    }
+
+    return aiResponseRepository.findByAttemptIdAndPublished(attemptIds);
+  }
+
+  /**
+   * Retrieves all AI‐generated feedback for every attempt of the given exercise.
+   *
+   * @param exerciseId the ID of the exercise associated with the AI responses
+   * @return a list of AIAttemptResponse objects matching the given exercise ID
+   */
   public List<AIAttemptResponse> getAllResponsesFromAttemptsOfExercise(String exerciseId) {
     final List<String> attemptIds =
         attemptRepository.findByExerciseidContaining(exerciseId).stream()
@@ -311,7 +330,7 @@ public class AIResponseService {
       return List.of();
     }
 
-    return aiResponseRepository.findByAttemptIdInAndPublished(attemptIds);
+    return aiResponseRepository.findByAttemptId(attemptIds);
   }
 
   /**
@@ -333,7 +352,7 @@ public class AIResponseService {
   }
 
   /**
-   * Adds a like by the user to the AIResponse if the response is found.
+   * Increments the thumbs up count for a specific AIResponse.
    *
    * @param aiId the ID of the AIResponse to be updated
    * @param userId the user's unique indentifier

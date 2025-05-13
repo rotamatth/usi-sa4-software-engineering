@@ -234,15 +234,15 @@ class AIResponseServiceTest {
 
     AIAttemptResponse mockResp = mock(AIAttemptResponse.class);
     List<AIAttemptResponse> publishedList = List.of(mockResp);
-    when(aiResponseRepository.findByAttemptIdInAndPublished(List.of("x1")))
-        .thenReturn(publishedList);
+    when(aiResponseRepository.findByAttemptIdAndPublished(List.of("x1"))).thenReturn(publishedList);
 
-    List<AIAttemptResponse> result = aiResponseService.getAllResponsesFromAttemptsOfExercise("e1");
+    List<AIAttemptResponse> result =
+        aiResponseService.getAllPublishedResponsesFromAttemptsOfExercise("e1");
 
     // we get exactly the list the repo returned
     assertSame(publishedList, result);
     verify(attemptRepo).findByExerciseidContaining("e1");
-    verify(aiResponseRepository).findByAttemptIdInAndPublished(List.of("x1"));
+    verify(aiResponseRepository).findByAttemptIdAndPublished(List.of("x1"));
   }
 
   @Test
