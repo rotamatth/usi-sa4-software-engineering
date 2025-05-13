@@ -8,6 +8,8 @@ import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -29,6 +31,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/ai")
 public class AIResponseController {
+
+  private static final Logger logger = LoggerFactory.getLogger(AIResponseController.class);
 
   /** The AIResponseService instance for managing AI responses. */
   private final AIResponseService aiResponseService;
@@ -192,6 +196,7 @@ public class AIResponseController {
       final AIResponse updated = aiResponseService.updateComment(aiId, commentDTO.getComment());
       return ResponseEntity.ok(new AIResponseDTO(updated));
     } catch (IllegalArgumentException e) {
+      logger.error("Error updating AI comment", e);
       return ResponseEntity.badRequest().build();
     }
   }
