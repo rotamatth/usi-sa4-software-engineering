@@ -234,8 +234,7 @@ class AIResponseServiceTest {
 
     AIAttemptResponse mockResp = mock(AIAttemptResponse.class);
     List<AIAttemptResponse> publishedList = List.of(mockResp);
-    when(aiResponseRepository.findByAttemptIdAndPublished(List.of("x1")))
-        .thenReturn(publishedList);
+    when(aiResponseRepository.findByAttemptIdAndPublished(List.of("x1"))).thenReturn(publishedList);
 
     List<AIAttemptResponse> result = aiResponseService.getAllResponsesFromAttemptsOfExercise("e1");
 

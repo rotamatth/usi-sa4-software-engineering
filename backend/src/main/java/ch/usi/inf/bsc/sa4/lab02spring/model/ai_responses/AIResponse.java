@@ -101,4 +101,8 @@ public class AIResponse {
   public void dislike(String userId) {
     this.rating.addDislike(userId);
   }
+
+  public String getOwnerUserId() {
+    return null;
+  }
 }

@@ -5,10 +5,20 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 
 /**
- * Data Transfer Object (DTO) for AI responses. This class is used to transfer data between
- * different layers of the application, specifically for AI responses.
+ * Data Transfer Object (DTO) for AI responses. This class is used to transfer data between the
+ * server and the client.
  *
- * <p>This DTO contains the response from the AI.
+ * @param id The unique identifier for the AI response.
+ * @param response The actual response text from the AI.
+ * @param likes The number of likes for the response.
+ * @param dislikes The number of dislikes for the response.
+ * @param published Indicates whether the response is published or not.
+ * @param fileId The ID of the file associated with the response.
+ * @param userPrompt The original question or prompt provided by the user.
+ * @param selectedText The portion of the text file that was selected by the user.
+ * @param attemptId The ID of the attempt associated with the response.
+ * @param index The index of the response in the list of responses.
+ * @param ownerUserId The ID of the user who owns the response.
  */
 public record AIResponseDTO(
     String id,
@@ -24,7 +34,7 @@ public record AIResponseDTO(
     String ownerUserId) {
 
   /**
-   * Constructor for creating an AIResponseDTO object from an AIResponse object.
+   * Constructor for creating an AIResponseDTO from an AIResponse object.
    *
    * @param aiResponse The AIResponse object to convert to a DTO.
    */
@@ -40,7 +50,7 @@ public record AIResponseDTO(
         getSelectedText(aiResponse),
         getAttemptId(aiResponse),
         getIndex(aiResponse),
-        getOwnerUserId(aiResponse));
+        aiResponse.getOwnerUserId());
   }
 
   private static String getFileId(AIResponse response) {
@@ -78,21 +88,7 @@ public record AIResponseDTO(
     return -1;
   }
 
-  private static String getOwnerUserId(AIResponse response) {
-    if (response instanceof AIFileResponse r) {
-      return r.getOwnerUserId();
-    }
-    return null;
-  }
-
-  /**
-   * Converts an AIResponse object to an AIResponseDTO object.
-   *
-   * @param response is The AIResponse object to convert.
-   * @return The converted AIResponseDTO object.
-   */
   public static AIResponseDTO fromEntity(AIResponse response) {
-    return new AIResponseDTO(
-        response.getId(), response.ownerUserId(), response.getResponse(), response.isPublished());
+    return new AIResponseDTO(response);
   }
 }
