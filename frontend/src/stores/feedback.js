@@ -30,14 +30,14 @@ export const useFeedbackStore = defineStore('feedback', {
     },
 
     actions: {
-        
+
 
         async fetchFeedback(attemptId) {
             this.loading = true
             this.error = null
 
-            console.log('Fetching feedback for attempt ID:', attemptId)
-            console.log('API endpoint:', `http://localhost:8080/attempts/${attemptId}`)
+            // console.log('Fetching feedback for attempt ID:', attemptId)
+
 
             try {
                 if (!attemptId) {
@@ -46,7 +46,7 @@ export const useFeedbackStore = defineStore('feedback', {
 
                 // Try to handle both potential ID formats
                 const cleanId = attemptId.trim()
-                console.log('Using cleaned attempt ID:', cleanId)
+
 
                 const res = await fetch(`http://localhost:8080/attempts/${cleanId}`, {
                     method: 'GET',
@@ -59,7 +59,7 @@ export const useFeedbackStore = defineStore('feedback', {
                     mode: 'cors'
                 })
 
-                console.log('Response status:', res.status)
+                // console.log('Response status:', res.status)
 
                 if (!res.ok) {
                     // Try to get more error details
@@ -76,7 +76,7 @@ export const useFeedbackStore = defineStore('feedback', {
                 }
 
                 const data = await res.json()
-                console.log('Feedback data received:', data)
+                // console.log('Feedback data received:', data)
                 this.feedbackData = data
 
                 // Add isCorrect to every question data
@@ -258,7 +258,6 @@ export const useFeedbackStore = defineStore('feedback', {
                 return 'Failed to get question text';
             }
         },
-
         // Publish/Unpublish AI Answers
         async togglePublish(aiId, published) {
             try {
@@ -288,6 +287,37 @@ export const useFeedbackStore = defineStore('feedback', {
                 return updatedResponse;
             } catch (error) {
                 console.error('Error in togglePublish:', error);
+                throw error;
+            }
+        },
+
+        // Add or update comment
+        async addComment(aiId, comment) {
+            try {
+                console.log('Adding comment:', { aiId, comment });
+                const response = await fetch(`http://localhost:8080/ai/${aiId}/comment`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors',
+                    body: JSON.stringify({ comment })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Server error response:', errorText);
+                    throw new Error(`Failed to add comment: ${response.status} - ${errorText}`);
+                }
+
+                const updatedResponse = await response.json();
+                console.log('Server response:', updatedResponse);
+                return updatedResponse;
+            } catch (error) {
+                console.error('Error adding comment:', error);
                 throw error;
             }
         }
