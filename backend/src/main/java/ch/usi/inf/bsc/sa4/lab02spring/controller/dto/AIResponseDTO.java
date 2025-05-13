@@ -84,4 +84,15 @@ public record AIResponseDTO(
     }
     return null;
   }
+
+  /**
+   * Converts an AIResponse object to an AIResponseDTO object.
+   *
+   * @param response is The AIResponse object to convert.
+   * @return The converted AIResponseDTO object.
+   */
+  public static AIResponseDTO fromEntity(AIResponse response) {
+    return new AIResponseDTO(
+        response.getId(), response.ownerUserId(), response.getResponse(), response.isPublished());
+  }
 }
