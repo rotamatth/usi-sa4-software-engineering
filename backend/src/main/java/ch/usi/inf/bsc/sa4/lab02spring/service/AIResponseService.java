@@ -245,14 +245,15 @@ public class AIResponseService {
       LOGGER.error("Failed to read file content: {}", e.getMessage(), e);
       return Optional.empty();
     }
+    LOGGER.info("Finished loading the file");
     final String answer =
         aiService.questionAnswer(
-            "Take into consideration the content of this file: "
-                + context
-                + "\nThe user selected this part of the text: "
+            "I selected this part of the text: "
                 + fileAIPromptDTO.selectedText()
-                + "\nAnd wants you to answer this question: "
-                + fileAIPromptDTO.prompt());
+                + "\nAnd want you to answer this question: "
+                + fileAIPromptDTO.prompt()
+                + "\nBase your answer mostly on the following text: "
+                + context);
     return Optional.of(
         aiResponseRepository.save(
             new AIFileResponse(
