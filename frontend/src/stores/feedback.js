@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { useExerciseStore } from './exercise'
 
 export const useFeedbackStore = defineStore('feedback', {
     state: () => ({
@@ -22,7 +23,10 @@ export const useFeedbackStore = defineStore('feedback', {
             const total = state.feedback.length
             if (total === 0) return 0
             return Math.round((state.feedback.filter(i => i.isCorrect).length / total) * 100)
-        }
+        },
+
+        // get exerciseId from feedback data
+        exerciseId: (state) => state.feedbackData?.exerciseid || null
     },
     actions: {
         async fetchFeedback(attemptId) {
@@ -223,6 +227,32 @@ export const useFeedbackStore = defineStore('feedback', {
             } catch (error) {
                 console.error('Error thumbs down:', error)
                 throw error
+            }
+        },
+
+        async getQuestionText(attemptId, index) {
+            try {
+                // Get feedback data
+                const feedbackData = await this.fetchFeedback(attemptId);
+                const exerciseId = this.exerciseId;
+
+                if (!exerciseId) {
+                    throw new Error('Unable to obtain exercise ID');
+                }
+
+                // Get practice data
+                const exerciseStore = useExerciseStore();
+                const exercise = await exerciseStore.fetchExercise(exerciseId);
+
+                // Get the question text of the corresponding index
+                if (exercise.questions && exercise.questions[index]) {
+                    return exercise.questions[index].text;
+                }
+
+                return 'Question text not available';
+            } catch (err) {
+                console.error('Error getting question text:', err);
+                return 'Failed to get question text';
             }
         }
     }
