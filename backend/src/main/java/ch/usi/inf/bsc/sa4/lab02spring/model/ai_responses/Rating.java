@@ -29,9 +29,9 @@ public class Rating {
    */
   @PersistenceCreator
   public Rating(Map<String, VoteType> voters) {
-    if(voters == null) {
+    if (voters == null) {
       this.voters = new HashMap<>();
-    }else{
+    } else {
       this.voters = new HashMap<>(voters);
     }
   }
