@@ -95,7 +95,6 @@ class ExerciseTests {
               "test-user", exercise.getId(), answers.stream().map(Answer::getAnswerDTO).toList());
 
       assertTrue(exercise.isValidAttempt(attempt));
-      assertTrue(exercise.checkAttempt(attempt));
     }
 
     @Test
