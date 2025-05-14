@@ -32,9 +32,9 @@ class AIResponseControllerTest {
   @Test
   @DisplayName("POST /ai/materialPrompt returns AIResponseDTO")
   void postMaterialQuestionForAI_returnsResponse() throws Exception {
-    FileAIPromptDTO promptDTO = new FileAIPromptDTO("file123", "selected", "What?");
+    FileAIPromptDTO promptDTO = new FileAIPromptDTO("user123", "file123", "selected", "What?");
     Optional<AIFileResponse> mockOptional =
-        Optional.of(new AIFileResponse("answer", "file123", "What?", "selected"));
+        Optional.of(new AIFileResponse("answer", "file123", "What?", "selected", "owner123"));
 
     when(aiResponseService.questionAnswerWithFileContext(any(FileAIPromptDTO.class)))
         .thenReturn(mockOptional);
@@ -50,8 +50,8 @@ class AIResponseControllerTest {
   void getAllResponses_returnsList() throws Exception {
     List<AIFileResponse> responses =
         List.of(
-            new AIFileResponse("r1", "file123", "prompt", "selected"),
-            new AIFileResponse("r2", "file123", "prompt", "selected"));
+            new AIFileResponse("r1", "file123", "prompt", "selected", "user123"),
+            new AIFileResponse("r2", "file123", "prompt", "selected", "user123"));
 
     when(aiResponseService.getAllResponsesFromAFile("file123")).thenReturn(responses);
 
@@ -66,8 +66,8 @@ class AIResponseControllerTest {
   void getAllPublicResponses_returnsList() throws Exception {
     List<AIFileResponse> responses =
         List.of(
-            new AIFileResponse("r1", "file123", "prompt", "selected"),
-            new AIFileResponse("r2", "file123", "prompt", "selected"));
+            new AIFileResponse("r1", "file123", "prompt", "selected", "user123"),
+            new AIFileResponse("r2", "file123", "prompt", "selected", "user123"));
 
     when(aiResponseService.getAllPublicResponsesFromAFile("file123")).thenReturn(responses);
 
@@ -80,9 +80,9 @@ class AIResponseControllerTest {
   @Test
   @DisplayName("POST /ai/{aiID}/thumbsUp returns updated response")
   void thumbsUp_returnsUpdatedResponse() throws Exception {
-    AIResponse updated = new AIResponse("upvoted");
+    Optional<AIResponse> updated = Optional.of(new AIResponse("upvoted"));
 
-    when(aiResponseService.thumbsUp("r1", "u1")).thenReturn(updated);
+    when(aiResponseService.likeResponse("r1", "u1")).thenReturn(updated);
 
     mockMvc
         .perform(post("/ai/r1/thumbsUp").param("userId", "u1"))
@@ -93,9 +93,9 @@ class AIResponseControllerTest {
   @Test
   @DisplayName("POST /ai/{aiID}/thumbsDown returns updated response")
   void thumbsDown_returnsUpdatedResponse() throws Exception {
-    AIResponse updated = new AIResponse("downvoted");
+    Optional<AIResponse> updated = Optional.of(new AIResponse("downvoted"));
 
-    when(aiResponseService.thumbsDown("r2", "u2")).thenReturn(updated);
+    when(aiResponseService.dislikeResponse("r2", "u2")).thenReturn(updated);
 
     mockMvc
         .perform(post("/ai/r2/thumbsDown").param("userId", "u2"))
@@ -115,5 +115,36 @@ class AIResponseControllerTest {
         .perform(post("/ai/generateResponse/a10/1"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.response").value("generated"));
+  }
+
+  @Test
+  @DisplayName("GET /ai/{eid}/getAllAnswers returns published attempt responses")
+  void getAllAnswers_returnsPublishedResponsesForExercise() throws Exception {
+    // given
+    List<AIAttemptResponse> stubbed =
+        List.of(
+            new AIAttemptResponse("resp1", "att1", 0), new AIAttemptResponse("resp2", "att2", 1));
+    when(aiResponseService.getAllResponsesFromAttemptsOfExercise("e1")).thenReturn(stubbed);
+
+    // when / then
+    mockMvc
+        .perform(get("/ai/e1/getAllAnswers"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(2))
+        .andExpect(jsonPath("$[0].response").value("resp1"))
+        .andExpect(jsonPath("$[1].response").value("resp2"));
+  }
+
+  @Test
+  @DisplayName("POST /ai/{aiID}/publish toggles published flag")
+  void publish_togglesPublishedFlagAndReturnsUpdated() throws Exception {
+    // given
+    AIAttemptResponse updated = new AIAttemptResponse("updatedAnswer", "attX", 0);
+    when(aiResponseService.setPublished("r1", false)).thenReturn(updated);
+
+    mockMvc
+        .perform(post("/ai/r1/publish").param("published", "false"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.response").value("updatedAnswer"));
   }
 }

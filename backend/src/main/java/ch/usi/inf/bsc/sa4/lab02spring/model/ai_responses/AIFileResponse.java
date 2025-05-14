@@ -1,6 +1,5 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
-import java.util.Set;
 import org.springframework.data.annotation.PersistenceCreator;
 
 /**
@@ -22,6 +21,9 @@ public class AIFileResponse extends AIResponse {
    */
   private final String selectedText;
 
+  /** UserId of the user that asked the prompt */
+  private final String ownerUserId;
+
   /**
    * Constructor for AIFileResponse. Used to Spring Boot to create an object from the database.
    *
@@ -39,14 +41,15 @@ public class AIFileResponse extends AIResponse {
       String response,
       Rating rating,
       Boolean published,
-      Set<String> voterIds,
       String fileId,
       String userPrompt,
-      String selectedText) {
-    super(id, response, rating, published, voterIds);
+      String selectedText,
+      String ownerUserId) {
+    super(id, response, rating, published);
     this.fileId = fileId;
     this.userPrompt = userPrompt;
     this.selectedText = selectedText;
+    this.ownerUserId = ownerUserId;
   }
 
   /**
@@ -58,11 +61,13 @@ public class AIFileResponse extends AIResponse {
    * @param question The user's original question
    * @param selectedText The portion of the text file that was selected by the user
    */
-  public AIFileResponse(String response, String fileId, String question, String selectedText) {
+  public AIFileResponse(
+      String response, String fileId, String question, String selectedText, String ownerUserId) {
     super(response);
     this.fileId = fileId;
     this.userPrompt = question;
     this.selectedText = selectedText;
+    this.ownerUserId = ownerUserId;
   }
 
   /** Returns the ID of the file associated with this AI response. */
@@ -80,5 +85,10 @@ public class AIFileResponse extends AIResponse {
   /** Returns the selected text portion of the file that generated this AI response. */
   public String getSelectedText() {
     return selectedText;
+  }
+
+  /** Returns the user ID of the User that asked the prompt. */
+  public String getOwnerUserId() {
+    return ownerUserId;
   }
 }

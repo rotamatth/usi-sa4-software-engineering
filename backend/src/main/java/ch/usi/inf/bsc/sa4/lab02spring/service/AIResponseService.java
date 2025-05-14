@@ -1,9 +1,16 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceAnswer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ShortAnswer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ShortQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseAnswer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
@@ -16,6 +23,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -87,6 +95,90 @@ public class AIResponseService {
     return aiResponseRepository.save(new AIResponse(answer));
   }
 
+  private static boolean isValidAnswerIndex(Attempt attempt, int questionIndex) {
+    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
+    final List<Answer> answers = attempt.getAnswers();
+    return questionIndex < checkedAnswers.size()
+        && questionIndex < answers.size()
+        && !Boolean.TRUE.equals(checkedAnswers.get(questionIndex));
+  }
+
+  private static String buildMultipleChoicePrompt(
+      MultipleChoiceQuestion question, Set<Integer> selectedOptions) {
+    final StringBuilder bld = new StringBuilder(512);
+    bld.append(
+        """
+        This is a multiple choice question where one selects which options they think are correct
+        from a list of options. To answer correctly, one needs to select all correct options and
+        no incorrect options out of that list of options. If I miss a correct option, tell me I
+        should have selected it and why. If I select an incorrect option, tell me I should have
+        not selected it and why. The question has these options:
+        """);
+
+    final List<String> options = question.getOptions();
+    final Set<Integer> correctOptions = question.getCorrectAnswerValue();
+
+    for (int i = 0; i < options.size(); i++) {
+      bld.append(options.get(i));
+      if (correctOptions.contains(i)) {
+        bld.append(" (correct)");
+      } else {
+        bld.append(" (incorrect)");
+      }
+      bld.append('\n');
+    }
+
+    bld.append("\nI have selected these options:\n");
+    if (selectedOptions == null || selectedOptions.isEmpty()) {
+      bld.append("not answered\n");
+    } else {
+      for (final int selectedOption : selectedOptions) {
+        bld.append(options.get(selectedOption)).append('\n');
+      }
+    }
+
+    return bld.toString();
+  }
+
+  private static String buildTrueFalsePrompt(TrueFalseQuestion question, TrueFalseAnswer answer) {
+    final String answerValue;
+    if (answer == null) {
+      answerValue = "not answered";
+    } else {
+      answerValue = String.valueOf(answer.value());
+    }
+    return String.format(
+        "%nThis is a true/false question. The correct answer is: %b%nMy answer is: %s",
+        question.getCorrectAnswerValue(), answerValue);
+  }
+
+  private static String buildShortAnswerPrompt(ShortQuestion question, ShortAnswer answer) {
+    final String answerText;
+    if (answer == null) {
+      answerText = "not answered";
+    } else {
+      answerText = answer.originalText();
+    }
+    return String.format(
+        "%nThis is a short answer question. For an answer to be correct, "
+            + "it should contain these keywords: %s%n"
+            + "My answer was: %s%n"
+            + "Please understand my answer as a whole sentence.: ",
+        String.join(", ", question.getCorrectAnswerValue()), answerText);
+  }
+
+  private static String buildQuestionPrompt(AbstractQuestion question, Answer answer) {
+    if (question instanceof MultipleChoiceQuestion q && answer instanceof MultipleChoiceAnswer a) {
+      return buildMultipleChoicePrompt(q, a.value());
+    } else if (question instanceof TrueFalseQuestion q && answer instanceof TrueFalseAnswer a) {
+      return buildTrueFalsePrompt(q, a);
+    } else if (question instanceof ShortQuestion q && answer instanceof ShortAnswer a) {
+      return buildShortAnswerPrompt(q, a);
+    } else {
+      throw new IllegalArgumentException("Invalid question or answer type");
+    }
+  }
+
   /**
    * Generates AI feedback for a specific question
    *
@@ -106,34 +198,24 @@ public class AIResponseService {
     }
 
     final Attempt attempt = attemptOpt.get();
-    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
-    final List<Answer> answers = attempt.getAnswers();
-
-    if (questionIndex >= checkedAnswers.size()
-        || questionIndex >= answers.size()
-        || Boolean.TRUE.equals(checkedAnswers.get(questionIndex))) {
+    if (!isValidAnswerIndex(attempt, questionIndex)) {
       return Optional.empty();
     }
 
     final Exercise exercise = exerciseOpt.get();
-    final String question = exercise.getQuestions().get(questionIndex).getText();
-    final String answer = answers.get(questionIndex).toString();
-    final String correctAnswer =
-        exercise.getQuestions().get(questionIndex).getCorrectAnswerValue().toString();
+    final AbstractQuestion question = exercise.getQuestions().get(questionIndex);
+    final Answer answer = attempt.getAnswers().get(questionIndex);
 
     final String prompt =
-        String.format(
-            "Question: %s%nStudent's answer: %s%nCorrect answer: %s%n"
-                + "Please provide feedback on why this answer is incorrect and how to improve it.",
-            question, answer, correctAnswer);
+        "Please give me feedback why my answer is incorrect. The questions asks:\n"
+            + question.getText()
+            + buildQuestionPrompt(question, answer);
 
     final String aiResponseText = aiService.questionAnswer(prompt);
 
-    // save the AI response into the database
     AIAttemptResponse aiResponse = new AIAttemptResponse(aiResponseText, attemptId, questionIndex);
     aiResponse = aiResponseRepository.save(aiResponse);
 
-    // update the attempt with the new AI response
     attempt.addAIResponse(aiResponse);
     attemptRepository.save(attempt);
 
@@ -163,21 +245,23 @@ public class AIResponseService {
       LOGGER.error("Failed to read file content: {}", e.getMessage(), e);
       return Optional.empty();
     }
+    LOGGER.info("Finished loading the file");
     final String answer =
         aiService.questionAnswer(
-            "Take into consideration the content of this file: "
-                + context
-                + "\nThe user selected this part of the text: "
+            "I selected this part of the text: "
                 + fileAIPromptDTO.selectedText()
-                + "\nAnd wants you to answer this question: "
-                + fileAIPromptDTO.prompt());
+                + "\nAnd want you to answer this question: "
+                + fileAIPromptDTO.prompt()
+                + "\nBase your answer mostly on the following text: "
+                + context);
     return Optional.of(
         aiResponseRepository.save(
             new AIFileResponse(
                 answer,
                 fileAIPromptDTO.fileId(),
                 fileAIPromptDTO.prompt(),
-                fileAIPromptDTO.selectedText())));
+                fileAIPromptDTO.selectedText(),
+                fileAIPromptDTO.ownerUserId())));
   }
 
   /**
@@ -201,36 +285,128 @@ public class AIResponseService {
   }
 
   /**
+   * Retrieves all AIFileResponse objects associated with a specific file ID and owner user ID.
+   *
+   * @param fileId the ID of the file associated with the AI responses
+   * @param ownerUserId the ID of the user associated with the AI responses
+   * @return a list of AIFileResponse objects matching the given file ID and owner user ID.
+   */
+  public List<AIFileResponse> getAllResponsesFromAFileForUser(String fileId, String ownerUserId) {
+    return aiResponseRepository.findByFileIdAndOwnerUserId(fileId, ownerUserId);
+  }
+
+  /**
+   * Retrieves all published AI‐generated feedback for every attempt of the given exercise.
+   *
+   * @param exerciseId the ID of the exercise associated with the AI responses
+   * @return a list of AIAttemptResponse objects matching the given exercise ID
+   */
+  public List<AIAttemptResponse> getAllPublishedResponsesFromAttemptsOfExercise(String exerciseId) {
+    final List<String> attemptIds =
+        attemptRepository.findByExerciseidContaining(exerciseId).stream()
+            .map(Attempt::getAttemptid)
+            .toList();
+
+    if (attemptIds.isEmpty()) {
+      return List.of();
+    }
+
+    return aiResponseRepository.findByAttemptIdAndPublished(attemptIds);
+  }
+
+  /**
+   * Retrieves all AI‐generated feedback for every attempt of the given exercise.
+   *
+   * @param exerciseId the ID of the exercise associated with the AI responses
+   * @return a list of AIAttemptResponse objects matching the given exercise ID
+   */
+  public List<AIAttemptResponse> getAllResponsesFromAttemptsOfExercise(String exerciseId) {
+    final List<String> attemptIds =
+        attemptRepository.findByExerciseidContaining(exerciseId).stream()
+            .map(Attempt::getAttemptid)
+            .toList();
+
+    if (attemptIds.isEmpty()) {
+      return List.of();
+    }
+
+    return aiResponseRepository.findByAttemptId(attemptIds);
+  }
+
+  /**
+   * Toggles the published flag on any AIResponse (file or attempt).
+   *
+   * @param aiId the ID of the AIResponse to be updated
+   * @return save the updated AIResponse with the proper published flag
+   */
+  public AIResponse setPublished(String aiId, boolean published) {
+    final AIResponse r =
+        aiResponseRepository
+            .findById(aiId)
+            .orElseThrow(
+                () ->
+                    new IllegalArgumentException(
+                        "AIResponse has not been found with this id: " + aiId));
+    r.setPublished(published);
+    return aiResponseRepository.save(r);
+  }
+
+  /**
    * Increments the thumbs up count for a specific AIResponse.
    *
    * @param aiId the ID of the AIResponse to be updated
    * @param userId the user's unique indentifier
    * @return the updated AIResponse
    */
-  public AIResponse thumbsUp(String aiId, String userId) {
-    final AIResponse r =
-        aiResponseRepository
-            .findById(aiId)
-            .orElseThrow(
-                () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
-    r.like(userId);
-    return aiResponseRepository.save(r);
+  public Optional<AIResponse> likeResponse(String aiId, String userId) {
+    final Optional<AIResponse> rOpt = aiResponseRepository.findById(aiId);
+    if (rOpt.isPresent()) {
+      final AIResponse r = rOpt.get();
+      r.like(userId);
+      return Optional.of(aiResponseRepository.save(r));
+    } else {
+      return Optional.empty();
+    }
   }
 
   /**
-   * Increments the thumbs down count for a specific AIResponse.
+   * Adds a dislike by the user to the AIResponse if the response is found.
    *
    * @param aiId the ID of the AIResponse to be updated
    * @param userId the user's Identifier ID
    * @return the updated AIResponse
    */
-  public AIResponse thumbsDown(String aiId, String userId) {
+  public Optional<AIResponse> dislikeResponse(String aiId, String userId) {
+    final Optional<AIResponse> rOpt = aiResponseRepository.findById(aiId);
+    if (rOpt.isPresent()) {
+      final AIResponse r = rOpt.get();
+      r.dislike(userId);
+      return Optional.of(aiResponseRepository.save(r));
+    } else {
+      return Optional.empty();
+    }
+  }
+
+  /**
+   * Updates the comment for an AI response.
+   *
+   * @param aiId the ID of the AI response to update
+   * @param comment the new comment text
+   * @return the updated AI response
+   * @throws IllegalArgumentException if the AI response is not found
+   */
+  public AIResponse updateComment(String aiId, String comment) {
     final AIResponse r =
         aiResponseRepository
             .findById(aiId)
             .orElseThrow(
-                () -> new IllegalArgumentException("AIResponse not found with id: " + aiId));
-    r.dislike(userId);
-    return aiResponseRepository.save(r);
+                () ->
+                    new IllegalArgumentException(
+                        "AIResponse has not been found with this id: " + aiId));
+    if (r instanceof AIAttemptResponse attemptResponse) {
+      attemptResponse.setComment(comment);
+      return aiResponseRepository.save(attemptResponse);
+    }
+    throw new IllegalArgumentException("Comment can only be added to AIAttemptResponse");
   }
 }

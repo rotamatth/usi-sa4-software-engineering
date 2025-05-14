@@ -38,7 +38,7 @@ public class AIService {
     return chatClient.prompt().user(question).call().content();
   }
 
-  /* METHDO quesstionAnswer added so sonarQube doesnt complain of me not using chatClient
+  /* METHOD quesstionAnswer added so sonarQube doesnt complain of me not using chatClient
    * This is the method found in the example prof gave us */
 
 }
