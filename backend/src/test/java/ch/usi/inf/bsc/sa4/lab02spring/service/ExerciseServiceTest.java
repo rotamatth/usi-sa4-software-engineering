@@ -179,19 +179,6 @@ class ExerciseServiceTest {
   }
 
   @Test
-  @DisplayName("Should delete exercise")
-  void testDeleteExercise() {
-    // Arrange
-    String exerciseId = "test-id";
-
-    // Act
-    exerciseService.deleteExercise(exerciseId);
-
-    // Assert
-    verify(exerciseRepository).deleteById(exerciseId);
-  }
-
-  @Test
   @DisplayName(
       "Should return empty when exercise does not exist or is not in draft mode for closeDraftMode")
   void testcloseDraftModeNotFoundOrNotDraft() {

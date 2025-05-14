@@ -2,8 +2,6 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;

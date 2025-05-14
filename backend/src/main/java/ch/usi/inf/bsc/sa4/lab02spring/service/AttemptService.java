@@ -11,10 +11,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 /** A service class to support attempt management. */
 @Service
@@ -35,7 +35,6 @@ public class AttemptService {
   private final AIService aiService;
 
   private static final Logger logger = LoggerFactory.getLogger(AttemptService.class);
-
 
   /**
    * Constructs a new AttemptService with the specified repositories and user service.
@@ -102,12 +101,26 @@ public class AttemptService {
                   answers.get(i).value().toString(),
                   (Set<String>) questions.get(i).getCorrectAnswerValue(),
                   questions.get(i).getText()));
-          logger.info("Checking short answer: answerValue={}, correctAnswerValue={}, questionText={}",
-                  answers.get(i).value().toString(), (Set<String>) questions.get(i).getCorrectAnswerValue(), questions.get(i).getText());
-
+          logger.info(
+              "Checking short answer: answerValue={}, correctAnswerValue={}, questionText={}",
+              answers.get(i).value(),
+              questions.get(i).getCorrectAnswerValue(),
+              questions.get(i).getText());
         }
       }
-        attempt.setCheckedAnswers(checkedAnswers);
+      attempt.setCheckedAnswers(checkedAnswers);
+
+      int correctAnswersCount = 0;
+      for (final Boolean checkedAnswer : checkedAnswers) {
+        if (Boolean.TRUE.equals(checkedAnswer)) {
+          correctAnswersCount++;
+        }
+      }
+
+      attempt.setSuccessful(
+          exerciseOpt.get().determineStatus(correctAnswersCount, checkedAnswers.size()));
+
+      this.attemptRepository.save(attempt);
       logger.info("Updated checked answers: {}", checkedAnswers);
     }
   }
@@ -123,26 +136,28 @@ public class AttemptService {
   public Boolean isCorrectShortAnswer(
       String answer, Set<String> correctAnswer, String questionText) {
     String prompt =
-            String.format(
-                    "Analyze the following information and respond ONLY with 'true' or 'false' (lowercase, no punctuation):\n"
-                            + "1. Student answer: \"%s\"\n"
-                            + "2. Required keywords: %s\n"
-                            + "3. Question: \"%s\"\n\n"
-                            + "Rules for evaluation:\n"
-                            + "- Respond 'true' ONLY IF:\n"
-                            + "  a) The answer contains at least 60%% of the keywords (count matches, not percentage of words)\n"
-                            + "  b) The answer is relevant to the question\n"
-                            + "  c) The answer is brief (as expected for short answers)\n"
-                            + "- Respond 'false' if any of the above conditions are not met\n"
-                            + "- Ignore minor spelling errors if the meaning is clear\n"
-                            + "- Consider synonyms or closely related terms as keyword matches when appropriate\n"
-                            + "- The response must be exactly 'true' or 'false' with no additional text",
-                    answer, correctAnswer, questionText);
+        """
+        Analyze the following information and respond ONLY with 'true' or 'false' (lowercase, no punctuation):
+        1. Student answer: "%s"
+        2. Required keywords: %s
+        3. Question: "%s"
+
+        Rules for evaluation:
+        - Respond 'true' ONLY IF:
+          a) The answer contains at least 60%% of the keywords (count matches, not percentage of words)
+          b) The answer is relevant to the question
+          c) The answer is brief (as expected for short answers)
+        - Respond 'false' if any of the above conditions are not met
+        - Ignore minor spelling errors if the meaning is clear
+        - Consider synonyms or closely related terms as keyword matches when appropriate
+        - The response must be exactly 'true' or 'false' with no additional text
+        """
+            .formatted(answer, correctAnswer, questionText);
 
     String response = aiService.questionAnswer(prompt);
     logger.info("AI response: {}", response);
-    logger.info("Comparison: {}", response.equals("1. true"));
-    return response.equals("1. true");
+    logger.info("Comparison: {}", response.equals("true"));
+    return response.equals("true");
   }
 
   /**

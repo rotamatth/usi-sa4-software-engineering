@@ -1,10 +1,9 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
+import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-
-import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -124,21 +123,33 @@ public class Exercise extends Item {
     for (int i = 0; i < numberOfQuestions; i++) {
       final AbstractQuestion question = questions.get(i);
       final Answer answer = studentAttempt.getAnswers().get(i);
-      if(!(question.getQuestionType() == QuestionType.SHORT_ANSWER))
+      if (!(question.getQuestionType() == QuestionType.SHORT_ANSWER))
         checkedAnswers.add(question.checkAnswer(answer));
-      else{ checkedAnswers.add(false);}
+      else {
+        checkedAnswers.add(false);
+      }
     }
     studentAttempt.setCheckedAnswers(checkedAnswers);
 
     countOfCorrectAnswers = (int) checkedAnswers.stream().filter(b -> b).count();
-    return switch (countOfCorrectAnswers) {
-      case 0 -> false;
-      case 1 -> countOfCorrectAnswers == numberOfQuestions;
-      case TWO_CORRECT_ANSWERS -> countOfCorrectAnswers >= numberOfQuestions - 1;
-      default -> countOfCorrectAnswers >= numberOfQuestions / HALF + 1;
-    };
+    return determineStatus(countOfCorrectAnswers, numberOfQuestions);
   }
 
+  /**
+   * Determines the status of the exercise based on the number of correct answers.
+   *
+   * @param correctAnswersNumber the number of correct answers
+   * @param numberOfQuestions the total number of questions
+   * @return true if the exercise is successful, false otherwise
+   */
+  public boolean determineStatus(int correctAnswersNumber, int numberOfQuestions) {
+    return switch (correctAnswersNumber) {
+      case 0 -> false;
+      case 1 -> correctAnswersNumber == numberOfQuestions;
+      case TWO_CORRECT_ANSWERS -> correctAnswersNumber >= numberOfQuestions - 1;
+      default -> correctAnswersNumber >= numberOfQuestions / HALF + 1;
+    };
+  }
 
   /**
    * Validates whether the given attempt has the right number and type of answers.
