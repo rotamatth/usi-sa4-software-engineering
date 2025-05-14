@@ -4,7 +4,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.VoteType;
-
 import java.util.HashMap;
 import java.util.Map;
 
