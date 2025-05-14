@@ -3,6 +3,9 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.VoteType;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Data Transfer Object (DTO) for AI responses. This class is used to transfer data between
@@ -15,6 +18,7 @@ public record AIResponseDTO(
     String response,
     int likes,
     int dislikes,
+    Map<String, VoteType> voters,
     boolean published,
     String fileId,
     String userPrompt,
@@ -35,6 +39,7 @@ public record AIResponseDTO(
         aiResponse.getResponse(),
         aiResponse.getRating().getLikes(),
         aiResponse.getRating().getDislikes(),
+        new HashMap<>(aiResponse.getRating().getVoters()),
         aiResponse.isPublished(),
         getFileId(aiResponse),
         getUserPrompt(aiResponse),
