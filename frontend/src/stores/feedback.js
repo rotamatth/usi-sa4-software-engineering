@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { useExerciseStore } from './exercise'
 
 export const useFeedbackStore = defineStore('feedback', {
     state: () => ({
@@ -22,15 +23,21 @@ export const useFeedbackStore = defineStore('feedback', {
             const total = state.feedback.length
             if (total === 0) return 0
             return Math.round((state.feedback.filter(i => i.isCorrect).length / total) * 100)
-        }
+        },
+
+        // get exerciseId from feedback data
+        exerciseId: (state) => state.feedbackData?.exerciseid || null
     },
+
     actions: {
+
+
         async fetchFeedback(attemptId) {
             this.loading = true
             this.error = null
 
-            console.log('Fetching feedback for attempt ID:', attemptId)
-            console.log('API endpoint:', `http://localhost:8080/attempts/${attemptId}`)
+            // console.log('Fetching feedback for attempt ID:', attemptId)
+
 
             try {
                 if (!attemptId) {
@@ -39,7 +46,7 @@ export const useFeedbackStore = defineStore('feedback', {
 
                 // Try to handle both potential ID formats
                 const cleanId = attemptId.trim()
-                console.log('Using cleaned attempt ID:', cleanId)
+
 
                 const res = await fetch(`http://localhost:8080/attempts/${cleanId}`, {
                     method: 'GET',
@@ -52,7 +59,7 @@ export const useFeedbackStore = defineStore('feedback', {
                     mode: 'cors'
                 })
 
-                console.log('Response status:', res.status)
+                // console.log('Response status:', res.status)
 
                 if (!res.ok) {
                     // Try to get more error details
@@ -69,7 +76,7 @@ export const useFeedbackStore = defineStore('feedback', {
                 }
 
                 const data = await res.json()
-                console.log('Feedback data received:', data)
+                // console.log('Feedback data received:', data)
                 this.feedbackData = data
 
                 // Add isCorrect to every question data
@@ -223,6 +230,95 @@ export const useFeedbackStore = defineStore('feedback', {
             } catch (error) {
                 console.error('Error thumbs down:', error)
                 throw error
+            }
+        },
+
+        async getQuestionText(attemptId, index) {
+            try {
+                // Get feedback data
+                const feedbackData = await this.fetchFeedback(attemptId);
+                const exerciseId = this.exerciseId;
+
+                if (!exerciseId) {
+                    throw new Error('Unable to obtain exercise ID');
+                }
+
+                // Get practice data
+                const exerciseStore = useExerciseStore();
+                const exercise = await exerciseStore.fetchExercise(exerciseId);
+
+                // Get the question text of the corresponding index
+                if (exercise.questions && exercise.questions[index]) {
+                    return exercise.questions[index].text;
+                }
+
+                return 'Question text not available';
+            } catch (err) {
+                console.error('Error getting question text:', err);
+                return 'Failed to get question text';
+            }
+        },
+        // Publish/Unpublish AI Answers
+        async togglePublish(aiId, published) {
+            try {
+                const url = `http://localhost:8080/ai/${aiId}/publish?published=${published}`;
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                });
+
+                console.log('Response status:', response.status);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Server error response:', errorText);
+                    throw new Error(`Failed to toggle publish status: ${response.status} - ${errorText}`);
+                }
+
+                const updatedResponse = await response.json();
+                console.log('Server response data:', updatedResponse);
+                return updatedResponse;
+            } catch (error) {
+                console.error('Error in togglePublish:', error);
+                throw error;
+            }
+        },
+
+        // Add or update comment
+        async addComment(aiId, comment) {
+            try {
+                console.log('Adding comment:', { aiId, comment });
+                const response = await fetch(`http://localhost:8080/ai/${aiId}/comment`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors',
+                    body: JSON.stringify({ comment })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Server error response:', errorText);
+                    throw new Error(`Failed to add comment: ${response.status} - ${errorText}`);
+                }
+
+                const updatedResponse = await response.json();
+                console.log('Server response:', updatedResponse);
+                return updatedResponse;
+            } catch (error) {
+                console.error('Error adding comment:', error);
+                throw error;
             }
         }
     }
