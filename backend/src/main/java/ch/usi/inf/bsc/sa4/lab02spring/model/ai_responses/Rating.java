@@ -65,4 +65,13 @@ public class Rating {
   public void addDislike(String userId) {
     voters.put(userId, DISLIKE);
   }
+
+  /**
+   * Get the voters of this rating.
+   *
+   * @return a map of user IDs to their vote types
+   */
+  public Map<String, VoteType> getVoters() {
+    return new HashMap<>(voters);
+  }
 }
