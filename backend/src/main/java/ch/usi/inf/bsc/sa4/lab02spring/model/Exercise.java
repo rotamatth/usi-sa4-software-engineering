@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
+import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -114,10 +115,6 @@ public class Exercise extends Item {
       return false;
     }
 
-    // Having a new list of booleans that starts empty ensures that the checkedAnswers list is
-    // always of the same size as the number of answers
-    // Threre will never be a case of duplicating the size of the list. Furthermore, the method
-    // checkAttempt is called once and only once from one place, so it can't be the case any ways
     final List<Boolean> checkedAnswers = new ArrayList<>();
 
     int countOfCorrectAnswers = 0;
@@ -126,16 +123,31 @@ public class Exercise extends Item {
     for (int i = 0; i < numberOfQuestions; i++) {
       final AbstractQuestion question = questions.get(i);
       final Answer answer = studentAttempt.getAnswers().get(i);
-      checkedAnswers.add(question.checkAnswer(answer));
+      if (question.getQuestionType() == QuestionType.SHORT_ANSWER) {
+        checkedAnswers.add(false);
+      } else {
+        checkedAnswers.add(question.checkAnswer(answer));
+      }
     }
     studentAttempt.setCheckedAnswers(checkedAnswers);
 
     countOfCorrectAnswers = (int) checkedAnswers.stream().filter(b -> b).count();
-    return switch (countOfCorrectAnswers) {
+    return determineStatus(countOfCorrectAnswers, numberOfQuestions);
+  }
+
+  /**
+   * Determines the status of the exercise based on the number of correct answers.
+   *
+   * @param correctAnswersNumber the number of correct answers
+   * @param numberOfQuestions the total number of questions
+   * @return true if the exercise is successful, false otherwise
+   */
+  public boolean determineStatus(int correctAnswersNumber, int numberOfQuestions) {
+    return switch (correctAnswersNumber) {
       case 0 -> false;
-      case 1 -> countOfCorrectAnswers == numberOfQuestions;
-      case TWO_CORRECT_ANSWERS -> countOfCorrectAnswers >= numberOfQuestions - 1;
-      default -> countOfCorrectAnswers >= numberOfQuestions / HALF + 1;
+      case 1 -> correctAnswersNumber == numberOfQuestions;
+      case TWO_CORRECT_ANSWERS -> correctAnswersNumber >= numberOfQuestions - 1;
+      default -> correctAnswersNumber >= numberOfQuestions / HALF + 1;
     };
   }
 

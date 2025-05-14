@@ -1,23 +1,31 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /** A service class to support attempt management. */
 @Service
 public class AttemptService {
+
+  /** Logger for logging messages and errors. */
+  private static final Logger LOGGER = LoggerFactory.getLogger(AttemptService.class);
 
   /** Constant representing 100 for percentage calculations */
   private static final int PERCENTAGE = 100;
@@ -31,6 +39,9 @@ public class AttemptService {
   /** Service for managing user-related operations. */
   private final UserService userService;
 
+  /** Service for managing AI-related operations. */
+  private final AIService aiService;
+
   /**
    * Constructs a new AttemptService with the specified repositories and user service.
    *
@@ -42,10 +53,12 @@ public class AttemptService {
   public AttemptService(
       AttemptRepository attemptRepository,
       ExerciseRepository exerciseRepository,
-      UserService userService) {
+      UserService userService,
+      AIService aiService) {
     this.attemptRepository = attemptRepository;
     this.exerciseRepository = exerciseRepository;
     this.userService = userService;
+    this.aiService = aiService;
   }
 
   /**
@@ -77,6 +90,86 @@ public class AttemptService {
       }
     }
     return Optional.empty();
+  }
+
+  /**
+   * Updates the checked answers of an attempt based on the exercise's correct answers.
+   *
+   * @param attempt the attempt to update
+   * @spec.requires <code>attempt != null</code>
+   */
+  public void updateCheckedAnswers(Attempt attempt) {
+    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
+    final List<Answer> answers = attempt.getAnswers();
+    final Optional<Exercise> exerciseOpt = exerciseRepository.findById(attempt.getExerciseid());
+
+    if (exerciseOpt.isPresent()) {
+      final List<AbstractQuestion> questions = exerciseOpt.get().getQuestions();
+      for (int i = 0; i < checkedAnswers.size(); i++) {
+        if (questions.get(i).getQuestionType() == QuestionType.SHORT_ANSWER) {
+          checkedAnswers.set(
+              i,
+              isCorrectShortAnswer(
+                  answers.get(i).value().toString(),
+                  (Set<String>) questions.get(i).getCorrectAnswerValue(),
+                  questions.get(i).getText()));
+          LOGGER.info(
+              "Checking short answer: answerValue={}, correctAnswerValue={}, questionText={}",
+              answers.get(i).value(),
+              questions.get(i).getCorrectAnswerValue(),
+              questions.get(i).getText());
+        }
+      }
+      attempt.setCheckedAnswers(checkedAnswers);
+
+      int correctAnswersCount = 0;
+      for (final Boolean checkedAnswer : checkedAnswers) {
+        if (Boolean.TRUE.equals(checkedAnswer)) {
+          correctAnswersCount++;
+        }
+      }
+
+      attempt.setSuccessful(
+          exerciseOpt.get().determineStatus(correctAnswersCount, checkedAnswers.size()));
+
+      this.attemptRepository.save(attempt);
+      LOGGER.info("Updated checked answers: {}", checkedAnswers);
+    }
+  }
+
+  /**
+   * Checks if the student's answer is correct based on the provided keywords and question text.
+   *
+   * @param answer the student's answer
+   * @param correctAnswer the list of keywords for the correct answer
+   * @param questionText the text of the question
+   * @return true if the answer is correct, false otherwise
+   */
+  public Boolean isCorrectShortAnswer(
+      String answer, Set<String> correctAnswer, String questionText) {
+    final String prompt =
+        """
+            Analyze the following information and respond ONLY with 'true' or 'false' (lowercase, no punctuation):%n
+            1. Student answer: "%s"%n
+            2. Required keywords: %s%n
+            3. Question: "%s"%n
+            %n
+            Rules for evaluation:%n
+            - Respond 'true' ONLY IF:%n
+              a) The answer contains at least 60%% of the keywords (count matches, not percentage of words)%n
+              b) The answer is relevant to the question%n
+              c) The answer is brief (as expected for short answers)%n
+            - Respond 'false' if any of the above conditions are not met%n
+            - Ignore minor spelling errors if the meaning is clear%n
+            - Consider synonyms or closely related terms as keyword matches when appropriate%n
+            - The response must be exactly 'true' or 'false' with no additional text%n
+            """
+            .formatted(answer, correctAnswer, questionText);
+
+    final String response = aiService.questionAnswer(prompt);
+    LOGGER.info("AI response: {}", response);
+    LOGGER.info("Comparison: {}", "true".equals(response));
+    return "true".equals(response);
   }
 
   /**

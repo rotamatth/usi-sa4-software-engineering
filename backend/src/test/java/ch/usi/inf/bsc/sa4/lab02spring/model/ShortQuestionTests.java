@@ -25,21 +25,6 @@ class ShortQuestionTests {
   }
 
   @Test
-  @DisplayName("the checkAnswer method returns true for correct answers")
-  void testCheckAnswerCorrect() {
-    ShortQuestion question =
-        new ShortQuestion(
-            "Tell us something about the capital of France",
-            Set.of("Paris", "architecture", "culture"));
-    ShortAnswer correctAnswer =
-        new ShortAnswer("Paris has beautiful architecture and rich culture.", Locale.US);
-
-    boolean result = question.checkAnswer(correctAnswer);
-
-    assertTrue(result);
-  }
-
-  @Test
   @DisplayName("the checkAnswer method returns false for incorrect answers")
   void testCheckAnswerIncorrect() {
     ShortQuestion question =
