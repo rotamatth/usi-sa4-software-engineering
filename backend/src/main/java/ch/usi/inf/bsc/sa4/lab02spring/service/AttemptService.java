@@ -1,7 +1,11 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
@@ -20,6 +24,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class AttemptService {
 
+  /** Logger for logging messages and errors. */
+  private static final Logger LOGGER = LoggerFactory.getLogger(AttemptService.class);
+
   /** Constant representing 100 for percentage calculations */
   private static final int PERCENTAGE = 100;
 
@@ -32,9 +39,8 @@ public class AttemptService {
   /** Service for managing user-related operations. */
   private final UserService userService;
 
+  /** Service for managing AI-related operations. */
   private final AIService aiService;
-
-  private static final Logger logger = LoggerFactory.getLogger(AttemptService.class);
 
   /**
    * Constructs a new AttemptService with the specified repositories and user service.
@@ -86,6 +92,12 @@ public class AttemptService {
     return Optional.empty();
   }
 
+  /**
+   * Updates the checked answers of an attempt based on the exercise's correct answers.
+   *
+   * @param attempt the attempt to update
+   * @spec.requires <code>attempt != null</code>
+   */
   public void updateCheckedAnswers(Attempt attempt) {
     final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
     final List<Answer> answers = attempt.getAnswers();
@@ -101,7 +113,7 @@ public class AttemptService {
                   answers.get(i).value().toString(),
                   (Set<String>) questions.get(i).getCorrectAnswerValue(),
                   questions.get(i).getText()));
-          logger.info(
+          LOGGER.info(
               "Checking short answer: answerValue={}, correctAnswerValue={}, questionText={}",
               answers.get(i).value(),
               questions.get(i).getCorrectAnswerValue(),
@@ -121,7 +133,7 @@ public class AttemptService {
           exerciseOpt.get().determineStatus(correctAnswersCount, checkedAnswers.size()));
 
       this.attemptRepository.save(attempt);
-      logger.info("Updated checked answers: {}", checkedAnswers);
+      LOGGER.info("Updated checked answers: {}", checkedAnswers);
     }
   }
 
@@ -135,29 +147,29 @@ public class AttemptService {
    */
   public Boolean isCorrectShortAnswer(
       String answer, Set<String> correctAnswer, String questionText) {
-    String prompt =
+    final String prompt =
         """
-        Analyze the following information and respond ONLY with 'true' or 'false' (lowercase, no punctuation):
-        1. Student answer: "%s"
-        2. Required keywords: %s
-        3. Question: "%s"
-
-        Rules for evaluation:
-        - Respond 'true' ONLY IF:
-          a) The answer contains at least 60%% of the keywords (count matches, not percentage of words)
-          b) The answer is relevant to the question
-          c) The answer is brief (as expected for short answers)
-        - Respond 'false' if any of the above conditions are not met
-        - Ignore minor spelling errors if the meaning is clear
-        - Consider synonyms or closely related terms as keyword matches when appropriate
-        - The response must be exactly 'true' or 'false' with no additional text
-        """
+            Analyze the following information and respond ONLY with 'true' or 'false' (lowercase, no punctuation):%n
+            1. Student answer: "%s"%n
+            2. Required keywords: %s%n
+            3. Question: "%s"%n
+            %n
+            Rules for evaluation:%n
+            - Respond 'true' ONLY IF:%n
+              a) The answer contains at least 60%% of the keywords (count matches, not percentage of words)%n
+              b) The answer is relevant to the question%n
+              c) The answer is brief (as expected for short answers)%n
+            - Respond 'false' if any of the above conditions are not met%n
+            - Ignore minor spelling errors if the meaning is clear%n
+            - Consider synonyms or closely related terms as keyword matches when appropriate%n
+            - The response must be exactly 'true' or 'false' with no additional text%n
+            """
             .formatted(answer, correctAnswer, questionText);
 
-    String response = aiService.questionAnswer(prompt);
-    logger.info("AI response: {}", response);
-    logger.info("Comparison: {}", response.equals("true"));
-    return response.equals("true");
+    final String response = aiService.questionAnswer(prompt);
+    LOGGER.info("AI response: {}", response);
+    LOGGER.info("Comparison: {}", "true".equals(response));
+    return "true".equals(response);
   }
 
   /**

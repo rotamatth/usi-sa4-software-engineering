@@ -123,10 +123,10 @@ public class Exercise extends Item {
     for (int i = 0; i < numberOfQuestions; i++) {
       final AbstractQuestion question = questions.get(i);
       final Answer answer = studentAttempt.getAnswers().get(i);
-      if (!(question.getQuestionType() == QuestionType.SHORT_ANSWER))
-        checkedAnswers.add(question.checkAnswer(answer));
-      else {
+      if (question.getQuestionType() == QuestionType.SHORT_ANSWER) {
         checkedAnswers.add(false);
+      } else {
+        checkedAnswers.add(question.checkAnswer(answer));
       }
     }
     studentAttempt.setCheckedAnswers(checkedAnswers);
