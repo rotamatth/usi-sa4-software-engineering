@@ -6,7 +6,7 @@
                     <div class="header-section">
                         <h1 class="page-title">
                             <i class="pi pi-history"></i>
-                            AI Interaction History
+                            AI Answers
                         </h1>
                         <button class="action-button back-button" @click="$router.go(-1)">
                             <i class="pi pi-arrow-left"></i> Back to Materials
@@ -29,26 +29,77 @@
                             No AI interaction history found
                         </div>
 
-                        <div v-else class="history-items">
-                            <div v-for="item in history" :key="item.id" class="history-card">
-                                <div class="card-body">
-                                    <div class="selected-text-section" v-if="item.selectedText">
-                                        <h3>Selected Text:</h3>
-                                        <p>{{ item.selectedText }}</p>
-                                    </div>
-                                    <div class="question-section" v-if="item.userPrompt">
-                                        <h3>Question:</h3>
-                                        <p>{{ item.userPrompt }}</p>
-                                    </div>
-                                    <div class="response-section">
-                                        <h3>Response:</h3>
-                                        <div class="response-content" v-html="item.response"></div>
-                                    </div>
-                                    <div class="rating-section" v-if="item.likes || item.dislikes">
-                                        <span class="likes">👍 {{ item.likes }}</span>
-                                        <span class="dislikes">👎 {{ item.dislikes }}</span>
+                        <div v-else>
+                            <div class="history-items">
+                                <div v-for="item in paginatedHistory" :key="item.id" class="history-card">
+                                    <div class="card-body">
+                                        <div class="card-header">
+                                            <div class="publish-status" :class="{ 'published': item.published }">
+                                                {{ item.published ? 'Published' : 'Unpublished' }}
+                                            </div>
+                                            <button 
+                                                class="publish-button" 
+                                                :class="{ 'published': item.published }"
+                                                @click="handlePublish(item)"
+                                                :disabled="publishing === item.id"
+                                            >
+                                                <i class="pi" :class="item.published ? 'pi-check' : 'pi-send'"></i>
+                                                {{ item.published ? 'Unpublish' : 'Publish' }}
+                                                <span v-if="publishing === item.id" class="loading-spinner"></span>
+                                            </button>
+                                        </div>
+                                        <div class="selected-text-section" v-if="item.selectedText">
+                                            <h3>Selected Text:</h3>
+                                            <p>{{ item.selectedText }}</p>
+                                        </div>
+                                        <div class="question-section" v-if="item.userPrompt">
+                                            <h3>Question:</h3>
+                                            <p>{{ item.userPrompt }}</p>
+                                        </div>
+                                        <div class="response-section">
+                                            <h3>Response:</h3>
+                                            <div class="response-content" v-html="item.response"></div>
+                                        </div>
+                                        <div class="rating-section">
+                                            <button 
+                                                class="rating-button likes" 
+                                                @click="handleThumbsUp(item)"
+                                                :disabled="loading"
+                                            >
+                                                👍 {{ item.likes }}
+                                            </button>
+                                            <button 
+                                                class="rating-button dislikes"
+                                                @click="handleThumbsDown(item)"
+                                                :disabled="loading"
+                                            >
+                                                👎 {{ item.dislikes }}
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
+                            </div>
+
+                            <div class="pagination-controls">
+                                <button 
+                                    class="pagination-button" 
+                                    :disabled="currentPage === 1"
+                                    @click="changePage(currentPage - 1)"
+                                >
+                                    <i class="pi pi-chevron-left"></i> Previous
+                                </button>
+                                
+                                <span class="page-info">
+                                    Page {{ currentPage }} of {{ totalPages }}
+                                </span>
+                                
+                                <button 
+                                    class="pagination-button" 
+                                    :disabled="currentPage === totalPages"
+                                    @click="changePage(currentPage + 1)"
+                                >
+                                    Next <i class="pi pi-chevron-right"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -59,7 +110,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useTeacherMaterialStore } from '../stores/teacherMaterial';
 import { useUsersStore } from '../stores/users';
@@ -73,6 +124,26 @@ const history = ref([]);
 const loading = ref(false);
 const error = ref('');
 const currentUserId = ref('');
+const publishing = ref(null);
+
+// pagination related
+const currentPage = ref(1);
+const pageSize = 10;
+const totalPages = computed(() => Math.ceil(history.value.length / pageSize));
+
+// calculate current page history
+const paginatedHistory = computed(() => {
+    const start = (currentPage.value - 1) * pageSize;
+    const end = start + pageSize;
+    return history.value.slice(start, end);
+});
+
+// change page
+const changePage = (page) => {
+    if (page >= 1 && page <= totalPages.value) {
+        currentPage.value = page;
+    }
+};
 
 // get current user id
 const getCurrentUserId = async () => {
@@ -89,29 +160,20 @@ const getCurrentUserId = async () => {
     }
 };
 
+// load history
 const loadHistory = async () => {
     try {
         loading.value = true;
         error.value = '';
         
-        // print current fileId
-        console.log('Current fileId:', fileId);
-        
         if (!fileId) {
             error.value = "Invalid file ID";
-            console.error('Error: fileId is missing or invalid');
             return;
         }
         
-        // ensure get user id
-        const userId = currentUserId.value || await getCurrentUserId();
-        
-        // call API to get history data
-        const response = await materialsStore.fetchAIHistory(fileId, userId);
-        history.value = response;
-        
-        // print history data
-        console.log('AI History data:', response);
+        // use store to get ai history
+        const data = await materialsStore.fetchAIHistory(fileId);
+        history.value = data;
         
     } catch (err) {
         error.value = 'Failed to load AI history: ' + err.message;
@@ -121,8 +183,58 @@ const loadHistory = async () => {
     }
 };
 
-const formatDate = (timestamp) => {
-    return new Date(timestamp).toLocaleString();
+// deal with thumbs up
+const handleThumbsUp = async (item) => {
+    try {
+        loading.value = true;
+        const updatedResponse = await materialsStore.thumbsUp(item.id, currentUserId.value);
+        const index = history.value.findIndex(h => h.id === item.id);
+        if (index !== -1) {
+            history.value[index] = updatedResponse;
+        }
+    } catch (err) {
+        console.error('Error giving thumbs up:', err);
+        error.value = err.message;
+    } finally {
+        loading.value = false;
+    }
+};
+
+// deal with thumbs down
+const handleThumbsDown = async (item) => {
+    try {
+        loading.value = true;
+        const updatedResponse = await materialsStore.thumbsDown(item.id, currentUserId.value);
+        const index = history.value.findIndex(h => h.id === item.id);
+        if (index !== -1) {
+            history.value[index] = updatedResponse;
+        }
+    } catch (err) {
+        console.error('Error giving thumbs down:', err);
+        error.value = err.message;
+    } finally {
+        loading.value = false;
+    }
+};
+
+// handle publish/unpublish
+const handlePublish = async (item) => {
+    try {
+        publishing.value = item.id;
+        const newPublishedStatus = !item.published;
+        
+        const updatedResponse = await materialsStore.togglePublish(item.id, newPublishedStatus);
+        
+        const index = history.value.findIndex(r => r.id === item.id);
+        if (index !== -1) {
+            history.value[index] = updatedResponse;
+        }
+    } catch (err) {
+        console.error('Error toggling publish status:', err);
+        error.value = 'Failed to toggle publish status: ' + err.message;
+    } finally {
+        publishing.value = null;
+    }
 };
 
 onMounted(async () => {
@@ -131,11 +243,8 @@ onMounted(async () => {
         return;
     }
     
-    // first get current user id
     await getCurrentUserId();
-    
-    // then load history
-    loadHistory();
+    await loadHistory();
 });
 </script>
 
@@ -347,12 +456,127 @@ onMounted(async () => {
     gap: 15px;
 }
 
-.likes {
-    color: #28a745;
+.rating-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
 }
 
-.dislikes {
-    color: #dc3545;
+.rating-button:hover {
+    background-color: #f8f9fa;
+}
+
+.rating-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.publish-status {
+    font-size: 14px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background-color: #dc3545;
+    color: white;
+}
+
+.publish-status.published {
+    background-color: #28a745;
+}
+
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-top: 30px;
+    padding: 20px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.pagination-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: #6c757d;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.pagination-button:disabled {
+    background-color: #dee2e6;
+    cursor: not-allowed;
+}
+
+.pagination-button:not(:disabled):hover {
+    background-color: #5a6268;
+    transform: translateY(-2px);
+}
+
+.page-info {
+    font-size: 16px;
+    color: #495057;
+    font-weight: 500;
+}
+
+.publish-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    background-color: #6c757d;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    min-width: 100px;
+    justify-content: center;
+}
+
+.publish-button.published {
+    background-color: #dc3545;
+}
+
+.publish-button .loading-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s linear infinite;
+    margin-left: 8px;
+}
+
+.publish-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.publish-button:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.publish-button i {
+    font-size: 12px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
 }
 
 @media (max-width: 768px) {
