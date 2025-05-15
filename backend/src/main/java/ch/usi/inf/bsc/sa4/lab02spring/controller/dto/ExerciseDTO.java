@@ -27,7 +27,7 @@ public class ExerciseDTO extends ItemDTO {
    */
   public ExerciseDTO(Exercise exercise) {
     super(exercise);
-    this.questions = exercise.getQuestions();
+    this.questions = exercise.getOriginalQuestions();
     this.draft = exercise.isDraft();
     this.topicid = exercise.getTopicid();
   }

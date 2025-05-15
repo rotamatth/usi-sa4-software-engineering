@@ -21,7 +21,7 @@ public class Exercise extends Item {
   private static final int HALF = 2;
 
   /** The list of questions in the exercise */
-  private final List<AbstractQuestion> questions;
+  private final List<VariableQuestion> questions;
 
   /** Indicates if the exercise is a draft */
   private boolean draft;
@@ -40,7 +40,7 @@ public class Exercise extends Item {
       String title,
       String description,
       String icon,
-      List<AbstractQuestion> questions,
+      List<VariableQuestion> questions,
       ExerciseStatistic statistics,
       boolean draft) {
     super(id, title, description, icon);
@@ -65,7 +65,10 @@ public class Exercise extends Item {
       List<AbstractQuestion> questions,
       ExerciseStatistic statistics) {
     super(title, description, icon);
-    this.questions = new ArrayList<>(questions);
+    this.questions = new ArrayList<>();
+    for (AbstractQuestion question : questions) {
+      this.questions.add(new VariableQuestion(question));
+    }
     this.draft = true;
     this.statistics = statistics;
   }
@@ -98,7 +101,7 @@ public class Exercise extends Item {
     this.statistics = new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>(), new HashSet<>());
   }
 
-  public List<AbstractQuestion> getQuestions() {
+  public List<VariableQuestion> getQuestions() {
     return new ArrayList<>(questions);
   }
 
@@ -121,7 +124,7 @@ public class Exercise extends Item {
     final int numberOfQuestions = numOfQuestions();
 
     for (int i = 0; i < numberOfQuestions; i++) {
-      final AbstractQuestion question = questions.get(i);
+      final AbstractQuestion question = questions.get(i).getOriginalVariant();
       final Answer answer = studentAttempt.getAnswers().get(i);
       if (question.getQuestionType() == QuestionType.SHORT_ANSWER) {
         checkedAnswers.add(false);
@@ -162,7 +165,7 @@ public class Exercise extends Item {
       return false;
     }
     for (int i = 0; i < numOfQuestions(); i++) {
-      final AbstractQuestion question = questions.get(i);
+      final AbstractQuestion question = questions.get(i).getOriginalVariant();
       final Answer answer = studentAttempt.getAnswers().get(i);
       if (!question.isValidAnswer(answer)) {
         return false;
@@ -215,7 +218,7 @@ public class Exercise extends Item {
    * @spec.requires isDraft()
    */
   public void swapQuestions(Integer first, Integer second) {
-    final AbstractQuestion temp = questions.get(first);
+    final VariableQuestion temp = questions.get(first);
     questions.set(first, questions.get(second));
     questions.set(second, temp);
   }
@@ -241,7 +244,7 @@ public class Exercise extends Item {
    * @spec.requires isDraft()
    */
   public void addQuestion(AbstractQuestion newQuestion) {
-    questions.add(newQuestion);
+    questions.add(new VariableQuestion(newQuestion));
   }
 
   /**
@@ -252,5 +255,14 @@ public class Exercise extends Item {
    */
   public void updateStats(ExerciseStatistic statistics) {
     this.statistics = statistics;
+  }
+
+  /**
+   * Gets the original questions of the exercise, i.e., the first variant of every question.
+   *
+   * @return a list of original questions
+   */
+  public List<AbstractQuestion> getOriginalQuestions() {
+    return questions.stream().map(VariableQuestion::getOriginalVariant).toList();
   }
 }

@@ -13,12 +13,16 @@ import org.springframework.data.util.Pair;
  */
 public class VariableQuestion {
 
-  /** All the possible variants of the question. These questions are all the same type. */
+  /**
+   * All the possible variants of the question. These questions are all the same type. The first
+   * variant is the original question.
+   */
   final List<AbstractQuestion> variants;
 
   /** The type of the question. All the variants are of this type. */
   final QuestionType type;
 
+  /** SecureRandom instance for generating random numbers */
   private static final SecureRandom secureRandom = new SecureRandom();
 
   /**
@@ -68,6 +72,15 @@ public class VariableQuestion {
       throw new IndexOutOfBoundsException("Variant index out of range: " + variantIndex);
     }
     return this.variants.get(variantIndex);
+  }
+
+  /**
+   * Get the original variant of the question. It's the same as getVariant(0).
+   *
+   * @return the original variant of the question
+   */
+  public AbstractQuestion getOriginalVariant() {
+    return this.variants.getFirst();
   }
 
   /**

@@ -15,17 +15,20 @@ class ExerciseTests {
   @DisplayName("Constructor Tests")
   class ConstructorTests {
     private Exercise exercise;
-    private List<AbstractQuestion> questions;
+    private List<VariableQuestion> questions;
     Locale locale;
 
     @BeforeEach
     void setUp() {
       locale = Locale.US;
       questions = new ArrayList<>();
-      questions.add(new TrueFalseQuestion("Is Java a programming language?", true));
+      questions.add(
+          new VariableQuestion(new TrueFalseQuestion("Is Java a programming language?", true)));
       Set<String> correctAnswers = new HashSet<>();
       correctAnswers.add("Paris");
-      questions.add(new ShortQuestion("What is the capital of France?", correctAnswers));
+      questions.add(
+          new VariableQuestion(
+              new ShortQuestion("What is the capital of France?", correctAnswers)));
       exercise =
           new Exercise(
               "id",
@@ -145,8 +148,8 @@ class ExerciseTests {
     @Test
     @DisplayName("Should swap questions at valid indices")
     void testSwapQuestions() {
-      AbstractQuestion firstQuestion = exercise.getQuestions().get(0);
-      AbstractQuestion secondQuestion = exercise.getQuestions().get(1);
+      VariableQuestion firstQuestion = exercise.getQuestions().get(0);
+      VariableQuestion secondQuestion = exercise.getQuestions().get(1);
 
       exercise.swapQuestions(0, 1);
 
@@ -160,7 +163,7 @@ class ExerciseTests {
       assertEquals(2, exercise.numOfQuestions());
       exercise.deleteQuestion(0);
       assertEquals(1, exercise.numOfQuestions());
-      assertTrue(exercise.getQuestions().get(0) instanceof ShortQuestion);
+      assertTrue(exercise.getQuestions().get(0).getOriginalVariant() instanceof ShortQuestion);
     }
 
     @Test

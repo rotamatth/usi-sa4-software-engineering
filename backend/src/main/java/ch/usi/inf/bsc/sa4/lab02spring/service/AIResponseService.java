@@ -203,7 +203,8 @@ public class AIResponseService {
     }
 
     final Exercise exercise = exerciseOpt.get();
-    final AbstractQuestion question = exercise.getQuestions().get(questionIndex);
+    final AbstractQuestion question =
+        exercise.getQuestions().get(questionIndex).getOriginalVariant();
     final Answer answer = attempt.getAnswers().get(questionIndex);
 
     final String prompt =
