@@ -147,7 +147,7 @@ public class QuestionService {
 
       final Exercise exercise = exerciseOpt.get();
 
-      if (questionIndexForVariant != null) {
+        if (questionIndexForVariant != null) {
         final boolean success = exercise.addVariant(newQuestion, questionIndexForVariant);
         if (success) {
           result = Optional.of(this.exerciseRepository.save(exercise));
