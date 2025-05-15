@@ -37,4 +37,22 @@ class ShortQuestionTests {
 
     assertFalse(result);
   }
+
+  @Test
+  @DisplayName("checkAnswer returns false when some keywords are missing")
+  void testCheckAnswerCorrect() {
+    ShortQuestion question = new ShortQuestion("Describe Paris", Set.of("Paris", "culture", "architecture"));
+    ShortAnswer answer = new ShortAnswer("Paris is known for its culture.", Locale.US);
+
+    assertFalse(question.checkAnswer(answer));
+  }
+
+  @Test
+  @DisplayName("checkAnswer returns false when not all required keywords are present, even with noise words")
+  void testCheckAnswerWithNoiseWords() {
+    ShortQuestion question = new ShortQuestion("Describe Paris", Set.of("Paris", "culture"));
+    ShortAnswer answer = new ShortAnswer("Amazing place!", Locale.US);
+
+    assertFalse(question.checkAnswer(answer));
+  }
 }
