@@ -20,10 +20,10 @@ public class VariableQuestion {
    * All the possible variants of the question. These questions are all the same type. The first
    * variant is the original question.
    */
-  final List<AbstractQuestion> variants;
+  private final List<AbstractQuestion> variants;
 
   /** The type of the question. All the variants are of this type. */
-  final QuestionType type;
+  private final QuestionType type;
 
   /**
    * Creates a new variable question with the given initial question.
@@ -58,6 +58,15 @@ public class VariableQuestion {
     }
     this.variants = new ArrayList<>(variants);
     this.type = type;
+  }
+
+  /**
+   * Get the type of the question.
+   *
+   * @return the type of the question
+   */
+  public QuestionType getQuestionType() {
+    return type;
   }
 
   /**

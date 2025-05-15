@@ -21,7 +21,7 @@ class VariableQuestionTest {
 
     assertEquals(1, variableQuestion.getVariantCount());
     assertEquals(initialQuestion, variableQuestion.getOriginalVariant());
-    assertEquals(QuestionType.TRUE_FALSE, variableQuestion.type);
+    assertEquals(QuestionType.TRUE_FALSE, variableQuestion.getQuestionType());
   }
 
   @Test
