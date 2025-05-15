@@ -66,7 +66,7 @@ public class Exercise extends Item {
       ExerciseStatistic statistics) {
     super(title, description, icon);
     this.questions = new ArrayList<>();
-    for (AbstractQuestion question : questions) {
+    for (final AbstractQuestion question : questions) {
       this.questions.add(new VariableQuestion(question));
     }
     this.draft = true;

@@ -13,6 +13,9 @@ import org.springframework.data.util.Pair;
  */
 public class VariableQuestion {
 
+  /** SecureRandom instance for generating random numbers */
+  private static final SecureRandom secureRandom = new SecureRandom();
+
   /**
    * All the possible variants of the question. These questions are all the same type. The first
    * variant is the original question.
@@ -21,9 +24,6 @@ public class VariableQuestion {
 
   /** The type of the question. All the variants are of this type. */
   final QuestionType type;
-
-  /** SecureRandom instance for generating random numbers */
-  private static final SecureRandom secureRandom = new SecureRandom();
 
   /**
    * Creates a new variable question with the given initial question.
@@ -93,7 +93,7 @@ public class VariableQuestion {
     if (variants.isEmpty()) {
       throw new IllegalStateException("No variants available");
     }
-    int randomIndex = secureRandom.nextInt(variants.size());
+    final int randomIndex = secureRandom.nextInt(variants.size());
     return Pair.of(randomIndex, variants.get(randomIndex));
   }
 
