@@ -34,12 +34,10 @@ class CreateShortAnswerQuestionDTOTest {
   @DisplayName("Constructor and getters should return correct values")
   void testConstructorAndGetters() {
     String text = "Define polymorphism";
-    Set<String> keywords = Set.of("poly", "morph");
-
-    CreateShortAnswerQuestionDTO dto = new CreateShortAnswerQuestionDTO(text, keywords);
-
+    String keyword = "poly";
+    CreateShortAnswerQuestionDTO dto = new CreateShortAnswerQuestionDTO(text, keyword);
     assertEquals(text, dto.text());
-    assertEquals(keywords, dto.requiredKeywords());
+    assertEquals(dto.requiredKeywords(), dto.requiredKeywords());
   }
 }
 

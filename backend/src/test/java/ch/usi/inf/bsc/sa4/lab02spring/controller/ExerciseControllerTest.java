@@ -194,7 +194,8 @@ class ExerciseControllerTest {
     // Arrange
     String exerciseId = "test-id";
     CreateShortAnswerQuestionDTO dto =
-        new CreateShortAnswerQuestionDTO("Test question", Set.of("keyword1", "keyword2"));
+        new CreateShortAnswerQuestionDTO(
+            "Test question", String.valueOf(Arrays.asList("keyword1", "keyword2")));
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(questionService.addShortAnswerQuestion(exerciseId, dto)).thenReturn(Optional.of(exercise));
@@ -216,7 +217,8 @@ class ExerciseControllerTest {
     // Arrange
     String exerciseId = "non-existent-id";
     CreateShortAnswerQuestionDTO dto =
-        new CreateShortAnswerQuestionDTO("Test question", Set.of("keyword1", "keyword2"));
+        new CreateShortAnswerQuestionDTO(
+            "Test question", String.valueOf(Arrays.asList("keyword1", "keyword2")));
     when(questionService.addShortAnswerQuestion(exerciseId, dto)).thenReturn(Optional.empty());
 
     // Act
