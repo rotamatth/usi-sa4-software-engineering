@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.data.annotation.PersistenceCreator;
@@ -22,8 +23,12 @@ public class VariableQuestion {
    * Creates a new variable question with the given initial question.
    *
    * @param initialQuestion the initial question to be added to the variants
+   * @throws IllegalArgumentException if initialQuestion is null
    */
   public VariableQuestion(AbstractQuestion initialQuestion) {
+    if (initialQuestion == null) {
+      throw new IllegalArgumentException("Initial question cannot be null");
+    }
     this.variants = new ArrayList<>();
     this.variants.add(initialQuestion);
     this.type = initialQuestion.getQuestionType();
@@ -35,9 +40,16 @@ public class VariableQuestion {
    *
    * @param variants the list of variants
    * @param type the type of the question
+   * @throws IllegalArgumentException if variants is null or empty, or if type is null
    */
   @PersistenceCreator
   public VariableQuestion(List<AbstractQuestion> variants, QuestionType type) {
+    if (variants == null || variants.isEmpty()) {
+      throw new IllegalArgumentException("Variants list cannot be null or empty");
+    }
+    if (type == null) {
+      throw new IllegalArgumentException("Question type cannot be null");
+    }
     this.variants = new ArrayList<>(variants);
     this.type = type;
   }
@@ -46,8 +58,13 @@ public class VariableQuestion {
    * Get the nth variant of the question.
    *
    * @param variantIndex the index of the variant to get
+   * @throws IndexOutOfBoundsException if the index is out of range
+   * @return the variant at the specified index
    */
   public AbstractQuestion getVariant(int variantIndex) {
+    if (variantIndex < 0 || variantIndex >= variants.size()) {
+      throw new IndexOutOfBoundsException("Variant index out of range: " + variantIndex);
+    }
     return this.variants.get(variantIndex);
   }
 
@@ -67,19 +84,57 @@ public class VariableQuestion {
 
   /**
    * Adds a new variant to the question. The new variant must be of the same type as the existing
-   * questions
+   * questions.
    *
    * @param question the new variant to be added
-   * @throws IllegalArgumentException if the question type of the new variant does not match the
+   * @throws IllegalArgumentException if the question is null or if its type does not match the
    *     existing variants
    * @return the index of the new variant
    */
   public Integer addVariant(AbstractQuestion question) {
+    if (question == null) {
+      throw new IllegalArgumentException("Question cannot be null");
+    }
     if (question.getQuestionType() != this.type) {
       throw new IllegalArgumentException(
           "The question type of the new variant does not match the existing variants");
     }
     this.variants.add(question);
     return this.variants.size() - 1;
+  }
+
+  /**
+   * Get all variants of the question.
+   *
+   * @return an unmodifiable list of all variants
+   */
+  public List<AbstractQuestion> getAllVariants() {
+    return Collections.unmodifiableList(new ArrayList<>(variants));
+  }
+
+  /**
+   * Get the number of variants available.
+   *
+   * @return the number of variants
+   */
+  public int getVariantCount() {
+    return variants.size();
+  }
+
+  /**
+   * Remove a variant at the specified index.
+   *
+   * @param variantIndex the index of the variant to remove
+   * @throws IndexOutOfBoundsException if the index is out of range
+   * @throws IllegalStateException if trying to remove the last variant
+   */
+  public void removeVariant(int variantIndex) {
+    if (variantIndex < 0 || variantIndex >= variants.size()) {
+      throw new IndexOutOfBoundsException("Variant index out of range: " + variantIndex);
+    }
+    if (variants.size() <= 1) {
+      throw new IllegalStateException("Cannot remove the last variant");
+    }
+    variants.remove(variantIndex);
   }
 }
