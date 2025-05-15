@@ -3,7 +3,6 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 /**
  * Represents a short answer submitted by a user. The answer stores both the original text and a
@@ -11,14 +10,6 @@ import java.util.regex.Pattern;
  */
 public record ShortAnswer(String value, String originalText, Locale locale)
     implements Answer<String, String> {
-
-  /** Word split pattern for spaces */
-  private static final Pattern WORD_SPLIT_PATTERN =
-      Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
-
-  /** Pattern for symbols to be removed */
-  private static final Pattern SYMBOLS_PATTERN = Pattern.compile("[,.;!?]");
-
   /**
    * Constructs a ShortAnswer by extracting a set of lowercase words from the original text.
    *

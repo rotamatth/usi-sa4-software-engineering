@@ -1,10 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
-import java.util.Locale;
-import java.util.Set;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import org.springframework.data.annotation.PersistenceConstructor;
 
 /**
@@ -12,9 +8,6 @@ import org.springframework.data.annotation.PersistenceConstructor;
  * keywords.
  */
 public class ShortQuestion extends AbstractQuestion<String, String> {
-  /** Pattern to match punctuation characters in the answer */
-  private static final Pattern PUNCTUATION_PATTERN = Pattern.compile("[,.;!?]");
-
   /**
    * Constructs a new ShortQuestion with the given text and required keywords. All keywords are
    * normalized to lowercase for consistent comparison.
@@ -25,15 +18,6 @@ public class ShortQuestion extends AbstractQuestion<String, String> {
   @PersistenceConstructor
   public ShortQuestion(String text, String correctAnswerValue) {
     super(text, correctAnswerValue, QuestionType.SHORT_ANSWER);
-  }
-
-  private static Set<String> normalizeAns(Set<String> answer) {
-    final Set<String> prepositions =
-        Set.of("a", "an", "the", "is", "are", "of", "to", "in", "on", "for", "by");
-    return answer.stream()
-        .map(word -> PUNCTUATION_PATTERN.matcher(word).replaceAll("").toLowerCase(Locale.US))
-        .filter(word -> !word.isEmpty() && !prepositions.contains(word))
-        .collect(Collectors.toSet());
   }
 
   /**
