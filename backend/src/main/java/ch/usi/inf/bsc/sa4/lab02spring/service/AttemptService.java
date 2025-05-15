@@ -104,7 +104,7 @@ public class AttemptService {
     final Optional<Exercise> exerciseOpt = exerciseRepository.findById(attempt.getExerciseid());
 
     if (exerciseOpt.isPresent()) {
-      final List<AbstractQuestion> questions = exerciseOpt.get().getQuestions();
+      final List<AbstractQuestion> questions = exerciseOpt.get().getOriginalQuestions();
       for (int i = 0; i < checkedAnswers.size(); i++) {
         if (questions.get(i).getQuestionType() == QuestionType.SHORT_ANSWER) {
           checkedAnswers.set(

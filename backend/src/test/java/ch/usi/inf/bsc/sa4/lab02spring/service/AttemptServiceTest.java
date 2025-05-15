@@ -149,4 +149,30 @@ class AttemptServiceTest {
 
     assertTrue(result.isEmpty());
   }
+
+  @Test
+  @DisplayName("updateCheckedAnswers does nothing when exercise not found")
+  void updateCheckedAnswers_exerciseNotFound() {
+    Attempt attempt = new Attempt("u1", "e1", List.of());
+    when(exerciseRepository.findById("e1")).thenReturn(Optional.empty());
+
+    attemptService.updateCheckedAnswers(attempt);
+
+    verify(attemptRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("updateCheckedAnswers handles non-short answer questions")
+  void updateCheckedAnswers_nonShortAnswer() {
+    Attempt attempt = new Attempt("u1", "e1", List.of());
+    Exercise exercise = mock(Exercise.class);
+    when(exerciseRepository.findById("e1")).thenReturn(Optional.of(exercise));
+    when(exercise.getOriginalQuestions()).thenReturn(List.of());
+    when(exercise.determineStatus(anyInt(), anyInt())).thenReturn(true);
+
+    attemptService.updateCheckedAnswers(attempt);
+
+    verify(attemptRepository).save(attempt);
+    assertTrue(attempt.isSuccessful());
+  }
 }

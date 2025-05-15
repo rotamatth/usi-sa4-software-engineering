@@ -5,7 +5,6 @@ import static org.mockito.Mockito.*;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.*;
-import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
@@ -93,7 +92,7 @@ class ExerciseServiceTest {
             "test-title1",
             "test-description1",
             "",
-            new ArrayList<AbstractQuestion>(),
+            new ArrayList<VariableQuestion>(),
             new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
     Exercise exercise2 =
@@ -103,7 +102,7 @@ class ExerciseServiceTest {
             "test-title2",
             "test-description2",
             "",
-            new ArrayList<AbstractQuestion>(),
+            new ArrayList<VariableQuestion>(),
             new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
     Attempt attempt1 = new Attempt(userId, exercise1.getId(), new ArrayList<>());
