@@ -3,15 +3,14 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AnswerDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.Locale;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
  * Represents a short answer submitted by a user. The answer stores both the original text and a
  * normalized set of keywords for comparison.
  */
-public record ShortAnswer(Set<String> value, String originalText, Locale locale)
-    implements Answer<Set<String>, String> {
+public record ShortAnswer(String value, String originalText, Locale locale)
+    implements Answer<String, String> {
 
   /** Word split pattern for spaces */
   private static final Pattern WORD_SPLIT_PATTERN =
@@ -26,7 +25,7 @@ public record ShortAnswer(Set<String> value, String originalText, Locale locale)
    * @param originalText the full response submitted by the user
    */
   public ShortAnswer(String originalText, Locale locale) {
-    this(Set.of(originalText), originalText, locale);
+    this(originalText, originalText, locale);
   }
 
   /**

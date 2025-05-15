@@ -80,7 +80,7 @@ public class QuestionService {
       final Exercise exercise = exerciseOpt.get();
 
       final String text = createShortAnswerQuestionDTO.text();
-      final Set<String> correctAnswerValue = createShortAnswerQuestionDTO.requiredKeywords();
+      final String correctAnswerValue = createShortAnswerQuestionDTO.requiredKeywords();
       final ShortQuestion newQuestion = new ShortQuestion(text, correctAnswerValue);
 
       exercise.addQuestion(newQuestion);
