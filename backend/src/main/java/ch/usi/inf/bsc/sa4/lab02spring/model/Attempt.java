@@ -135,6 +135,26 @@ public class Attempt {
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
   }
 
+  public void setCheckedAnswer(int index, boolean checked) {
+    if (checkedAnswers == null) {
+      checkedAnswers = new ArrayList<>();
+    }
+
+    while (checkedAnswers.size() <= index) {
+      checkedAnswers.add(false);
+    }
+
+    if (index < 0) {
+      throw new IllegalArgumentException("Index cannot be negative: " + index);
+    }
+
+    if (!(answers.get(index) instanceof ShortAnswer)) {
+      throw new IllegalArgumentException("Answer at index " + index + " is not a short answer");
+    }
+
+    this.checkedAnswers.set(index, checked);
+  }
+
   public List<AIAttemptResponse> getAiResponses() {
     return new ArrayList<>(aiResponses);
   }
