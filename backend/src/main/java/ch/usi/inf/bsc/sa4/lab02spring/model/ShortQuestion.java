@@ -11,7 +11,7 @@ import org.springframework.data.annotation.PersistenceConstructor;
  * Represents a short answer question where correctness is based on the presence of required
  * keywords.
  */
-public class ShortQuestion extends AbstractQuestion<Set<String>, String> {
+public class ShortQuestion extends AbstractQuestion<String, String> {
   /** Pattern to match punctuation characters in the answer */
   private static final Pattern PUNCTUATION_PATTERN = Pattern.compile("[,.;!?]");
 
@@ -23,11 +23,8 @@ public class ShortQuestion extends AbstractQuestion<Set<String>, String> {
    * @param correctAnswerValue the set of required keywords to be matched in a correct answer
    */
   @PersistenceConstructor
-  public ShortQuestion(String text, Set<String> correctAnswerValue) {
-    super(
-        text,
-        correctAnswerValue.stream().map(String::toLowerCase).collect(Collectors.toSet()),
-        QuestionType.SHORT_ANSWER);
+  public ShortQuestion(String text, String correctAnswerValue) {
+    super(text, correctAnswerValue, QuestionType.SHORT_ANSWER);
   }
 
   private static Set<String> normalizeAns(Set<String> answer) {
@@ -46,11 +43,7 @@ public class ShortQuestion extends AbstractQuestion<Set<String>, String> {
    * @return true if all required keywords are present, false otherwise
    */
   @Override
-  public boolean checkAnswer(Answer<Set<String>, String> studentAnswer) {
-
-    final Set<String> normalizedAnswer = studentAnswer.value();
-    final Set<String> normalizedCorrectAnswer = normalizeAns(getCorrectAnswerValue());
-
-    return normalizedAnswer.containsAll(normalizedCorrectAnswer);
+  public boolean checkAnswer(Answer<String, String> studentAnswer) {
+    return true;
   }
 }

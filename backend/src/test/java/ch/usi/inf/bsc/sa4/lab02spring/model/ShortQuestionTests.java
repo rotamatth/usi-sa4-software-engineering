@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.Locale;
-import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -15,12 +14,12 @@ class ShortQuestionTests {
   @DisplayName("the constructor creates valid objects storing expected values")
   void testConstructor() {
     String text = "Tell us something about the capital of France";
-    Set<String> requiredKeywords = Set.of("Paris", "architecture", "culture");
+    String requiredKeywords = "Paris, architecture, culture";
 
     ShortQuestion question = new ShortQuestion(text, requiredKeywords);
 
     assertEquals(text, question.getText());
-    assertEquals(Set.of("paris", "architecture", "culture"), question.getCorrectAnswerValue());
+    assertEquals("Paris, architecture, culture", question.getCorrectAnswerValue());
     assertEquals(QuestionType.SHORT_ANSWER, question.getQuestionType());
   }
 
@@ -29,8 +28,7 @@ class ShortQuestionTests {
   void testCheckAnswerIncorrect() {
     ShortQuestion question =
         new ShortQuestion(
-            "Tell us something about the capital of France",
-            Set.of("Paris", "architecture", "culture"));
+            "Tell us something about the capital of France", "Paris, architecture, culture");
     ShortAnswer incorrectAnswer = new ShortAnswer("Berlin is the capital of Germany.", Locale.US);
 
     boolean result = question.checkAnswer(incorrectAnswer);
