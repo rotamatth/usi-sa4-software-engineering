@@ -7,7 +7,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;

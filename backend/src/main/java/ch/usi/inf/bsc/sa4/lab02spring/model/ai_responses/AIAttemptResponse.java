@@ -1,104 +1,86 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
-import org.springframework.data.annotation.PersistenceCreator;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 /**
- * Represents an AI-generated response associated with a specific attempt. This class extends {@code
- * AbstractAIResponse} and adds fields for the attempt ID and the index of targeted answer in the
- * attempt.
+ * One AI-generated hint or grading feedback, tied to a specific question variant and error.
  */
+@Document(collection = "aiResponses")
+@CompoundIndex(def = "{'variantQuestionId':1,'errorSignature':1,'isPublic':1}")
 public class AIAttemptResponse extends AIResponse {
 
-  /** The ID of the attempt associated with this response */
-  private final String attemptId;
+    // ─── Story-6 linkage fields ─────────────────────────────────────────
+    @Id
+    private String id;
 
-  /**
-   * The index of question (in an exercise) / the index of answer (in an attempt) associated with
-   * this response. For example, when index is 0, it means that this response is to the first answer
-   * of an attempt to the first question of the corresponding exercise.
-   */
-  private final int index;
+    private String variantQuestionId;
+    private String errorSignature;
+    private String authorType;
 
-  /**
-   * A comment that can be added to clarify or correct aspects of the AI response. This is typically
-   * used for public responses that need additional context or correction.
-   */
-  private String comment;
+    private String attemptId;
+    private int index;
+    private String comment;
 
-  /**
-   * Constructor for AIAttemptResponse. Used to Spring Boot to create an object from the database.
-   *
-   * @param id The unique identifier for the response
-   * @param response The AI-generated response text
-   * @param rating The rating of the response (likes/dislikes)
-   * @param published The published status of the response
-   * @param attemptId The ID of the associated attempt
-   * @param index The index of answer (in an exercise) and the index of answer (in an attempt)
-   * @param comment A comment clarifying or correcting aspects of the response
-   */
-  @PersistenceCreator
-  public AIAttemptResponse(
-      String id,
-      String response,
-      Rating rating,
-      Boolean published,
-      String attemptId,
-      int index,
-      String comment) {
-    super(id, response, rating, published);
-    this.attemptId = attemptId;
-    this.index = index;
-    this.comment = comment;
-  }
+    /**
+     * Default constructor for Spring Data –
+     * delegates to AIResponse(String) so we never need super().
+     */
+    public AIAttemptResponse() {
+        super("");                // calls the single-arg AIResponse(String) ctor
+        setPublished(false);      // initialize published flag
+    }
 
-  /**
-   * Constructor for AIAttemptResponse. New AIAttemptResponse objects are created with rating of
-   * zero likes and zero dislikes and published status as false.
-   *
-   * @param response The AI-generated response text
-   * @param attemptId The ID of the associated attempt
-   * @param index The index of question (in an exercise) / the index of answer (in an attempt)
-   */
-  public AIAttemptResponse(String response, String attemptId, int index) {
-    super(response);
-    this.attemptId = attemptId;
-    this.index = index;
-    this.comment = "";
-  }
+    /**
+     * Convenience ctor: feedback text is the "response" for AIResponse.
+     */
+    public AIAttemptResponse(
+            String variantQuestionId,
+            String errorSignature,
+            boolean isPublic,
+            String feedback,
+            String authorType,
+            String attemptId,
+            int index,
+            String comment
+    ) {
+        super(feedback);          // initialize the base response text
+        setPublished(isPublic);   // mirror your isPublic flag
+        this.variantQuestionId = variantQuestionId;
+        this.errorSignature    = errorSignature;
+        this.authorType        = authorType;
+        this.attemptId         = attemptId;
+        this.index             = index;
+        this.comment           = comment;
+    }
 
-  /**
-   * Gets the ID of the associated attempt.
-   *
-   * @return The ID of the associated attempt
-   */
-  public String getAttemptId() {
-    return attemptId;
-  }
+    // ─── Getters & setters ───────────────────────────────────────────
 
-  /**
-   * Gets the index of the answer in the attempt.
-   *
-   * @return The index of the answer in the attempt
-   */
-  public int getIndex() {
-    return index;
-  }
+    @Override
+    public String getId() {
+        return id;
+    }
+    @Override
+    public void setId(String id) {
+        this.id = id;
+    }
 
-  /**
-   * Gets the comment associated with this response.
-   *
-   * @return The comment text, or null if no comment exists
-   */
-  public String getComment() {
-    return comment;
-  }
+    public String getVariantQuestionId() { return variantQuestionId; }
+    public void   setVariantQuestionId(String v) { this.variantQuestionId = v; }
 
-  /**
-   * Sets a comment for this response.
-   *
-   * @param comment The comment text to set
-   */
-  public void setComment(String comment) {
-    this.comment = comment;
-  }
+    public String getErrorSignature() { return errorSignature; }
+    public void   setErrorSignature(String s) { this.errorSignature = s; }
+
+    public String getAuthorType() { return authorType; }
+    public void   setAuthorType(String a) { this.authorType = a; }
+
+    public String getAttemptId() { return attemptId; }
+    public void   setAttemptId(String a) { this.attemptId = a; }
+
+    public int    getIndex() { return index; }
+    public void   setIndex(int i) { this.index = i; }
+
+    public String getComment() { return comment; }
+    public void   setComment(String c) { this.comment = c; }
 }

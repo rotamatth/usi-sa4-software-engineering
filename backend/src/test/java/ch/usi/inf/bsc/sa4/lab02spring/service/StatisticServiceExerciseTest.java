@@ -8,7 +8,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.model.GenericQuestionStats;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+
 import java.util.*;
 import java.util.List;
 import java.util.Optional;

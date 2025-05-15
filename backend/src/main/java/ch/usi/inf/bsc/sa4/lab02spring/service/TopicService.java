@@ -15,7 +15,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.MDMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.PDFMaterial;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.model.URLMaterial;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.MaterialDtoConverter;
 import java.util.ArrayList;

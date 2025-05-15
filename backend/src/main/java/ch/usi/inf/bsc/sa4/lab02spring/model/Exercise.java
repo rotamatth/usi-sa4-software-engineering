@@ -1,244 +1,122 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceConstructor;
+import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
 /**
- * Represents an exercise composed of multiple questions. Tracks draft status, topic association,
- * and validation logic for student attempts.
+ * Represents an exercise composed of multiple question slots (each slot may have multiple variants).
  */
 @Document(collection = "exercises")
 public class Exercise extends Item {
 
-  /** Constant for 2 */
-  private static final int TWO_CORRECT_ANSWERS = 2;
+    @Id
+    private String id;
 
-  /** Constant for 2 */
-  private static final int HALF = 2;
+    private String topicid;
+    private boolean draft;
+    private ExerciseStatistic statistics;
 
-  /** The list of questions in the exercise */
-  private final List<AbstractQuestion> questions;
+    /**
+     * New slots-based field: each slot contains interchangeable question variants.
+     */
+    @DBRef
+    private List<QuestionSlots> questionSlots;
 
-  /** Indicates if the exercise is a draft */
-  private boolean draft;
+    @PersistenceConstructor
+    public Exercise(
+            String id,
+            String topicid,
+            String title,
+            String description,
+            String icon,
+            List<QuestionSlots> questionSlots,
+            ExerciseStatistic statistics,
+            boolean draft) {
+        super(id, title, description, icon);
+        this.topicid = topicid;
+        this.questionSlots = new ArrayList<>(questionSlots);
+        this.statistics = statistics;
+        this.draft = draft;
+    }
 
-  /** The ID of a topic associated with the exercise */
-  private String topicid;
+    /** Constructor for creating a new Exercise */
+    public Exercise(
+            String title,
+            String description,
+            String icon,
+            List<QuestionSlots> questionSlots,
+            ExerciseStatistic statistics) {
+        super(title, description, icon);
+        this.topicid = null;
+        this.questionSlots = new ArrayList<>(questionSlots);
+        this.statistics = statistics;
+        this.draft = true;
+    }
 
-  /** The statistics associated with the exercise */
-  private ExerciseStatistic statistics;
+    public String getId() {
+        return id;
+    }
 
-  /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
-  @PersistenceConstructor
-  public Exercise(
-      String id,
-      String topicid,
-      String title,
-      String description,
-      String icon,
-      List<AbstractQuestion> questions,
-      ExerciseStatistic statistics,
-      boolean draft) {
-    super(id, title, description, icon);
-    this.questions = new ArrayList<>(questions);
-    this.draft = draft;
-    this.topicid = topicid;
-    this.statistics = statistics;
-  }
+    public String getTopicid() {
+        return topicid;
+    }
 
-  /**
-   * Constructor for a new exercise with some initial data
-   *
-   * @param title title of the exercise
-   * @param description description of the exercise
-   * @param icon icon of the exercise
-   * @param questions list of questions of the exercise
-   */
-  public Exercise(
-      String title,
-      String description,
-      String icon,
-      List<AbstractQuestion> questions,
-      ExerciseStatistic statistics) {
-    super(title, description, icon);
-    this.questions = new ArrayList<>(questions);
-    this.draft = true;
-    this.statistics = statistics;
-  }
+    public void setTopicid(String topicid) {
+        this.topicid = topicid;
+    }
 
-  /** Constructor for a new empty exercise. */
-  public Exercise(String title, String description) {
-    super(title, description, "");
-    this.questions = new ArrayList<>();
-    this.draft = true;
-  }
+    public boolean isDraft() {
+        return draft;
+    }
 
-  public ExerciseStatistic getStatistics() {
-    return statistics;
-  }
+    public ExerciseStatistic getStatistics() {
+        return statistics;
+    }
 
-  public String getTopicid() {
-    return topicid;
-  }
+    public void setStatistics(ExerciseStatistic statistics) {
+        this.statistics = statistics;
+    }
 
-  public void setTopicid(String topicid) {
-    this.topicid = topicid;
-  }
+    public void closeDraftMode() {
+        this.draft = false;
+    }
 
-  /**
-   * Sets the default statistics for the exercise.
-   *
-   * @spec.modifies this
-   */
-  public void setDefaultStatistics() {
-    this.statistics = new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>(), new HashSet<>());
-  }
+    /** Getter for the slots structure */
+    public List<QuestionSlots> getQuestionSlots() {
+        return new ArrayList<>(questionSlots);
+    }
+
+    public void setQuestionSlots(List<QuestionSlots> questionSlots) {
+        this.questionSlots = new ArrayList<>(questionSlots);
+    }
+
+    /**
+     * Legacy JSON property "questions" for backward compatibility.
+     * Returns one randomly selected variant per slot.
+     */
+    @JsonProperty("questions")
+    public List<AbstractQuestion> getFlattenedQuestions() {
+        if (questionSlots == null) {
+            return List.of();
+        }
+        return questionSlots.stream()
+                .map(QuestionSlots::getSelectedVariant)
+                .filter(q -> q != null)
+                .collect(Collectors.toList());
+    }
 
   public List<AbstractQuestion> getQuestions() {
-    return new ArrayList<>(questions);
+
+        //to implement
   }
 
-  /**
-   * Validates and evaluates a student's attempt. Updates the attempt with a list of checked
-   * answers.
-   *
-   * @param studentAttempt the attempt to check
-   * @return true if all answers are correct, false otherwise
-   * @spec.requires the attempt is valid for this exercise
-   */
-  public boolean checkAttempt(Attempt studentAttempt) {
-    if (numOfQuestions() != studentAttempt.numOfAnswers()) {
-      return false;
-    }
-
-    // Having a new list of booleans that starts empty ensures that the checkedAnswers list is
-    // always of the same size as the number of answers
-    // Threre will never be a case of duplicating the size of the list. Furthermore, the method
-    // checkAttempt is called once and only once from one place, so it can't be the case any ways
-    final List<Boolean> checkedAnswers = new ArrayList<>();
-
-    int countOfCorrectAnswers = 0;
-    final int numberOfQuestions = numOfQuestions();
-
-    for (int i = 0; i < numberOfQuestions; i++) {
-      final AbstractQuestion question = questions.get(i);
-      final Answer answer = studentAttempt.getAnswers().get(i);
-      checkedAnswers.add(question.checkAnswer(answer));
-    }
-    studentAttempt.setCheckedAnswers(checkedAnswers);
-
-    countOfCorrectAnswers = (int) checkedAnswers.stream().filter(b -> b).count();
-    return switch (countOfCorrectAnswers) {
-      case 0 -> false;
-      case 1 -> countOfCorrectAnswers == numberOfQuestions;
-      case TWO_CORRECT_ANSWERS -> countOfCorrectAnswers >= numberOfQuestions - 1;
-      default -> countOfCorrectAnswers >= numberOfQuestions / HALF + 1;
-    };
-  }
-
-  /**
-   * Validates whether the given attempt has the right number and type of answers.
-   *
-   * @param studentAttempt the attempt to validate
-   * @return true if the attempt is valid for this exercise
-   */
-  public boolean isValidAttempt(Attempt studentAttempt) {
-    if (numOfQuestions() != studentAttempt.numOfAnswers()) {
-      return false;
-    }
-    for (int i = 0; i < numOfQuestions(); i++) {
-      final AbstractQuestion question = questions.get(i);
-      final Answer answer = studentAttempt.getAnswers().get(i);
-      if (!question.isValidAnswer(answer)) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  /**
-   * @return the number of questions in the exercise
-   */
-  public int numOfQuestions() {
-    return questions.size();
-  }
-
-  /**
-   * @return true if the exercise is currently a draft
-   */
-  public boolean isDraft() {
-    return draft;
-  }
-
-  /**
-   * Finalizes the exercise, preventing further modifications.
-   *
-   * @spec.modifies this
-   */
-  public void closeDraftMode() {
-    this.draft = false;
-  }
-
-  /**
-   * Checks if the provided index is valid for the question list.
-   *
-   * @param index index to validate
-   * @return true if index is within range
-   */
-  public boolean isValidQuestionIndex(Integer index) {
-    return index >= 0 && index < questions.size();
-  }
-
-  /**
-   * Swaps two questions within the exercise.
-   *
-   * @param first index of the first question
-   * @param second index of the second question
-   * @spec.modifies this
-   * @spec.requires isValidQuestionIndex(first)
-   * @spec.requires isValidQuestionIndex(second)
-   * @spec.requires isDraft()
-   */
-  public void swapQuestions(Integer first, Integer second) {
-    final AbstractQuestion temp = questions.get(first);
-    questions.set(first, questions.get(second));
-    questions.set(second, temp);
-  }
-
-  /**
-   * Deletes a question by index. Does nothing if the index is invalid.
-   *
-   * @param questionIndex index of the question to remove
-   * @spec.modifies this
-   * @spec.requires isDraft()
-   */
-  public void deleteQuestion(int questionIndex) {
-    if (isValidQuestionIndex(questionIndex)) {
-      questions.remove(questionIndex);
-    }
-  }
-
-  /**
-   * Adds a new question to the exercise.
-   *
-   * @param newQuestion the question to add
-   * @spec.modifies this
-   * @spec.requires isDraft()
-   */
-  public void addQuestion(AbstractQuestion newQuestion) {
-    questions.add(newQuestion);
-  }
-
-  /**
-   * Updates the exercise statistics.
-   *
-   * @param statistics the new statistics to set
-   * @spec.modifies this
-   */
-  public void updateStats(ExerciseStatistic statistics) {
-    this.statistics = statistics;
-  }
+  // Remove or refactor any direct uses of the old `questions` field—logic should now
+    // iterate over getFlattenedQuestions() if needed.
 }

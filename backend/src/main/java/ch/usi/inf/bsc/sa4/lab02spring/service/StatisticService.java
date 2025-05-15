@@ -8,7 +8,6 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.GenericQuestionStats;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Statistics;
 import ch.usi.inf.bsc.sa4.lab02spring.model.TopicStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.model.User;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.UserRepository;
 import java.util.ArrayList;
 import java.util.Collection;

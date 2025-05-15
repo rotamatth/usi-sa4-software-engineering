@@ -11,7 +11,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDT
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
-import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;

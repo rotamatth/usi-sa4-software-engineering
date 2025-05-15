@@ -50,6 +50,7 @@ public record AIResponseDTO(
         getComment(aiResponse));
   }
 
+
   private static String getFileId(AIResponse response) {
     if (response instanceof AIFileResponse r) {
       return r.getFileId();

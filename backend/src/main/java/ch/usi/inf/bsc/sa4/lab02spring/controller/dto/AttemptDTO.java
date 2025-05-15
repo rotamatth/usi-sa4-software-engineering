@@ -1,61 +1,49 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
-import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
+
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * DTO representing an attempt made by a user to solve an exercise.
- *
- * @param attemptid Unique identifier of the attempt
- * @param userid ID of the user who made the attempt
- * @param exerciseid ID of the exercise being attempted
- * @param answers List of answers submitted in this attempt
- * @param successful Indicates whether the attempt was successful
- * @param feedback Feedback provided after the attempt
- * @param checkedAnswers List indicating which answers were correct
- * @param aiResponses AI responses for the attempt (could be null)
  */
 public record AttemptDTO(
-    String attemptid,
-    String userid,
-    String exerciseid,
-    List<AnswerDTO> answers,
-    boolean successful,
-    String feedback,
-    List<Boolean> checkedAnswers,
-    List<AIResponseDTO> aiResponses) {
-  /**
-   * Constructs AttemptDTO based on an Attempt entity.
-   *
-   * @param attempt the attempt entity to convert into a DTO
-   */
-  public AttemptDTO(Attempt attempt) {
-    this(
-        attempt.getAttemptid(),
-        attempt.getUserid(),
-        attempt.getExerciseid(),
-        attempt.getAnswersDTOs(),
-        attempt.isSuccessful(),
-        attempt.getFeedback(),
-        attempt.getCheckedAnswers(),
-        getAIResponses(attempt));
-  }
-
-  private static List<AIResponseDTO> getAIResponses(Attempt attempt) {
-    if (attempt.getAiResponses() != null) {
-      return attempt.getAiResponses().stream()
-          .map(
-              (AIAttemptResponse aiResponse) -> {
-                if (aiResponse != null) {
-                  return new AIResponseDTO(aiResponse);
-                } else {
-                  return null;
-                }
-              })
-          .toList();
+        String attemptid,
+        String userid,
+        String exerciseid,
+        List<AnswerDTO> answers,
+        boolean successful,
+        String feedback,
+        List<Boolean> checkedAnswers,
+        List<AIResponseDTO> aiResponses
+) {
+    public AttemptDTO(Attempt attempt) {
+        this(
+                attempt.getId(),
+                attempt.getUserid(),
+                attempt.getExerciseid(),
+                toAnswerDTOs(attempt),
+                attempt.isSuccessful(),
+                attempt.getFeedback(),
+                attempt.getCheckedAnswers(),
+                toAIResponseDTOs(attempt)
+        );
     }
-    return Collections.emptyList();
-  }
+
+    private static List<AnswerDTO> toAnswerDTOs(Attempt a) {
+        if (a.getAnswers() == null) return List.of();
+        return IntStream.range(0, a.getAnswers().size())
+                .mapToObj(i -> new AnswerDTO(i, a.getAnswers().get(i)))
+                .toList();
+    }
+
+    private static List<AIResponseDTO> toAIResponseDTOs(Attempt a) {
+        if (a.getAiResponses() == null) return Collections.emptyList();
+        return a.getAiResponses().stream()
+                .map(AIResponseDTO::new)
+                .toList();
+    }
 }
