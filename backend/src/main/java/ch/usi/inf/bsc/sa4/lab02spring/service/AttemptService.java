@@ -174,8 +174,7 @@ public class AttemptService {
   }
 
   /**
-   * Updates ShortAnswer's correctness. For the teacher to be able to override the AI's
-   * judgement.
+   * Updates ShortAnswer's correctness. For the teacher to be able to override the AI's judgement.
    *
    * @param attempt the attempt to update
    * @param index the index of the answer to update
