@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
@@ -148,11 +149,11 @@ public class AttemptService {
   public Boolean isCorrectShortAnswer(String answer, String correctAnswer, String questionText) {
     final String prompt =
         """
-                Analyze the following information and respond ONLY with 'true. thought process' or 'false. thought process' (lowercase, no punctuation):%n
+                Analyze the following information and respond ONLY with %n
+                'true.thought process' or 'false. thought process' (lowercase, no punctuation):%n
                 1. Student answer: "%s"%n
                 2. Correct answer: "%s"%n
                 3. Question context: "%s"%n
-                %n
                 Rules for evaluation:%n
                 - Respond 'true. thought process' ONLY IF:%n
                   a) The student answer matches at least 60%% of the correct answer%n
@@ -162,14 +163,14 @@ public class AttemptService {
                 - Provide a brief explanation of your reasoning as the 'thought process'%n
                 - Ignore minor spelling errors if the meaning is clear%n
                 - Consider synonyms or closely related terms as matches when appropriate%n
-                - Just check for the parameters mentioned above, do not take into account a deeper understanding of the student or anything of that type
+                - Just check for the parameters mentioned above%n
                 """
             .formatted(answer, correctAnswer, questionText);
 
     final String response = aiService.questionAnswer(prompt);
     LOGGER.info("AI response: {}", response);
     LOGGER.info("Comparison: {}", "true".equals(response));
-    return response.strip().toLowerCase().startsWith("true");
+    return response.strip().toLowerCase(Locale.US).startsWith("true");
   }
 
   /**
