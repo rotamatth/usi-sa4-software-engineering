@@ -451,6 +451,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
                     `http://localhost:8080/ai/getAllResponses/${fileId}`,
                     {
                         method: 'GET',
+                        mode: 'cors',
                         credentials: 'include',
                         headers: {
                             'Accept': 'application/json',
@@ -468,8 +469,118 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             } finally {
                 this.loading = false;
             }
+        },
 
-    
+        async fetchPublicAIHistory(fileId) {
+            this.loading = true;
+            try {
+                const res = await fetch(
+                    `http://localhost:8080/ai/getPublicResponses/${fileId}`,
+                    {
+                        method: 'GET',
+                        credentials: 'include',
+                        mode: 'cors',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
+                
+                if (!res.ok) throw new Error('Failed to fetch public AI history');
+                
+                return await res.json();
+            } catch (error) {
+                console.error('Error fetching public AI history:', error);
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async thumbsUp(aiId, userId) {
+            this.loading = true;
+            try {
+                const res = await fetch(
+                    `http://localhost:8080/ai/${aiId}/thumbsUp?userId=${userId}`,
+                    {
+                        method: 'POST',
+                        mode: 'cors',
+                        credentials: 'include',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
+                
+                if (!res.ok) throw new Error('Failed to thumbs up');
+                
+                return await res.json();
+            } catch (error) {
+                console.error('Error giving thumbs up:', error);
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async thumbsDown(aiId, userId) {
+            this.loading = true;
+            try {
+                const res = await fetch(
+                    `http://localhost:8080/ai/${aiId}/thumbsDown?userId=${userId}`,
+                    {
+                        method: 'POST',
+                        mode: 'cors',
+                        credentials: 'include',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
+                
+                if (!res.ok) throw new Error('Failed to thumbs down');
+                
+                return await res.json();
+            } catch (error) {
+                console.error('Error giving thumbs down:', error);
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async togglePublish(aiId, published) {
+            this.loading = true;
+            try {
+                const res = await fetch(
+                    `http://localhost:8080/ai/${aiId}/publish?published=${published}`,
+                    {
+                        method: 'POST',
+                        mode: 'cors',
+                        credentials: 'include',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
+                
+                if (!res.ok) {
+                    const errorText = await res.text();
+                    console.error('Server error response:', errorText);
+                    throw new Error(`Failed to toggle publish status: ${res.status} - ${errorText}`);
+                }
+                
+                return await res.json();
+            } catch (error) {
+                console.error('Error toggling publish status:', error);
+                throw error;
+            } finally {
+                this.loading = false;
+            }
         },
     },
     getters: {
