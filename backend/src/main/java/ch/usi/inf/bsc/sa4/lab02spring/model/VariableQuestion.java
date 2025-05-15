@@ -1,10 +1,10 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.util.Pair;
 
@@ -18,6 +18,8 @@ public class VariableQuestion {
 
   /** The type of the question. All the variants are of this type. */
   final QuestionType type;
+
+  private static final SecureRandom secureRandom = new SecureRandom();
 
   /**
    * Creates a new variable question with the given initial question.
@@ -78,7 +80,7 @@ public class VariableQuestion {
     if (variants.isEmpty()) {
       throw new IllegalStateException("No variants available");
     }
-    int randomIndex = ThreadLocalRandom.current().nextInt(variants.size());
+    int randomIndex = secureRandom.nextInt(variants.size());
     return Pair.of(randomIndex, variants.get(randomIndex));
   }
 
