@@ -61,7 +61,9 @@ class QuestionServiceTest {
     String exerciseId = "test-id";
     Exercise exercise = new Exercise("test-title", "test-description");
     Set<String> keywords = Set.of("keyword1", "keyword2");
-    CreateShortAnswerQuestionDTO dto = new CreateShortAnswerQuestionDTO("Test question", keywords);
+    CreateShortAnswerQuestionDTO dto =
+        new CreateShortAnswerQuestionDTO(
+            "Test question", String.valueOf(new java.util.ArrayList<>(keywords)));
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
@@ -149,7 +151,9 @@ class QuestionServiceTest {
     // Arrange
     String exerciseId = "non-existent-id";
     Set<String> keywords = Set.of("keyword1", "keyword2");
-    CreateShortAnswerQuestionDTO dto = new CreateShortAnswerQuestionDTO("Test question", keywords);
+    CreateShortAnswerQuestionDTO dto =
+        new CreateShortAnswerQuestionDTO(
+            "Test question", String.valueOf(new java.util.ArrayList<>(keywords)));
 
     // Case 1: Exercise does not exist
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());

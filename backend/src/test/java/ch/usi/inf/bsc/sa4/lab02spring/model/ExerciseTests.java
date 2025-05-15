@@ -24,11 +24,8 @@ class ExerciseTests {
       questions = new ArrayList<>();
       questions.add(
           new VariableQuestion(new TrueFalseQuestion("Is Java a programming language?", true)));
-      Set<String> correctAnswers = new HashSet<>();
-      correctAnswers.add("Paris");
       questions.add(
-          new VariableQuestion(
-              new ShortQuestion("What is the capital of France?", correctAnswers)));
+          new VariableQuestion(new ShortQuestion("What is the capital of France?", "Paris")));
       exercise =
           new Exercise(
               "id",
@@ -75,9 +72,7 @@ class ExerciseTests {
     void setUp() {
       questions = new ArrayList<>();
       questions.add(new TrueFalseQuestion("Is Java a programming language?", true));
-      Set<String> correctAnswers = new HashSet<>();
-      correctAnswers.add("Paris");
-      questions.add(new ShortQuestion("What is the capital of France?", correctAnswers));
+      questions.add(new ShortQuestion("What is the capital of France?", "Paris"));
       exercise =
           new Exercise(
               "Test Exercise",
@@ -111,7 +106,6 @@ class ExerciseTests {
               "test-user", exercise.getId(), answers.stream().map(Answer::getAnswerDTO).toList());
 
       assertTrue(exercise.isValidAttempt(attempt));
-      /// assertFalse(exercise.checkAttempt(attempt));
     }
   }
 
@@ -125,9 +119,7 @@ class ExerciseTests {
     void setUp() {
       questions = new ArrayList<>();
       questions.add(new TrueFalseQuestion("Is Java a programming language?", true));
-      Set<String> correctAnswers = new HashSet<>();
-      correctAnswers.add("Paris");
-      questions.add(new ShortQuestion("What is the capital of France?", correctAnswers));
+      questions.add(new ShortQuestion("What is the capital of France?", "Paris"));
       exercise =
           new Exercise(
               "Test Exercise",
