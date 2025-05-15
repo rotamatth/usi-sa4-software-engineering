@@ -267,18 +267,7 @@ export default {
                 }
 
                 await materialsStore.fetchAllMaterialsByTopics(topics);
-                const materials = await materialsStore.fetchAllMaterialsByTopics(topics);
-        
-                // print all file IDs in materials
-                console.group("All FileIDs in Materials");
-                materials.forEach(m => {
-                    if (m.fileId) {
-                        console.log(`Material fileid ${m.id}:`, m.fileId);
-                    } else {
-                        console.warn(`Material ${m.id}: MISSING fileId`);
-                    }
-                });
-                console.groupEnd();
+                
             } catch (error) {
                 console.error("Failed to load initial data:", error);
             }
