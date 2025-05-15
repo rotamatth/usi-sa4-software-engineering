@@ -54,6 +54,7 @@ public class VariableQuestion {
   /**
    * Get a random variant of the question.
    *
+   * @throws IllegalStateException if there are no variants available
    * @return the random variant of the question along with its index
    */
   public Pair<Integer, AbstractQuestion> getRandomVariant() {
@@ -62,5 +63,23 @@ public class VariableQuestion {
     }
     int randomIndex = ThreadLocalRandom.current().nextInt(variants.size());
     return Pair.of(randomIndex, variants.get(randomIndex));
+  }
+
+  /**
+   * Adds a new variant to the question. The new variant must be of the same type as the existing
+   * questions
+   *
+   * @param question the new variant to be added
+   * @throws IllegalArgumentException if the question type of the new variant does not match the
+   *     existing variants
+   * @return the index of the new variant
+   */
+  public Integer addVariant(AbstractQuestion question) {
+    if (question.getQuestionType() != this.type) {
+      throw new IllegalArgumentException(
+          "The question type of the new variant does not match the existing variants");
+    }
+    this.variants.add(question);
+    return this.variants.size() - 1;
   }
 }
