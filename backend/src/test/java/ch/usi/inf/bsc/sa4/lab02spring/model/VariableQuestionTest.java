@@ -26,7 +26,14 @@ class VariableQuestionTest {
 
   @Test
   void testConstructorWithNullInitialQuestion() {
-    assertThrows(IllegalArgumentException.class, () -> new VariableQuestion(null));
+    Exception exception =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+              AbstractQuestion<Boolean, Boolean> nullQuestion = null;
+              new VariableQuestion(nullQuestion);
+            });
+    assertEquals("Initial question cannot be null", exception.getMessage());
   }
 
   @Test

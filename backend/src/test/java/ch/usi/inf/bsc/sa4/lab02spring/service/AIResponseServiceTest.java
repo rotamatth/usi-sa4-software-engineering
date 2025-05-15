@@ -4,10 +4,13 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -38,6 +41,8 @@ class AIResponseServiceTest {
   @Mock private GridFsTemplate gridFsTemplate;
 
   @Mock private AttemptRepository attemptRepo;
+
+  @Mock private ExerciseRepository exerciseRepo;
 
   @Test
   @DisplayName("createAIResponse saves and returns AIResponse with the correct answer")
@@ -266,5 +271,73 @@ class AIResponseServiceTest {
     when(aiResponseRepository.findById("x")).thenReturn(Optional.empty());
 
     assertThrows(IllegalArgumentException.class, () -> aiResponseService.setPublished("x", true));
+  }
+
+  @Test
+  @DisplayName("generateResponseForIncorrectAnswer returns empty when attempt not found")
+  void generateResponseForIncorrectAnswer_attemptNotFound() {
+    when(attemptRepo.findById("nonExistentId")).thenReturn(Optional.empty());
+
+    Optional<AIAttemptResponse> result =
+        aiResponseService.generateResponseForIncorrectAnswer("nonExistentId", 0);
+
+    assertTrue(result.isEmpty());
+    verify(attemptRepo).findById("nonExistentId");
+  }
+
+  @Test
+  @DisplayName("generateResponseForIncorrectAnswer returns empty when exercise not found")
+  void generateResponseForIncorrectAnswer_exerciseNotFound() {
+    Attempt mockAttempt = mock(Attempt.class);
+    when(mockAttempt.getExerciseid()).thenReturn("nonExistentExerciseId");
+    when(attemptRepo.findById("attemptId")).thenReturn(Optional.of(mockAttempt));
+    when(exerciseRepo.findById("nonExistentExerciseId")).thenReturn(Optional.empty());
+
+    Optional<AIAttemptResponse> result =
+        aiResponseService.generateResponseForIncorrectAnswer("attemptId", 0);
+
+    assertTrue(result.isEmpty());
+    verify(attemptRepo).findById("attemptId");
+    verify(exerciseRepo).findById("nonExistentExerciseId");
+  }
+
+  @Test
+  @DisplayName("generateResponseForIncorrectAnswer returns empty when answer index is invalid")
+  void generateResponseForIncorrectAnswer_invalidAnswerIndex() {
+    Attempt mockAttempt = mock(Attempt.class);
+    Exercise mockExercise = mock(Exercise.class);
+    List<Boolean> checkedAnswers = List.of(true);
+    List<Answer> answers = List.of(mock(Answer.class));
+
+    when(mockAttempt.getExerciseid()).thenReturn("exerciseId");
+    when(mockAttempt.getCheckedAnswers()).thenReturn(checkedAnswers);
+    when(mockAttempt.getAnswers()).thenReturn(answers);
+    when(attemptRepo.findById("attemptId")).thenReturn(Optional.of(mockAttempt));
+    when(exerciseRepo.findById("exerciseId")).thenReturn(Optional.of(mockExercise));
+
+    Optional<AIAttemptResponse> result =
+        aiResponseService.generateResponseForIncorrectAnswer("attemptId", 0);
+
+    assertTrue(result.isEmpty());
+    verify(attemptRepo).findById("attemptId");
+    verify(exerciseRepo).findById("exerciseId");
+  }
+
+  @Test
+  @DisplayName("getAllResponsesFromAFile returns all responses for a file")
+  void getAllResponsesFromAFile_returnsAllResponses() {
+    // Given
+    List<AIFileResponse> expectedResponses =
+        List.of(
+            new AIFileResponse("response1", "file123", "prompt1", "selected text1", "owner123"),
+            new AIFileResponse("response2", "file123", "prompt2", "selected text2", "owner123"));
+    when(aiResponseRepository.findByFileId("file123")).thenReturn(expectedResponses);
+
+    // When
+    List<AIFileResponse> result = aiResponseService.getAllResponsesFromAFile("file123");
+
+    // Then
+    assertEquals(expectedResponses, result);
+    verify(aiResponseRepository).findByFileId("file123");
   }
 }

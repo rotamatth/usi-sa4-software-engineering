@@ -186,4 +186,44 @@ class ExerciseTests {
     assertEquals("Updated Title", exercise.getTitle());
     assertEquals("Updated Description", exercise.getDescription());
   }
+
+  @Nested
+  @DisplayName("Status Determination Tests")
+  class StatusDeterminationTests {
+    private Exercise exercise;
+
+    @BeforeEach
+    void setUp() {
+      exercise = new Exercise("Test Exercise", "Test Description");
+    }
+
+    @Test
+    @DisplayName("Should return false when no correct answers")
+    void testNoCorrectAnswers() {
+      assertFalse(exercise.determineStatus(0, 5));
+    }
+
+    @Test
+    @DisplayName("Should return true only when all answers are correct for single correct answer")
+    void testSingleCorrectAnswer() {
+      assertTrue(exercise.determineStatus(1, 1));
+      assertFalse(exercise.determineStatus(1, 2));
+    }
+
+    @Test
+    @DisplayName("Should return true when answers are close to total for two correct answers")
+    void testTwoCorrectAnswers() {
+      assertTrue(exercise.determineStatus(2, 3));
+      assertTrue(exercise.determineStatus(2, 2));
+      assertFalse(exercise.determineStatus(2, 4));
+    }
+
+    @Test
+    @DisplayName("Should return true when more than half answers are correct")
+    void testMoreThanHalfCorrect() {
+      assertTrue(exercise.determineStatus(3, 5));
+      assertTrue(exercise.determineStatus(4, 5));
+      assertFalse(exercise.determineStatus(2, 5));
+    }
+  }
 }
