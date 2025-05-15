@@ -15,7 +15,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -158,13 +157,12 @@ class AttemptServiceTest {
     AIService aiService = mock(AIService.class);
     when(aiService.questionAnswer(any())).thenReturn("true");
 
-    AttemptService attemptService = new AttemptService(
-            attemptRepository, exerciseRepository, userService, aiService
-    );
+    AttemptService attemptService =
+        new AttemptService(attemptRepository, exerciseRepository, userService, aiService);
 
-    boolean result = attemptService.isCorrectShortAnswer(
-            "It is efficient", Set.of("efficient", "algorithm"), "Describe the algorithm"
-    );
+    boolean result =
+        attemptService.isCorrectShortAnswer(
+            "It is efficient", Set.of("efficient", "algorithm"), "Describe the algorithm");
 
     assertTrue(result);
   }
