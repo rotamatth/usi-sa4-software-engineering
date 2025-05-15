@@ -313,7 +313,7 @@ public class StatisticService {
         correctAnswersPerQuestion = Collections.emptyList();
       }
       final Exercise exerciseObject = exercise.get();
-      final List<AbstractQuestion> questions = exerciseObject.getQuestions();
+      final List<AbstractQuestion> questions = exerciseObject.getOriginalQuestions();
       final int numberOfQuestions = questions.size();
       if (correctAnswersPerQuestion.size() != numberOfQuestions) {
         correctAnswersPerQuestion = new ArrayList<>(Collections.nCopies(numberOfQuestions, 0));

@@ -159,8 +159,8 @@ class TopicTests {
   @Test
   @DisplayName("Should add exercise to topic")
   void testAddExercise() {
-    List<AbstractQuestion> questions = new ArrayList<>();
-    questions.add(new TrueFalseQuestion("crazy test", true));
+    List<VariableQuestion> questions = new ArrayList<>();
+    questions.add(new VariableQuestion(new TrueFalseQuestion("crazy test", true)));
     Exercise exercise =
         new Exercise(
             "123",
@@ -218,7 +218,7 @@ class TopicTests {
             "Test Exercise",
             "Description",
             "icon",
-            new ArrayList<AbstractQuestion>(),
+            new ArrayList<VariableQuestion>(),
             new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
 
