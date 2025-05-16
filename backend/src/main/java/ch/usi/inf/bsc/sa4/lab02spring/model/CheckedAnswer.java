@@ -1,25 +1,21 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 /**
- * Represents a checked answer with correctness status and AI feedback.
- * Used to store the evaluation results of student responses.
+ * Represents a checked answer with correctness status and AI feedback. Used to store the evaluation
+ * results of student responses.
  */
 public class CheckedAnswer {
 
-  /**
-   * Flag indicating whether the answer is correct.
-   */
+  /** Flag indicating whether the answer is correct. */
   private boolean correct;
 
-  /**
-   * The AI system's explanation of how it evaluated the answer.
-   */
+  /** The AI system's explanation of how it evaluated the answer. */
   private String aiThoughtProcess;
 
   /**
    * Creates a new checked answer with correctness and AI feedback.
    *
-   * @param correctness      whether the answer is correct
+   * @param correctness whether the answer is correct
    * @param aiThoughtProcess explanation from the AI system
    */
   public CheckedAnswer(boolean correctness, String aiThoughtProcess) {
