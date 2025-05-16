@@ -177,7 +177,7 @@ public class AttemptService {
     LOGGER.info("Comparison: {}", "true".equals(response));
 
     String[] parts = response.strip().split("\\.", RESPONSE_PARTS_LIMIT);
-    boolean isCorrect = "true".equals(parts[0].toLowerCase(Locale.US));
+    final boolean isCorrect = "true".equals(parts[0].toLowerCase(Locale.US));
     String thoughtProcess;
     if (parts.length > 1) {
       thoughtProcess = parts[1].trim();
