@@ -12,6 +12,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.ShortAnswer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ShortQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseAnswer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.VariableQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
@@ -198,15 +199,17 @@ public class AIResponseService {
       return Optional.empty();
     }
 
+    final Exercise exercise = exerciseOpt.get();
     final Attempt attempt = attemptOpt.get();
+
     if (!isValidAnswerIndex(attempt, questionIndex)) {
       return Optional.empty();
     }
 
-    final Exercise exercise = exerciseOpt.get();
-    final AbstractQuestion question =
-        exercise.getQuestions().get(questionIndex).getOriginalVariant();
     final Answer answer = attempt.getAnswers().get(questionIndex);
+    final VariableQuestion varQuestion = exercise.getQuestions().get(questionIndex);
+    final AbstractQuestion question =
+        varQuestion.getVariant(attempt.getVariantsAnswered().get(questionIndex));
 
     final String prompt =
         "Please give me feedback why my answer is incorrect. The questions asks:\n"

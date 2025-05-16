@@ -84,15 +84,6 @@ public class VariableQuestion {
   }
 
   /**
-   * Get the original variant of the question. It's the same as getVariant(0).
-   *
-   * @return the original variant of the question
-   */
-  public AbstractQuestion getOriginalVariant() {
-    return this.variants.getFirst();
-  }
-
-  /**
    * Get a random variant of the question.
    *
    * @throws IllegalStateException if there are no variants available
