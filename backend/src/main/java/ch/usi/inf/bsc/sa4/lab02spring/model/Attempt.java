@@ -31,7 +31,7 @@ public class Attempt {
   private String feedback;
 
   /** List of booleans indicating whether each answer is correct. */
-  private List<Boolean> checkedAnswers;
+  private List<CheckedAnswer> checkedAnswers;
 
   /** Indicates whether the attempt was successful. */
   private boolean successful;
@@ -62,7 +62,7 @@ public class Attempt {
       List<Answer> answers,
       boolean successful,
       String feedback,
-      List<Boolean> checkedAnswers,
+      List<CheckedAnswer> checkedAnswers,
       List<AIAttemptResponse> aiResponses) {
     this.attemptid = attemptid;
     this.userid = userid;
@@ -127,21 +127,17 @@ public class Attempt {
     this.feedback = feedback;
   }
 
-  public List<Boolean> getCheckedAnswers() {
+  public List<CheckedAnswer> getCheckedAnswers() {
     return new ArrayList<>(checkedAnswers);
   }
 
-  public void setCheckedAnswers(List<Boolean> checkedAnswers) {
+  public void setCheckedAnswers(List<CheckedAnswer> checkedAnswers) {
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
   }
 
   public void setCheckedAnswer(int index, boolean checked) {
     if (checkedAnswers == null) {
       checkedAnswers = new ArrayList<>();
-    }
-
-    while (checkedAnswers.size() <= index) {
-      checkedAnswers.add(false);
     }
 
     if (index < 0) {
@@ -152,7 +148,7 @@ public class Attempt {
       throw new IllegalArgumentException("Answer at index " + index + " is not a short answer");
     }
 
-    this.checkedAnswers.set(index, checked);
+    this.checkedAnswers.get(index).setCorrectness(checked);
   }
 
   public List<AIAttemptResponse> getAiResponses() {
