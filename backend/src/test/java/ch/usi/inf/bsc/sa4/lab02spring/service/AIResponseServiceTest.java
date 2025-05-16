@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.CheckedAnswer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AIResponseRepository;
@@ -306,7 +307,7 @@ class AIResponseServiceTest {
   void generateResponseForIncorrectAnswer_invalidAnswerIndex() {
     Attempt mockAttempt = mock(Attempt.class);
     Exercise mockExercise = mock(Exercise.class);
-    List<Boolean> checkedAnswers = List.of(true);
+    List<CheckedAnswer> checkedAnswers = List.of(new CheckedAnswer(true, ""));
     List<Answer> answers = List.of(mock(Answer.class));
 
     when(mockAttempt.getExerciseid()).thenReturn("exerciseId");

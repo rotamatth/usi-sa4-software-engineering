@@ -175,7 +175,7 @@ public class StatisticService {
    * @return a list containing the number of correct answers for each question
    */
   public List<Integer> getNumberOfCorrectAnswersPerQuestion(
-      List<List<Boolean>> checkedAnswers, String eid) {
+      List<List<CheckedAnswer>> checkedAnswers, String eid) {
     if (checkedAnswers == null || checkedAnswers.isEmpty()) {
       return Collections.emptyList();
     }
@@ -183,7 +183,7 @@ public class StatisticService {
     final Set<String> uidOfStudentsThatHaveAttempted = attemptService.getAllUserThatAttempted(eid);
     final List<Attempt> attempts = attemptService.getAttemptsByExerciseId(eid);
 
-    final Map<String, List<Boolean>> mergedAnswersByUser =
+    final Map<String, List<CheckedAnswer>> mergedAnswersByUser =
         mergeAnswersByUser(uidOfStudentsThatHaveAttempted, attempts, numberOfQuestions);
 
     return calculateCorrectAnswersPerQuestion(mergedAnswersByUser, numberOfQuestions);
@@ -198,12 +198,13 @@ public class StatisticService {
    * @param numberOfQuestions the number of questions in the exercise
    * @return a map containing merged answers by user
    */
-  private static Map<String, List<Boolean>> mergeAnswersByUser(
+  private static Map<String, List<CheckedAnswer>> mergeAnswersByUser(
       Set<String> userIds, List<Attempt> attempts, int numberOfQuestions) {
-    final Map<String, List<Boolean>> mergedAnswersByUser = new HashMap<>();
+    final Map<String, List<CheckedAnswer>> mergedAnswersByUser = new HashMap<>();
     for (final String uid : userIds) {
       mergedAnswersByUser.putIfAbsent(
-          uid, new ArrayList<>(Collections.nCopies(numberOfQuestions, false)));
+          uid,
+          new ArrayList<>(Collections.nCopies(numberOfQuestions, new CheckedAnswer(false, ""))));
       mergeUserAttempts(uid, attempts, mergedAnswersByUser, numberOfQuestions);
     }
     return mergedAnswersByUser;
@@ -220,11 +221,11 @@ public class StatisticService {
   private static void mergeUserAttempts(
       String uid,
       List<Attempt> attempts,
-      Map<String, List<Boolean>> mergedAnswersByUser,
+      Map<String, List<CheckedAnswer>> mergedAnswersByUser,
       int numberOfQuestions) {
     for (final Attempt attempt : attempts) {
       if (attempt.getUserid().equals(uid)) {
-        final List<Boolean> checkedAnswersList = attempt.getCheckedAnswers();
+        final List<CheckedAnswer> checkedAnswersList = attempt.getCheckedAnswers();
         updateMergedAnswers(mergedAnswersByUser.get(uid), checkedAnswersList);
       }
     }
@@ -237,10 +238,11 @@ public class StatisticService {
    * @param checkedAnswersList the list of checked answers from a specific attempt
    */
   private static void updateMergedAnswers(
-      List<Boolean> mergedAnswers, List<Boolean> checkedAnswersList) {
+      List<CheckedAnswer> mergedAnswers, List<CheckedAnswer> checkedAnswersList) {
     for (int i = 0; i < checkedAnswersList.size(); i++) {
-      if (Boolean.TRUE.equals(checkedAnswersList.get(i))) {
-        mergedAnswers.set(i, true);
+      if (checkedAnswersList.get(i).getCorrectness()) {
+        mergedAnswers.set(
+            i, new CheckedAnswer(true, checkedAnswersList.get(i).getAiThoughtProcess()));
       }
     }
   }
@@ -253,12 +255,12 @@ public class StatisticService {
    * @return a list containing the number of correct answers for each question
    */
   private static List<Integer> calculateCorrectAnswersPerQuestion(
-      Map<String, List<Boolean>> mergedAnswersByUser, int numberOfQuestions) {
+      Map<String, List<CheckedAnswer>> mergedAnswersByUser, int numberOfQuestions) {
     final List<Integer> correctAnswersPerQuestion =
         new ArrayList<>(Collections.nCopies(numberOfQuestions, 0));
-    for (final List<Boolean> mergedAns : mergedAnswersByUser.values()) {
+    for (final List<CheckedAnswer> mergedAns : mergedAnswersByUser.values()) {
       for (int i = 0; i < numberOfQuestions; i++) {
-        if (Boolean.TRUE.equals(mergedAns.get(i))) {
+        if (mergedAns.get(i).getCorrectness()) {
           correctAnswersPerQuestion.set(i, correctAnswersPerQuestion.get(i) + 1);
         }
       }
@@ -273,13 +275,16 @@ public class StatisticService {
    * @param index the question number
    */
   public GenericQuestionStats getStatsAtIndex(
-      Collection<List<Boolean>> checkedAnswers, int index, int correctAnswersNumber, String eid) {
+      Collection<List<CheckedAnswer>> checkedAnswers,
+      int index,
+      int correctAnswersNumber,
+      String eid) {
     int correct = 0;
     final int total = checkedAnswers.size();
     final int numberOfStudentsThatHaveAttempted =
         attemptService.getAllUserThatAttempted(eid).size();
-    for (final List<Boolean> checkedAnswersList : checkedAnswers) {
-      if (Boolean.TRUE.equals(checkedAnswersList.get(index))) {
+    for (final List<CheckedAnswer> checkedAnswersList : checkedAnswers) {
+      if (checkedAnswersList.get(index).getCorrectness()) {
         correct++;
       }
     }
@@ -301,7 +306,8 @@ public class StatisticService {
     final Optional<Exercise> exercise = exerciseService.getExercise(eid);
     if (exercise.isPresent()) {
 
-      final List<List<Boolean>> checkedAnswersList = attemptService.getListCheckedAnswers(eid);
+      final List<List<CheckedAnswer>> checkedAnswersList =
+          attemptService.getListCheckedAnswers(eid);
       if (checkedAnswersList == null || checkedAnswersList.isEmpty()) {
         return Collections.singletonList(new GenericQuestionStats(0, 0, 0.0, 0, 0.0));
       }

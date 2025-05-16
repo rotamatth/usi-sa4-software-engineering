@@ -100,7 +100,7 @@ public class AttemptService {
    * @spec.requires <code>attempt != null</code>
    */
   public void updateCheckedAnswers(Attempt attempt) {
-    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
+    final List<CheckedAnswer> checkedAnswers = attempt.getCheckedAnswers();
     final List<Answer> answers = attempt.getAnswers();
     final Optional<Exercise> exerciseOpt = exerciseRepository.findById(attempt.getExerciseid());
 
@@ -124,8 +124,8 @@ public class AttemptService {
       attempt.setCheckedAnswers(checkedAnswers);
 
       int correctAnswersCount = 0;
-      for (final Boolean checkedAnswer : checkedAnswers) {
-        if (Boolean.TRUE.equals(checkedAnswer)) {
+      for (final CheckedAnswer checkedAnswer : checkedAnswers) {
+        if (checkedAnswer.getCorrectness()) {
           correctAnswersCount++;
         }
       }
@@ -146,35 +146,41 @@ public class AttemptService {
    * @param questionText the text of the question
    * @return true if the answer is correct, false otherwise
    */
-  public Boolean isCorrectShortAnswer(String answer, String correctAnswer, String questionText) {
+  public CheckedAnswer isCorrectShortAnswer(
+      String answer, String correctAnswer, String questionText) {
     final String prompt =
         """
-                Analyze the following information and respond ONLY with %n
-                'true.thought process' or 'false. thought process' (lowercase, no punctuation):%n
-                1. Student answer: "%s"%n
-                2. Correct answer: "%s"%n
-                3. Question context: "%s"%n
-                Rules for evaluation:%n
-                - Respond 'true. thought process' ONLY IF:%n
-                  a) The student answer matches at least 60%% of the correct answer%n
-                  b) The answer is related to the question text%n
-                  c) The answer is brief and concise%n
-                - Respond 'false. thought process' if any of the above conditions are not met%n
-                - Provide a brief explanation of your reasoning as the 'thought process'%n
-                - Ignore minor spelling errors if the meaning is clear%n
-                - Consider synonyms or closely related terms as matches when appropriate%n
-                - Just check for the parameters mentioned above%n
-                """
+                    Analyze the following information and respond ONLY with %n
+                    'true.thought process' or 'false. thought process' (lowercase, no punctuation):%n
+                    1. Student answer: "%s"%n
+                    2. Correct answer: "%s"%n
+                    3. Question context: "%s"%n
+                    Rules for evaluation:%n
+                    - Respond 'true. thought process' ONLY IF:%n
+                      a) The student answer matches at least 60%% of the correct answer%n
+                      b) The answer is related to the question text%n
+                      c) The answer is brief and concise%n
+                    - Respond 'false. thought process' if any of the above conditions are not met%n
+                    - Provide a brief explanation of your reasoning as the 'thought process'%n
+                    - Ignore minor spelling errors if the meaning is clear%n
+                    - Consider synonyms or closely related terms as matches when appropriate%n
+                    - Just check for the parameters mentioned above%n
+                    """
             .formatted(answer, correctAnswer, questionText);
 
     final String response = aiService.questionAnswer(prompt);
     LOGGER.info("AI response: {}", response);
     LOGGER.info("Comparison: {}", "true".equals(response));
-    return response.strip().toLowerCase(Locale.US).startsWith("true");
+
+    String[] parts = response.strip().split("\\.", 2);
+    boolean isCorrect = "true".equals(parts[0].toLowerCase(Locale.US));
+    String thoughtProcess = parts.length > 1 ? parts[1].trim() : "";
+
+    return new CheckedAnswer(isCorrect, thoughtProcess);
   }
 
   /**
-   * Updates ShortAnswer's correctness. For the teacher to be able to override the AI's judgement.
+   * Updates ShortAnswer's correctness. For the teacher to be able to override the AI's judgment.
    *
    * @param attempt the attempt to update
    * @param index the index of the answer to update
@@ -253,10 +259,10 @@ public class AttemptService {
    * @param eid the ID of the exercise
    * @return a list of lists containing checked answers for each attempt
    */
-  public List<List<Boolean>> getListCheckedAnswers(String eid) {
+  public List<List<CheckedAnswer>> getListCheckedAnswers(String eid) {
     final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
 
-    final List<List<Boolean>> listCheckedAnswers = new ArrayList<>();
+    final List<List<CheckedAnswer>> listCheckedAnswers = new ArrayList<>();
 
     for (final Attempt attempt : attempts) {
       listCheckedAnswers.add(attempt.getCheckedAnswers());
@@ -308,8 +314,8 @@ public class AttemptService {
     final List<Attempt> attempts = attemptRepository.findByExerciseidContaining(eid);
     double totalGrade = 0.0;
     for (final Attempt attempt : attempts) {
-      final List<Boolean> answers = attempt.getCheckedAnswers();
-      final long falseCount = answers.stream().filter(e -> e.equals(false)).count();
+      final List<CheckedAnswer> answers = attempt.getCheckedAnswers();
+      final long falseCount = answers.stream().filter(CheckedAnswer::getCorrectness).count();
       final long trueCount = answers.size() - falseCount;
 
       totalGrade += (double) trueCount / answers.size() * PERCENTAGE;

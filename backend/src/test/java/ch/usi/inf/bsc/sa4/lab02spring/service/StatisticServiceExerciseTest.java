@@ -4,10 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.mock;
 
-import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
-import ch.usi.inf.bsc.sa4.lab02spring.model.GenericQuestionStats;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import java.util.*;
 import java.util.List;
@@ -66,17 +63,35 @@ class StatisticServiceExerciseTest {
   @DisplayName("getNumberOfCorrectAnswersPerQuestion merges and counts correctly")
   void testGetNumberOfCorrectAnswersPerQuestion() {
     // Prepare input answers
-    List<List<Boolean>> answers =
-        Arrays.asList(Arrays.asList(true, false, true), Arrays.asList(false, true, true));
+    List<List<CheckedAnswer>> answers =
+        Arrays.asList(
+            Arrays.asList(
+                new CheckedAnswer(true, ""),
+                new CheckedAnswer(false, ""),
+                new CheckedAnswer(false, "")),
+            Arrays.asList(
+                new CheckedAnswer(true, ""),
+                new CheckedAnswer(false, ""),
+                new CheckedAnswer(false, "")));
     when(attemptService.getAllUserThatAttempted(EXERCISE_ID)).thenReturn(Set.of("u1", "u2"));
 
     Attempt a1 = mock(Attempt.class);
     when(a1.getUserid()).thenReturn("u1");
-    when(a1.getCheckedAnswers()).thenReturn(Arrays.asList(true, false, false));
+    when(a1.getCheckedAnswers())
+        .thenReturn(
+            Arrays.asList(
+                new CheckedAnswer(true, ""),
+                new CheckedAnswer(false, ""),
+                new CheckedAnswer(false, "")));
 
     Attempt a2 = mock(Attempt.class);
     when(a2.getUserid()).thenReturn("u2");
-    when(a2.getCheckedAnswers()).thenReturn(Arrays.asList(false, true, true));
+    when(a2.getCheckedAnswers())
+        .thenReturn(
+            Arrays.asList(
+                new CheckedAnswer(false, ""),
+                new CheckedAnswer(true, ""),
+                new CheckedAnswer(true, "")));
 
     when(attemptService.getAttemptsByExerciseId(EXERCISE_ID)).thenReturn(Arrays.asList(a1, a2));
 
@@ -91,9 +106,11 @@ class StatisticServiceExerciseTest {
   @Test
   @DisplayName("getStatsAtIndex computes correct counts and percentages")
   void testGetStatsAtIndex() {
-    List<List<Boolean>> answers =
+    List<List<CheckedAnswer>> answers =
         Arrays.asList(
-            Arrays.asList(true, false), Arrays.asList(false, true), Arrays.asList(true, true));
+            Arrays.asList(new CheckedAnswer(true, ""), new CheckedAnswer(false, "")),
+            Arrays.asList(new CheckedAnswer(false, ""), new CheckedAnswer(true, "")),
+            Arrays.asList(new CheckedAnswer(true, ""), new CheckedAnswer(true, "")));
     when(attemptService.getAllUserThatAttempted(EXERCISE_ID)).thenReturn(Set.of("u1", "u2", "u3"));
 
     int index = 1;
@@ -165,7 +182,12 @@ class StatisticServiceExerciseTest {
   @DisplayName("getStatsAtIndex throws IndexOutOfBounds for bad index")
   void testGetStatsAtIndex_BadIndex() {
     // Arrange
-    List<List<Boolean>> answers = List.of(List.of(true, false, true));
+    List<List<CheckedAnswer>> answers =
+        List.of(
+            List.of(
+                new CheckedAnswer(true, ""),
+                new CheckedAnswer(false, ""),
+                new CheckedAnswer(true, "")));
     when(attemptService.getAllUserThatAttempted(EXERCISE_ID)).thenReturn(Set.of("u1"));
 
     // Act & Assert
