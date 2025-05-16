@@ -204,6 +204,9 @@ public class Exercise extends Item {
    * @return true if index is within range
    */
   public boolean isValidQuestionIndex(Integer index) {
+    if (index == null) {
+      return false;
+    }
     return index >= 0 && index < questions.size();
   }
 
@@ -317,6 +320,13 @@ public class Exercise extends Item {
     return false;
   }
 
+  /**
+   * Checks if a variant can be removed from a question.
+   *
+   * @param questionIndex the index of the question
+   * @param variantIndex the index of the variant to check
+   * @return true if the variant can be removed, false otherwise
+   */
   public boolean canRemoveVariant(int questionIndex, Integer variantIndex) {
     if (isValidQuestionIndex(questionIndex)) {
       return questions.get(questionIndex).canRemoveVariant(variantIndex);
