@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.CheckedAnswer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import java.util.Collections;
 import java.util.List;
@@ -24,7 +25,7 @@ public record AttemptDTO(
     List<AnswerDTO> answers,
     boolean successful,
     String feedback,
-    List<Boolean> checkedAnswers,
+    List<CheckedAnswer> checkedAnswers,
     List<AIResponseDTO> aiResponses) {
   /**
    * Constructs AttemptDTO based on an Attempt entity.

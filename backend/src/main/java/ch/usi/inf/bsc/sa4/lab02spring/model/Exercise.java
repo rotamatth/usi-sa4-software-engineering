@@ -118,7 +118,7 @@ public class Exercise extends Item {
       return false;
     }
 
-    final List<Boolean> checkedAnswers = new ArrayList<>();
+    final List<CheckedAnswer> checkedAnswers = new ArrayList<>();
 
     int countOfCorrectAnswers = 0;
     final int numberOfQuestions = numOfQuestions();
@@ -127,14 +127,14 @@ public class Exercise extends Item {
       final AbstractQuestion question = questions.get(i).getOriginalVariant();
       final Answer answer = studentAttempt.getAnswers().get(i);
       if (question.getQuestionType() == QuestionType.SHORT_ANSWER) {
-        checkedAnswers.add(false);
+        checkedAnswers.add(new CheckedAnswer(false, ""));
       } else {
-        checkedAnswers.add(question.checkAnswer(answer));
+        checkedAnswers.add(new CheckedAnswer(question.checkAnswer(answer), ""));
       }
     }
     studentAttempt.setCheckedAnswers(checkedAnswers);
 
-    countOfCorrectAnswers = (int) checkedAnswers.stream().filter(b -> b).count();
+    countOfCorrectAnswers = (int) checkedAnswers.stream().filter(CheckedAnswer::isCorrect).count();
     return determineStatus(countOfCorrectAnswers, numberOfQuestions);
   }
 

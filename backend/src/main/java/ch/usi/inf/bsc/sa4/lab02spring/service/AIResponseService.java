@@ -4,6 +4,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.CheckedAnswer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceAnswer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceQuestion;
@@ -96,11 +97,11 @@ public class AIResponseService {
   }
 
   private static boolean isValidAnswerIndex(Attempt attempt, int questionIndex) {
-    final List<Boolean> checkedAnswers = attempt.getCheckedAnswers();
+    final List<CheckedAnswer> checkedAnswers = attempt.getCheckedAnswers();
     final List<Answer> answers = attempt.getAnswers();
     return questionIndex < checkedAnswers.size()
         && questionIndex < answers.size()
-        && !Boolean.TRUE.equals(checkedAnswers.get(questionIndex));
+        && !checkedAnswers.get(questionIndex).isCorrect();
   }
 
   private static String buildMultipleChoicePrompt(

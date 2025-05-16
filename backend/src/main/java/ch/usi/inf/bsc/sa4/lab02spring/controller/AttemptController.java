@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AttemptDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateAttemptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.UpdateShortAnswerDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
@@ -116,5 +117,40 @@ public class AttemptController {
       this.attemptService.updateCheckedAnswers(actualAttempt);
       return ResponseEntity.of(attempt.map(AttemptDTO::new));
     }
+  }
+
+  /**
+   * Updates the correctness status of a short answer attempt.
+   *
+   * @param attemptId the ID of the attempt
+   * @param update the update data
+   * @return 200 OK if successful, or 404 Not Found if not found
+   */
+  @PostMapping("/updateShortAnswerCheck/{attemptId}")
+  @Operation(
+      summary = "Update short answer check",
+      description = "Updates the correctness status of a short answer attempt")
+  public ResponseEntity<String> updateShortAnswerCheck(
+      @PathVariable String attemptId, @RequestBody UpdateShortAnswerDTO update) {
+    final Optional<Attempt> attempt = attemptService.getByAttemptId(attemptId);
+
+    if (attempt.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+    ResponseEntity<String> response;
+    try {
+      attemptService.updateShortAnswerCorrectness(
+          attempt.get(), update.index(), update.correctness());
+
+      response = ResponseEntity.ok().body("Short answer check updated successfully");
+
+    } catch (IllegalArgumentException e) {
+      response = ResponseEntity.badRequest().body("Invalid request: " + e.getMessage());
+    } catch (Exception e) {
+      response =
+          ResponseEntity.internalServerError()
+              .body("Server error while updating short answer: " + e.getMessage());
+    }
+    return response;
   }
 }

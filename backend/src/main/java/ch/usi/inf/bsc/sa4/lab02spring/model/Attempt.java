@@ -31,7 +31,7 @@ public class Attempt {
   private String feedback;
 
   /** List of booleans indicating whether each answer is correct. */
-  private List<Boolean> checkedAnswers;
+  private List<CheckedAnswer> checkedAnswers;
 
   /** Indicates whether the attempt was successful. */
   private boolean successful;
@@ -62,7 +62,7 @@ public class Attempt {
       List<Answer> answers,
       boolean successful,
       String feedback,
-      List<Boolean> checkedAnswers,
+      List<CheckedAnswer> checkedAnswers,
       List<AIAttemptResponse> aiResponses) {
     this.attemptid = attemptid;
     this.userid = userid;
@@ -127,12 +127,36 @@ public class Attempt {
     this.feedback = feedback;
   }
 
-  public List<Boolean> getCheckedAnswers() {
+  public List<CheckedAnswer> getCheckedAnswers() {
     return new ArrayList<>(checkedAnswers);
   }
 
-  public void setCheckedAnswers(List<Boolean> checkedAnswers) {
+  public void setCheckedAnswers(List<CheckedAnswer> checkedAnswers) {
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
+  }
+
+  /**
+   * Sets the checked answer at the specified index to the given value.
+   *
+   * @param index the index of the answer to set
+   * @param checked the value to set
+   * @throws IllegalArgumentException if the index is negative or if the answer is not a short
+   *     answer
+   */
+  public void setCheckedAnswer(int index, boolean checked) {
+    if (checkedAnswers == null) {
+      checkedAnswers = new ArrayList<>();
+    }
+
+    if (index < 0) {
+      throw new IllegalArgumentException("Index cannot be negative: " + index);
+    }
+
+    if (!(answers.get(index) instanceof ShortAnswer)) {
+      throw new IllegalArgumentException("Answer at index " + index + " is not a short answer");
+    }
+
+    this.checkedAnswers.get(index).setCorrect(checked);
   }
 
   public List<AIAttemptResponse> getAiResponses() {

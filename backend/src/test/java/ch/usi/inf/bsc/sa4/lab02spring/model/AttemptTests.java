@@ -33,10 +33,13 @@ class AttemptTests {
 
     a.setSuccessful(true);
     a.setFeedback("Well done!");
-    a.setCheckedAnswers(List.of(true, false, true));
+    List<CheckedAnswer> checkedAnswers =
+        List.of(
+            new CheckedAnswer(true, ""), new CheckedAnswer(false, ""), new CheckedAnswer(true, ""));
+    a.setCheckedAnswers(checkedAnswers);
 
     assertTrue(a.isSuccessful());
     assertEquals("Well done!", a.getFeedback());
-    assertEquals(List.of(true, false, true), a.getCheckedAnswers());
+    assertEquals(checkedAnswers, a.getCheckedAnswers());
   }
 }
