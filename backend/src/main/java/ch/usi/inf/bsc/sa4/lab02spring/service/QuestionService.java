@@ -11,6 +11,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -128,7 +129,6 @@ public class QuestionService {
     Optional<Exercise> result = Optional.empty();
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
-
       final List<String> options = createMultipleChoiceQuestionDTO.options();
       final Set<Integer> correctOptions = createMultipleChoiceQuestionDTO.correctOptions();
 
