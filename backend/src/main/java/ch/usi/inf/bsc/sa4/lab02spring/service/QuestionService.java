@@ -206,13 +206,16 @@ public class QuestionService {
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
-      if (exercise.isValidQuestionIndex(questionIndex) && variantIndex != null) {
-        if (exercise.canRemoveVariant(questionIndex, variantIndex)) {
-          exercise.removeVariant(questionIndex, variantIndex);
+      if (exercise.isValidQuestionIndex(questionIndex)) {
+        if (variantIndex != null) {
+          if (exercise.canRemoveVariant(questionIndex, variantIndex)) {
+            exercise.removeVariant(questionIndex, variantIndex);
+            result = Optional.of(this.exerciseRepository.save(exercise));
+          }
         } else {
           exercise.deleteQuestion(questionIndex);
+          result = Optional.of(this.exerciseRepository.save(exercise));
         }
-        result = Optional.of(this.exerciseRepository.save(exercise));
       }
     }
 

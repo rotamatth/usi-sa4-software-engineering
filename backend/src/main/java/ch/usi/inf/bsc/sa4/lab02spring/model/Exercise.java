@@ -204,6 +204,9 @@ public class Exercise extends Item {
    * @return true if index is within range
    */
   public boolean isValidQuestionIndex(Integer index) {
+    if (index == null) {
+      return false;
+    }
     return index >= 0 && index < questions.size();
   }
 
