@@ -27,6 +27,9 @@ public class Attempt {
   /** List of answers submitted by the user. */
   private final List<Answer> answers;
 
+  /** List of indices of variants that have been answered. */
+  private final List<Integer> variantsAnswered;
+
   /** Feedback provided for the attempt. */
   private String feedback;
 
@@ -49,6 +52,7 @@ public class Attempt {
    * @param userid ID of the user who made the attempt
    * @param exerciseid ID of the exercise
    * @param answers list of answers submitted
+   * @param variantsAnswered list of indices of variants that have been answered
    * @param successful whether the attempt was successful
    * @param feedback feedback provided for the attempt
    * @param checkedAnswers list of booleans indicating correct answers
@@ -60,6 +64,7 @@ public class Attempt {
       String userid,
       String exerciseid,
       List<Answer> answers,
+      List<Integer> variantsAnswered,
       boolean successful,
       String feedback,
       List<CheckedAnswer> checkedAnswers,
@@ -68,6 +73,7 @@ public class Attempt {
     this.userid = userid;
     this.exerciseid = exerciseid;
     this.answers = new ArrayList<>(answers);
+    this.variantsAnswered = new ArrayList<>(variantsAnswered);
     this.feedback = feedback;
     this.successful = successful;
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
@@ -81,14 +87,17 @@ public class Attempt {
    * @param userid ID of the user
    * @param exerciseid ID of the exercise
    * @param answers list of answers submitted as DTOs
+   * @param variantsAnswered list of indices of variants that have been answered
    */
-  public Attempt(String userid, String exerciseid, List<AnswerDTO> answers) {
+  public Attempt(
+      String userid, String exerciseid, List<AnswerDTO> answers, List<Integer> variantsAnswered) {
     this.userid = userid;
     this.exerciseid = exerciseid;
     this.answers = new ArrayList<>();
     for (final AnswerDTO answerDTO : answers) {
       this.answers.add(AnswerFactory.createAnswer(answerDTO));
     }
+    this.variantsAnswered = new ArrayList<>(variantsAnswered);
     this.feedback = "";
     this.successful = false;
     this.checkedAnswers = new ArrayList<>();
@@ -109,6 +118,10 @@ public class Attempt {
 
   public List<Answer> getAnswers() {
     return new ArrayList<>(answers);
+  }
+
+  public List<Integer> getVariantsAnswered() {
+    return new ArrayList<>(variantsAnswered);
   }
 
   public String getFeedback() {

@@ -105,7 +105,7 @@ class ExerciseServiceTest {
             new ArrayList<VariableQuestion>(),
             new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<String>(), new HashSet<>()),
             false);
-    Attempt attempt1 = new Attempt(userId, exercise1.getId(), new ArrayList<>());
+    Attempt attempt1 = new Attempt(userId, exercise1.getId(), new ArrayList<>(), new ArrayList<>());
     attempt1.setSuccessful(true);
 
     when(exerciseRepository.findAll()).thenReturn(List.of(exercise1, exercise2));

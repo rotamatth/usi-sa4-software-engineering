@@ -32,7 +32,7 @@ class AttemptControllerTest {
   @Test
   @DisplayName("getAttempt returns 200 OK when found")
   void testGetAttempt_found() {
-    Attempt attempt = new Attempt("user1", "ex1", List.of());
+    Attempt attempt = new Attempt("user1", "ex1", List.of(), List.of());
     when(attemptService.getByAttemptId("a1")).thenReturn(Optional.of(attempt));
 
     ResponseEntity<AttemptDTO> response = attemptController.getAttempt("a1");
@@ -55,7 +55,7 @@ class AttemptControllerTest {
   @Test
   @DisplayName("getAttempts by user ID returns list of DTOs")
   void testGetAttemptsByUserId_returnsDTOs() {
-    Attempt attempt = new Attempt("user1", "ex1", List.of());
+    Attempt attempt = new Attempt("user1", "ex1", List.of(), List.of());
     when(attemptService.getByUserId("user1")).thenReturn(List.of(attempt));
 
     List<AttemptDTO> result = attemptController.getAttempts("user1");
@@ -67,8 +67,8 @@ class AttemptControllerTest {
   @Test
   @DisplayName("getStuAttempts returns all attempts")
   void testGetStuAttempts_returnsAllDTOs() {
-    Attempt a1 = new Attempt("user1", "ex1", List.of());
-    Attempt a2 = new Attempt("user2", "ex2", List.of());
+    Attempt a1 = new Attempt("user1", "ex1", List.of(), List.of());
+    Attempt a2 = new Attempt("user2", "ex2", List.of(), List.of());
     when(attemptService.getAllAttempts()).thenReturn(List.of(a1, a2));
 
     List<AttemptDTO> result = attemptController.getStuAttempts();
@@ -83,8 +83,8 @@ class AttemptControllerTest {
   void testCreateAttempt_success() {
     CreateAttemptDTO dto =
         new CreateAttemptDTO(
-            "user1", "ex1", List.of(new AnswerDTO<>(true, QuestionType.TRUE_FALSE)));
-    Attempt saved = new Attempt("user1", "ex1", List.of());
+            "user1", "ex1", List.of(new AnswerDTO<>(true, QuestionType.TRUE_FALSE)), List.of(0));
+    Attempt saved = new Attempt("user1", "ex1", List.of(), List.of());
 
     when(attemptService.createAttempt(dto)).thenReturn(Optional.of(saved));
 
@@ -103,7 +103,7 @@ class AttemptControllerTest {
   void testCreateAttempt_invalid_returnsNotFound() {
     CreateAttemptDTO dto =
         new CreateAttemptDTO(
-            "user1", "ex1", List.of(new AnswerDTO<>(true, QuestionType.TRUE_FALSE)));
+            "user1", "ex1", List.of(new AnswerDTO<>(true, QuestionType.TRUE_FALSE)), List.of(0));
     when(attemptService.createAttempt(dto)).thenReturn(Optional.empty());
 
     ResponseEntity<AttemptDTO> response = attemptController.createAttempt(dto);

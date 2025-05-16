@@ -239,10 +239,11 @@ class ExerciseControllerTest {
     when(exerciseService.getExercise(exerciseId)).thenReturn(Optional.of(exercise));
 
     List<AnswerDTO> emptyAnswers = new ArrayList<>();
+    List<Integer> emptyVariantsAnswered = new ArrayList<>();
     List<Attempt> attempts =
         Arrays.asList(
-            new Attempt("user1", exerciseId, emptyAnswers),
-            new Attempt("user2", exerciseId, emptyAnswers));
+            new Attempt("user1", exerciseId, emptyAnswers, emptyVariantsAnswered),
+            new Attempt("user2", exerciseId, emptyAnswers, emptyVariantsAnswered));
     attempts.get(0).setFeedback("Good job!");
     attempts.get(1).setFeedback("Try again!");
 

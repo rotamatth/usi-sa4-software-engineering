@@ -32,14 +32,15 @@ class AttemptServiceTest {
   @Test
   @DisplayName("createAttempt returns empty when answers null")
   void createAttempt_nullAnswers() {
-    CreateAttemptDTO dto = new CreateAttemptDTO("u1", "e1", null);
+    CreateAttemptDTO dto = new CreateAttemptDTO("u1", "e1", null, null);
     assertTrue(attemptService.createAttempt(dto).isEmpty());
   }
 
   @Test
   @DisplayName("createAttempt returns empty when answers empty")
   void createAttempt_emptyAnswers() {
-    CreateAttemptDTO dto = new CreateAttemptDTO("u1", "e1", Collections.emptyList());
+    CreateAttemptDTO dto =
+        new CreateAttemptDTO("u1", "e1", Collections.emptyList(), Collections.emptyList());
     assertTrue(attemptService.createAttempt(dto).isEmpty());
   }
 
@@ -58,8 +59,8 @@ class AttemptServiceTest {
   @Test
   @DisplayName("deleteAttemptsOfExercise invokes delete for each found attempt")
   void deleteAttemptsOfExercise() {
-    Attempt a1 = new Attempt("u1", "ex1", List.of());
-    Attempt a2 = new Attempt("u2", "ex1", List.of());
+    Attempt a1 = new Attempt("u1", "ex1", List.of(), List.of());
+    Attempt a2 = new Attempt("u2", "ex1", List.of(), List.of());
     when(attemptRepository.findByExerciseidContaining("ex1")).thenReturn(List.of(a1, a2));
 
     attemptService.deleteAttemptsOfExercise("ex1");
@@ -73,7 +74,7 @@ class AttemptServiceTest {
   void createAttempt_exerciseDraft() {
     @SuppressWarnings("rawtypes")
     AnswerDTO answer = new AnswerDTO(true, QuestionType.TRUE_FALSE);
-    CreateAttemptDTO dto = new CreateAttemptDTO("u1", "e1", List.of(answer));
+    CreateAttemptDTO dto = new CreateAttemptDTO("u1", "e1", List.of(answer), List.of(0));
 
     Exercise ex = mock(Exercise.class);
     when(ex.isDraft()).thenReturn(true);
@@ -91,7 +92,7 @@ class AttemptServiceTest {
   void createAttempt_invalidAttempt() {
     @SuppressWarnings("rawtypes")
     AnswerDTO answer = new AnswerDTO(true, QuestionType.TRUE_FALSE);
-    CreateAttemptDTO dto = new CreateAttemptDTO("u1", "e1", List.of(answer));
+    CreateAttemptDTO dto = new CreateAttemptDTO("u1", "e1", List.of(answer), List.of(0));
 
     Exercise ex = mock(Exercise.class);
     when(ex.isDraft()).thenReturn(false);
@@ -110,7 +111,7 @@ class AttemptServiceTest {
   void createAttempt_success() {
     @SuppressWarnings("rawtypes")
     AnswerDTO answer = new AnswerDTO(true, QuestionType.TRUE_FALSE);
-    CreateAttemptDTO dto = new CreateAttemptDTO("u1", "e1", List.of(answer));
+    CreateAttemptDTO dto = new CreateAttemptDTO("u1", "e1", List.of(answer), List.of(0));
 
     Exercise ex = mock(Exercise.class);
     when(ex.isDraft()).thenReturn(false);
@@ -131,7 +132,7 @@ class AttemptServiceTest {
   @Test
   @DisplayName("getAttemptsByExerciseId returns attempts when found")
   void getAttemptsByExerciseId_found() {
-    Attempt attempt = new Attempt("u1", "e1", List.of());
+    Attempt attempt = new Attempt("u1", "e1", List.of(), List.of());
     when(attemptRepository.findByExerciseidContaining("e1")).thenReturn(List.of(attempt));
 
     List<Attempt> result = attemptService.getAttemptsByExerciseId("e1");
@@ -153,7 +154,7 @@ class AttemptServiceTest {
   @Test
   @DisplayName("updateCheckedAnswers does nothing when exercise not found")
   void updateCheckedAnswers_exerciseNotFound() {
-    Attempt attempt = new Attempt("u1", "e1", List.of());
+    Attempt attempt = new Attempt("u1", "e1", List.of(), List.of());
     when(exerciseRepository.findById("e1")).thenReturn(Optional.empty());
 
     attemptService.updateCheckedAnswers(attempt);
@@ -164,10 +165,10 @@ class AttemptServiceTest {
   @Test
   @DisplayName("updateCheckedAnswers handles non-short answer questions")
   void updateCheckedAnswers_nonShortAnswer() {
-    Attempt attempt = new Attempt("u1", "e1", List.of());
+    Attempt attempt = new Attempt("u1", "e1", List.of(), List.of());
     Exercise exercise = mock(Exercise.class);
     when(exerciseRepository.findById("e1")).thenReturn(Optional.of(exercise));
-    when(exercise.getOriginalQuestions()).thenReturn(List.of());
+    when(exercise.getVariants(anyList())).thenReturn(List.of());
     when(exercise.determineStatus(anyInt(), anyInt())).thenReturn(true);
 
     attemptService.updateCheckedAnswers(attempt);

@@ -188,4 +188,14 @@ public class VariableQuestion {
     }
     return false;
   }
+
+  /**
+   * Check if the given answer is valid for this variable question.
+   *
+   * @param answer the answer to check
+   * @return true if the answer is valid, false otherwise
+   */
+  public boolean isValidAnswer(Answer answer) {
+    return type == answer.getQuestionType();
+  }
 }

@@ -114,7 +114,8 @@ public class Exercise extends Item {
    * @spec.requires the attempt is valid for this exercise
    */
   public boolean checkAttempt(Attempt studentAttempt) {
-    if (numOfQuestions() != studentAttempt.numOfAnswers()) {
+    if (numOfQuestions() != studentAttempt.numOfAnswers()
+        || numOfQuestions() != studentAttempt.getVariantsAnswered().size()) {
       return false;
     }
 
@@ -124,7 +125,9 @@ public class Exercise extends Item {
     final int numberOfQuestions = numOfQuestions();
 
     for (int i = 0; i < numberOfQuestions; i++) {
-      final AbstractQuestion question = questions.get(i).getOriginalVariant();
+      final VariableQuestion variableQuestion = questions.get(i);
+      final Integer variantIndex = studentAttempt.getVariantsAnswered().get(i);
+      final AbstractQuestion question = variableQuestion.getVariant(variantIndex);
       final Answer answer = studentAttempt.getAnswers().get(i);
       if (question.getQuestionType() == QuestionType.SHORT_ANSWER) {
         checkedAnswers.add(new CheckedAnswer(false, ""));
@@ -161,13 +164,16 @@ public class Exercise extends Item {
    * @return true if the attempt is valid for this exercise
    */
   public boolean isValidAttempt(Attempt studentAttempt) {
-    if (numOfQuestions() != studentAttempt.numOfAnswers()) {
+    if (numOfQuestions() != studentAttempt.numOfAnswers()
+        || numOfQuestions() != studentAttempt.getVariantsAnswered().size()) {
       return false;
     }
     for (int i = 0; i < numOfQuestions(); i++) {
-      final AbstractQuestion question = questions.get(i).getOriginalVariant();
+      final VariableQuestion question = questions.get(i);
       final Answer answer = studentAttempt.getAnswers().get(i);
-      if (!question.isValidAnswer(answer)) {
+      final Integer variantIndex = studentAttempt.getVariantsAnswered().get(i);
+
+      if (!question.isValidAnswer(answer) || !question.isValidVariantIndex(variantIndex)) {
         return false;
       }
     }
@@ -261,12 +267,18 @@ public class Exercise extends Item {
   }
 
   /**
-   * Gets the original questions of the exercise, i.e., the first variant of every question.
+   * Gets the variants of the questions based on the provided indices.
    *
-   * @return a list of original questions
+   * @param variantsAnswered a list of indices representing the selected variants
+   * @return a list of questions corresponding to the selected variants
+   * @spec.requires the list of indices is valid for this exercise
    */
-  public List<AbstractQuestion> getOriginalQuestions() {
-    return questions.stream().map(VariableQuestion::getOriginalVariant).toList();
+  public List<AbstractQuestion> getVariants(List<Integer> variantsAnswered) {
+    final List<AbstractQuestion> variants = new ArrayList<>();
+    for (int i = 0; i < variantsAnswered.size(); i++) {
+      variants.add(questions.get(i).getVariant(variantsAnswered.get(i)));
+    }
+    return variants;
   }
 
   /**

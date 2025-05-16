@@ -90,7 +90,10 @@ class ExerciseTests {
       answers.add(new ShortAnswer("Paris", Locale.US));
       Attempt attempt =
           new Attempt(
-              "test-user", exercise.getId(), answers.stream().map(Answer::getAnswerDTO).toList());
+              "test-user",
+              exercise.getId(),
+              answers.stream().map(Answer::getAnswerDTO).toList(),
+              answers.stream().map(a -> 0).toList());
 
       assertTrue(exercise.isValidAttempt(attempt));
     }
@@ -103,7 +106,10 @@ class ExerciseTests {
       answers.add(new ShortAnswer("London", Locale.US));
       Attempt attempt =
           new Attempt(
-              "test-user", exercise.getId(), answers.stream().map(Answer::getAnswerDTO).toList());
+              "test-user",
+              exercise.getId(),
+              answers.stream().map(Answer::getAnswerDTO).toList(),
+              answers.stream().map(a -> 0).toList());
 
       assertTrue(exercise.isValidAttempt(attempt));
     }
