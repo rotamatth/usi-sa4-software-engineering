@@ -176,9 +176,9 @@ public class AttemptService {
     LOGGER.info("AI response: {}", response);
     LOGGER.info("Comparison: {}", "true".equals(response));
 
-    String[] parts = response.strip().split("\\.", RESPONSE_PARTS_LIMIT);
+    final String[] parts = response.strip().split("\\.", RESPONSE_PARTS_LIMIT);
     final boolean isCorrect = "true".equals(parts[0].toLowerCase(Locale.US));
-    String thoughtProcess;
+    final String thoughtProcess;
     if (parts.length > 1) {
       thoughtProcess = parts[1].trim();
     } else {

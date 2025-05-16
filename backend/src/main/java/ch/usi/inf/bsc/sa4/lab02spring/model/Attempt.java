@@ -135,6 +135,14 @@ public class Attempt {
     this.checkedAnswers = new ArrayList<>(checkedAnswers);
   }
 
+  /**
+   * Sets the checked answer at the specified index to the given value.
+   *
+   * @param index the index of the answer to set
+   * @param checked the value to set
+   * @throws IllegalArgumentException if the index is negative or if the answer is not a short
+   *     answer
+   */
   public void setCheckedAnswer(int index, boolean checked) {
     if (checkedAnswers == null) {
       checkedAnswers = new ArrayList<>();

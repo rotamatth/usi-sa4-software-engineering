@@ -119,13 +119,21 @@ public class AttemptController {
     }
   }
 
+  /**
+   * Updates the correctness status of a short answer attempt.
+   *
+   * @param attemptId the ID of the attempt
+   * @param update the update data
+   * @return 200 OK if successful, or 404 Not Found if not found
+   */
   @PostMapping("/updateShortAnswerCheck/{attemptId}")
   @Operation(
       summary = "Update short answer check",
       description = "Updates the correctness status of a short answer attempt")
   public ResponseEntity<String> updateShortAnswerCheck(
       @PathVariable String attemptId, @RequestBody UpdateShortAnswerDTO update) {
-    Optional<Attempt> attempt = attemptService.getByAttemptId(attemptId);
+    final Optional<Attempt> attempt = attemptService.getByAttemptId(attemptId);
+    ResponseEntity<String> response;
     if (attempt.isEmpty()) {
       return ResponseEntity.notFound().build();
     }
@@ -134,13 +142,15 @@ public class AttemptController {
       attemptService.updateShortAnswerCorrectness(
           attempt.get(), update.index(), update.correctness());
 
-      return ResponseEntity.ok().body("Short answer check updated successfully");
+      response = ResponseEntity.ok().body("Short answer check updated successfully");
 
     } catch (IllegalArgumentException e) {
-      return ResponseEntity.badRequest().body("Invalid request: " + e.getMessage());
+      response = ResponseEntity.badRequest().body("Invalid request: " + e.getMessage());
     } catch (Exception e) {
-      return ResponseEntity.internalServerError()
-          .body("Server error while updating short answer: " + e.getMessage());
+      response =
+          ResponseEntity.internalServerError()
+              .body("Server error while updating short answer: " + e.getMessage());
     }
+    return response;
   }
 }
