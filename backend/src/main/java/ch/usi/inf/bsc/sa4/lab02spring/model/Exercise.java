@@ -127,7 +127,6 @@ public class Exercise extends Item {
       final AbstractQuestion question = questions.get(i).getOriginalVariant();
       final Answer answer = studentAttempt.getAnswers().get(i);
       if (question.getQuestionType() == QuestionType.SHORT_ANSWER) {
-        // TODO: I think the check should also be here?
         checkedAnswers.add(new CheckedAnswer(false, ""));
       } else {
         checkedAnswers.add(new CheckedAnswer(question.checkAnswer(answer), ""));
