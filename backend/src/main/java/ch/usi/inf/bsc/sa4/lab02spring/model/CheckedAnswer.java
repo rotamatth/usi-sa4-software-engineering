@@ -15,11 +15,11 @@ public class CheckedAnswer {
   /**
    * Creates a new checked answer with correctness and AI feedback.
    *
-   * @param correctness whether the answer is correct
+   * @param correct whether the answer is correct
    * @param aiThoughtProcess explanation from the AI system
    */
-  public CheckedAnswer(boolean correctness, String aiThoughtProcess) {
-    this.correct = correctness;
+  public CheckedAnswer(boolean correct, String aiThoughtProcess) {
+    this.correct = correct;
     this.aiThoughtProcess = aiThoughtProcess;
   }
 
