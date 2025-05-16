@@ -265,4 +265,62 @@ public class Exercise extends Item {
   public List<AbstractQuestion> getOriginalQuestions() {
     return questions.stream().map(VariableQuestion::getOriginalVariant).toList();
   }
+
+  /**
+   * Adds a new variant of a question to the exercise.
+   *
+   * @param newQuestion the question to add as a variant of an existing question
+   * @param questionIndex the index of the question to which the variant belongs
+   * @return true if the variant was added successfully added, false otherwise
+   * @spec.modifies this
+   * @spec.requires isDraft()
+   */
+  public boolean addVariant(AbstractQuestion newQuestion, Integer questionIndex) {
+    // check that the index is valid and that the new question has the same type as the original
+    if (isValidQuestionIndex(questionIndex)
+        && questions.get(questionIndex).getQuestionType() == newQuestion.getQuestionType()) {
+      // add the new question as a variant
+      questions.get(questionIndex).addVariant(newQuestion);
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  /**
+   * Checks if the given variant index is valid for the question at question index.
+   *
+   * @param questionIndex the index of the question
+   * @param variantIndex the index of the variant
+   * @return true if the variant index is valid for the given question index
+   */
+  public boolean isValidVariantIndex(int questionIndex, Integer variantIndex) {
+    if (isValidQuestionIndex(questionIndex)) {
+      return questions.get(questionIndex).isValidVariantIndex(variantIndex);
+    }
+    return false;
+  }
+
+  /**
+   * Deletes a variant of a question. Does nothing if the indices are invalid.
+   *
+   * @param questionIndex the index of the question
+   * @param variantIndex the index of the variant to delete
+   * @spec.modifies this
+   * @spec.requires isDraft()
+   */
+  public boolean removeVariant(int questionIndex, Integer variantIndex) {
+    if (canRemoveVariant(questionIndex, variantIndex)) {
+      questions.get(questionIndex).removeVariant(variantIndex);
+      return true;
+    }
+    return false;
+  }
+
+  public boolean canRemoveVariant(int questionIndex, Integer variantIndex) {
+    if (isValidQuestionIndex(questionIndex)) {
+      return questions.get(questionIndex).canRemoveVariant(variantIndex);
+    }
+    return false;
+  }
 }
