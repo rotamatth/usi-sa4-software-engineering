@@ -161,7 +161,7 @@ class ExerciseTests {
       assertEquals(2, exercise.numOfQuestions());
       exercise.deleteQuestion(0);
       assertEquals(1, exercise.numOfQuestions());
-      assertTrue(exercise.getQuestions().get(0).getOriginalVariant() instanceof ShortQuestion);
+      assertTrue(exercise.getQuestions().get(0).getVariant(0) instanceof ShortQuestion);
     }
 
     @Test
