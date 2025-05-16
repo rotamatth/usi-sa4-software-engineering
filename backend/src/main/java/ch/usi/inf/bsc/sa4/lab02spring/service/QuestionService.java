@@ -190,27 +190,35 @@ public class QuestionService {
   /**
    * Deletes a question at questionIndex from the exercise with the given id and persists the change
    * in the DB. If the exercise does not exist, questionIndex is not valid or exercise is not a
-   * draft, nothing happens.
+   * draft, nothing happens. If variantIndex is provided, the variant at that index will be deleted
+   * instead of the whole question.
    *
    * @param id the id of the exercise to delete the question from.
    * @param questionIndex the index of the question to delete.
+   * @param variantIndex the index of the variant to delete (optional).
    * @return an optional containing the exercise with the question removed if it exists, an empty
    *     optional otherwise.
    * @spec.modifies the exercise with the given id in the system
    */
-  public Optional<Exercise> deleteQuestion(String id, int questionIndex) {
+  public Optional<Exercise> deleteQuestion(String id, int questionIndex, Integer variantIndex) {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
+    Optional<Exercise> result = Optional.empty();
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
       if (exercise.isValidQuestionIndex(questionIndex)) {
-        exercise.deleteQuestion(questionIndex);
-        return Optional.of(this.exerciseRepository.save(exercise));
-      } else {
-        return Optional.empty();
+        if (variantIndex != null) {
+          if (exercise.canRemoveVariant(questionIndex, variantIndex)) {
+            exercise.removeVariant(questionIndex, variantIndex);
+            result = Optional.of(this.exerciseRepository.save(exercise));
+          }
+        } else {
+          exercise.deleteQuestion(questionIndex);
+          result = Optional.of(this.exerciseRepository.save(exercise));
+        }
       }
-    } else {
-      return Optional.empty();
     }
+
+    return result;
   }
 }

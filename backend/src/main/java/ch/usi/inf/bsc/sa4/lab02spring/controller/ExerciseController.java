@@ -266,16 +266,20 @@ public class ExerciseController {
    *
    * @param id the ID of the exercise
    * @param questionIndex the index of the question to delete
+   * @param variantIndex the index of the variant to delete (optional)
    * @return updated exercise without the deleted question
    */
   @DeleteMapping("/{id}/deleteQuestion/{questionIndex}")
   @Operation(
       summary = "Delete question from exercise",
-      description = "Deletes a question at the given index from the specified exercise.")
+      description =
+          "Deletes a question at the given index from the specified exercise. If the variantIndex is provided, it will delete the variant at that index instead of the whole question.")
   public ResponseEntity<ExerciseDTO> deleteQuestion(
-      @PathVariable String id, @PathVariable int questionIndex) {
+      @PathVariable String id,
+      @PathVariable int questionIndex,
+      @RequestParam(required = false) Integer variantIndex) {
     return ResponseEntity.of(
-        questionService.deleteQuestion(id, questionIndex).map(ExerciseDTO::new));
+        questionService.deleteQuestion(id, questionIndex, variantIndex).map(ExerciseDTO::new));
   }
 
   /**

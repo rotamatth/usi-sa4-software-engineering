@@ -136,7 +136,7 @@ class QuestionServiceTest {
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
 
     // Act
-    Optional<Exercise> result = questionService.deleteQuestion(exerciseId, 0);
+    Optional<Exercise> result = questionService.deleteQuestion(exerciseId, 0, null);
 
     // Assert
     assertTrue(result.isPresent());
@@ -257,7 +257,7 @@ class QuestionServiceTest {
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());
 
     // Act
-    Optional<Exercise> result1 = questionService.deleteQuestion(exerciseId, 0);
+    Optional<Exercise> result1 = questionService.deleteQuestion(exerciseId, 0, null);
 
     // Assert
     assertTrue(result1.isEmpty());
@@ -268,7 +268,7 @@ class QuestionServiceTest {
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(nonDraftExercise));
 
     // Act
-    Optional<Exercise> result2 = questionService.deleteQuestion(exerciseId, 0);
+    Optional<Exercise> result2 = questionService.deleteQuestion(exerciseId, 0, null);
 
     // Assert
     assertTrue(result2.isEmpty());
@@ -278,7 +278,7 @@ class QuestionServiceTest {
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(draftExercise));
 
     // Act
-    Optional<Exercise> result3 = questionService.deleteQuestion(exerciseId, -1);
+    Optional<Exercise> result3 = questionService.deleteQuestion(exerciseId, -1, null);
 
     // Assert
     assertTrue(result3.isEmpty());

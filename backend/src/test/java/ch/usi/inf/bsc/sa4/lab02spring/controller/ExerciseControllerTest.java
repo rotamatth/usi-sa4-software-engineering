@@ -305,12 +305,12 @@ class ExerciseControllerTest {
     int questionIndex = 0;
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
-    when(questionService.deleteQuestion(exerciseId, questionIndex))
+    when(questionService.deleteQuestion(exerciseId, questionIndex, null))
         .thenReturn(Optional.of(exercise));
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-        exerciseController.deleteQuestion(exerciseId, questionIndex);
+        exerciseController.deleteQuestion(exerciseId, questionIndex, null);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
@@ -325,11 +325,12 @@ class ExerciseControllerTest {
     // Arrange
     String exerciseId = "non-existent-id";
     int questionIndex = 0;
-    when(questionService.deleteQuestion(exerciseId, questionIndex)).thenReturn(Optional.empty());
+    when(questionService.deleteQuestion(exerciseId, questionIndex, null))
+        .thenReturn(Optional.empty());
 
     // Act
     ResponseEntity<ExerciseDTO> response =
-        exerciseController.deleteQuestion(exerciseId, questionIndex);
+        exerciseController.deleteQuestion(exerciseId, questionIndex, null);
 
     // Assert
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
