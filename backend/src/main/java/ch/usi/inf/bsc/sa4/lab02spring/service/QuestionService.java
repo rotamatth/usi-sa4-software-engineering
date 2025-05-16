@@ -3,23 +3,13 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceQuestion;
-import ch.usi.inf.bsc.sa4.lab02spring.model.ShortQuestion;
-import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
-import ch.usi.inf.bsc.sa4.lab02spring.model.VariableQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import org.springframework.ai.chat.prompt.PromptTemplate;
-import org.springframework.ai.ollama.*;
-import org.springframework.ai.ollama.OllamaChatModel.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -33,28 +23,29 @@ public class QuestionService {
   /** Repository for managing exercise data persistence operations. */
   private final ExerciseRepository exerciseRepository;
 
-  private final OllamaChatClient ai;
+  final AIService aiService;
+
   private final PromptTemplate variantPromptTemplate;
-  private final ObjectMapper mapper;
+  private final ObjectMapper objectMapper;
 
   /**
    * Constructs a new QuestionService with the specified dependencies.
    *
    * @param exerciseRepository the repository for managing exercise data persistence operations
-   * @param ai OpenAiChatClient for AI operations
-   * @param variantPromptTemplate the prompt template for generating variants
-   * @param mapper the ObjectMapper for JSON serialization/deserialization
+   * @param aiService AIService for AI operations
+   * @param variantPromptTemplate the PromptTemplate for generating variants
+   * @param objectMapper the ObjectMapper for JSON operations
    */
   @Autowired
   public QuestionService(
       ExerciseRepository exerciseRepository,
-      OllamaChatClient ai,
+      AIService aiService,
       PromptTemplate variantPromptTemplate,
-      ObjectMapper mapper) {
+      ObjectMapper objectMapper) {
     this.exerciseRepository = exerciseRepository;
-    this.ai = ai;
+    this.aiService = aiService;
     this.variantPromptTemplate = variantPromptTemplate;
-    this.mapper = mapper;
+    this.objectMapper = objectMapper;
   }
 
   /**
@@ -152,7 +143,8 @@ public class QuestionService {
 
   /**
    * Swaps two questions in the exercise with the given id and persists the change in the DB. If the
-   * exercise does not exist, indexes are not, valid, or exercise is not a draft, nothing happens.
+   * exercise does not exist, indexes are not, valid, or an exercise is not a draft, nothing
+   * happens.
    *
    * @param id the id of the exercise to swap questions for.
    * @param first the index of the first question to swap.
@@ -179,7 +171,7 @@ public class QuestionService {
 
   /**
    * Deletes a question at questionIndex from the exercise with the given id and persists the change
-   * in the DB. If the exercise does not exist, questionIndex is not valid or an exercise is not a
+   * in the DB. If the exercise does not exist, questionIndex is not valid, or an exercise is not a
    * draft, nothing happens.
    *
    * @param id the id of the exercise to delete the question from.
@@ -204,74 +196,49 @@ public class QuestionService {
   }
 
   /**
-   * Generates a new variant of a variable question using an AI model. The new variant is added to
-   * the exercise and persisted in the database.
+   * Generates a variant of a variable question in the exercise with the given id and question
+   * index. The variant is generated using the AI service and is added to the exercise. If the
+   * exercise does not exist, is not a draft, or the question index is invalid, nothing happens.
    *
-   * @param exerciseId the ID of the exercise containing the question
-   * @param questionIndex the index of the question to generate a variant for
-   * @return an Optional containing the generated VariableQuestion if successful, or an empty
-   *     Optional if the exercise is not found or not in draft mode
+   * @param exerciseId the id of the exercise to generate a variant for.
+   * @param questionIndex the index of the question to generate a variant for.
+   * @return an optional containing the generated variant if successful, an empty optional
+   *     otherwise.
    */
   public Optional<VariableQuestion> generateVariant(String exerciseId, int questionIndex) {
-    return exerciseRepository
-        .findById(exerciseId)
-        .filter(Exercise::isDraft)
-        .flatMap(
-            ex -> {
-              if (questionIndex < 0 || questionIndex >= ex.getQuestions().size()) {
-                return Optional.empty();
-              }
-              VariableQuestion baseVq = ex.getQuestions().get(questionIndex);
-              // serialize base question
-              String questionJson;
-              try {
-                questionJson = mapper.writeValueAsString(baseVq.getOriginalVariant());
-              } catch (JsonProcessingException e) {
-                throw new IllegalStateException("Failed to serialize base question", e);
-              }
-              // build existing‐variants JSON array
-              String existing =
-                  ex.getQuestions().stream()
-                      .map(vq -> vq.getOriginalVariant().getText())
-                      .map(t -> "\"" + t.replace("\"", "\\\"") + "\"")
-                      .collect(Collectors.joining(",", "[", "]"));
-              // call LLM
-              ChatCompletionRequest req =
-                  ChatCompletionRequest.builder()
-                      .model("deepseek") // or your Ollama model
-                      .messages(
-                          variantPromptTemplate.createMessages(
-                              Map.of(
-                                  "questionText", questionJson,
-                                  "existingVariants", existing)))
-                      .temperature(0.7)
-                      .build();
-              String aiContent = ai.chatCompletion(req).choices().get(0).message().content();
-              // parse into same subtype
-              AbstractQuestion<?, ?> parsed;
-              try {
-                parsed = mapper.readValue(aiContent, baseVq.getOriginalVariant().getClass());
-              } catch (JsonProcessingException e) {
-                throw new IllegalArgumentException("Invalid AI response JSON", e);
-              }
-              // validation
-              if (parsed.getText() == null || parsed.getText().isBlank()) {
-                throw new IllegalStateException("AI returned empty text");
-              }
-              boolean dup =
-                  ex.getQuestions().stream()
-                      .anyMatch(
-                          vq ->
-                              vq.getOriginalVariant()
-                                  .getText()
-                                  .equalsIgnoreCase(parsed.getText().trim()));
-              if (dup) {
-                throw new IllegalStateException("Duplicate variant");
-              }
-              VariableQuestion newV = new VariableQuestion(parsed);
-              ex.getQuestions().add(newV);
-              exerciseRepository.save(ex);
-              return Optional.of(newV);
-            });
+    Optional<Exercise> exerciseOpt = exerciseRepository.findById(exerciseId);
+    if (exerciseOpt.isEmpty() || !exerciseOpt.get().isDraft()) return Optional.empty();
+
+    Exercise ex = exerciseOpt.get();
+    if (questionIndex < 0 || questionIndex >= ex.getQuestions().size()) return Optional.empty();
+
+    VariableQuestion baseVq = ex.getQuestions().get(questionIndex);
+
+    List<String> existingVariants =
+        ex.getQuestions().stream().map(q -> q.getOriginalVariant().getText()).toList();
+
+    try {
+      String json =
+          aiService.generateVariantFromPrompt(
+              baseVq.getOriginalVariant().getText(), existingVariants, variantPromptTemplate);
+
+      AbstractQuestion<?, ?> newVariant =
+          objectMapper.readValue(json, baseVq.getOriginalVariant().getClass());
+
+      if (newVariant.getText() == null || newVariant.getText().isBlank()) return Optional.empty();
+
+      boolean isDuplicate =
+          existingVariants.stream().anyMatch(v -> v.equalsIgnoreCase(newVariant.getText().trim()));
+
+      if (isDuplicate) return Optional.empty();
+
+      VariableQuestion variant = new VariableQuestion(newVariant);
+      ex.addQuestion(variant.getOriginalVariant());
+      exerciseRepository.save(ex);
+      return Optional.of(variant);
+
+    } catch (Exception e) {
+      return Optional.empty();
+    }
   }
 }
