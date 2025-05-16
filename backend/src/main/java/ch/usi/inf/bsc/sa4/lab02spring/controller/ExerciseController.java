@@ -169,7 +169,8 @@ public class ExerciseController {
       summary = "Add a true/false question",
       description =
           "Adds a new true/false question to the specified exercise."
-              + " questionIndexForVariant should be null if you want to add a new question or an index of an existing question "
+              + " questionIndexForVariant should be null if you want to add a new question "
+              + "or an index of an existing question "
               + "if you want to add a variant to the existing question.")
   public ResponseEntity<ExerciseDTO> createTrueFalseQuestion(
       @PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
