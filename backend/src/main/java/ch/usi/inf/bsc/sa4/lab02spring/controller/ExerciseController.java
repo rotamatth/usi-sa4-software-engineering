@@ -167,7 +167,8 @@ public class ExerciseController {
   @PostMapping("/{id}/addTrueFalseQuestion")
   @Operation(
       summary = "Add a true/false question",
-      description = "Adds a new true/false question to the specified exercise.")
+      description =
+          "Adds a new true/false question to the specified exercise. questionIndexForVariant should be null if you want to add a new question or an index of an existing question if you want to add a variant to the existing question.")
   public ResponseEntity<ExerciseDTO> createTrueFalseQuestion(
       @PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
     return ResponseEntity.of(
@@ -184,7 +185,8 @@ public class ExerciseController {
   @PostMapping("/{id}/addShortAnswerQuestion")
   @Operation(
       summary = "Add a short answer question",
-      description = "Adds a new short answer question to the specified exercise.")
+      description =
+          "Adds a new short answer question to the specified exercise. questionIndexForVariant should be null if you want to add a new question or an index of an existing question if you want to add a variant to the existing question.")
   public ResponseEntity<ExerciseDTO> createShortAnswerQuestion(
       @PathVariable String id,
       @RequestBody CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
@@ -248,7 +250,8 @@ public class ExerciseController {
   @PostMapping("/{id}/addMultipleChoiceQuestion")
   @Operation(
       summary = "Add a multiple choice question",
-      description = "Adds a new multiple choice question to the specified exercise.")
+      description =
+          "Adds a new multiple choice question to the specified exercise. questionIndexForVariant should be null if you want to add a new question or an index of an existing question if you want to add a variant to the existing question.")
   public ResponseEntity<ExerciseDTO> createMultipleChoiceQuestion(
       @PathVariable String id,
       @RequestBody CreateMultipleChoiceQuestionDTO createMultipleChoiceQuestionDTO) {
