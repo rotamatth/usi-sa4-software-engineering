@@ -65,6 +65,7 @@ public class QuestionService {
   public Optional<Exercise> addTrueFalseQuestion(
       String eid, CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
+    Optional<Exercise> result = Optional.empty();
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
@@ -73,11 +74,20 @@ public class QuestionService {
       final boolean correctAnswerValue = createTrueFalseQuestionDTO.correctAnswerValue();
       final TrueFalseQuestion newQuestion = new TrueFalseQuestion(text, correctAnswerValue);
 
-      exercise.addQuestion(newQuestion);
-      return Optional.of(this.exerciseRepository.save(exercise));
-    } else {
-      return Optional.empty();
+      final Integer questionIndexForVariant = createTrueFalseQuestionDTO.questionIndexForVariant();
+
+      if (questionIndexForVariant != null) {
+        final boolean success = exercise.addVariant(newQuestion, questionIndexForVariant);
+        if (success) {
+          result = Optional.of(this.exerciseRepository.save(exercise));
+        }
+      } else {
+        exercise.addQuestion(newQuestion);
+        result = Optional.of(this.exerciseRepository.save(exercise));
+      }
     }
+
+    return result;
   }
 
   /**
@@ -93,19 +103,30 @@ public class QuestionService {
   public Optional<Exercise> addShortAnswerQuestion(
       String eid, CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
+    Optional<Exercise> result = Optional.empty();
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
 
       final String text = createShortAnswerQuestionDTO.text();
-      final Set<String> correctAnswerValue = createShortAnswerQuestionDTO.requiredKeywords();
+      final String correctAnswerValue = createShortAnswerQuestionDTO.requiredKeywords();
       final ShortQuestion newQuestion = new ShortQuestion(text, correctAnswerValue);
 
-      exercise.addQuestion(newQuestion);
-      return Optional.of(this.exerciseRepository.save(exercise));
-    } else {
-      return Optional.empty();
+      final Integer questionIndexForVariant =
+          createShortAnswerQuestionDTO.questionIndexForVariant();
+
+      if (questionIndexForVariant != null) {
+        final boolean success = exercise.addVariant(newQuestion, questionIndexForVariant);
+        if (success) {
+          result = Optional.of(this.exerciseRepository.save(exercise));
+        }
+      } else {
+        exercise.addQuestion(newQuestion);
+        result = Optional.of(this.exerciseRepository.save(exercise));
+      }
     }
+
+    return result;
   }
 
   /**
@@ -122,8 +143,10 @@ public class QuestionService {
   public Optional<Exercise> addMultipleChoiceQuestion(
       String eid, CreateMultipleChoiceQuestionDTO createMultipleChoiceQuestionDTO) {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
+    Optional<Exercise> result = Optional.empty();
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
+      final Exercise exercise = exerciseOpt.get();
 
       final List<String> options = createMultipleChoiceQuestionDTO.options();
       final Set<Integer> correctOptions = createMultipleChoiceQuestionDTO.correctOptions();
@@ -133,16 +156,26 @@ public class QuestionService {
           return Optional.empty();
         }
       }
+
       final String text = createMultipleChoiceQuestionDTO.text();
-      final Exercise exercise = exerciseOpt.get();
       final MultipleChoiceQuestion newQuestion =
           new MultipleChoiceQuestion(text, options, correctOptions);
 
-      exercise.addQuestion(newQuestion);
-      return Optional.of(this.exerciseRepository.save(exercise));
-    } else {
-      return Optional.empty();
+      final Integer questionIndexForVariant =
+          createMultipleChoiceQuestionDTO.questionIndexForVariant();
+
+      if (questionIndexForVariant != null) {
+        final boolean success = exercise.addVariant(newQuestion, questionIndexForVariant);
+        if (success) {
+          result = Optional.of(this.exerciseRepository.save(exercise));
+        }
+      } else {
+        exercise.addQuestion(newQuestion);
+        result = Optional.of(this.exerciseRepository.save(exercise));
+      }
     }
+
+    return result;
   }
 
   /**
@@ -175,28 +208,36 @@ public class QuestionService {
 
   /**
    * Deletes a question at questionIndex from the exercise with the given id and persists the change
-   * in the DB. If the exercise does not exist, questionIndex is not valid, or an exercise is not a
-   * draft, nothing happens.
+   * in the DB. If the exercise does not exist, questionIndex is not valid or exercise is not a
+   * draft, nothing happens. If variantIndex is provided, the variant at that index will be deleted
+   * instead of the whole question.
    *
    * @param id the id of the exercise to delete the question from.
    * @param questionIndex the index of the question to delete.
+   * @param variantIndex the index of the variant to delete (optional).
    * @return an optional containing the exercise with the question removed if it exists, an empty
    *     optional otherwise.
    */
-  public Optional<Exercise> deleteQuestion(String id, int questionIndex) {
+  public Optional<Exercise> deleteQuestion(String id, int questionIndex, Integer variantIndex) {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
+    Optional<Exercise> result = Optional.empty();
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
       if (exercise.isValidQuestionIndex(questionIndex)) {
-        exercise.deleteQuestion(questionIndex);
-        return Optional.of(this.exerciseRepository.save(exercise));
-      } else {
-        return Optional.empty();
+        if (variantIndex != null) {
+          if (exercise.canRemoveVariant(questionIndex, variantIndex)) {
+            exercise.removeVariant(questionIndex, variantIndex);
+            result = Optional.of(this.exerciseRepository.save(exercise));
+          }
+        } else {
+          exercise.deleteQuestion(questionIndex);
+          result = Optional.of(this.exerciseRepository.save(exercise));
+        }
       }
-    } else {
-      return Optional.empty();
     }
+
+    return result;
   }
 
   /**

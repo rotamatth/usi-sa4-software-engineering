@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
@@ -111,7 +112,7 @@ public class AttemptService {
               i,
               isCorrectShortAnswer(
                   answers.get(i).value().toString(),
-                  (Set<String>) questions.get(i).getCorrectAnswerValue(),
+                  (String) questions.get(i).getCorrectAnswerValue(),
                   questions.get(i).getText()));
           LOGGER.info(
               "Checking short answer: answerValue={}, correctAnswerValue={}, questionText={}",
@@ -145,31 +146,31 @@ public class AttemptService {
    * @param questionText the text of the question
    * @return true if the answer is correct, false otherwise
    */
-  public Boolean isCorrectShortAnswer(
-      String answer, Set<String> correctAnswer, String questionText) {
+  public Boolean isCorrectShortAnswer(String answer, String correctAnswer, String questionText) {
     final String prompt =
         """
-            Analyze the following information and respond ONLY with 'true' or 'false' (lowercase, no punctuation):%n
-            1. Student answer: "%s"%n
-            2. Required keywords: %s%n
-            3. Question: "%s"%n
-            %n
-            Rules for evaluation:%n
-            - Respond 'true' ONLY IF:%n
-              a) The answer contains at least 60%% of the keywords (count matches, not percentage of words)%n
-              b) The answer is relevant to the question%n
-              c) The answer is brief (as expected for short answers)%n
-            - Respond 'false' if any of the above conditions are not met%n
-            - Ignore minor spelling errors if the meaning is clear%n
-            - Consider synonyms or closely related terms as keyword matches when appropriate%n
-            - The response must be exactly 'true' or 'false' with no additional text%n
-            """
+                Analyze the following information and respond ONLY with %n
+                'true.thought process' or 'false. thought process' (lowercase, no punctuation):%n
+                1. Student answer: "%s"%n
+                2. Correct answer: "%s"%n
+                3. Question context: "%s"%n
+                Rules for evaluation:%n
+                - Respond 'true. thought process' ONLY IF:%n
+                  a) The student answer matches at least 60%% of the correct answer%n
+                  b) The answer is related to the question text%n
+                  c) The answer is brief and concise%n
+                - Respond 'false. thought process' if any of the above conditions are not met%n
+                - Provide a brief explanation of your reasoning as the 'thought process'%n
+                - Ignore minor spelling errors if the meaning is clear%n
+                - Consider synonyms or closely related terms as matches when appropriate%n
+                - Just check for the parameters mentioned above%n
+                """
             .formatted(answer, correctAnswer, questionText);
 
     final String response = aiService.questionAnswer(prompt);
     LOGGER.info("AI response: {}", response);
     LOGGER.info("Comparison: {}", "true".equals(response));
-    return "true".equals(response);
+    return response.strip().toLowerCase(Locale.US).startsWith("true");
   }
 
   /**

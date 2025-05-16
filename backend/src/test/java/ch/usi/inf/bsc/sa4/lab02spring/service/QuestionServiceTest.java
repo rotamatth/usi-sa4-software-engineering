@@ -40,7 +40,7 @@ class QuestionServiceTest {
     // Arrange
     String exerciseId = "test-id";
     Exercise exercise = new Exercise("test-title", "test-description");
-    CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true);
+    CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true, null);
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
@@ -61,7 +61,9 @@ class QuestionServiceTest {
     String exerciseId = "test-id";
     Exercise exercise = new Exercise("test-title", "test-description");
     Set<String> keywords = Set.of("keyword1", "keyword2");
-    CreateShortAnswerQuestionDTO dto = new CreateShortAnswerQuestionDTO("Test question", keywords);
+    CreateShortAnswerQuestionDTO dto =
+        new CreateShortAnswerQuestionDTO(
+            "Test question", String.valueOf(new java.util.ArrayList<>(keywords)), null);
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
@@ -84,7 +86,7 @@ class QuestionServiceTest {
     List<String> options = List.of("option1", "option2", "option3");
     Set<Integer> correctOptions = Set.of(0, 2);
     CreateMultipleChoiceQuestionDTO dto =
-        new CreateMultipleChoiceQuestionDTO("Test question", options, correctOptions);
+        new CreateMultipleChoiceQuestionDTO("Test question", options, correctOptions, null);
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
@@ -134,7 +136,7 @@ class QuestionServiceTest {
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
 
     // Act
-    Optional<Exercise> result = questionService.deleteQuestion(exerciseId, 0);
+    Optional<Exercise> result = questionService.deleteQuestion(exerciseId, 0, null);
 
     // Assert
     assertTrue(result.isPresent());
@@ -149,7 +151,9 @@ class QuestionServiceTest {
     // Arrange
     String exerciseId = "non-existent-id";
     Set<String> keywords = Set.of("keyword1", "keyword2");
-    CreateShortAnswerQuestionDTO dto = new CreateShortAnswerQuestionDTO("Test question", keywords);
+    CreateShortAnswerQuestionDTO dto =
+        new CreateShortAnswerQuestionDTO(
+            "Test question", String.valueOf(new java.util.ArrayList<>(keywords)), null);
 
     // Case 1: Exercise does not exist
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());
@@ -181,7 +185,7 @@ class QuestionServiceTest {
     List<String> options = List.of("option1", "option2", "option3");
     Set<Integer> correctOptions = Set.of(0, 2);
     CreateMultipleChoiceQuestionDTO dto =
-        new CreateMultipleChoiceQuestionDTO("Test question", options, correctOptions);
+        new CreateMultipleChoiceQuestionDTO("Test question", options, correctOptions, null);
 
     // Case 1: Exercise does not exist
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());
@@ -253,7 +257,7 @@ class QuestionServiceTest {
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());
 
     // Act
-    Optional<Exercise> result1 = questionService.deleteQuestion(exerciseId, 0);
+    Optional<Exercise> result1 = questionService.deleteQuestion(exerciseId, 0, null);
 
     // Assert
     assertTrue(result1.isEmpty());
@@ -264,7 +268,7 @@ class QuestionServiceTest {
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(nonDraftExercise));
 
     // Act
-    Optional<Exercise> result2 = questionService.deleteQuestion(exerciseId, 0);
+    Optional<Exercise> result2 = questionService.deleteQuestion(exerciseId, 0, null);
 
     // Assert
     assertTrue(result2.isEmpty());
@@ -274,7 +278,7 @@ class QuestionServiceTest {
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(draftExercise));
 
     // Act
-    Optional<Exercise> result3 = questionService.deleteQuestion(exerciseId, -1);
+    Optional<Exercise> result3 = questionService.deleteQuestion(exerciseId, -1, null);
 
     // Assert
     assertTrue(result3.isEmpty());

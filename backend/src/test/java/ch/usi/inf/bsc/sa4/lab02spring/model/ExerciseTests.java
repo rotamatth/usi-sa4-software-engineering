@@ -24,11 +24,8 @@ class ExerciseTests {
       questions = new ArrayList<>();
       questions.add(
           new VariableQuestion(new TrueFalseQuestion("Is Java a programming language?", true)));
-      Set<String> correctAnswers = new HashSet<>();
-      correctAnswers.add("Paris");
       questions.add(
-          new VariableQuestion(
-              new ShortQuestion("What is the capital of France?", correctAnswers)));
+          new VariableQuestion(new ShortQuestion("What is the capital of France?", "Paris")));
       exercise =
           new Exercise(
               "id",
@@ -75,9 +72,7 @@ class ExerciseTests {
     void setUp() {
       questions = new ArrayList<>();
       questions.add(new TrueFalseQuestion("Is Java a programming language?", true));
-      Set<String> correctAnswers = new HashSet<>();
-      correctAnswers.add("Paris");
-      questions.add(new ShortQuestion("What is the capital of France?", correctAnswers));
+      questions.add(new ShortQuestion("What is the capital of France?", "Paris"));
       exercise =
           new Exercise(
               "Test Exercise",
@@ -111,7 +106,6 @@ class ExerciseTests {
               "test-user", exercise.getId(), answers.stream().map(Answer::getAnswerDTO).toList());
 
       assertTrue(exercise.isValidAttempt(attempt));
-      /// assertFalse(exercise.checkAttempt(attempt));
     }
   }
 
@@ -125,9 +119,7 @@ class ExerciseTests {
     void setUp() {
       questions = new ArrayList<>();
       questions.add(new TrueFalseQuestion("Is Java a programming language?", true));
-      Set<String> correctAnswers = new HashSet<>();
-      correctAnswers.add("Paris");
-      questions.add(new ShortQuestion("What is the capital of France?", correctAnswers));
+      questions.add(new ShortQuestion("What is the capital of France?", "Paris"));
       exercise =
           new Exercise(
               "Test Exercise",
@@ -224,6 +216,105 @@ class ExerciseTests {
       assertTrue(exercise.determineStatus(3, 5));
       assertTrue(exercise.determineStatus(4, 5));
       assertFalse(exercise.determineStatus(2, 5));
+    }
+  }
+
+  @Nested
+  @DisplayName("Variant Management Tests")
+  class ExerciseVariantTest {
+
+    private Exercise exercise;
+
+    @BeforeEach
+    void setUp() {
+      VariableQuestion question1 =
+          new VariableQuestion(new TrueFalseQuestion("Is Java fun?", true));
+      VariableQuestion question2 =
+          new VariableQuestion(new ShortQuestion("What is the capital of France?", "Paris"));
+
+      question1.addVariant(new TrueFalseQuestion("Is Spring powerful?", true));
+      question2.addVariant(new ShortQuestion("What is the capital of Germany?", "Berlin"));
+
+      exercise =
+          new Exercise(
+              "test_id",
+              "test_topic_id",
+              "Test Exercise",
+              "Test Description",
+              "test-icon",
+              List.of(question1, question2),
+              new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>(), new HashSet<>()),
+              true);
+    }
+
+    @Test
+    @DisplayName("Test canRemoveVariant method")
+    void testCanRemoveVariant() {
+      // Valid cases
+      assertTrue(exercise.canRemoveVariant(0, 1));
+      assertTrue(exercise.canRemoveVariant(1, 1));
+
+      // Invalid cases
+      assertFalse(exercise.canRemoveVariant(0, -1));
+      assertFalse(exercise.canRemoveVariant(1, 2));
+      assertFalse(exercise.canRemoveVariant(0, null));
+
+      // Cannot remove the last variant
+      exercise.removeVariant(0, 1);
+      assertFalse(exercise.canRemoveVariant(0, 0));
+    }
+
+    @Test
+    @DisplayName("Test removeVariant method")
+    void testRemoveVariant() {
+      // Valid removal
+      assertTrue(exercise.removeVariant(0, 1));
+      assertFalse(exercise.isValidVariantIndex(0, 1));
+
+      // Invalid removal
+      assertFalse(exercise.removeVariant(0, -1));
+      assertFalse(exercise.removeVariant(1, 2));
+      assertFalse(exercise.removeVariant(0, null));
+
+      // Cannot remove the last variant
+      exercise.removeVariant(1, 1);
+      assertFalse(exercise.removeVariant(1, 0));
+    }
+
+    @Test
+    @DisplayName("Test addVariant method")
+    void testAddVariant() {
+      // Initial state
+      assertEquals(2, exercise.getQuestions().get(0).getVariantCount());
+      assertEquals(2, exercise.getQuestions().get(1).getVariantCount());
+
+      // Valid addition
+      assertTrue(exercise.addVariant(new TrueFalseQuestion("Is Python fun?", false), 0));
+      assertEquals(3, exercise.getQuestions().get(0).getVariantCount());
+
+      // Invalid addition (wrong type)
+      assertFalse(exercise.addVariant(new ShortQuestion("What is 2 + 2?", "4"), 0));
+      assertEquals(3, exercise.getQuestions().get(0).getVariantCount());
+
+      // Invalid addition (invalid question index)
+      assertFalse(exercise.addVariant(new TrueFalseQuestion("Is JavaScript popular?", true), 5));
+      assertEquals(3, exercise.getQuestions().get(0).getVariantCount());
+    }
+
+    @Test
+    @DisplayName("Test isValidVariantIndex method")
+    void testIsValidVariantIndex() {
+      // Valid indices
+      assertTrue(exercise.isValidVariantIndex(0, 0));
+      assertTrue(exercise.isValidVariantIndex(1, 0));
+      assertTrue(exercise.isValidVariantIndex(0, 1));
+      assertTrue(exercise.isValidVariantIndex(1, 1));
+
+      // Invalid indices
+      assertFalse(exercise.isValidVariantIndex(0, -1));
+      assertFalse(exercise.isValidVariantIndex(1, 2));
+      assertFalse(exercise.isValidVariantIndex(2, 0));
+      assertFalse(exercise.isValidVariantIndex(0, null));
     }
   }
 }
