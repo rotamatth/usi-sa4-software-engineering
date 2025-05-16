@@ -13,6 +13,7 @@ import java.util.List;
  * @param userid ID of the user who made the attempt
  * @param exerciseid ID of the exercise being attempted
  * @param answers List of answers submitted in this attempt
+ * @param variantsAnswered indices of the variants answered
  * @param successful Indicates whether the attempt was successful
  * @param feedback Feedback provided after the attempt
  * @param checkedAnswers List indicating which answers were correct
@@ -23,6 +24,7 @@ public record AttemptDTO(
     String userid,
     String exerciseid,
     List<AnswerDTO> answers,
+    List<Integer> variantsAnswered,
     boolean successful,
     String feedback,
     List<CheckedAnswer> checkedAnswers,
@@ -38,6 +40,7 @@ public record AttemptDTO(
         attempt.getUserid(),
         attempt.getExerciseid(),
         attempt.getAnswersDTOs(),
+        attempt.getVariantsAnswered(),
         attempt.isSuccessful(),
         attempt.getFeedback(),
         attempt.getCheckedAnswers(),
