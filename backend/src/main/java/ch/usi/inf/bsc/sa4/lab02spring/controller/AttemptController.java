@@ -133,11 +133,11 @@ public class AttemptController {
   public ResponseEntity<String> updateShortAnswerCheck(
       @PathVariable String attemptId, @RequestBody UpdateShortAnswerDTO update) {
     final Optional<Attempt> attempt = attemptService.getByAttemptId(attemptId);
-    ResponseEntity<String> response;
+
     if (attempt.isEmpty()) {
       return ResponseEntity.notFound().build();
     }
-
+    ResponseEntity<String> response;
     try {
       attemptService.updateShortAnswerCorrectness(
           attempt.get(), update.index(), update.correctness());
