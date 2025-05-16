@@ -71,13 +71,19 @@ public class AttemptService {
    * @spec.requires <code>createAttemptDTO != null</code>
    */
   public Optional<Attempt> createAttempt(CreateAttemptDTO createAttemptDTO) {
-    if (createAttemptDTO.answers() == null || createAttemptDTO.answers().isEmpty()) {
+    if (createAttemptDTO.answers() == null
+        || createAttemptDTO.answers().isEmpty()
+        || createAttemptDTO.variantsAnswered() == null
+        || createAttemptDTO.variantsAnswered().isEmpty()) {
       return Optional.empty();
     }
 
     final Attempt newAttempt =
         new Attempt(
-            createAttemptDTO.userid(), createAttemptDTO.exerciseid(), createAttemptDTO.answers());
+            createAttemptDTO.userid(),
+            createAttemptDTO.exerciseid(),
+            createAttemptDTO.answers(),
+            createAttemptDTO.variantsAnswered());
 
     final Optional<Exercise> exerciseOpt =
         exerciseRepository.findById(createAttemptDTO.exerciseid());
@@ -103,10 +109,14 @@ public class AttemptService {
   public void updateCheckedAnswers(Attempt attempt) {
     final List<CheckedAnswer> checkedAnswers = attempt.getCheckedAnswers();
     final List<Answer> answers = attempt.getAnswers();
+    final List<Integer> variantsAnswered = attempt.getVariantsAnswered();
     final Optional<Exercise> exerciseOpt = exerciseRepository.findById(attempt.getExerciseid());
 
     if (exerciseOpt.isPresent()) {
-      final List<AbstractQuestion> questions = exerciseOpt.get().getOriginalQuestions();
+      final Exercise exercise = exerciseOpt.get();
+
+      final List<AbstractQuestion> questions = exercise.getVariants(variantsAnswered);
+
       for (int i = 0; i < checkedAnswers.size(); i++) {
         if (questions.get(i).getQuestionType() == QuestionType.SHORT_ANSWER) {
           checkedAnswers.set(

@@ -88,7 +88,7 @@ class CreateAttemptDTOTest {
     @SuppressWarnings("rawtypes")
     List<AnswerDTO> answers = List.of();
 
-    CreateAttemptDTO dto = new CreateAttemptDTO(userId, exerciseId, answers);
+    CreateAttemptDTO dto = new CreateAttemptDTO(userId, exerciseId, answers, List.of());
 
     assertEquals(userId, dto.userid());
     assertEquals(exerciseId, dto.exerciseid());
@@ -103,7 +103,7 @@ class AttemptDTOTest {
   @DisplayName("Constructor from Attempt and getters should return correct values")
   void testConstructorAndGetters() {
     // Arrange
-    Attempt attempt = new Attempt("u1", "e1", Collections.emptyList());
+    Attempt attempt = new Attempt("u1", "e1", Collections.emptyList(), Collections.emptyList());
     attempt.setAttemptId("att123");
     attempt.setSuccessful(true);
     attempt.setFeedback("Good job!");

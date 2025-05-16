@@ -1,6 +1,5 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
-import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.CheckedAnswer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
@@ -320,8 +319,7 @@ public class StatisticService {
         correctAnswersPerQuestion = Collections.emptyList();
       }
       final Exercise exerciseObject = exercise.get();
-      final List<AbstractQuestion> questions = exerciseObject.getOriginalQuestions();
-      final int numberOfQuestions = questions.size();
+      final int numberOfQuestions = exerciseObject.numOfQuestions();
       if (correctAnswersPerQuestion.size() != numberOfQuestions) {
         correctAnswersPerQuestion = new ArrayList<>(Collections.nCopies(numberOfQuestions, 0));
       }

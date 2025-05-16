@@ -15,7 +15,7 @@ class AttemptTests {
   @DisplayName("should create attempt from DTO constructor")
   void shouldCreateAttemptFromDTO() {
     AnswerDTO<Boolean> dto = new AnswerDTO<>(true, QuestionType.TRUE_FALSE);
-    Attempt a = new Attempt("user1", "ex1", List.of(dto));
+    Attempt a = new Attempt("user1", "ex1", List.of(dto), List.of(0));
 
     // then
     assertEquals("user1", a.getUserid());
@@ -29,7 +29,7 @@ class AttemptTests {
   @Test
   @DisplayName("should set and retrieve success, feedback, and checked answers")
   void shouldSetFlagsAndFeedback() {
-    Attempt a = new Attempt("u1", "ex1", List.of());
+    Attempt a = new Attempt("u1", "ex1", List.of(), List.of());
 
     a.setSuccessful(true);
     a.setFeedback("Well done!");

@@ -364,7 +364,7 @@ class TopicServiceTest {
   }
 
   private Attempt createSuccessfulAttempt(String userId, String exerciseId) {
-    Attempt attempt = new Attempt(userId, exerciseId, new ArrayList<>());
+    Attempt attempt = new Attempt(userId, exerciseId, new ArrayList<>(), new ArrayList<>());
     attempt.setSuccessful(true);
     return attempt;
   }
