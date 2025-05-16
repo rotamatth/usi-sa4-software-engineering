@@ -148,7 +148,7 @@ public class Attempt {
       throw new IllegalArgumentException("Answer at index " + index + " is not a short answer");
     }
 
-    this.checkedAnswers.get(index).setCorrectness(checked);
+    this.checkedAnswers.get(index).setCorrect(checked);
   }
 
   public List<AIAttemptResponse> getAiResponses() {

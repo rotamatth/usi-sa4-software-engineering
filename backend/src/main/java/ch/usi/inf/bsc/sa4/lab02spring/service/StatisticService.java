@@ -241,7 +241,7 @@ public class StatisticService {
   private static void updateMergedAnswers(
       List<CheckedAnswer> mergedAnswers, List<CheckedAnswer> checkedAnswersList) {
     for (int i = 0; i < checkedAnswersList.size(); i++) {
-      if (checkedAnswersList.get(i).getCorrectness()) {
+      if (checkedAnswersList.get(i).isCorrect()) {
         mergedAnswers.set(
             i, new CheckedAnswer(true, checkedAnswersList.get(i).getAiThoughtProcess()));
       }
@@ -261,7 +261,7 @@ public class StatisticService {
         new ArrayList<>(Collections.nCopies(numberOfQuestions, 0));
     for (final List<CheckedAnswer> mergedAns : mergedAnswersByUser.values()) {
       for (int i = 0; i < numberOfQuestions; i++) {
-        if (mergedAns.get(i).getCorrectness()) {
+        if (mergedAns.get(i).isCorrect()) {
           correctAnswersPerQuestion.set(i, correctAnswersPerQuestion.get(i) + 1);
         }
       }
@@ -285,7 +285,7 @@ public class StatisticService {
     final int numberOfStudentsThatHaveAttempted =
         attemptService.getAllUserThatAttempted(eid).size();
     for (final List<CheckedAnswer> checkedAnswersList : checkedAnswers) {
-      if (checkedAnswersList.get(index).getCorrectness()) {
+      if (checkedAnswersList.get(index).isCorrect()) {
         correct++;
       }
     }

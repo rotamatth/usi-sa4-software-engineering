@@ -126,7 +126,7 @@ public class AttemptService {
 
       int correctAnswersCount = 0;
       for (final CheckedAnswer checkedAnswer : checkedAnswers) {
-        if (checkedAnswer.getCorrectness()) {
+        if (checkedAnswer.isCorrect()) {
           correctAnswersCount++;
         }
       }
@@ -149,6 +149,9 @@ public class AttemptService {
    */
   public CheckedAnswer isCorrectShortAnswer(
       String answer, String correctAnswer, String questionText) {
+
+    final int RESPONSE_PARTS_LIMIT = 2;
+
     final String prompt =
         """
                     Analyze the following information and respond ONLY with %n
@@ -173,9 +176,14 @@ public class AttemptService {
     LOGGER.info("AI response: {}", response);
     LOGGER.info("Comparison: {}", "true".equals(response));
 
-    String[] parts = response.strip().split("\\.", 2);
+    String[] parts = response.strip().split("\\.", RESPONSE_PARTS_LIMIT);
     boolean isCorrect = "true".equals(parts[0].toLowerCase(Locale.US));
-    String thoughtProcess = parts.length > 1 ? parts[1].trim() : "";
+    String thoughtProcess;
+    if (parts.length > 1) {
+      thoughtProcess = parts[1].trim();
+    } else {
+      thoughtProcess = "";
+    }
 
     return new CheckedAnswer(isCorrect, thoughtProcess);
   }
@@ -316,7 +324,7 @@ public class AttemptService {
     double totalGrade = 0.0;
     for (final Attempt attempt : attempts) {
       final List<CheckedAnswer> answers = attempt.getCheckedAnswers();
-      final long falseCount = answers.stream().filter(CheckedAnswer::getCorrectness).count();
+      final long falseCount = answers.stream().filter(CheckedAnswer::isCorrect).count();
       final long trueCount = answers.size() - falseCount;
 
       totalGrade += (double) trueCount / answers.size() * PERCENTAGE;

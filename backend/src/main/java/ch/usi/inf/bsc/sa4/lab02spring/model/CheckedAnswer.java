@@ -2,21 +2,21 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 public class CheckedAnswer {
 
-  private boolean correctness;
+  private boolean correct;
 
   private String aiThoughtProcess;
 
   public CheckedAnswer(boolean correctness, String aiThoughtProcess) {
-    this.correctness = correctness;
+    this.correct = correctness;
     this.aiThoughtProcess = aiThoughtProcess;
   }
 
-  public void setCorrectness(boolean correctness) {
-    this.correctness = correctness;
+  public void setCorrect(boolean correct) {
+    this.correct = correct;
   }
 
-  public boolean getCorrectness() {
-    return this.correctness;
+  public boolean isCorrect() {
+    return this.correct;
   }
 
   public void setAiThoughtProcess(String aiThoughtProcess) {

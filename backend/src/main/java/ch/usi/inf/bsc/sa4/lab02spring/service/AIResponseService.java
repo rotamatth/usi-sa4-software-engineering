@@ -101,7 +101,7 @@ public class AIResponseService {
     final List<Answer> answers = attempt.getAnswers();
     return questionIndex < checkedAnswers.size()
         && questionIndex < answers.size()
-        && !checkedAnswers.get(questionIndex).getCorrectness();
+        && !checkedAnswers.get(questionIndex).isCorrect();
   }
 
   private static String buildMultipleChoicePrompt(

@@ -135,8 +135,7 @@ public class Exercise extends Item {
     }
     studentAttempt.setCheckedAnswers(checkedAnswers);
 
-    countOfCorrectAnswers =
-        (int) checkedAnswers.stream().filter(CheckedAnswer::getCorrectness).count();
+    countOfCorrectAnswers = (int) checkedAnswers.stream().filter(CheckedAnswer::isCorrect).count();
     return determineStatus(countOfCorrectAnswers, numberOfQuestions);
   }
 
