@@ -17,9 +17,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.springframework.ai.openai.OpenAiChatClient;
-import org.springframework.ai.openai.chat.ChatCompletionRequest;
-import org.springframework.ai.prompt.PromptTemplate;
+import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.ollama.*;
+import org.springframework.ai.ollama.OllamaChatModel.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -33,7 +33,7 @@ public class QuestionService {
   /** Repository for managing exercise data persistence operations. */
   private final ExerciseRepository exerciseRepository;
 
-  private final OpenAiChatClient ai;
+  private final OllamaChatClient ai;
   private final PromptTemplate variantPromptTemplate;
   private final ObjectMapper mapper;
 
@@ -41,14 +41,14 @@ public class QuestionService {
    * Constructs a new QuestionService with the specified dependencies.
    *
    * @param exerciseRepository the repository for managing exercise data persistence operations
-   * @param ai the OpenAiChatClient for AI operations
+   * @param ai OpenAiChatClient for AI operations
    * @param variantPromptTemplate the prompt template for generating variants
    * @param mapper the ObjectMapper for JSON serialization/deserialization
    */
   @Autowired
   public QuestionService(
       ExerciseRepository exerciseRepository,
-      OpenAiChatClient ai,
+      OllamaChatClient ai,
       PromptTemplate variantPromptTemplate,
       ObjectMapper mapper) {
     this.exerciseRepository = exerciseRepository;
@@ -279,7 +279,7 @@ public class QuestionService {
               // call LLM
               ChatCompletionRequest req =
                   ChatCompletionRequest.builder()
-                      .model("vicuna-13b") // or your Ollama model
+                      .model("deepseek") // or your Ollama model
                       .messages(
                           variantPromptTemplate.createMessages(
                               Map.of(
