@@ -40,7 +40,7 @@ class QuestionServiceTest {
     // Arrange
     String exerciseId = "test-id";
     Exercise exercise = new Exercise("test-title", "test-description");
-    CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true);
+    CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true, null);
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
@@ -63,7 +63,7 @@ class QuestionServiceTest {
     Set<String> keywords = Set.of("keyword1", "keyword2");
     CreateShortAnswerQuestionDTO dto =
         new CreateShortAnswerQuestionDTO(
-            "Test question", String.valueOf(new java.util.ArrayList<>(keywords)));
+            "Test question", String.valueOf(new java.util.ArrayList<>(keywords)), null);
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
@@ -86,7 +86,7 @@ class QuestionServiceTest {
     List<String> options = List.of("option1", "option2", "option3");
     Set<Integer> correctOptions = Set.of(0, 2);
     CreateMultipleChoiceQuestionDTO dto =
-        new CreateMultipleChoiceQuestionDTO("Test question", options, correctOptions);
+        new CreateMultipleChoiceQuestionDTO("Test question", options, correctOptions, null);
 
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
@@ -153,7 +153,7 @@ class QuestionServiceTest {
     Set<String> keywords = Set.of("keyword1", "keyword2");
     CreateShortAnswerQuestionDTO dto =
         new CreateShortAnswerQuestionDTO(
-            "Test question", String.valueOf(new java.util.ArrayList<>(keywords)));
+            "Test question", String.valueOf(new java.util.ArrayList<>(keywords)), null);
 
     // Case 1: Exercise does not exist
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());
@@ -185,7 +185,7 @@ class QuestionServiceTest {
     List<String> options = List.of("option1", "option2", "option3");
     Set<Integer> correctOptions = Set.of(0, 2);
     CreateMultipleChoiceQuestionDTO dto =
-        new CreateMultipleChoiceQuestionDTO("Test question", options, correctOptions);
+        new CreateMultipleChoiceQuestionDTO("Test question", options, correctOptions, null);
 
     // Case 1: Exercise does not exist
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());

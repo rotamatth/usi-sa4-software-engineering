@@ -265,4 +265,23 @@ public class Exercise extends Item {
   public List<AbstractQuestion> getOriginalQuestions() {
     return questions.stream().map(VariableQuestion::getOriginalVariant).toList();
   }
+
+  /**
+   * Adds a new variant of a question to the exercise.
+   *
+   * @param newQuestion the question to add as a variant of an existing question
+   * @param questionIndex the index of the question to which the variant belongs
+   * @return true if the variant was added successfully added, false otherwise
+   */
+  public boolean addVariant(AbstractQuestion newQuestion, Integer questionIndex) {
+    // check that the index is valid and that the new question has the same type as the original
+    if (isValidQuestionIndex(questionIndex)
+        && questions.get(questionIndex).getQuestionType() == newQuestion.getQuestionType()) {
+      // add the new question as a variant
+      questions.get(questionIndex).addVariant(newQuestion);
+      return true;
+    } else {
+      return false;
+    }
+  }
 }

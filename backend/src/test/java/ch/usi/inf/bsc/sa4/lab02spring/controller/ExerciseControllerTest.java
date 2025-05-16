@@ -79,7 +79,7 @@ class ExerciseControllerTest {
   void testCreateTrueFalseQuestion() {
     // Arrange
     String exerciseId = "test-id";
-    CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true);
+    CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true, null);
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(questionService.addTrueFalseQuestion(exerciseId, dto)).thenReturn(Optional.of(exercise));
@@ -102,7 +102,7 @@ class ExerciseControllerTest {
   void testCreateTrueFalseQuestionFailure() {
     // Arrange
     String exerciseId = "non-existent-id";
-    CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true);
+    CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO("Test question", true, null);
     when(questionService.addTrueFalseQuestion(exerciseId, dto)).thenReturn(Optional.empty());
 
     // Act
@@ -195,7 +195,7 @@ class ExerciseControllerTest {
     String exerciseId = "test-id";
     CreateShortAnswerQuestionDTO dto =
         new CreateShortAnswerQuestionDTO(
-            "Test question", String.valueOf(Arrays.asList("keyword1", "keyword2")));
+            "Test question", String.valueOf(Arrays.asList("keyword1", "keyword2")), null);
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(questionService.addShortAnswerQuestion(exerciseId, dto)).thenReturn(Optional.of(exercise));
@@ -218,7 +218,7 @@ class ExerciseControllerTest {
     String exerciseId = "non-existent-id";
     CreateShortAnswerQuestionDTO dto =
         new CreateShortAnswerQuestionDTO(
-            "Test question", String.valueOf(Arrays.asList("keyword1", "keyword2")));
+            "Test question", String.valueOf(Arrays.asList("keyword1", "keyword2")), null);
     when(questionService.addShortAnswerQuestion(exerciseId, dto)).thenReturn(Optional.empty());
 
     // Act
@@ -280,7 +280,7 @@ class ExerciseControllerTest {
     String exerciseId = "test-id";
     CreateMultipleChoiceQuestionDTO dto =
         new CreateMultipleChoiceQuestionDTO(
-            "Test question", Arrays.asList("option1", "option2"), Set.of(0));
+            "Test question", Arrays.asList("option1", "option2"), Set.of(0), null);
     Exercise exercise = new Exercise("test-title", "test-description");
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
     when(questionService.addMultipleChoiceQuestion(exerciseId, dto))
