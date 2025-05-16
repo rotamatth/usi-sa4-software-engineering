@@ -9,21 +9,19 @@ public class AiConfig {
 
   @Bean
   public PromptTemplate variantPromptTemplate() {
-    return PromptTemplate.builder()
-        .template(
-            """
-                You are an expert question‐writer. Given a question and its existing variants,
-                generate ONE new variant of the SAME type and TOPIC. Return output strictly as JSON:
-                {
-                  "text": "...",
-                  // "options": […],           // for MCQ
-                  // "correctAnswer": …        // boolean or index set
-                }
-                Question: {{questionText}}
-                Existing variants: {{existingVariants}}
-                """)
-        .put("questionText", "text")
-        .put("existingVariants", "text")
-        .build();
+    String template =
+        """
+        You are an expert question‐writer. Given a question and its existing variants,
+        generate ONE new variant of the SAME type and TOPIC. Return output strictly as JSON:
+        {
+          "text": "...",
+          // "options": […],           // for MCQ
+          // "correctAnswer": …        // boolean or index set
+        }
+        Question: {{questionText}}
+        Existing variants: {{existingVariants}}
+        """;
+
+    return new PromptTemplate(template);
   }
 }
