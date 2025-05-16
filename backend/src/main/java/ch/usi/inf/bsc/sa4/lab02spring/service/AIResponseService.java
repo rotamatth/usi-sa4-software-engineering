@@ -1,7 +1,18 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
 
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Answer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceAnswer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ShortAnswer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ShortQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseAnswer;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.CheckedAnswer;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
