@@ -205,6 +205,31 @@ public class AttemptService {
   }
 
   /**
+   * Updates ShortAnswer's correctness. For the teacher to be able to override the AI's judgement.
+   *
+   * @param attempt the attempt to update
+   * @param index the index of the answer to update
+   * @param correctness the new correctness value
+   * @throws IllegalArgumentException if attempt is null
+   */
+  public void updateShortAnswerCorrectness(Attempt attempt, int index, boolean correctness) {
+    if (attempt == null) {
+      throw new IllegalArgumentException("Attempt cannot be null");
+    }
+
+    if (attempt.getCheckedAnswers() == null || attempt.getCheckedAnswers().isEmpty()) {
+      throw new IllegalStateException("Attempt has no checked answers");
+    }
+
+    try {
+      attempt.setCheckedAnswer(index, correctness);
+      attemptRepository.save(attempt);
+    } catch (IndexOutOfBoundsException e) {
+      throw new IllegalArgumentException("Invalid answer index: " + index);
+    }
+  }
+
+  /**
    * Looks for an attempt by its id.
    *
    * @param attemptid the ID of the attempt to find

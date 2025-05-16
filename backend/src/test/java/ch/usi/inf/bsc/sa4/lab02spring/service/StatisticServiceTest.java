@@ -20,7 +20,7 @@ class CreateTrueFalseQuestionDTOTest {
     String text = "Is Java platform-independent?";
     boolean correctAnswerValue = true;
 
-    CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO(text, correctAnswerValue);
+    CreateTrueFalseQuestionDTO dto = new CreateTrueFalseQuestionDTO(text, correctAnswerValue, null);
 
     assertEquals(text, dto.text());
     assertEquals(correctAnswerValue, dto.correctAnswerValue());
@@ -35,7 +35,7 @@ class CreateShortAnswerQuestionDTOTest {
   void testConstructorAndGetters() {
     String text = "Define polymorphism";
     String keyword = "poly";
-    CreateShortAnswerQuestionDTO dto = new CreateShortAnswerQuestionDTO(text, keyword);
+    CreateShortAnswerQuestionDTO dto = new CreateShortAnswerQuestionDTO(text, keyword, null);
     assertEquals(text, dto.text());
     assertEquals(dto.requiredKeywords(), dto.requiredKeywords());
   }
@@ -52,7 +52,7 @@ class CreateMultipleChoiceQuestionDTOTest {
     Set<Integer> correctOptions = Set.of(0, 1, 3);
 
     CreateMultipleChoiceQuestionDTO dto =
-        new CreateMultipleChoiceQuestionDTO(text, options, correctOptions);
+        new CreateMultipleChoiceQuestionDTO(text, options, correctOptions, null);
 
     assertEquals(text, dto.text());
     assertEquals(options, dto.options());

@@ -167,7 +167,11 @@ public class ExerciseController {
   @PostMapping("/{id}/addTrueFalseQuestion")
   @Operation(
       summary = "Add a true/false question",
-      description = "Adds a new true/false question to the specified exercise.")
+      description =
+          "Adds a new true/false question to the specified exercise."
+              + " questionIndexForVariant should be null if you want to add a new question "
+              + "or an index of an existing question "
+              + "if you want to add a variant to the existing question.")
   public ResponseEntity<ExerciseDTO> createTrueFalseQuestion(
       @PathVariable String id, @RequestBody CreateTrueFalseQuestionDTO createTrueFalseQuestionDTO) {
     return ResponseEntity.of(
@@ -184,7 +188,10 @@ public class ExerciseController {
   @PostMapping("/{id}/addShortAnswerQuestion")
   @Operation(
       summary = "Add a short answer question",
-      description = "Adds a new short answer question to the specified exercise.")
+      description =
+          "Adds a new short answer question to the specified exercise. "
+              + "questionIndexForVariant should be null if you want to add a new question "
+              + "or an index of an existing question if you want to add a variant to the existing question.")
   public ResponseEntity<ExerciseDTO> createShortAnswerQuestion(
       @PathVariable String id,
       @RequestBody CreateShortAnswerQuestionDTO createShortAnswerQuestionDTO) {
@@ -248,7 +255,10 @@ public class ExerciseController {
   @PostMapping("/{id}/addMultipleChoiceQuestion")
   @Operation(
       summary = "Add a multiple choice question",
-      description = "Adds a new multiple choice question to the specified exercise.")
+      description =
+          "Adds a new multiple choice question to the specified exercise. "
+              + "questionIndexForVariant should be null if you want to add a new question "
+              + "or an index of an existing question if you want to add a variant to the existing question.")
   public ResponseEntity<ExerciseDTO> createMultipleChoiceQuestion(
       @PathVariable String id,
       @RequestBody CreateMultipleChoiceQuestionDTO createMultipleChoiceQuestionDTO) {
@@ -263,16 +273,22 @@ public class ExerciseController {
    *
    * @param id the ID of the exercise
    * @param questionIndex the index of the question to delete
+   * @param variantIndex the index of the variant to delete (optional)
    * @return updated exercise without the deleted question
    */
   @DeleteMapping("/{id}/deleteQuestion/{questionIndex}")
   @Operation(
       summary = "Delete question from exercise",
-      description = "Deletes a question at the given index from the specified exercise.")
+      description =
+          "Deletes a question at the given index from the specified exercise. "
+              + "If the variantIndex is provided,"
+              + " it will delete the variant at that index instead of the whole question.")
   public ResponseEntity<ExerciseDTO> deleteQuestion(
-      @PathVariable String id, @PathVariable int questionIndex) {
+      @PathVariable String id,
+      @PathVariable int questionIndex,
+      @RequestParam(required = false) Integer variantIndex) {
     return ResponseEntity.of(
-        questionService.deleteQuestion(id, questionIndex).map(ExerciseDTO::new));
+        questionService.deleteQuestion(id, questionIndex, variantIndex).map(ExerciseDTO::new));
   }
 
   /**

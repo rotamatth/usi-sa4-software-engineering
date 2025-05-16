@@ -1,9 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import java.util.List;
@@ -109,5 +107,47 @@ class VariableQuestionTest {
     assertEquals(2, variants.size());
     assertTrue(variants.contains(question1));
     assertTrue(variants.contains(question2));
+  }
+
+  @Test
+  void testIsValidVariantIndex() {
+    AbstractQuestion<Boolean, Boolean> initialQuestion =
+        new TrueFalseQuestion("Is Java fun?", true);
+    VariableQuestion variableQuestion = new VariableQuestion(initialQuestion);
+
+    // Add a second variant
+    variableQuestion.addVariant(new TrueFalseQuestion("Is Spring powerful?", true));
+
+    // Valid indices
+    assertTrue(variableQuestion.isValidVariantIndex(0));
+    assertTrue(variableQuestion.isValidVariantIndex(1));
+
+    // Invalid indices
+    assertFalse(variableQuestion.isValidVariantIndex(-1));
+    assertFalse(variableQuestion.isValidVariantIndex(2));
+    assertFalse(variableQuestion.isValidVariantIndex(null));
+  }
+
+  @Test
+  void testCanRemoveVariant() {
+    AbstractQuestion<Boolean, Boolean> initialQuestion =
+        new TrueFalseQuestion("Is Java fun?", true);
+    VariableQuestion variableQuestion = new VariableQuestion(initialQuestion);
+
+    // Add a second variant
+    variableQuestion.addVariant(new TrueFalseQuestion("Is Spring powerful?", true));
+
+    // Can remove valid indices
+    assertTrue(variableQuestion.canRemoveVariant(0));
+    assertTrue(variableQuestion.canRemoveVariant(1));
+
+    // Cannot remove invalid indices
+    assertFalse(variableQuestion.canRemoveVariant(-1));
+    assertFalse(variableQuestion.canRemoveVariant(2));
+    assertFalse(variableQuestion.canRemoveVariant(null));
+
+    // Cannot remove the last variant
+    variableQuestion.removeVariant(1);
+    assertFalse(variableQuestion.canRemoveVariant(0));
   }
 }

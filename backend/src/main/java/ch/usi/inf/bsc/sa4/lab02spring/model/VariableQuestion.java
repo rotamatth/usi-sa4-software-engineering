@@ -161,4 +161,31 @@ public class VariableQuestion {
     }
     variants.remove(variantIndex);
   }
+
+  /**
+   * Check if the given variant index is valid for this variable question.
+   *
+   * @param variantIndex the index of the variant to check
+   * @return true if the index is valid, false otherwise
+   */
+  public boolean isValidVariantIndex(Integer variantIndex) {
+    if (variantIndex == null) {
+      return false;
+    }
+    return variantIndex >= 0 && variantIndex < variants.size();
+  }
+
+  /**
+   * Check if the variant at the given index can be removed. A variant can be removed if there is
+   * more than one variant available.
+   *
+   * @param variantIndex the index of the variant to check
+   * @return true if the variant can be removed, false otherwise
+   */
+  public boolean canRemoveVariant(Integer variantIndex) {
+    if (isValidVariantIndex(variantIndex)) {
+      return variants.size() > 1;
+    }
+    return false;
+  }
 }
