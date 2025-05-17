@@ -111,7 +111,7 @@
                                                     <button 
                                                         class="confirm-button"
                                                         @click="submitComment(item)"
-                                                        :disabled="submittingComment === item.id"
+                                                        :disabled="submittingComment === item.id || !commentText.trim()"
                                                     >
                                                         Confirm
                                                     </button>
