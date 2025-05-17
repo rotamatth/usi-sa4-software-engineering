@@ -32,7 +32,7 @@
           <canvas ref="scoreChart"></canvas>
         </div>
         
-        <!-- Detailed Statistics Table -->
+        <!-- Detailed Statistics Table (Overall Score Ranges) -->
         <div class="stats-table">
           <table>
             <thead>
@@ -46,11 +46,12 @@
               <tr v-for="(range, index) in scoreRanges" :key="index">
                 <td>{{ range.label }}</td>
                 <td>{{ range.count }}</td>
-                <td>{{ ((range.count / stats.totalAttempts) * 100).toFixed(1) }}%</td>
+                <td>{{ ((range.count / (stats.totalAttempts || 1)) * 100).toFixed(1) }}%</td>
               </tr>
             </tbody>
           </table>
         </div>
+
       </div>
     </div>
   </template>
@@ -59,6 +60,7 @@
   import { ref, onMounted, nextTick } from 'vue'
   import { useRoute } from 'vue-router'
   import Chart from 'chart.js/auto'
+  import { useExerciseStore } from '@/stores/exercise'
   
   export default {
     name: 'ExerciseStatsView',
@@ -81,22 +83,19 @@
         { label: '61-80', count: 0 },
         { label: '81-100', count: 0 }
       ])
-  
+      const exercise = ref(null)
+      const attempts = ref([])
+      const exerciseStore = useExerciseStore()
+
       const drawChart = async () => {
-        // Ensure previous chart instance is destroyed
         if (chartInstance.value) {
           chartInstance.value.destroy();
         }
-  
-        // Wait for DOM update
         await nextTick();
-  
-        // Ensure canvas element exists
         if (!scoreChart.value) {
           console.error('Canvas element not found');
           return;
         }
-  
         const ctx = scoreChart.value.getContext('2d');
         chartInstance.value = new Chart(ctx, {
           type: 'bar',
@@ -140,53 +139,49 @@
   
       const fetchStats = async () => {
         try {
-          // Fetch exercise attempt data
+          loading.value = true
+          error.value = null
+          const exerciseData = await exerciseStore.fetchExercise(exerciseId)
+          if (!exerciseData) {
+            throw new Error('Failed to fetch exercise details.')
+          }
+          exercise.value = exerciseData
           const attemptsResponse = await fetch(`http://localhost:8080/exercises/${exerciseId}/stats`, {
             credentials: 'include'
-          });
-          
+          })
           if (!attemptsResponse.ok) {
-            // If authentication error, redirect to login page
             if (attemptsResponse.status === 401 || attemptsResponse.status === 403) {
               window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
               return;
             }
             throw new Error('Failed to fetch statistics data');
           }
-          
-          const attempts = await attemptsResponse.json();
-          
-          // Calculate statistics
-          const totalAttempts = attempts.length;
-          const completedAttempts = attempts.filter(a => a.successful).length;
-          const avgScore = attempts.length > 0 
-            ? attempts.reduce((sum, a) => sum + (a.successful ? 100 : 0), 0) / attempts.length 
+          const attemptsData = await attemptsResponse.json()
+          attempts.value = attemptsData
+          const totalAttempts = attemptsData.length;
+          const completedAttempts = attemptsData.filter(a => a.successful).length;
+          const avgScore = totalAttempts > 0 
+            ? attemptsData.reduce((sum, a) => sum + (a.successful ? 100 : 0), 0) / totalAttempts 
             : 0;
-          
           stats.value = {
             totalAttempts,
             completedAttempts,
             avgScore
           };
-          
-          // Calculate score distribution
           scoreRanges.value.forEach(range => {
             const [min, max] = range.label.split('-').map(Number);
-            const score = attempts.length > 0 
-              ? (attempts.filter(a => {
+            const score = totalAttempts > 0 
+              ? (attemptsData.filter(a => {
                   const attemptScore = a.successful ? 100 : 0;
                   return attemptScore >= min && attemptScore <= max;
-                }).length / attempts.length) * 100
+                }).length / totalAttempts) * 100
               : 0;
             range.count = Math.round(score);
           });
-          
-          // Draw chart
           await drawChart();
         } catch (err) {
           console.error('Error fetching stats:', err);
           error.value = err.message;
-          // If network error, might be due to CORS issues, redirect to login page
           if (err.message === 'Failed to fetch') {
             window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
           }
@@ -202,7 +197,9 @@
         error,
         stats,
         scoreChart,
-        scoreRanges
+        scoreRanges,
+        exercise,
+        attempts
       }
     }
   }

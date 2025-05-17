@@ -82,19 +82,12 @@
       </div>
 
       <div v-if="newQuestion.questionType === 'SHORT_ANSWER'">
-        <label>Keywords:</label>
-        <ul v-if="newQuestion.requiredKeywords.length">
-          <li v-for="(keyword, index) in newQuestion.requiredKeywords" :key="index">
-            {{ keyword }}
-            <button type="button" class="remove-option-button" @click="removeKeyword(index)">Remove</button>
-          </li>
-        </ul>
-        <p v-else style="color: lightgrey">No keywords added yet.</p>
-        <label for="keywordInput">Add Keyword:</label>
-        <div class="keyword-input-group">
-          <input type="text" v-model="keywordInput" id="keywordInput" placeholder="Enter keyword to add" />
-          <button type="button" class="add-button" @click="addKeyword">+</button>
-        </div>
+        <label for="correctAnswerSentence">Correct Answer Sentence:</label>
+        <textarea
+          v-model="newQuestion.correctAnswerSentence"
+          id="correctAnswerSentence"
+          placeholder="Enter the correct answer sentence"
+        ></textarea>
       </div>
 
       <button type="button" class="nav-button" @click="addQuestion">Add Question</button>
@@ -134,9 +127,8 @@ export default {
         options: [],
         correctOptions: [],
         correctAnswerValue: true,
-        requiredKeywords: []
-      },
-      keywordInput: ''
+        correctAnswerSentence: ''
+      }
     };
   },
   created() {
@@ -151,7 +143,7 @@ export default {
           options: [],
           correctOptions: [],
           correctAnswerValue: true,
-          requiredKeywords: []
+          correctAnswerSentence: ''
         }
       } else if (this.newQuestion.questionType === 'TRUE_FALSE') {
         this.newQuestion = {
@@ -160,7 +152,7 @@ export default {
           options: [],
           correctOptions: [],
           correctAnswerValue: true,
-          requiredKeywords: []
+          correctAnswerSentence: ''
         }
       } else if (this.newQuestion.questionType === 'SHORT_ANSWER') {
         this.newQuestion = {
@@ -169,7 +161,7 @@ export default {
           options: [],
           correctOptions: [],
           correctAnswerValue: true,
-          requiredKeywords: []
+          correctAnswerSentence: ''
         }
       }
     }
@@ -233,57 +225,31 @@ export default {
           .filter(i => i !== index)
           .map(i => (i > index ? i - 1 : i));
     },
-    addKeyword() {
-      const keyword = this.keywordInput.trim();
-      if (keyword === '') {
-        alert('Please enter a keyword');
-        return;
-      } else if (this.newQuestion.requiredKeywords.includes(keyword)) {
-        alert('Keyword already exists');
-        return;
-      } else if (keyword.includes(' ')) {
-        alert('Keyword should not include spaces');
-        return;
-      }
-      this.newQuestion.requiredKeywords.push(keyword);
-      this.keywordInput = '';
-    },
-    removeKeyword(index) {
-      this.newQuestion.requiredKeywords.splice(index, 1);
-    },
     addQuestion() {
-      // validation for all question types
-      if (this.newQuestion.text.trim() === '') {
-        alert('Please enter a question');
-        return;
-      }
-      // validation for multiple choice questions
+      const questionPayload = {
+        questionType: this.newQuestion.questionType,
+        text: this.newQuestion.text,
+      };
+
       if (this.newQuestion.questionType === 'MULTIPLE_CHOICE') {
-        if (this.newQuestion.options.length < 2) {
-          alert('Please add at least two options');
-          return;
-        }
-        if (this.newQuestion.correctOptions.length === 0) {
-          alert('Please select at least one correct option');
-          return;
-        }
-        // check that all options are non-empty
-        for (let i = 0; i < this.newQuestion.options.length; i++) {
-          if (this.newQuestion.options[i].trim() === '') {
-            alert('Please only enter non-empty options');
-            return;
-          }
-        }
+        questionPayload.options = this.newQuestion.options;
+        questionPayload.correctOptions = this.newQuestion.correctOptions;
+      } else if (this.newQuestion.questionType === 'TRUE_FALSE') {
+        questionPayload.correctAnswerValue = this.newQuestion.correctAnswerValue;
+      } else if (this.newQuestion.questionType === 'SHORT_ANSWER') {
+        questionPayload.requiredKeywords = this.newQuestion.correctAnswerSentence;
       }
-      useExerciseStore().addQuestion(this.newQuestion, this.exercise);
-      // reset the new question form
+
+      useExerciseStore().addQuestion(questionPayload, this.exercise);
+
+      // Reset newQuestion form
       this.newQuestion = {
         questionType: 'MULTIPLE_CHOICE',
         text: '',
         options: [],
         correctOptions: [],
         correctAnswerValue: true,
-        requiredKeywords: []
+        correctAnswerSentence: ''
       };
     },
     saveTitle() {
