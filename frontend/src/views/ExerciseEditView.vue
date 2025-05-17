@@ -849,10 +849,10 @@ export default {
   outline: none;
 }
 
-/* 美化问题文本输入框 */
+/* refine the input box */
 .modal-body input#variantText {
-  width: 100%;
-  padding: 12px 15px;
+  width: 95%;
+  padding: 10px 12px;
   border: 1px solid #d9e2ec;
   border-radius: 8px;
   margin-top: 8px;
