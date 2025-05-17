@@ -217,6 +217,22 @@ public class AttemptService {
 
     try {
       attempt.setCheckedAnswer(index, correctness);
+      final Optional<Exercise> exercise = exerciseRepository.findById(attempt.getExerciseid());
+      if (exercise.isEmpty()) {
+        throw new IllegalArgumentException(
+            "Exercise not found for attempt: " + attempt.getAttemptid());
+      } else {
+        attempt.setSuccessful(
+            exercise
+                .get()
+                .determineStatus(
+                    (int)
+                        attempt.getCheckedAnswers().stream()
+                            .filter(CheckedAnswer::isCorrect)
+                            .count(),
+                    attempt.getCheckedAnswers().size() - 1));
+      }
+
       attemptRepository.save(attempt);
     } catch (IndexOutOfBoundsException e) {
       throw new IllegalArgumentException("Invalid answer index: " + index);
