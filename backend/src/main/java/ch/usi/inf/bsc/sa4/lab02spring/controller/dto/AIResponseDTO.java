@@ -5,6 +5,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.VoteType;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -26,7 +27,7 @@ public record AIResponseDTO(
     String attemptId,
     int index,
     String ownerUserId,
-    String comment) {
+    List<String> comment) {
 
   /**
    * Constructor for creating an AIResponseDTO object from an AIResponse object.
@@ -47,7 +48,7 @@ public record AIResponseDTO(
         getAttemptId(aiResponse),
         getIndex(aiResponse),
         getOwnerUserId(aiResponse),
-        getComment(aiResponse));
+        aiResponse.getComments());
   }
 
   private static String getFileId(AIResponse response) {
@@ -88,13 +89,6 @@ public record AIResponseDTO(
   private static String getOwnerUserId(AIResponse response) {
     if (response instanceof AIFileResponse r) {
       return r.getOwnerUserId();
-    }
-    return null;
-  }
-
-  private static String getComment(AIResponse response) {
-    if (response instanceof AIAttemptResponse r) {
-      return r.getComment();
     }
     return null;
   }

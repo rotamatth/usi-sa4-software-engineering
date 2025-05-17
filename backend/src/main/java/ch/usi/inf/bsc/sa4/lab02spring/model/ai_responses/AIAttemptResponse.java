@@ -1,5 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.data.annotation.PersistenceCreator;
 
 /**
@@ -20,12 +22,6 @@ public class AIAttemptResponse extends AIResponse {
   private final int index;
 
   /**
-   * A comment that can be added to clarify or correct aspects of the AI response. This is typically
-   * used for public responses that need additional context or correction.
-   */
-  private String comment;
-
-  /**
    * Constructor for AIAttemptResponse. Used to Spring Boot to create an object from the database.
    *
    * @param id The unique identifier for the response
@@ -34,7 +30,7 @@ public class AIAttemptResponse extends AIResponse {
    * @param published The published status of the response
    * @param attemptId The ID of the associated attempt
    * @param index The index of answer (in an exercise) and the index of answer (in an attempt)
-   * @param comment A comment clarifying or correcting aspects of the response
+   * @param comments A comment list clarifying or correcting aspects of the response
    */
   @PersistenceCreator
   public AIAttemptResponse(
@@ -44,11 +40,10 @@ public class AIAttemptResponse extends AIResponse {
       Boolean published,
       String attemptId,
       int index,
-      String comment) {
-    super(id, response, rating, published);
+      List<String> comments) {
+    super(id, response, rating, published, comments == null ? new ArrayList<>() : comments);
     this.attemptId = attemptId;
     this.index = index;
-    this.comment = comment;
   }
 
   /**
@@ -63,7 +58,6 @@ public class AIAttemptResponse extends AIResponse {
     super(response);
     this.attemptId = attemptId;
     this.index = index;
-    this.comment = "";
   }
 
   /**
@@ -82,23 +76,5 @@ public class AIAttemptResponse extends AIResponse {
    */
   public int getIndex() {
     return index;
-  }
-
-  /**
-   * Gets the comment associated with this response.
-   *
-   * @return The comment text, or null if no comment exists
-   */
-  public String getComment() {
-    return comment;
-  }
-
-  /**
-   * Sets a comment for this response.
-   *
-   * @param comment The comment text to set
-   */
-  public void setComment(String comment) {
-    this.comment = comment;
   }
 }
