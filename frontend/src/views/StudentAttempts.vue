@@ -151,70 +151,36 @@ export default {
 
                 console.log('Fetching attempts for exercise ID:', exerciseId.value, 'and student ID:', studentId.value);
 
-                // Try the primary endpoint
-                const endpoint = `http://localhost:8080/exercises/${studentId.value}/${exerciseId.value}/attempts`;
+                // Backend only supports fetching all attempts by a user, then we filter by exercise.
+                const endpoint = `http://localhost:8080/attempts/myattempts/${studentId.value}`;
                 console.log(`Trying endpoint: ${endpoint}`);
 
-                try {
-                    const response = await fetch(endpoint, {
-                        method: 'GET',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                        },
-                        credentials: 'include'
-                    });
+                const response = await fetch(endpoint, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    credentials: 'include'
+                });
 
-                    console.log('Response status:', response.status);
+                console.log('Response status:', response.status);
 
-                    if (!response.ok) {
-                        throw new Error(`Failed to fetch attempts: ${response.status}`);
-                    }
-
-                    const fetchedAttempts = await response.json();
-                    console.log('Attempts data:', fetchedAttempts);
-
-                    attempts.value = fetchedAttempts;
-
-                } catch (fetchErr) {
-                    console.error('Fetch error details:', fetchErr);
-
-                    // Try the fallback endpoint 
-                    console.log('Attempting to use fallback endpoint...');
-
-                    try {
-                        const fallbackEndpoint = `http://localhost:8080/attempts/student/${studentId.value}`;
-                        console.log(`Trying fallback: ${fallbackEndpoint}`);
-
-                        const fallbackResponse = await fetch(fallbackEndpoint, {
-                            method: 'GET',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json'
-                            },
-                            credentials: 'include'
-                        });
-
-                        if (!fallbackResponse.ok) {
-                            throw new Error(`Fallback request failed: ${fallbackResponse.status}`);
-                        }
-
-                        const allAttempts = await fallbackResponse.json();
-                        console.log('All attempts from fallback:', allAttempts);
-
-                        // Filter attempts for this specific exercise
-                        const filteredAttempts = allAttempts.filter(attempt =>
-                            attempt.exerciseid === exerciseId.value ||
-                            attempt.exerciseId === exerciseId.value
-                        );
-                        console.log('Filtered attempts for this exercise:', filteredAttempts);
-
-                        attempts.value = filteredAttempts;
-                    } catch (fallbackErr) {
-                        console.error('Fallback endpoint also failed:', fallbackErr);
-                        throw fallbackErr; // Re-throw to be caught by the outer catch
-                    }
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch attempts: ${response.status}`);
                 }
+
+                const allAttempts = await response.json();
+                console.log('All attempts for student:', allAttempts);
+
+                // Filter attempts for this specific exercise
+                const filteredAttempts = allAttempts.filter(attempt =>
+                    String(attempt.exerciseid) === String(exerciseId.value) || // Ensure type consistent comparison
+                    String(attempt.exerciseId) === String(exerciseId.value)
+                );
+                console.log('Filtered attempts for this exercise:', filteredAttempts);
+
+                attempts.value = filteredAttempts;
 
             } catch (err) {
                 console.error('Error fetching attempts:', err);
