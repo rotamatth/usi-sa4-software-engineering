@@ -191,7 +191,7 @@ public class AIResponseController {
    *
    * @param attemptId the ID of the attempt
    * @param answerIndex the index of the answer in the attempt
-   * @return a list of AIResponseDTO objects
+   * @return a 200 with the list of AIResponseDTO objects if the attempt and answer are found, 404 otherwise
    */
   @GetMapping("/publishedResponses/{attemptId}/{answerIndex}")
   @Operation(
