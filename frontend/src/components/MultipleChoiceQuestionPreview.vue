@@ -27,18 +27,38 @@ export default {
     actualQuestion() {
       // The actual question data is in the first variant
       if (this.question && this.question.variants && this.question.variants.length > 0) {
-        return this.question.variants[0]; // This should be the MultipleChoiceQuestion model
+        // 输出调试信息
+        const firstVariant = this.question.variants[0];
+        console.log('多选题结构:', JSON.stringify(firstVariant));
+        console.log('正确答案字段:', firstVariant.correctAnswerValue);
+        return firstVariant; // 返回第一个变体作为实际问题
       }
       return null;
     }
   },
   methods: {
     isCorrectOption(index) {
-      if (this.actualQuestion && this.actualQuestion.correctOptions) {
-        // correctOptions from MultipleChoiceQuestion model should be an array/set of indices
-        return this.actualQuestion.correctOptions.includes(index);
+      if (!this.actualQuestion) {
+        console.warn('actualQuestion does not exist');
+        return false;
       }
-      return false;
+      
+      // get correct answers
+      const correctAnswers = this.actualQuestion.correctAnswerValue;
+      console.log('Right answers:', correctAnswers);
+      
+      if (!correctAnswers) {
+        console.warn('correctAnswerValue does not exist');
+        return false;
+      }
+      
+      // check if the index is in the correct answers
+      const isCorrect = Array.isArray(correctAnswers) 
+        ? correctAnswers.includes(index)
+        : typeof correctAnswers === 'object' && correctAnswers.has(index);
+      
+      console.log(`Option ${index} is correct:`, isCorrect);
+      return isCorrect;
     }
   }
 };
