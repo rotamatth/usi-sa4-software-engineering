@@ -40,7 +40,17 @@
     >
       <div class="question-header">
         <h3>Question {{ index + 1 }} ({{ getQuestionTypeLabel(question.questionType) }})</h3>
-        <button type="button" class="remove-option-button" @click="removeQuestion(index)">Remove</button>
+        <div class="question-actions">
+          <VariantButton 
+            :question-index="index"
+            :variants="question.variants"
+            :active-variant-index="0"
+            :question-type="question.questionType"
+            @add-variant="openAddVariantModal"
+            @delete-variant="confirmDeleteVariant"
+          />
+          <button type="button" class="remove-option-button" @click="removeQuestion(index)">Remove</button>
+        </div>
       </div>
       <div class="question-body">
         <component :is="getQuestionComponent(question.questionType)" :question="question"></component>
@@ -92,6 +102,71 @@
 
       <button type="button" class="nav-button" @click="addQuestion">Add Question</button>
     </div>
+    
+    <div v-if="showVariantModal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Add Variant</h3>
+          <button class="close-button" @click="closeVariantModal">×</button>
+        </div>
+        <div class="modal-body">
+          <p>Add a new variant to question {{ selectedQuestionIndex + 1 }}</p>
+          
+          <label for="variantText">Question Text:</label>
+          <input type="text" v-model="variantForm.text" id="variantText" placeholder="Enter the question variant text"/>
+          
+          <div v-if="variantForm.questionType === 'MULTIPLE_CHOICE'">
+            <label>Options:</label>
+            <div v-for="(option, index) in variantForm.options" :key="index" class="option-item">
+              <div class="custom-checkbox">
+                <input type="checkbox" :value="index" v-model="variantForm.correctOptions" />
+                <span class="checkmark"></span>
+              </div>
+              <input type="text" v-model="variantForm.options[index]"/>
+              <button type="button" class="remove-option-button" @click="removeVariantOption(index)">删除</button>
+            </div>
+            <button type="button" class="add-button" @click="addVariantOption">+</button>
+          </div>
+
+          <div v-if="variantForm.questionType === 'TRUE_FALSE'">
+            <label for="variantCorrectAnswerValue">Correct Answer:</label>
+            <select v-model="variantForm.correctAnswerValue" id="variantCorrectAnswerValue">
+              <option :value="true">True</option>
+              <option :value="false">False</option>
+            </select>
+          </div>
+
+          <div v-if="variantForm.questionType === 'SHORT_ANSWER'">
+            <label for="variantCorrectAnswerSentence">Correct Answer Sentence:</label>
+            <textarea
+              v-model="variantForm.correctAnswerSentence"
+              id="variantCorrectAnswerSentence"
+              placeholder="Enter the correct answer sentence"
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="cancel-button" @click="closeVariantModal">Cancel</button>
+          <button class="submit-button" @click="submitVariantForm">Add Variant</button>
+        </div>
+      </div>
+    </div>
+    
+    <div v-if="showDeleteVariantConfirm" class="modal-overlay">
+      <div class="modal-content confirm-dialog">
+        <div class="modal-header">
+          <h3>Confirm Delete</h3>
+          <button class="close-button" @click="closeDeleteVariantConfirm">×</button>
+        </div>
+        <div class="modal-body">
+          <p>Are you sure you want to delete the variant {{ selectedVariantIndex + 1 }} of question {{ selectedQuestionIndex + 1 }}?</p>
+        </div>
+        <div class="modal-footer">
+          <button class="cancel-button" @click="closeDeleteVariantConfirm">Cancel</button>
+          <button class="delete-button" @click="deleteVariant">Delete</button>
+        </div>
+      </div>
+    </div>
   </div>
   <p v-else>Exercise cannot be edited.</p>
 </template>
@@ -100,7 +175,7 @@
 import MultipleChoiceQuestionPreview from '../components/MultipleChoiceQuestionPreview.vue';
 import TrueFalseQuestionPreview from '../components/TrueFalseQuestionPreview.vue';
 import ShortAnswerQuestionPreview from '../components/ShortAnswerQuestionPreview.vue';
-
+import VariantButton from '../components/VariantButton.vue';
 import {useExerciseStore} from "@/stores/exercise.js";
 
 export default {
@@ -108,7 +183,8 @@ export default {
   components: {
     MultipleChoiceQuestionPreview,
     TrueFalseQuestionPreview,
-    ShortAnswerQuestionPreview
+    ShortAnswerQuestionPreview,
+    VariantButton
   },
   data() {
     return {
@@ -128,7 +204,19 @@ export default {
         correctOptions: [],
         correctAnswerValue: true,
         correctAnswerSentence: ''
-      }
+      },
+      showVariantModal: false,
+      selectedQuestionIndex: -1,
+      variantForm: {
+        questionType: '',
+        text: '',
+        options: [],
+        correctOptions: [],
+        correctAnswerValue: true,
+        correctAnswerSentence: ''
+      },
+      showDeleteVariantConfirm: false,
+      selectedVariantIndex: -1
     };
   },
   created() {
@@ -266,6 +354,81 @@ export default {
     },
     exit() {
       window.location.href = "http://localhost:3000/teacher/exercises";
+    },
+    openAddVariantModal(questionIndex) {
+      this.selectedQuestionIndex = questionIndex;
+      const question = this.exercise.questions[questionIndex];
+      
+      this.variantForm = {
+        questionType: question.questionType,
+        text: '',
+        options: question.questionType === 'MULTIPLE_CHOICE' ? [] : undefined,
+        correctOptions: question.questionType === 'MULTIPLE_CHOICE' ? [] : undefined,
+        correctAnswerValue: question.questionType === 'TRUE_FALSE' ? true : undefined,
+        correctAnswerSentence: question.questionType === 'SHORT_ANSWER' ? '' : undefined
+      };
+      
+      this.showVariantModal = true;
+    },
+    closeVariantModal() {
+      this.showVariantModal = false;
+      this.selectedQuestionIndex = -1;
+    },
+    addVariantOption() {
+      this.variantForm.options.push('');
+    },
+    removeVariantOption(index) {
+      this.variantForm.options.splice(index, 1);
+      this.variantForm.correctOptions = this.variantForm.correctOptions
+          .filter(i => i !== index)
+          .map(i => (i > index ? i - 1 : i));
+    },
+    async submitVariantForm() {
+      const questionIndex = this.selectedQuestionIndex;
+      const variantPayload = {
+        questionType: this.variantForm.questionType,
+        text: this.variantForm.text,
+      };
+      
+      if (this.variantForm.questionType === 'MULTIPLE_CHOICE') {
+        variantPayload.options = this.variantForm.options;
+        variantPayload.correctOptions = this.variantForm.correctOptions;
+      } else if (this.variantForm.questionType === 'TRUE_FALSE') {
+        variantPayload.correctAnswerValue = this.variantForm.correctAnswerValue;
+      } else if (this.variantForm.questionType === 'SHORT_ANSWER') {
+        variantPayload.requiredKeywords = this.variantForm.correctAnswerSentence;
+      }
+      
+      try {
+        await useExerciseStore().addVariant(variantPayload, questionIndex, this.exercise);
+        this.closeVariantModal();
+      } catch (error) {
+        console.error('Failed to add variant:', error);
+        alert('Failed to add variant: ' + error.message);
+      }
+    },
+    confirmDeleteVariant(questionIndex, variantIndex) {
+      this.selectedQuestionIndex = questionIndex;
+      this.selectedVariantIndex = variantIndex;
+      this.showDeleteVariantConfirm = true;
+    },
+    closeDeleteVariantConfirm() {
+      this.showDeleteVariantConfirm = false;
+      this.selectedQuestionIndex = -1;
+      this.selectedVariantIndex = -1;
+    },
+    async deleteVariant() {
+      try {
+        await useExerciseStore().deleteVariant(
+          this.selectedQuestionIndex,
+          this.selectedVariantIndex,
+          this.exercise
+        );
+        this.closeDeleteVariantConfirm();
+      } catch (error) {
+        console.error('Failed to delete variant:', error);
+        alert('Failed to delete variant: ' + error.message);
+      }
     }
   }
 };
@@ -290,6 +453,12 @@ export default {
 .question-header {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+}
+
+.question-actions {
+  display: flex;
+  gap: 10px;
   align-items: center;
 }
 
@@ -397,7 +566,47 @@ export default {
 }
 
 .revert-button:hover {
-  background-color: #e0e0e0;
+  background-color: #e5e5e5;
+}
+
+.add-button {
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.add-button:hover {
+  background-color: #45a049;
+}
+
+.remove-option-button {
+  background-color: #f44336;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.remove-option-button:hover {
+  background-color: #d32f2f;
+}
+
+.exit-button {
+  padding: 8px 16px;
+  background-color: #f5f5f5;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.exit-button:hover {
+  background-color: #e5e5e5;
 }
 
 .header {
@@ -407,125 +616,159 @@ export default {
   margin-bottom: 20px;
 }
 
-.exit-button {
-  padding: 8px 16px;
-  background-color: #28a745;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.exit-button:hover {
-  background-color: #218838;
-}
-
-textarea,
-input,
-select {
-  border: 1px solid #d3d3d3; /* Light grey border */
-  border-radius: 4px;
-  padding: 8px;
-  box-sizing: border-box;
-}
-
-textarea:focus,
-input:focus,
-select:focus {
-  outline: none;
-  border-color: #a9a9a9; /* Slightly darker grey on focus */
-  box-shadow: 0 0 0 3px rgba(169, 169, 169, 0.2); /* Subtle focus effect */
-}
-
-.remove-option-button {
+.header h1 {
   margin: 0;
-  padding: 6px 12px;
-  background-color: #e63946;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: background-color 0.3s ease;
-}
-
-.remove-option-button:hover {
-  background-color: #d00000;
 }
 
 .custom-checkbox {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
+  position: relative;
+  height: 20px;
+  width: 20px;
+  margin-right: 10px;
 }
 
 .custom-checkbox input {
-  appearance: none;
-  width: 20px;
-  height: 20px;
-  border: 2px solid #d3d3d3;
-  border-radius: 4px;
-  background-color: white;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  position: relative;
-}
-
-.custom-checkbox input:checked {
-  background-color: #4caf50;
-  border-color: #4caf50;
-}
-
-.custom-checkbox input:checked::after {
-  content: '✓';
-  color: white;
-  font-size: 14px;
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.custom-checkbox input:hover {
-  border-color: #a9a9a9;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
 }
 
 .checkmark {
-  display: inline-block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 20px;
+  width: 20px;
+  background-color: #eee;
+  border-radius: 4px;
 }
 
-.add-button {
-  width: 32px;
-  height: 32px;
-  background-color: #6c757d; /* Neutral gray */
-  color: white;
-  border: none;
-  border-radius: 50%;
-  font-size: 1.2rem;
-  font-weight: bold;
-  cursor: pointer;
+.custom-checkbox:hover input ~ .checkmark {
+  background-color: #ccc;
+}
+
+.custom-checkbox input:checked ~ .checkmark {
+  background-color: #2196F3;
+}
+
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+.custom-checkbox input:checked ~ .checkmark:after {
+  display: block;
+}
+
+.custom-checkbox .checkmark:after {
+  left: 7px;
+  top: 3px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
   display: flex;
-  align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
-}
-
-.add-button:hover {
-  background-color: #5a6268; /* Darker gray on hover */
-  transform: translateY(-2px);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.keyword-input-group {
-  width: 50%;
-  display: flex;
   align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: white;
+  border-radius: 6px;
+  width: 500px;
+  max-width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid #eee;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 15px 20px;
+  border-top: 1px solid #eee;
   gap: 10px;
 }
 
-.keyword-input-group input {
-  flex: 1;
+.modal-content.confirm-dialog {
+  width: 400px;
 }
 
+.close-button {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #666;
+}
+
+.submit-button {
+  padding: 8px 16px;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.submit-button:hover {
+  background-color: #3a7bc8;
+}
+
+.cancel-button {
+  padding: 8px 16px;
+  background-color: #f5f5f5;
+  color: #333;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cancel-button:hover {
+  background-color: #e5e5e5;
+}
+
+.delete-button {
+  padding: 8px 16px;
+  background-color: #f44336;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.delete-button:hover {
+  background-color: #d32f2f;
+}
 </style>
