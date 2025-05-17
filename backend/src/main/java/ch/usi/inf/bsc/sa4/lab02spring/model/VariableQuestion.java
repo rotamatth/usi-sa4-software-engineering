@@ -25,9 +25,7 @@ public class VariableQuestion {
   /** The type of the question. All the variants are of this type. */
   private final QuestionType type;
 
-  /**
-   * Mistake counters for each variant. The index corresponds to the variant index.
-   */
+  /** Mistake counters for each variant. The index corresponds to the variant index. */
   private final List<Integer> mistakeCounters;
 
   /**
