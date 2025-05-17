@@ -1,5 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.data.annotation.PersistenceCreator;
 
 /**
@@ -44,8 +46,9 @@ public class AIFileResponse extends AIResponse {
       String fileId,
       String userPrompt,
       String selectedText,
+      List<String> comments,
       String ownerUserId) {
-    super(id, response, rating, published);
+    super(id, response, rating, published, comments == null ? new ArrayList<>() : comments);
     this.fileId = fileId;
     this.userPrompt = userPrompt;
     this.selectedText = selectedText;

@@ -184,17 +184,39 @@ public class AIResponseController {
   }
 
   /**
+   * Adds a comment to an AI response.
+   *
+   * @param aiId the ID of the AI response
+   * @param commentDTO the comment text
+   * @return the updated AI response
+   */
+  @PostMapping("/{aiID}/addComment")
+  public ResponseEntity<AIResponseDTO> addComment(
+      @PathVariable("aiID") String aiId, @RequestBody CommentDTO commentDTO) {
+    try {
+      final AIResponse updated = aiResponseService.addComment(aiId, commentDTO.getComment());
+      return ResponseEntity.ok(new AIResponseDTO(updated));
+    } catch (IllegalArgumentException e) {
+      LOGGER.error("Error adding AI comment", e);
+      return ResponseEntity.badRequest().build();
+    }
+  }
+
+  /**
    * Updates the comment for an AI response.
    *
    * @param aiId the ID of the AI response
    * @param commentDTO the new comment text
    * @return the updated AI response
    */
-  @PostMapping("/{aiID}/comment")
+  @PostMapping("/{aiID}/updateComment")
   public ResponseEntity<AIResponseDTO> updateComment(
-      @PathVariable("aiID") String aiId, @RequestBody CommentDTO commentDTO) {
+      @PathVariable("aiID") String aiId,
+      @RequestBody CommentDTO commentDTO,
+      @RequestParam int index) {
     try {
-      final AIResponse updated = aiResponseService.updateComment(aiId, commentDTO.getComment());
+      final AIResponse updated =
+          aiResponseService.updateComment(aiId, commentDTO.getComment(), index);
       return ResponseEntity.ok(new AIResponseDTO(updated));
     } catch (IllegalArgumentException e) {
       LOGGER.error("Error updating AI comment", e);
