@@ -26,6 +26,11 @@ public class VariableQuestion {
   private final QuestionType type;
 
   /**
+   * Mistake counters for each variant. The index corresponds to the variant index.
+   */
+  private final List<Integer> mistakeCounters;
+
+  /**
    * Creates a new variable question with the given initial question.
    *
    * @param initialQuestion the initial question to be added to the variants
@@ -38,6 +43,8 @@ public class VariableQuestion {
     this.variants = new ArrayList<>();
     this.variants.add(initialQuestion);
     this.type = initialQuestion.getQuestionType();
+    this.mistakeCounters = new ArrayList<>();
+    this.mistakeCounters.add(0);
   }
 
   /**
@@ -58,6 +65,7 @@ public class VariableQuestion {
     }
     this.variants = new ArrayList<>(variants);
     this.type = type;
+    this.mistakeCounters = new ArrayList<>(Collections.nCopies(variants.size(), 0));
   }
 
   /**
@@ -115,6 +123,7 @@ public class VariableQuestion {
           "The question type of the new variant does not match the existing variants");
     }
     this.variants.add(question);
+    this.mistakeCounters.add(0);
     return this.variants.size() - 1;
   }
 
@@ -151,6 +160,7 @@ public class VariableQuestion {
       throw new IllegalStateException("Cannot remove the last variant");
     }
     variants.remove(variantIndex);
+    mistakeCounters.remove(variantIndex);
   }
 
   /**
@@ -188,5 +198,43 @@ public class VariableQuestion {
    */
   public boolean isValidAnswer(Answer answer) {
     return type == answer.getQuestionType();
+  }
+
+  /**
+   * Increments the mistake counter for a specific variant.
+   *
+   * @param variantIndex the index of the variant
+   * @return true if the mistake counter has reached or exceeded 2, false otherwise
+   */
+  public boolean incrementMistakeCounter(int variantIndex) {
+    if (!isValidVariantIndex(variantIndex)) {
+      return false;
+    }
+    int currentCount = mistakeCounters.get(variantIndex);
+    mistakeCounters.set(variantIndex, currentCount + 1);
+    return currentCount + 1 >= 2;
+  }
+
+  /**
+   * Gets the mistake counter for a specific variant.
+   *
+   * @param variantIndex the index of the variant
+   * @return the number of mistakes for this variant, or -1 if the index is invalid
+   */
+  public int getMistakeCounter(int variantIndex) {
+    if (!isValidVariantIndex(variantIndex)) {
+      return -1;
+    }
+    return mistakeCounters.get(variantIndex);
+  }
+
+  /**
+   * Checks if the mistake counter for a specific variant has reached or exceeded 2.
+   *
+   * @param variantIndex the index of the variant
+   * @return true if the mistake counter has reached or exceeded 2, false otherwise
+   */
+  public boolean shouldShowAnswer(int variantIndex) {
+    return getMistakeCounter(variantIndex) >= 2;
   }
 }
