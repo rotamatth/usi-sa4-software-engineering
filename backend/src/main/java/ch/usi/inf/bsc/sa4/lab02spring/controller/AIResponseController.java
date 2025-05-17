@@ -198,13 +198,14 @@ public class AIResponseController {
   @Operation(
       summary = "Get all published AI responses for a specific answer",
       description =
-          "Retrieves all published AI responses that have been made with the same context as the specified answer in the specified attempt. Ignores responses from the specified attempt itself.")
+          "Retrieves all published AI responses that have been made with the same context as the specified answer in "
+              + "the specified attempt. Ignores responses from the specified attempt itself.")
   public ResponseEntity<List<AIResponseDTO>> getPublishedResponsesForAnswer(
       @PathVariable String attemptId, @PathVariable int answerIndex) {
-    Optional<List<AIAttemptResponse>> aiResponsesOpt =
+    final Optional<List<AIAttemptResponse>> aiResponsesOpt =
         aiResponseService.getPublishedResponsesForAnswer(attemptId, answerIndex);
     if (aiResponsesOpt.isPresent()) {
-      List<AIResponseDTO> aiResponseDTOs =
+      final List<AIResponseDTO> aiResponseDTOs =
           aiResponsesOpt.get().stream().map(AIResponseDTO::new).toList();
       return ResponseEntity.ok(aiResponseDTOs);
     } else {
