@@ -212,7 +212,7 @@ public class AIResponseController {
       return ResponseEntity.notFound().build();
     }
   }
-   * Adds a comment to an AI response.
+   /** Adds a comment to an AI response.
    *
    * @param aiId the ID of the AI response
    * @param commentDTO the comment text
