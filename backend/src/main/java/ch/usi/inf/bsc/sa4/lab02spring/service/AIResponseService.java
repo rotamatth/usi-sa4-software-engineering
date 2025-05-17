@@ -416,11 +416,13 @@ public class AIResponseService {
   }
 
   /**
-   * Retrieves all published AI responses for a specific answer in an attempt.
+   * Retrieves all published AI responses that have been made with the same context as the specified
+   * answer in the specified attempt. Ignores responses from the specified attempt itself.
    *
    * @param attemptId the ID of the attempt
    * @param answerIndex the index of the answer in the attempt
-   * @return a list of published AI responses for the specified answer
+   * @return an Optional with the list of published AI responses if the attempt id and answer index
+   *     are valid, an empty Optional otherwise
    */
   public Optional<List<AIAttemptResponse>> getPublishedResponsesForAnswer(
       String attemptId, int answerIndex) {
@@ -431,6 +433,9 @@ public class AIResponseService {
       return Optional.empty();
     }
     final Attempt attempt = attemptOpt.get();
+    if (answerIndex < 0 || attempt.getAnswers().size() <= answerIndex) {
+      return Optional.empty();
+    }
 
     List<Attempt> attempts = attemptRepository.findByExerciseidContaining(attempt.getExerciseid());
     // remove the attempts of the same id from the list
@@ -462,6 +467,7 @@ public class AIResponseService {
         attempts.stream()
             .flatMap(a -> a.getAiResponses().stream())
             .filter(AIResponse::isPublished)
+            .filter(r -> r.getIndex() == answerIndex)
             .toList();
 
     return Optional.of(aiResponses);
