@@ -17,10 +17,35 @@
             <div class="user-answer">
               <strong>Your Answer:</strong> {{ formatUserAnswer(item) }}
             </div>
-            <div v-if="!item.isCorrect" class="correct-answer">
+            <div v-if="!item.isCorrect && item.questionType !== 'SHORT_ANSWER'" class="correct-answer">
               <strong>Correct Answer:</strong> {{ formatCorrectAnswerForDisplay(item) }}
             </div>
-            <div class="explanation">{{ item.explanation }}</div>
+            <div v-if="item.questionType === 'SHORT_ANSWER' && !item.isCorrect" class="correct-answer">
+              <strong>Teacher's Correct Answer:</strong> {{ item.correctAnswerSentence }}
+            </div>
+            <div class="explanation" v-if="item.questionType !== 'SHORT_ANSWER'">{{ item.explanation }}</div>
+
+            <!-- AI Grading for Short Answer -->
+            <div v-if="item.questionType === 'SHORT_ANSWER'" class="ai-grading-details">
+              <h4>AI Assessment</h4>
+              <p><strong>AI Grade:</strong> {{ item.aiGradedScore === 1 ? 'Correct' : 'Incorrect' }}</p>
+              <p><strong>AI Reasoning:</strong> {{ item.aiReasoning }}</p>
+              
+              <div v-if="item.teacherOverride === undefined">
+                <p><strong>Final Grade:</strong> {{ item.isCorrect ? 'Correct' : 'Incorrect' }}</p>
+                <button @click="initiateOverride(index)">Override AI Grade</button>
+              </div>
+              <div v-else class="teacher-override">
+                <h4>Teacher Override</h4>
+                <label>
+                  <input type="checkbox" v-model="item.teacherOverriddenCorrect" @change="updateTeacherConfirmedGrade(index)"> Mark as Correct
+                </label>
+                <textarea v-model="item.teacherOverriddenReasoning" placeholder="Reason for override (optional)"></textarea>
+                <p><strong>Final Grade:</strong> {{ item.isCorrect ? 'Correct' : 'Incorrect' }}</p>
+                <button @click="confirmOverride(index)">Confirm Override</button>
+                <button @click="cancelOverride(index)">Cancel Override</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -132,6 +157,7 @@ import TrueFalseQuestion from '../components/TrueFalseQuestion.vue';
 import ShortAnswerQuestion from '../components/ShortAnswerQuestion.vue';
 
 import { useExerciseStore } from "@/stores/exercise.js";
+import { useUsersStore } from "@/stores/users.js";
 
 const exerciseStore = useExerciseStore();
 
@@ -311,187 +337,160 @@ export default {
         alert('load exercise failed: ' + error.message);
       }
     },
-    generateFeedback() {
-      // Ensure this is teacher mode, no attempt is submitted
-      console.log('Teacher mode: Generating local feedback only, no data will be sent to server');
-      
+    async generateFeedback() {
+      if (this.submitting) return;
+      this.submitting = true;
+
+      const usersStore = useUsersStore();
+      let currentUserId = null;
       try {
-        // Generate feedback data
-        const feedback = this.generateFeedbackData();
-        
-        // Calculate score
-        const correctCount = feedback.filter(item => item.isCorrect).length;
-        const totalCount = feedback.length;
-        
-        // Update feedback data
-        this.teacherFeedback = {
-          correctCount,
-          totalCount,
-          items: feedback
-        };
-        
-        console.log('Local feedback generated successfully, total: ' + totalCount + ' questions, correct: ' + correctCount);
-      } catch (error) {
-        console.error('Error generating feedback:', error);
-        alert('Error generating feedback: ' + error.message);
-      }
-    },
-    generateFeedbackData() {
-      return this.exercise.questions.map((question, index) => {
-        const userAnswer = this.userAnswers[index];
-        console.log('Question:', question);
-        console.log('User answer type:', userAnswer instanceof Set ? 'Set' : typeof userAnswer);
-        console.log('User answer value:', userAnswer instanceof Set ? Array.from(userAnswer) : userAnswer);
-        
-        // Process user answer
-        let processedUserAnswer;
-        if (userAnswer instanceof Set) {
-          processedUserAnswer = Array.from(userAnswer);
-          console.log('Processed user answer:', processedUserAnswer);
+        const userData = await usersStore.checkLogin();
+        if (userData && userData.length > 0 && userData[0].id) {
+          currentUserId = userData[0].id;
         } else {
-          processedUserAnswer = userAnswer;
+          throw new Error('Could not retrieve teacher user ID.');
         }
-        
-        const isCorrect = this.evaluateAnswer(question, userAnswer);
+      } catch (err) {
+        console.error("Error fetching teacher user ID:", err);
+        alert("Could not verify teacher identity. Please ensure you are logged in.");
+        this.submitting = false;
+        return;
+      }
 
-        // fetch correct answer display value
-        let correctAnswerDisplay = '';
-        if (question.questionType === 'MULTIPLE_CHOICE') {
-          const correctAnswer = question.correctAnswerValue || question.correctAnswer;
-          if (correctAnswer && Array.isArray(correctAnswer) && question.options) {
-            correctAnswerDisplay = correctAnswer.map(idx => question.options[idx]).join(', ');
-          }
-        } else if (question.questionType === 'SHORT_ANSWER') {
-          // for short answer, show all possible correct answers
-          const correctAnswer = question.correctAnswerValue || question.correctAnswer;
-          if (correctAnswer && Array.isArray(correctAnswer)) {
-            correctAnswerDisplay = correctAnswer.join(' or ');
-          }
-        } else if (question.questionType === 'TRUE_FALSE') {
-          const correctAnswer = question.correctAnswerValue || question.correctAnswer;
-          correctAnswerDisplay = correctAnswer ? 'True' : 'False';
+      const attemptAnswers = this.exercise.questions.map((question, index) => {
+        let answerValue = this.userAnswers[index];
+        if (question.questionType === 'MULTIPLE_CHOICE' && answerValue instanceof Set) {
+          answerValue = Array.from(answerValue); // Convert Set to Array for DTO
         }
-        
-        // fetch user answer display value
-        let userAnswerDisplay = '';
-        if (question.questionType === 'MULTIPLE_CHOICE' && processedUserAnswer && processedUserAnswer.length > 0) {
-          userAnswerDisplay = processedUserAnswer.map(idx => question.options[idx]).join(', ');
-        } else if (question.questionType === 'TRUE_FALSE' && processedUserAnswer !== null && processedUserAnswer !== undefined) {
-          userAnswerDisplay = processedUserAnswer ? 'True' : 'False';
-        } else if (question.questionType === 'SHORT_ANSWER' && processedUserAnswer) {
-          userAnswerDisplay = processedUserAnswer;
-        }
-
         return {
-          questionId: question.id,
-          questionText: question.text,
-          questionType: question.questionType,
-          userAnswer: processedUserAnswer,
-          userAnswerDisplay: userAnswerDisplay || undefined,
-          correctAnswer: question.correctAnswerValue || question.correctAnswer,
-          correctAnswerDisplay: correctAnswerDisplay || undefined,
-          isCorrect,
-          explanation: isCorrect
-            ? 'Correct answer!'
-            : 'Incorrect. The correct answer is: ' + this.formatCorrectAnswer(question)
+          frontendValue: answerValue,
+          questionType: question.questionType
         };
       });
-    },
-    evaluateAnswer(question, userAnswer) {
-      if (!userAnswer) return false;
 
-      if (question.questionType === 'MULTIPLE_CHOICE') {
-        const userAnswerArray = Array.from(userAnswer);
-        const correctAnswer = question.correctAnswerValue || question.correctAnswer;
-        if (!correctAnswer || !Array.isArray(correctAnswer) || userAnswerArray.length !== correctAnswer.length) return false;
-        return correctAnswer.every(ans => userAnswerArray.includes(ans));
-      } else if (question.questionType === 'TRUE_FALSE') {
-        const correctAnswer = question.correctAnswerValue || question.correctAnswer;
-        return userAnswer === correctAnswer;
-      } else if (question.questionType === 'SHORT_ANSWER') {
-        const userAnswerLower = userAnswer.toLowerCase().trim();
-        const correctAnswer = question.correctAnswerValue || question.correctAnswer;
-        if (!correctAnswer || !Array.isArray(correctAnswer) || correctAnswer.length === 0) return false;
-        return correctAnswer.some(ans =>
-          userAnswerLower.includes(ans.toLowerCase())
-        );
-      }
+      const attemptPayload = {
+        userid: currentUserId,
+        exerciseid: this.exercise.id,
+        answers: attemptAnswers
+      };
 
-      return false;
-    },
-    formatCorrectAnswer(question) {
-      if (question.questionType === 'MULTIPLE_CHOICE') {
-        const correctAnswer = question.correctAnswerValue || question.correctAnswer;
-        if (!correctAnswer || !Array.isArray(correctAnswer) || !question.options) return '';
-        return correctAnswer.map(index => question.options[index]).join(', ');
-      } else if (question.questionType === 'TRUE_FALSE') {
-        const correctAnswer = question.correctAnswerValue || question.correctAnswer;
-        return correctAnswer ? 'True' : 'False';
-      } else if (question.questionType === 'SHORT_ANSWER') {
-        const correctAnswer = question.correctAnswerValue || question.correctAnswer;
-        if (!correctAnswer || !Array.isArray(correctAnswer) || correctAnswer.length === 0) return '';
-        // show all possible correct answers, joined by "or"
-        return correctAnswer.join(' or ');
+      try {
+        const returnedAttempt = await useExerciseStore().submitAttempt(attemptPayload);
+
+        if (returnedAttempt && returnedAttempt.attemptid) {
+          const feedbackItems = this.exercise.questions.map((question, index) => {
+            const isCorrect = returnedAttempt.checkedAnswers[index];
+            let aiReasoning = "No specific reasoning provided by AI.";
+            
+            if (returnedAttempt.aiResponses) {
+              const matchingAiResponse = returnedAttempt.aiResponses.find(ar => ar.index === index);
+              if (matchingAiResponse && matchingAiResponse.response) {
+                aiReasoning = matchingAiResponse.response;
+              }
+            }
+
+            let teacherModelAns = '';
+            if (question.questionType === 'SHORT_ANSWER' && question.correctAnswerValue && question.correctAnswerValue.length > 0) {
+              teacherModelAns = question.correctAnswerValue[0];
+            }
+
+            return {
+              questionText: question.text,
+              questionType: question.questionType,
+              userAnswer: returnedAttempt.answers[index]?.frontendValue,
+              isCorrect: isCorrect,
+              aiGradedScore: isCorrect ? 1 : 0,
+              aiReasoning: aiReasoning,
+              explanation: aiReasoning, // Use AI reasoning as the main explanation for now
+              correctAnswerSentence: teacherModelAns, // For displaying teacher's model answer for SA questions
+              // Keep other necessary fields if any, e.g., for formatCorrectAnswerForDisplay
+              options: question.options, // For MCQs
+              correctOptions: question.correctOptions, // For MCQs (if needed by formatCorrectAnswerForDisplay)
+              correctAnswerValue: question.correctAnswerValue // For T/F and SA (if needed by formatCorrectAnswerForDisplay)
+            };
+          });
+
+          this.teacherFeedback = {
+            correctCount: returnedAttempt.checkedAnswers.filter(Boolean).length,
+            totalCount: returnedAttempt.answers.length,
+            items: feedbackItems
+          };
+        } else {
+          console.error("Failed to submit attempt or invalid response from server.", returnedAttempt);
+          alert("There was an error submitting your answers for AI grading. Please try again.");
+        }
+      } catch (error) {
+        console.error('Error generating feedback via attempt submission:', error);
+        alert(`Error: ${error.message || 'Could not get AI feedback.'}`);
+      } finally {
+        this.submitting = false;
       }
-      return '';
+    },
+    initiateOverride(index) {
+      const item = this.teacherFeedback.items[index];
+      item.teacherOverride = true;
+      item.teacherOverriddenCorrect = item.isCorrect; // Pre-fill with current status
+      item.teacherOverriddenReasoning = item.explanation || ''; // Pre-fill with current explanation or AI reasoning if preferred
+      // Vue.set(this.teacherFeedback.items, index, item); // Ensure reactivity if needed, though direct mutation often works
+      this.$forceUpdate(); // Force update if Vue doesn't pick up nested changes
+    },
+    updateTeacherConfirmedGrade(index) {
+        const item = this.teacherFeedback.items[index];
+        // This method is primarily for when the checkbox changes the teacherOverriddenCorrect
+        // The actual confirmation of the override happens in confirmOverride
+        // We can update the live isCorrect based on the checkbox for immediate feedback
+        if (item.teacherOverride !== undefined) {
+             item.isCorrect = item.teacherOverriddenCorrect;
+        }
+        this.$forceUpdate(); 
+    },
+    confirmOverride(index) {
+      const item = this.teacherFeedback.items[index];
+      item.isCorrect = item.teacherOverriddenCorrect;
+      item.explanation = item.teacherOverriddenReasoning; // Teacher's reasoning becomes the main explanation
+      // item.teacherConfirmedGrade = item.isCorrect ? 1 : 0;
+      delete item.teacherOverride; // Remove override state
+      delete item.teacherOverriddenCorrect;
+      delete item.teacherOverriddenReasoning;
+      // Vue.set(this.teacherFeedback.items, index, item);
+      this.$forceUpdate(); 
+    },
+    cancelOverride(index) {
+      const item = this.teacherFeedback.items[index];
+      // Revert to AI's grade and reasoning before override was initiated
+      item.isCorrect = item.aiGradedScore === 1;
+      item.explanation = item.aiReasoning; // Or keep original explanation if there was one
+      // item.teacherConfirmedGrade = item.aiGradedScore;
+      delete item.teacherOverride;
+      delete item.teacherOverriddenCorrect;
+      delete item.teacherOverriddenReasoning;
+      // Vue.set(this.teacherFeedback.items, index, item);
+      this.$forceUpdate(); 
     },
     formatUserAnswer(item) {
-      // if has pre-calculated display value, use it directly
-      if (item.userAnswerDisplay) {
-        return item.userAnswerDisplay;
-      }
-      
-      const userAnswer = item.userAnswer;
-      
-      console.log('Formatting user answer:', item.questionType, userAnswer);
-      
-      if (!userAnswer) {
-        return 'Not answered';
-      }
-      
       if (item.questionType === 'MULTIPLE_CHOICE') {
-        if (Array.isArray(userAnswer) && userAnswer.length > 0) {
-          const question = this.exercise.questions.find(q => q.id === item.questionId);
-          console.log('Found question for answer:', question);
-          if (question && question.options) {
-            return userAnswer.map(index => question.options[index]).join(', ');
-          }
+        // Assuming item.userAnswer is an array or Set of selected option texts or indices
+        // And item.options is available if it's indices
+        if (Array.isArray(item.userAnswer) && item.userAnswer.length > 0) {
+          return item.userAnswer.map(ans => typeof ans === 'number' ? item.options[ans] : ans).join(', ');
         }
-        return 'Not selected';
+        return 'No answer';
       } else if (item.questionType === 'TRUE_FALSE') {
-        if (userAnswer === true) return 'True';
-        if (userAnswer === false) return 'False';
-        return 'Not answered';
-      } else if (item.questionType === 'SHORT_ANSWER') {
-        return userAnswer || 'Not answered';
+        return item.userAnswer !== null ? (item.userAnswer ? 'True' : 'False') : 'No answer';
       }
-      
-      return JSON.stringify(userAnswer);
+      return item.userAnswer || 'No answer'; // For SHORT_ANSWER and others
     },
     formatCorrectAnswerForDisplay(item) {
-      // 如果有预先计算的显示值，直接使用它
-      if (item.correctAnswerDisplay) {
-        return item.correctAnswerDisplay;
-      }
-      
       if (item.questionType === 'MULTIPLE_CHOICE') {
-        const question = this.exercise.questions.find(q => q.id === item.questionId);
-        if (question && question.options && item.correctAnswer && Array.isArray(item.correctAnswer)) {
-          return item.correctAnswer.map(index => question.options[index]).join(', ');
-        }
+        // Assuming item.correctOptions is an array of correct option texts or indices
+        // And item.options is available if it's indices
+        return item.correctOptions.map(opt => typeof opt === 'number' ? item.options[opt] : opt).join(', ');
       } else if (item.questionType === 'TRUE_FALSE') {
-        return item.correctAnswer ? 'True' : 'False';
+        return item.correctAnswerValue ? 'True' : 'False';
       } else if (item.questionType === 'SHORT_ANSWER') {
-        if (!item.correctAnswer) return '';
-        // Show all possible correct answers, joined by "or"
-        if (Array.isArray(item.correctAnswer)) {
-          return item.correctAnswer.join(' or ');
-        } else {
-          return item.correctAnswer;
-        }
+        return item.correctAnswerSentence; // Display the sentence
       }
-      
-      return JSON.stringify(item.correctAnswer);
+      return 'N/A';
     },
     closeTeacherFeedback() {
       // Clear feedback data, return to exercise view
