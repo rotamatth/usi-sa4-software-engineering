@@ -128,7 +128,6 @@ public class QuestionService {
     Optional<Exercise> result = Optional.empty();
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
-      final Exercise exercise = exerciseOpt.get();
 
       final List<String> options = createMultipleChoiceQuestionDTO.options();
       final Set<Integer> correctOptions = createMultipleChoiceQuestionDTO.correctOptions();
@@ -145,6 +144,8 @@ public class QuestionService {
 
       final Integer questionIndexForVariant =
           createMultipleChoiceQuestionDTO.questionIndexForVariant();
+
+      final Exercise exercise = exerciseOpt.get();
 
       if (questionIndexForVariant != null) {
         final boolean success = exercise.addVariant(newQuestion, questionIndexForVariant);

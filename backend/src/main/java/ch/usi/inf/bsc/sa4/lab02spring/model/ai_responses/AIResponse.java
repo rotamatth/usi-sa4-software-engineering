@@ -48,7 +48,7 @@ public class AIResponse {
     if (comments.isEmpty()) {
       this.comments = new ArrayList<>();
     } else {
-      this.comments = comments;
+      this.comments = new ArrayList<>(comments);
     }
   }
 

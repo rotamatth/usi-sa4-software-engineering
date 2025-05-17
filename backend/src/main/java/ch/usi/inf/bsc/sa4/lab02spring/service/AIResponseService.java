@@ -45,6 +45,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class AIResponseService {
 
+  /** Error message for when an AIResponse is not found. */
+  private static final String AI_RESPONSE_NOT_FOUND =
+      "AIResponse has not been found with this id: ";
+
   /** Logger for the AIResponseService class. */
   private static final Logger LOGGER = LoggerFactory.getLogger(AIResponseService.class);
 
@@ -199,7 +203,6 @@ public class AIResponseService {
       return Optional.empty();
     }
 
-    final Exercise exercise = exerciseOpt.get();
     final Attempt attempt = attemptOpt.get();
 
     if (!isValidAnswerIndex(attempt, questionIndex)) {
@@ -207,6 +210,7 @@ public class AIResponseService {
     }
 
     final Answer answer = attempt.getAnswers().get(questionIndex);
+    final Exercise exercise = exerciseOpt.get();
     final VariableQuestion varQuestion = exercise.getQuestions().get(questionIndex);
     final AbstractQuestion question =
         varQuestion.getVariant(attempt.getVariantsAnswered().get(questionIndex));
@@ -348,10 +352,7 @@ public class AIResponseService {
     final AIResponse r =
         aiResponseRepository
             .findById(aiId)
-            .orElseThrow(
-                () ->
-                    new IllegalArgumentException(
-                        "AIResponse has not been found with this id: " + aiId));
+            .orElseThrow(() -> new IllegalArgumentException(AI_RESPONSE_NOT_FOUND + aiId));
     r.setPublished(published);
     return aiResponseRepository.save(r);
   }
@@ -404,10 +405,7 @@ public class AIResponseService {
     final AIResponse r =
         aiResponseRepository
             .findById(aiID)
-            .orElseThrow(
-                () ->
-                    new IllegalArgumentException(
-                        "AIResponse has not been found with this id: " + aiID));
+            .orElseThrow(() -> new IllegalArgumentException(AI_RESPONSE_NOT_FOUND + aiID));
     r.addComment(comment);
     return aiResponseRepository.save(r);
   }
@@ -424,10 +422,7 @@ public class AIResponseService {
     final AIResponse r =
         aiResponseRepository
             .findById(aiId)
-            .orElseThrow(
-                () ->
-                    new IllegalArgumentException(
-                        "AIResponse has not been found with this id: " + aiId));
+            .orElseThrow(() -> new IllegalArgumentException(AI_RESPONSE_NOT_FOUND + aiId));
     final List<String> comments = r.getComments();
     comments.set(index, comment);
     r.setComments(comments);
