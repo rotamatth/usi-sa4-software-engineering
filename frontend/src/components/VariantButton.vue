@@ -5,7 +5,7 @@
       @click="showVariants"
       :disabled="variants.length <= 0"
     >
-      <span class="variant-count">{{ variants.length }}</span>
+      <span class="variant-count">{{ variants.length - 1 }}</span>
       <span class="variant-text">Variants</span>
     </button>
     
