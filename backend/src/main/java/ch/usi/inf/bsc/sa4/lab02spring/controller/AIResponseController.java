@@ -7,6 +7,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -185,14 +186,18 @@ public class AIResponseController {
   }
 
   /**
-   * Retrieves all published AI responses for a specific answer in an attempt. Takes into account if
-   * the student made the same mistake as the context of a previously given AI explanation.
+   * Retrieves all published AI responses that have been made with the same context as the specified
+   * answer in the specified attempt. Ignores responses from the specified attempt itself.
    *
    * @param attemptId the ID of the attempt
    * @param answerIndex the index of the answer in the attempt
    * @return a list of AIResponseDTO objects
    */
   @GetMapping("/publishedResponses/{attemptId}/{answerIndex}")
+  @Operation(
+      summary = "Get all published AI responses for a specific answer",
+      description =
+          "Retrieves all published AI responses that have been made with the same context as the specified answer in the specified attempt. Ignores responses from the specified attempt itself.")
   public ResponseEntity<List<AIResponseDTO>> getPublishedResponsesForAnswer(
       @PathVariable String attemptId, @PathVariable int answerIndex) {
     Optional<List<AIAttemptResponse>> aiResponsesOpt =

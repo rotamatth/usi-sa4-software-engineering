@@ -462,7 +462,7 @@ public class AIResponseService {
                         .get(answerIndex)
                         .equals(attempt.getVariantsAnswered().get(answerIndex)))
             .toList();
-    // get all the published AI responses from these attempts
+    // get all the published AI responses from these attempts to the answer at answerIndex
     final List<AIAttemptResponse> aiResponses =
         attempts.stream()
             .flatMap(a -> a.getAiResponses().stream())
