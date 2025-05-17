@@ -17,6 +17,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -340,5 +341,78 @@ class AIResponseServiceTest {
     // Then
     assertEquals(expectedResponses, result);
     verify(aiResponseRepository).findByFileId("file123");
+  }
+
+  @Test
+  @DisplayName("getPublishedResponsesForAnswer returns empty when attempt not found")
+  void getPublishedResponsesForAnswer_returnsEmptyWhenAttemptNotFound() {
+    // Given
+    when(attemptRepo.findById("nonExistentAttempt")).thenReturn(Optional.empty());
+
+    // When
+    Optional<List<AIAttemptResponse>> result =
+        aiResponseService.getPublishedResponsesForAnswer("nonExistentAttempt", 0);
+
+    // Then
+    assertTrue(result.isEmpty());
+    verify(attemptRepo).findById("nonExistentAttempt");
+  }
+
+  @Test
+  @DisplayName("getPublishedResponsesForAnswer returns empty when answer index is invalid")
+  void getPublishedResponsesForAnswer_returnsEmptyWhenAnswerIndexInvalid() {
+    // Given
+    Attempt mockAttempt = mock(Attempt.class);
+    when(mockAttempt.getAnswers()).thenReturn(List.of(mock(Answer.class)));
+    when(attemptRepo.findById("attempt1")).thenReturn(Optional.of(mockAttempt));
+
+    // When
+    Optional<List<AIAttemptResponse>> result =
+        aiResponseService.getPublishedResponsesForAnswer("attempt1", 1);
+
+    // Then
+    assertTrue(result.isEmpty());
+    verify(attemptRepo).findById("attempt1");
+  }
+
+  @Test
+  @DisplayName("getPublishedResponsesForAnswer returns matching published responses")
+  void getPublishedResponsesForAnswer_returnsMatchingPublishedResponses() {
+    // Given
+    Attempt mockAttempt = mock(Attempt.class);
+    Answer mockAnswer = mock(Answer.class);
+    when(mockAnswer.value()).thenReturn("test answer");
+    when(mockAttempt.getAnswers()).thenReturn(List.of(mockAnswer));
+    when(mockAttempt.getExerciseid()).thenReturn("exercise1");
+    when(mockAttempt.getVariantsAnswered()).thenReturn(List.of(0));
+    when(attemptRepo.findById("attempt1")).thenReturn(Optional.of(mockAttempt));
+
+    Attempt otherAttempt = mock(Attempt.class);
+    when(otherAttempt.getAnswers()).thenReturn(List.of(mockAnswer));
+    when(otherAttempt.getExerciseid()).thenReturn("exercise1");
+    when(otherAttempt.getVariantsAnswered()).thenReturn(List.of(0));
+    when(otherAttempt.getAttemptid()).thenReturn("attempt2");
+
+    // 使用ArrayList代替List.of()来创建可变的列表
+    List<Attempt> attempts = new ArrayList<>();
+    attempts.add(otherAttempt);
+    when(attemptRepo.findByExerciseidContaining("exercise1")).thenReturn(attempts);
+
+    AIAttemptResponse mockResponse = mock(AIAttemptResponse.class);
+    when(mockResponse.isPublished()).thenReturn(true);
+    when(mockResponse.getIndex()).thenReturn(0);
+    when(otherAttempt.getAiResponses()).thenReturn(List.of(mockResponse));
+
+    // When
+    Optional<List<AIAttemptResponse>> result =
+        aiResponseService.getPublishedResponsesForAnswer("attempt1", 0);
+
+    // Then
+    assertTrue(result.isPresent());
+    List<AIAttemptResponse> responses = result.get();
+    assertEquals(1, responses.size());
+    assertSame(mockResponse, responses.get(0));
+    verify(attemptRepo).findById("attempt1");
+    verify(attemptRepo).findByExerciseidContaining("exercise1");
   }
 }
