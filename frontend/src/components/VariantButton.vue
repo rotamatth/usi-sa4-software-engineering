@@ -28,9 +28,10 @@
           </div>
           <div class="variant-actions">
             <button 
+              v-if="index !== 0"
               class="delete-variant" 
               @click.stop="deleteVariant(index)"
-              :disabled="index === 0 || variants.length <= 1"
+              :disabled="variants.length <= 1"
               title="Delete Variant"
             >
               Delete
