@@ -1,0 +1,269 @@
+<template>
+  <div class="public-ai-history-view">
+    <main class="main-content">
+      <div class="content-wrapper">
+        <div class="history-container">
+          <div class="header-section">
+            <h1 class="page-title">
+              <i class="pi pi-history"></i>
+              Public Answers
+            </h1>
+            <button class="action-button back-button" @click="$router.go(-1)">
+              <i class="pi pi-arrow-left"></i> Back
+            </button>
+          </div>
+
+          <div v-if="loading" class="loading-container">
+            <div class="loading-spinner"></div>
+            <p>Loading public answers...</p>
+          </div>
+
+          <div v-else-if="error" class="error-container">
+            <i class="pi pi-exclamation-triangle"></i>
+            <p>{{ error }}</p>
+          </div>
+
+          <div v-else class="history-content">
+            <div v-if="history.length === 0" class="empty-message">
+              No public answers found for this file.
+            </div>
+
+            <div v-else>
+              <div class="history-items">
+                <div v-for="item in history" :key="item.id" class="history-card">
+                  <div class="card-body">
+                    <div class="card-header">
+                      <div class="publish-status published">
+                        Public
+                      </div>
+                    </div>
+                    <div class="question-section" v-if="item.userPrompt">
+                      <h3>Question:</h3>
+                      <p>{{ item.userPrompt }}</p>
+                    </div>
+                    <div class="response-section">
+                      <h3>Response:</h3>
+                      <div class="response-content" v-html="item.response"></div>
+                    </div>
+                    <div class="comment-section" v-if="item.comment">
+                      <h3>Comment</h3>
+                      <p class="comment-text">{{ item.comment }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
+import { useMaterialsStore } from '@/stores/materials';
+
+const route = useRoute();
+const materialsStore = useMaterialsStore();
+const fileId = route.params.fileId;
+
+const history = ref([]);
+const loading = ref(false);
+const error = ref('');
+
+const loadPublicHistory = async () => {
+  try {
+    loading.value = true;
+    error.value = '';
+    if (!fileId) {
+      error.value = 'Invalid file ID';
+      return;
+    }
+    const data = await materialsStore.fetchPublicAIHistory(fileId);
+    history.value = data;
+  } catch (err) {
+    error.value = 'Failed to load public answers: ' + err.message;
+    console.error('Error loading public answers:', err);
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(() => {
+  loadPublicHistory();
+});
+</script>
+
+<style scoped>
+.public-ai-history-view {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  background-image: linear-gradient(to bottom right, #f8f9fa, #e9ecef);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+.main-content {
+  flex: 1;
+  height: calc(100vh - 80px);
+  overflow-y: auto;
+  position: relative;
+  padding: 20px 0;
+}
+.content-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 40px;
+}
+.history-container {
+  width: 100%;
+}
+.header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+.page-title {
+  font-size: 36px;
+  margin: 0;
+  color: #2c3e50;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.page-title i {
+  color: #9c27b0;
+  font-size: 32px;
+}
+.action-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 15px;
+}
+.back-button {
+  background-color: #6c757d;
+  color: white;
+}
+.back-button:hover {
+  background-color: #5a6268;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(108, 117, 125, 0.2);
+}
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px;
+  min-height: 200px;
+}
+.loading-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid rgba(0, 102, 204, 0.1);
+  border-radius: 50%;
+  border-top-color: #0066cc;
+  animation: spin 1s ease-in-out infinite;
+  margin-bottom: 10px;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px;
+  color: #dc3545;
+  text-align: center;
+}
+.error-container i {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+.history-content {
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  padding: 30px;
+}
+.empty-message {
+  text-align: center;
+  color: #6c757d;
+  font-style: italic;
+  padding: 30px;
+}
+.history-items {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.history-card {
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: transform 0.3s ease;
+}
+.history-card:hover {
+  transform: translateY(-5px);
+}
+.card-body {
+  padding: 20px;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.publish-status {
+  font-size: 14px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background-color: #28a745;
+  color: white;
+}
+.question-section h3,
+.response-section h3 {
+  color: #2c3e50;
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+.question-section p {
+  color: #495057;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.response-content {
+  color: #2c3e50;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.comment-section {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #e9ecef;
+}
+.comment-text {
+  color: #495057;
+  line-height: 1.6;
+  margin: 0;
+}
+</style> 
