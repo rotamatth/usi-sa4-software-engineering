@@ -127,7 +127,7 @@
                 <span class="checkmark"></span>
               </div>
               <input type="text" v-model="variantForm.options[index]"/>
-              <button type="button" class="remove-option-button" @click="removeVariantOption(index)">删除</button>
+              <button type="button" class="remove-option-button" @click="removeVariantOption(index)">Delete</button>
             </div>
             <button type="button" class="add-button" @click="addVariantOption">+</button>
           </div>
@@ -712,41 +712,216 @@ export default {
 
 .modal-content {
   background-color: white;
-  border-radius: 6px;
+  border-radius: 10px;
   width: 500px;
   max-width: 90%;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  animation: modal-appear 0.3s ease-out;
+}
+
+@keyframes modal-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 15px 20px;
+  padding: 18px 24px;
   border-bottom: 1px solid #eee;
+  background-color: #f9f9f9;
+  border-radius: 10px 10px 0 0;
 }
 
 .modal-header h3 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
+  color: #333;
+  font-weight: 600;
 }
 
 .modal-body {
-  padding: 20px;
+  padding: 24px;
+}
+
+.modal-body p {
+  color: #666;
+  margin-bottom: 20px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+
+.modal-body div[v-if="variantForm.questionType === 'TRUE_FALSE'"] {
+  background-color: #f0f7ff;
+  padding: 18px;
+  border-radius: 8px;
+  border-left: 5px solid #4a90e2;
+  margin: 18px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+
+.modal-body div[v-if="variantForm.questionType === 'TRUE_FALSE'"] label {
+  font-weight: 600;
+  color: #4a90e2;
+  margin-bottom: 10px;
+  display: block;
+  font-size: 1.05rem;
+}
+
+.modal-body div[v-if="variantForm.questionType === 'TRUE_FALSE'"] select {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  background-color: white;
+  font-size: 1rem;
+  margin-top: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234a90e2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+
+.modal-body div[v-if="variantForm.questionType === 'TRUE_FALSE'"] select:hover {
+  border-color: #4a90e2;
+}
+
+.modal-body div[v-if="variantForm.questionType === 'TRUE_FALSE'"] select:focus {
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+  outline: none;
+}
+
+/* 美化Short Answer题目的样式 */
+.modal-body div[v-if="variantForm.questionType === 'SHORT_ANSWER'"] {
+  background-color: #f6fbf3;
+  padding: 18px;
+  border-radius: 8px;
+  border-left: 5px solid #52c41a;
+  margin: 18px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+
+.modal-body div[v-if="variantForm.questionType === 'SHORT_ANSWER'"] label {
+  font-weight: 600;
+  color: #52c41a;
+  margin-bottom: 10px;
+  display: block;
+  font-size: 1.05rem;
+}
+
+.modal-body div[v-if="variantForm.questionType === 'SHORT_ANSWER'"] textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 15px;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  resize: vertical;
+  margin-top: 8px;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.modal-body div[v-if="variantForm.questionType === 'SHORT_ANSWER'"] textarea:hover {
+  border-color: #52c41a;
+}
+
+.modal-body div[v-if="variantForm.questionType === 'SHORT_ANSWER'"] textarea:focus {
+  border-color: #52c41a;
+  box-shadow: 0 0 0 3px rgba(82, 196, 26, 0.2);
+  outline: none;
+}
+
+/* 美化问题文本输入框 */
+.modal-body input#variantText {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  margin-top: 8px;
+  margin-bottom: 18px;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.modal-body input#variantText:hover {
+  border-color: #4a90e2;
+}
+
+.modal-body input#variantText:focus {
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+  outline: none;
+}
+
+.modal-body label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #333;
+  font-size: 1.05rem;
 }
 
 .modal-footer {
   display: flex;
   justify-content: flex-end;
-  padding: 15px 20px;
+  padding: 18px 24px;
   border-top: 1px solid #eee;
-  gap: 10px;
+  gap: 12px;
+  background-color: #f9f9f9;
+  border-radius: 0 0 10px 10px;
 }
 
-.modal-content.confirm-dialog {
-  width: 400px;
+.cancel-button {
+  padding: 10px 20px;
+  background-color: #f5f5f5;
+  color: #333;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.cancel-button:hover {
+  background-color: #e5e5e5;
+  border-color: #ccc;
+}
+
+.submit-button {
+  padding: 10px 20px;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.submit-button:hover {
+  background-color: #3a7bc8;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
 .close-button {
@@ -755,32 +930,22 @@ export default {
   font-size: 1.5rem;
   cursor: pointer;
   color: #666;
+  transition: color 0.2s;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
 }
 
-.submit-button {
-  padding: 8px 16px;
-  background-color: #4a90e2;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.submit-button:hover {
-  background-color: #3a7bc8;
-}
-
-.cancel-button {
-  padding: 8px 16px;
-  background-color: #f5f5f5;
+.close-button:hover {
   color: #333;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  cursor: pointer;
+  background-color: rgba(0, 0, 0, 0.05);
 }
 
-.cancel-button:hover {
-  background-color: #e5e5e5;
+.modal-content.confirm-dialog {
+  width: 400px;
 }
 
 .delete-button {
