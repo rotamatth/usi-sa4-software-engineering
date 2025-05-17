@@ -276,20 +276,20 @@ export default {
         };
 
         const getStatusClass = (attempt) => {
-            if (!attempt) return 'incomplete';
-
-            if (attempt.successful) {
+            if (!attempt) return 'incomplete'; // Default for safety
+            if (attempt.successful) { // 'successful' field from backend AttemptDTO
                 return 'completed';
             } else if (attempt.checkedAnswers && attempt.checkedAnswers.length > 0) {
+                // If not successful but has checked answers, it's 'checked'
                 return 'checked';
             } else {
+                // Otherwise, it's 'incomplete'
                 return 'incomplete';
             }
         };
 
         const getStatusText = (attempt) => {
             if (!attempt) return 'Incomplete';
-
             if (attempt.successful) {
                 return 'Completed';
             } else if (attempt.checkedAnswers && attempt.checkedAnswers.length > 0) {

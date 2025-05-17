@@ -30,7 +30,7 @@
         <p class="question-text">{{ currentQuestion.text }}</p>
 
         <!-- Dynamic component based on question questionType uncomment when other questionType components ready-->
-        <component :is="getQuestionComponent(currentQuestion.questionType)" :question="currentQuestion"
+        <component :is="getQuestionComponent(currentQuestionType)" :question="currentQuestion"
           :answer="userAnswers[currentQuestionIndex]" @update-answer="updateAnswer" />
       </div>
       <div v-else class="no-question">
@@ -128,7 +128,7 @@ export default {
         title: '',
         description: '',
         draft: false,
-        questions: []
+        questions: [] // This will be List<VariableQuestionDTO>
       },
 
       // Track status of each question: completed, bookmarked, not-attempted
@@ -136,11 +136,30 @@ export default {
     };
   },
   computed: {
-    currentQuestion() {
-      if (!this.exercise || !this.exercise.questions || this.exercise.questions.length === 0) {
-        return null;
+    currentQuestion() { // This should return the actual AbstractQuestion
+      if (
+        this.exercise &&
+        this.exercise.questions &&
+        this.exercise.questions.length > this.currentQuestionIndex &&
+        this.exercise.questions[this.currentQuestionIndex] &&
+        this.exercise.questions[this.currentQuestionIndex].variants &&
+        this.exercise.questions[this.currentQuestionIndex].variants.length > 0
+      ) {
+        // Return the first variant, which is the actual question data
+        return this.exercise.questions[this.currentQuestionIndex].variants[0];
       }
-      return this.exercise.questions[this.currentQuestionIndex];
+      return null;
+    },
+    currentQuestionType() { // Helper to get type from VariableQuestionDTO for getQuestionComponent
+      if (
+        this.exercise &&
+        this.exercise.questions &&
+        this.exercise.questions.length > this.currentQuestionIndex &&
+        this.exercise.questions[this.currentQuestionIndex]
+      ) {
+        return this.exercise.questions[this.currentQuestionIndex].questionType;
+      }
+      return null;
     },
     isCurrentQuestionBookmarked() {
       return this.questionStatus[this.currentQuestionIndex] === 'bookmarked';
@@ -180,22 +199,24 @@ export default {
   methods: {
     initializeQuestionStatus() {
       // Set initial status for all questions as 'not-attempted'
+      // Needs to map over exercise.questions which are VariableQuestionDTOs
       this.questionStatus = this.exercise.questions.map(() => 'not-attempted');
     },
     initializeUserAnswers() {
       // Initialize empty answers for each question based on questionType
-      this.userAnswers = this.exercise.questions.map(question => {
-        if (question.questionType === 'MULTIPLE_CHOICE') {
+      // exercise.questions[i].questionType is correct here (from VariableQuestionDTO)
+      this.userAnswers = this.exercise.questions.map(vqDto => {
+        if (vqDto.questionType === 'MULTIPLE_CHOICE') {
           return new Set(); // for storing selected indices
-        } else if (question.questionType === 'TRUE_FALSE') {
+        } else if (vqDto.questionType === 'TRUE_FALSE') {
           return null; // true, false, or null (not answered)
-        } else if (question.questionType === 'SHORT_ANSWER') {
+        } else if (vqDto.questionType === 'SHORT_ANSWER') {
           return ''; // empty string for short answer
         }
         return null;
       });
     },
-    getQuestionComponent(questionType) {
+    getQuestionComponent(questionType) { // questionType comes from currentQuestionType computed prop
       switch (questionType) {
         case 'MULTIPLE_CHOICE':
           return 'MultipleChoiceQuestion';
@@ -280,6 +301,15 @@ export default {
         const userId = userData[0].id;
         console.log("User ID for submission:", userId);
 
+        // Prepare variantsAnswered: list of indices of questions that have a valid answer
+        const variantsAnswered = [];
+        this.userAnswers.forEach((answer, index) => {
+          if (this.hasValidAnswer(answer)) {
+            variantsAnswered.push(index);
+          }
+        });
+        console.log("Variants answered (indices):", variantsAnswered);
+
         // Prepare the attempt object
         const attempt = {
           userid: userId,
@@ -299,7 +329,8 @@ export default {
               questionType: question.questionType,
               frontendValue: formattedAnswer
             };
-          })
+          }),
+          variantsAnswered: variantsAnswered // Add the new field
         };
 
         console.log("Submitting attempt:", attempt);
@@ -344,9 +375,9 @@ export default {
             console.log("Attempt submitted successfully. Response:", responseData);
 
             // Store the attempt ID if available (for future reference)
-            if (responseData && responseData.id) {
-              localStorage.setItem('lastAttemptId', responseData.id);
-              console.log("Stored attempt ID:", responseData.id);
+            if (responseData && responseData.attemptid) {
+              localStorage.setItem('lastAttemptId', responseData.attemptid);
+              console.log("Stored attempt ID:", responseData.attemptid);
             }
           } catch (parseErr) {
             console.warn("Could not parse response as JSON:", parseErr);

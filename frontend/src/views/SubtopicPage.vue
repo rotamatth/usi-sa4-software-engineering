@@ -258,35 +258,8 @@ export default {
                     },
                 });
             } else if (item.type === "exercise") {
-                if (item.progress >= 0 && item.progress <= 100) {
-                    try {
-                        const response = await fetch(
-                            `http://localhost:8080/exercises/${currentUserId.value}/${item.id}/attempts`,
-                            { credentials: "include" }
-                        );
-
-                        if (response.ok) {
-                            const attempts = await response.json();
-                            console.log("Fetched attempts:", attempts);
-
-                            if (attempts && attempts.length > 0) {
-                                const mostRecentAttempt = attempts[0];
-                                router.push(`/exercises/${item.id}/attempts`);
-                                return;
-                            }
-                        }
-
-                        console.warn(
-                            "Could not fetch attempt ID, going to exercise page instead"
-                        );
-                        router.push(`/exercise/${item.id}`);
-                    } catch (error) {
-                        console.error("Error fetching attempt ID:", error);
-                        router.push(`/exercise/${item.id}`);
-                    }
-                } else {
-                    router.push(`/exercise/${item.id}`);
-                }
+                // Always navigate to the attempts list page for this exercise
+                router.push(`/exercises/${item.id}/attempts`);
             }
         };
 

@@ -17,10 +17,15 @@
             </button>
           </div>
 
-          <div class="question-text" v-if="exercise && exercise.questions && exercise.questions.length > 0">
-            {{ exercise.questions[currentQuestionIndex]?.text || 'No question text available' }}
+          <div class="question-text" v-if="currentActualQuestion">
+            {{ currentActualQuestion.text }}
           </div>
-          <div class="question-text" v-else>Loading question...</div>
+          <div class="question-text" v-else-if="exercise && exercise.questions && exercise.questions.length > 0">
+            No question text available for this variant or question structure is unexpected.
+          </div>
+          <div class="question-text" v-else>
+            Loading question... or no questions in this exercise.
+          </div>
 
           <div class="question-stats" v-if="stats && questionStats && questionStats[currentQuestionIndex]">
             <div class="stat-item">
@@ -110,6 +115,69 @@
         </div>
       </div>
     </div>
+
+    <!-- Detailed Short Answer Question Review Section -->
+    <div class="short-answer-review-section card" v-if="shortAnswerBreakdown && shortAnswerBreakdown.length > 0">
+      <h2>Detailed Short Answer Review</h2>
+      <div v-for="(question, qIndex) in shortAnswerBreakdown" :key="`sa-q-${qIndex}`" class="question-block">
+        <div class="question-header">
+          <h3>Question: {{ question.text }}</h3>
+          <button @click="toggleQuestionExpansion(question.id)" class="expand-toggle-btn">
+            {{ isQuestionExpanded(question.id) ? 'Hide Responses' : 'Show Responses' }}
+          </button>
+        </div>
+        <p class="teacher-model-answer"><strong>Teacher's Model Answer:</strong> {{ question.teacherModelAnswer }}</p>
+        
+        <div v-if="question.studentEntries && question.studentEntries.length > 0">
+          <div v-if="isQuestionExpanded(question.id)">
+            <table class="student-entry-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Student's Answer</th>
+                  <th>AI Grade</th>
+                  <th>AI Reasoning</th>
+                  <th>Teacher Override</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(entry, eIndex) in question.studentEntries" :key="`sa-e-${qIndex}-${eIndex}`">
+                  <td>{{ entry.studentName }}</td>
+                  <td class="student-answer-cell">{{ entry.studentAnswer }}</td>
+                  <td>
+                    <span :class="{ 'grade-correct': entry.teacherOverrideGrade, 'grade-incorrect': !entry.teacherOverrideGrade }">
+                      {{ entry.teacherOverrideGrade ? 'Correct' : 'Incorrect' }}
+                    </span>
+                  </td>
+                  <td class="ai-reasoning-cell">{{ entry.aiReasoning }}</td>
+                  <td class="override-controls">
+                    <label>
+                      <input type="checkbox" :checked="entry.teacherOverrideGrade" @change="handleOverrideGradeChange(qIndex, eIndex, $event.target.checked)"> Mark Correct
+                    </label>
+                    <textarea v-model="entry.teacherOverrideReasoning" @input="handleOverrideReasoningChange(qIndex, eIndex, $event.target.value)" placeholder="Teacher reasoning..."></textarea>
+                    <button @click="saveOverride(entry.attemptId, question.originalIndex, qIndex, eIndex)">Save Override</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p v-else>
+            Student responses are hidden. Click "Show Responses" to view.
+          </p>
+        </div>
+        <p v-else>
+          No student attempts for this short answer question yet.
+        </p>
+      </div>
+    </div>
+    <div class="short-answer-review-section card" v-else-if="!loading && exercise && exercise.questions && exercise.questions.some(q => q.questionType === 'SHORT_ANSWER')">
+        <h2>Detailed Short Answer Review</h2>
+        <p>No student attempts found for the short answer questions in this exercise.</p>
+    </div>
+     <div class="short-answer-review-section card" v-else-if="!loading && exercise && exercise.questions && !exercise.questions.some(q => q.questionType === 'SHORT_ANSWER')">
+        <h2>Detailed Short Answer Review</h2>
+        <p>This exercise does not contain any short answer questions.</p>
+    </div>
   </div>
 </template>
 
@@ -146,6 +214,21 @@ export default {
     const allAttempts = ref([])
     const students = ref([])
     const studentsWithAttempts = ref([])
+    const localOverrides = ref({}) // For teacher overrides
+    const expandedQuestions = ref({}) // To track expanded state of questions in review
+
+    const currentActualQuestion = computed(() => {
+      if (
+        exercise.value &&
+        exercise.value.questions &&
+        exercise.value.questions[currentQuestionIndex.value] &&
+        exercise.value.questions[currentQuestionIndex.value].variants &&
+        exercise.value.questions[currentQuestionIndex.value].variants.length > 0
+      ) {
+        return exercise.value.questions[currentQuestionIndex.value].variants[0];
+      }
+      return null;
+    });
 
     const fetchExerciseDetails = async () => {
       try {
@@ -237,12 +320,20 @@ export default {
     }
 
     const processAttemptsData = () => {
-      if (!allAttempts.value.length || !students.value.length) return
+      if (!allAttempts.value.length || !students.value.length) {
+        studentsWithAttempts.value = []; // Ensure it's empty if no data
+        return;
+      }
 
       // Filter attempts for current exercise
       const exerciseAttempts = allAttempts.value.filter(
-        attempt => attempt.exerciseid === exerciseId
+        attempt => String(attempt.exerciseid) === String(exerciseId) // Ensure type comparison
       )
+
+      // Log the first exercise attempt to the console
+      if (exerciseAttempts.length > 0) {
+        console.log('First exercise attempt for current exercise (TeacherStatsView):', JSON.parse(JSON.stringify(exerciseAttempts[0])));
+      }
 
       // Calculate attempt count for each student
       const studentAttemptsMap = {}
@@ -320,6 +411,174 @@ export default {
       return '-'
     }
 
+    const shortAnswerBreakdown = computed(() => {
+      if (!exercise.value || !exercise.value.questions || !allAttempts.value || !usersStore.allUsers) {
+        return [];
+      }
+
+      // exercise.value.questions is List<VariableQuestionDTO>
+      const saVariableQuestions = exercise.value.questions
+        .map((vqDto, i) => ({ vqDto, originalIndex: i })) // Keep original index for attempt mapping
+        .filter(item => item.vqDto.questionType === 'SHORT_ANSWER' && item.vqDto.variants && item.vqDto.variants.length > 0);
+
+      if (saVariableQuestions.length === 0) return [];
+
+      const exerciseSpecificAttempts = allAttempts.value.filter(
+        attempt => String(attempt.exerciseid) === String(exerciseId)
+      );
+      
+      if (exerciseSpecificAttempts.length === 0 && saVariableQuestions.length > 0) {
+           return saVariableQuestions.map(item => {
+            const actualSaQuestion = item.vqDto.variants[0]; // This is the AbstractQuestion (ShortQuestion)
+            return {
+              id: actualSaQuestion.id, // Assuming AbstractQuestion has an id, otherwise generate one or use originalIndex
+              text: actualSaQuestion.text,
+              originalIndex: item.originalIndex,
+              teacherModelAnswer: actualSaQuestion.correctAnswerValue || "Not set",
+              studentEntries: []
+            };
+          });
+      }
+
+      return saVariableQuestions.map(item => {
+        const actualSaQuestion = item.vqDto.variants[0]; // This is the AbstractQuestion (ShortQuestion)
+        const questionDetails = {
+          id: actualSaQuestion.id, // Assuming AbstractQuestion has an id
+          text: actualSaQuestion.text,
+          originalIndex: item.originalIndex, // Use the original index from the exercise.questions array
+          teacherModelAnswer: actualSaQuestion.correctAnswerValue || "Not set"
+        };
+
+        const studentEntries = exerciseSpecificAttempts.map(attempt => {
+          const studentUser = usersStore.allUsers.find(s => 
+            s.id === attempt.userid && 
+            (String(s.userType).toLowerCase() === 'student') // Case-insensitive check
+          );
+          const studentName = studentUser ? studentUser.name : `User ID: ${attempt.userid.substring(0,8)}...`;
+          
+          const studentAnswerObj = attempt.answers[item.originalIndex];
+          const studentAnswerText = studentAnswerObj ? String(studentAnswerObj.frontendValue) : "No answer";
+          
+          // Get the specific CheckedAnswer object for this question by its original index
+          const checkedAnswerForThisQuestion = attempt.checkedAnswers && attempt.checkedAnswers.length > item.originalIndex ? 
+                                              attempt.checkedAnswers[item.originalIndex] : null;
+
+          const aiIsCorrect = checkedAnswerForThisQuestion ? checkedAnswerForThisQuestion.correct : false;
+          let aiReasoningText = checkedAnswerForThisQuestion && checkedAnswerForThisQuestion.aiThoughtProcess ? 
+                                 checkedAnswerForThisQuestion.aiThoughtProcess : "No AI reasoning available.";
+          
+          // Fallback or further refinement for aiReasoningText if needed, e.g. if aiThoughtProcess is empty string
+          if (aiReasoningText === "") aiReasoningText = "AI provided no specific reasoning.";
+
+          const overrideKey = `${attempt.attemptid}_${item.originalIndex}`;
+          const currentOverride = localOverrides.value[overrideKey] || {};
+
+          return {
+            attemptId: attempt.attemptid,
+            studentId: attempt.userid,
+            studentName: studentName,
+            studentAnswer: studentAnswerText,
+            aiGrade: aiIsCorrect, // Use the boolean 'correct' field from CheckedAnswer
+            aiReasoning: aiReasoningText, // Use the 'aiThoughtProcess' field from CheckedAnswer
+            teacherOverrideGrade: currentOverride.grade !== undefined ? currentOverride.grade : aiIsCorrect,
+            teacherOverrideReasoning: currentOverride.reasoning !== undefined ? currentOverride.reasoning : ''
+          };
+        }).filter(entry => entry.studentAnswer !== "No answer" || entry.aiGrade !== undefined); // entry.aiGrade is boolean now
+
+        return {
+          ...questionDetails,
+          studentEntries
+        };
+      }).filter(question => question.studentEntries.length > 0 || 
+                  (exerciseSpecificAttempts.length === 0 && saVariableQuestions.some(saVarQ => saVarQ.vqDto.variants[0].id === question.id)) // Adjusted this condition too
+      );
+    });
+
+    const handleOverrideGradeChange = (qIndex, eIndex, newGrade) => {
+      const question = shortAnswerBreakdown.value[qIndex];
+      const entry = question.studentEntries[eIndex];
+      const overrideKey = `${entry.attemptId}_${question.originalIndex}`;
+      localOverrides.value[overrideKey] = {
+        ...(localOverrides.value[overrideKey] || {}),
+        grade: newGrade,
+        reasoning: entry.teacherOverrideReasoning // Preserve existing reasoning
+      };
+      entry.teacherOverrideGrade = newGrade; // Update for immediate reactivity in UI
+    };
+
+    const handleOverrideReasoningChange = (qIndex, eIndex, newReasoning) => {
+      const question = shortAnswerBreakdown.value[qIndex];
+      const entry = question.studentEntries[eIndex];
+      const overrideKey = `${entry.attemptId}_${question.originalIndex}`;
+      localOverrides.value[overrideKey] = {
+        ...(localOverrides.value[overrideKey] || {}),
+        grade: entry.teacherOverrideGrade, // Preserve existing grade
+        reasoning: newReasoning
+      };
+      entry.teacherOverrideReasoning = newReasoning; // Update for immediate reactivity
+    };
+
+    const saveOverride = async (attemptId, questionOriginalIndex, qIndex, eIndex) => {
+      const question = shortAnswerBreakdown.value[qIndex];
+      const entry = question.studentEntries[eIndex];
+      const finalGradeToSave = entry.teacherOverrideGrade; // This is a boolean
+      const finalReasoningToSave = entry.teacherOverrideReasoning; // This is a string, currently not sent to backend
+
+      console.log(`Attempting to save override for Attempt ID: ${attemptId}, Question Index: ${questionOriginalIndex}`);
+      console.log(`Grade to save: ${finalGradeToSave}, Reasoning: ${finalReasoningToSave}`);
+
+      try {
+        const response = await fetch(`http://localhost:8080/attempts/updateShortAnswerCheck/${attemptId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            // Add Authorization header if your API requires it
+            // 'Authorization': `Bearer ${your_auth_token_here}` 
+          },
+          credentials: 'include', // If using cookies/session-based auth
+          body: JSON.stringify({ 
+            index: questionOriginalIndex, 
+            correctness: finalGradeToSave 
+          })
+        });
+
+        if (!response.ok) {
+          const errorData = await response.text();
+          throw new Error(`API error: ${response.status} - ${errorData}`);
+        }
+
+        const result = await response.text(); // Or response.json() if it returns JSON
+        console.log('Override save response:', result);
+        alert('Override saved successfully! ');
+
+        // Optionally, update the UI to reflect that the override is saved and no longer "local"
+        // For example, update the underlying aiGrade and aiReasoning if the backend now reflects this.
+        // Or, clear the localOverride for this item:
+        // const overrideKey = `${attemptId}_${questionOriginalIndex}`;
+        // delete localOverrides.value[overrideKey];
+        // This would require re-thinking how teacherOverrideGrade/Reasoning are initialized if localOverride is deleted.
+        // For now, we just alert success. The UI already reflects the overridden state.
+
+      } catch (error) {
+        console.error('Error saving override:', error);
+        alert(`Failed to save override: ${error.message}`);
+      }
+    };
+
+    // Method to toggle question expansion
+    const toggleQuestionExpansion = (questionId) => {
+      expandedQuestions.value = {
+        ...expandedQuestions.value,
+        [questionId]: !expandedQuestions.value[questionId]
+      };
+    };
+
+    // Method to check if a question is expanded
+    const isQuestionExpanded = (questionId) => {
+      return !!expandedQuestions.value[questionId]; // Return true if defined and true, false otherwise
+    };
+
     return {
       exerciseId,
       stats,
@@ -334,7 +593,17 @@ export default {
       // Student attempts data
       loadingAttempts,
       attemptsError,
-      studentsWithAttempts
+      studentsWithAttempts,
+      // Short answer breakdown
+      shortAnswerBreakdown,
+      handleOverrideGradeChange,
+      handleOverrideReasoningChange,
+      saveOverride,
+      // Expansion controls
+      toggleQuestionExpansion,
+      isQuestionExpanded,
+      // Current question display
+      currentActualQuestion
     }
   }
 }
@@ -567,5 +836,147 @@ export default {
 .no-attempts {
   text-align: center;
   padding: 10px;
+}
+
+/* Styles for the new short answer breakdown section */
+.short-answer-review-section {
+  margin-top: 20px; /* Add some space above this section */
+  /* Inherits .card styles if added to class attribute in template */
+  max-height: 70vh; /* Set a maximum height (e.g., 70% of viewport height) */
+  overflow-y: auto; /* Add vertical scroll if content exceeds max-height */
+  padding: 20px; /* Ensure padding is explicitly set if not inheriting fully from .card */
+  background-color: #f9f9f9; /* Ensure background if not inheriting from .card */
+}
+
+.short-answer-review-section h2 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e0e0e0;
+  padding-bottom: 10px;
+  text-align: center;
+}
+
+.question-block {
+  background: white; /* Ensures white background if not inheriting from card */
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  margin-bottom: 30px;
+  border: 1px solid #eee; /* Softer border for individual question blocks */
+}
+
+.question-block h3 {
+  color: #34495e;
+  margin-bottom: 8px;
+  font-size: 1.1em;
+  flex-grow: 1; /* Allow h3 to take available space */
+}
+
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.expand-toggle-btn {
+  padding: 5px 10px;
+  font-size: 0.85em;
+  background-color: #e9ecef;
+  color: #495057;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-left: 15px; /* Add some space between title and button */
+}
+
+.expand-toggle-btn:hover {
+  background-color: #dee2e6;
+}
+
+.teacher-model-answer {
+  font-style: italic;
+  color: #555;
+  background: #e8f4fd;
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  border-left: 3px solid #3498db;
+}
+
+.student-entry-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.student-entry-table th,
+.student-entry-table td {
+  border: 1px solid #ddd;
+  padding: 10px; /* Slightly reduced padding */
+  text-align: left;
+  vertical-align: top;
+  font-size: 0.95em; /* Slightly smaller font for table content */
+}
+
+.student-entry-table th {
+  background-color: #f2f2f2;
+  color: #333;
+  font-weight: bold;
+}
+
+.student-entry-table tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.student-entry-table .student-answer-cell {
+  white-space: pre-wrap; 
+  max-width: 250px; 
+  word-wrap: break-word;
+}
+.student-entry-table .ai-reasoning-cell {
+   max-width: 300px;
+   word-wrap: break-word;
+}
+
+.grade-correct {
+  color: green;
+  font-weight: bold;
+}
+
+.grade-incorrect {
+  color: red;
+  font-weight: bold;
+}
+
+.override-controls {
+  min-width: 220px; /* Ensure enough space for controls */
+}
+.override-controls label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 0.9em;
+}
+.override-controls textarea {
+  width: 100%;
+  min-height: 50px;
+  margin-bottom: 5px;
+  padding: 5px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box; /* Include padding and border in the element's total width and height */
+}
+.override-controls button {
+    padding: 6px 10px;
+    font-size: 0.9em;
+    background-color: #5cb85c;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.override-controls button:hover {
+    background-color: #4cae4c;
 }
 </style>

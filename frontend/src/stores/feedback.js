@@ -83,7 +83,7 @@ export const useFeedbackStore = defineStore('feedback', {
                 const checked = data.checkedAnswers || []
                 this.feedback = data.answers.map((item, index) => ({
                     ...item,
-                    isCorrect: checked[index] === true
+                    isCorrect: checked[index]?.correct
                 }))
 
                 // Store the attempt ID in localStorage as a backup
@@ -105,7 +105,7 @@ export const useFeedbackStore = defineStore('feedback', {
                         const checked = parsedData.checkedAnswers || []
                         this.feedback = parsedData.answers.map((item, index) => ({
                             ...item,
-                            isCorrect: checked[index] === true
+                            isCorrect: checked[index]?.correct
                         }))
 
                         return parsedData
