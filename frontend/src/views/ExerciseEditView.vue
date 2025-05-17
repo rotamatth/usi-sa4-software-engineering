@@ -631,8 +631,9 @@ export default {
   position: absolute;
   opacity: 0;
   cursor: pointer;
-  height: 0;
-  width: 0;
+  height: 20px;
+  width: 20px;
+  z-index: 2;
 }
 
 .checkmark {
@@ -643,6 +644,7 @@ export default {
   width: 20px;
   background-color: #eee;
   border-radius: 4px;
+  z-index: 1;
 }
 
 .custom-checkbox:hover input ~ .checkmark {
