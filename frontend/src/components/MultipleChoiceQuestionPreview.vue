@@ -27,11 +27,10 @@ export default {
     actualQuestion() {
       // The actual question data is in the first variant
       if (this.question && this.question.variants && this.question.variants.length > 0) {
-        // 输出调试信息
         const firstVariant = this.question.variants[0];
-        console.log('多选题结构:', JSON.stringify(firstVariant));
-        console.log('正确答案字段:', firstVariant.correctAnswerValue);
-        return firstVariant; // 返回第一个变体作为实际问题
+        console.log('MultipleChoiceQuestion:', JSON.stringify(firstVariant));
+        console.log('Right answer:', firstVariant.correctAnswerValue);
+        return firstVariant; // 
       }
       return null;
     }

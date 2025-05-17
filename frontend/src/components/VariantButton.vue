@@ -19,7 +19,10 @@
           v-for="(variant, index) in variants" 
           :key="index"
           class="variant-item"
-          :class="{ 'active': index === activeVariantIndex, 'original': index === 0 }"
+          :class="{
+            'active': index === activeVariantIndex,
+            'original': index === 0 && activeVariantIndex === 0
+          }"
           @click="selectVariant(index)"
         >
           <div class="variant-info">
@@ -206,11 +209,11 @@ export default {
 
 .variant-item.active {
   background-color: #e6f7ff;
+  border-left: 3px solid #1890ff;
 }
 
 .variant-item.original {
   background-color: #f0f8ff;
-  border-left: 3px solid #1890ff;
 }
 
 .variant-item.original .variant-index {
