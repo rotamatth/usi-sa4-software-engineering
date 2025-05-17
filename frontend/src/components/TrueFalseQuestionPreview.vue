@@ -1,8 +1,8 @@
 <template>
-  <div class="true-false-question">
-    <p>{{ question.text }}</p>
-    <p :class="question.correctAnswerValue ? 'true-answer' : 'false-answer'">
-      {{ question.correctAnswerValue ? 'True' : 'False' }}
+  <div class="true-false-question" v-if="actualQuestion">
+    <p>{{ actualQuestion.text }}</p>
+    <p :class="actualQuestion.correctAnswerValue ? 'true-answer' : 'false-answer'">
+      {{ actualQuestion.correctAnswerValue ? 'True' : 'False' }}
     </p>
   </div>
 </template>
@@ -11,9 +11,18 @@
 export default {
   name: 'TrueFalseQuestionPreview',
   props: {
-    question: {
+    question: { // This is VariableQuestionDTO
       type: Object,
       required: true
+    }
+  },
+  computed: {
+    actualQuestion() {
+      // The actual question data is in the first variant
+      if (this.question && this.question.variants && this.question.variants.length > 0) {
+        return this.question.variants[0];
+      }
+      return null; // Or a default question object structure
     }
   }
 };

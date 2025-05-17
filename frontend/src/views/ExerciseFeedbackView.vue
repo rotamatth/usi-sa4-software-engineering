@@ -47,7 +47,7 @@
             </div>
           </div>
 
-          <div class="question-text">{{ exerciseData?.questions?.[index]?.text || 'Loading question...' }}</div>
+          <div class="question-text">{{ exerciseData?.questions?.[index]?.variants?.[0]?.text || 'Loading question...' }}</div>
 
           <!-- user's answer -->
           <div class="user-answer">
@@ -154,34 +154,48 @@ const scoreMessage = computed(() => {
 
 
 // show answer
-// function formatUserAnswer(item) {
-//     return item.frontendValue?.label || JSON.stringify(item.frontendValue)
-// }
-function formatUserAnswer(item, index) {
-  if (item.questionType === 'MULTIPLE_CHOICE') {
-    const frontend = item.frontendValue
-    const question = exerciseData.value?.questions?.[index]
-    if (!question || !Array.isArray(question.options)) return 'Unknown'
-
-    if (Array.isArray(frontend)) {
-      return frontend.map(i => question.options[i]).join(', ')
-    } else if (typeof frontend === 'number') {
-      return question.options[frontend]
-    } else {
-      return 'Invalid Answer'
-    }
-  }
-
-  function formatCorrectAnswer(item, index) {
+function formatCorrectAnswer(item, index) {
   const question = exerciseData.value?.questions?.[index]
-  if (!question || !Array.isArray(question.options)) return 'Unknown'
+  if (!question) return 'Unknown Correct Answer' // Guard against undefined question
 
-  const correctIndexes = question.correctAnswerValue || []
-  return correctIndexes.map(i => question.options[i]).join(', ')
+  if (item.questionType === 'MULTIPLE_CHOICE') {
+    if (!Array.isArray(question.options)) return 'Options not available';
+    const correctIndexes = question.correctAnswerValue || [];
+    return correctIndexes.map(i => question.options[i] || 'Invalid Option Index').join(', ');
+  } else if (item.questionType === 'TRUE_FALSE') {
+    return question.correctAnswerValue ? 'True' : 'False';
+  } else if (item.questionType === 'SHORT_ANSWER') {
+    // For students, we typically don't show the exact correct sentence here
+    // but if we needed to, it would be from question.correctAnswerSentence
+    return ''; // Or a generic message like "Refer to explanation"
+  }
+  return 'Correct answer not applicable';
 }
 
+function formatUserAnswer(item, index) {
+  const question = exerciseData.value?.questions?.[index];
+  if (!question) return 'Loading answer...'; // Or handle as an error
 
-  return JSON.stringify(item.frontendValue)
+  if (item.questionType === 'MULTIPLE_CHOICE') {
+    const frontend = item.frontendValue
+    if (!Array.isArray(question.options)) return 'Options not available for this question.'
+
+    if (Array.isArray(frontend)) {
+      return frontend.map(i => question.options[i] || 'Invalid Option Index').join(', ') || 'No selection';
+    } else if (typeof frontend === 'number') {
+      return question.options[frontend] || 'Invalid Option Index';
+    } else {
+      return 'No answer provided or invalid format';
+    }
+  } else if (item.questionType === 'TRUE_FALSE') {
+    if (item.frontendValue === true) return 'True';
+    if (item.frontendValue === false) return 'False';
+    return 'No answer provided';
+  } else if (item.questionType === 'SHORT_ANSWER') {
+    return item.frontendValue || 'No answer provided'; // Directly show the student's text
+  }
+  
+  return item.frontendValue !== undefined ? String(item.frontendValue) : 'No answer provided';
 }
 
 // get all AI response
