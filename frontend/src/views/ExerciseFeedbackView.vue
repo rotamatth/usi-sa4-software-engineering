@@ -92,6 +92,46 @@
                 {{ isGenerating && currentGeneratingIndex === index ? 'Generating...' : 'Generate AI Response' }}
               </button>
           </div>
+
+          <!-- Published AI Responses Section -->
+          <div class="user-answer">
+            <h4>Published AI Responses:</h4>
+            <div v-if="loadingPublishedResponses[index]" class="ai-response-box loading">
+              <div class="ai-response-content">
+                <div class="loading-spinner"></div>
+                <p>Loading published responses...</p>
+              </div>
+            </div>
+            <div v-else-if="publishedResponses[index]?.length === 0" class="no-responses">
+              No published responses available
+            </div>
+            <div v-else>
+              <div v-for="(response, responseIndex) in publishedResponses[index]" 
+                   :key="responseIndex" 
+                   class="ai-response-box">
+                <div class="ai-response-content">{{ response.response }}</div>
+                <div class="ai-response-stats">
+                  <span 
+                    class="likes" 
+                    :class="{ 'clicked': response.likes > 0 }"
+                    @click="handleThumbsUp(response.id)"
+                  >
+                    👍 {{ response.likes }}
+                  </span>
+                  <span 
+                    class="dislikes" 
+                    :class="{ 'clicked': response.dislikes > 0 }"
+                    @click="handleThumbsDown(response.id)"
+                  >
+                    👎 {{ response.dislikes }}
+                  </span>
+                </div>
+                <div v-if="response.comment" class="comment-section">
+                  <p class="comment-text">Teacher's comment: {{ response.comment }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -102,7 +142,7 @@
 
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useFeedbackStore } from '@/stores/feedback'
 import { useExerciseStore } from '@/stores/exercise'
@@ -230,7 +270,18 @@ const handleThumbsUp = async (aiId) => {
       console.error('No user ID found')
       return
     }
-    await feedbackStore.thumbsUp(aiId, userId)
+    const updatedResponse = await feedbackStore.thumbsUp(aiId, userId)
+    
+    // Update local data
+// Check if it is in the published answer
+    for (const index in publishedResponses.value) {
+      const responses = publishedResponses.value[index]
+      const responseIndex = responses.findIndex(r => r.id === aiId)
+      if (responseIndex !== -1) {
+        publishedResponses.value[index][responseIndex] = updatedResponse
+        break
+      }
+    }
   } catch (error) {
     console.error('Error handling thumbs up:', error)
   }
@@ -243,11 +294,50 @@ const handleThumbsDown = async (aiId) => {
       console.error('No user ID found')
       return
     }
-    await feedbackStore.thumbsDown(aiId, userId)
+    const updatedResponse = await feedbackStore.thumbsDown(aiId, userId)
+    
+    // Update local data
+    // Check if it is in the published answer
+    for (const index in publishedResponses.value) {
+      const responses = publishedResponses.value[index]
+      const responseIndex = responses.findIndex(r => r.id === aiId)
+      if (responseIndex !== -1) {
+        publishedResponses.value[index][responseIndex] = updatedResponse
+        break
+      }
+    }
   } catch (error) {
     console.error('Error handling thumbs down:', error)
   }
 }
+
+// Published responses state
+const publishedResponses = ref({});
+const loadingPublishedResponses = ref({});
+
+// Fetch published responses for a specific question
+const fetchPublishedResponses = async (index) => {
+  if (!attemptId) return;
+  
+  loadingPublishedResponses.value[index] = true;
+  try {
+    const responses = await feedbackStore.fetchPublishedResponses(attemptId, index);
+    publishedResponses.value[index] = responses;
+  } catch (error) {
+    console.error('Error fetching published responses:', error);
+  } finally {
+    loadingPublishedResponses.value[index] = false;
+  }
+};
+
+// Fetch published responses when feedback is loaded
+watch(feedback, async (newFeedback) => {
+  if (newFeedback) {
+    for (let i = 0; i < newFeedback.length; i++) {
+      await fetchPublishedResponses(i);
+    }
+  }
+}, { immediate: true });
 
 </script>
 
@@ -479,5 +569,24 @@ const handleThumbsDown = async (aiId) => {
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+.comment-section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.comment-text {
+  color: #666;
+  font-style: italic;
+  margin: 0;
+}
+
+.no-responses {
+  text-align: center;
+  color: #666;
+  padding: 20px;
+  font-style: italic;
 }
 </style>
