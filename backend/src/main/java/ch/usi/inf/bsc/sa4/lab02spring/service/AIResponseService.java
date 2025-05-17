@@ -414,4 +414,56 @@ public class AIResponseService {
     }
     throw new IllegalArgumentException("Comment can only be added to AIAttemptResponse");
   }
+
+  /**
+   * Retrieves all published AI responses for a specific answer in an attempt.
+   *
+   * @param attemptId the ID of the attempt
+   * @param answerIndex the index of the answer in the attempt
+   * @return a list of published AI responses for the specified answer
+   */
+  public Optional<List<AIAttemptResponse>> getPublishedResponsesForAnswer(
+      String attemptId, int answerIndex) {
+
+    final Optional<Attempt> attemptOpt = attemptRepository.findById(attemptId);
+
+    if (attemptOpt.isEmpty()) {
+      return Optional.empty();
+    }
+    final Attempt attempt = attemptOpt.get();
+
+    List<Attempt> attempts = attemptRepository.findByExerciseidContaining(attempt.getExerciseid());
+    // remove the attempts of the same id from the list
+    attempts.removeIf(a -> a.getAttemptid().equals(attemptId));
+    // Filter attempts to get those that are to the same exercise
+    attempts =
+        attempts.stream().filter(a -> a.getExerciseid().equals(attempt.getExerciseid())).toList();
+    // Filter again to get those that have the same exact answer
+    attempts =
+        attempts.stream()
+            .filter(
+                a ->
+                    a.getAnswers()
+                        .get(answerIndex)
+                        .value()
+                        .equals(attempt.getAnswers().get(answerIndex).value()))
+            .toList();
+    // Filter again to get those that are answering the same variant
+    attempts =
+        attempts.stream()
+            .filter(
+                a ->
+                    a.getVariantsAnswered()
+                        .get(answerIndex)
+                        .equals(attempt.getVariantsAnswered().get(answerIndex)))
+            .toList();
+    // get all the published AI responses from these attempts
+    final List<AIAttemptResponse> aiResponses =
+        attempts.stream()
+            .flatMap(a -> a.getAiResponses().stream())
+            .filter(AIResponse::isPublished)
+            .toList();
+
+    return Optional.of(aiResponses);
+  }
 }

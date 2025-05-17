@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIResponseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CommentDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
@@ -181,6 +182,28 @@ public class AIResponseController {
         aiResponseService
             .generateResponseForIncorrectAnswer(attemptId, answerIndex)
             .map(AIResponseDTO::new));
+  }
+
+  /**
+   * Retrieves all published AI responses for a specific answer in an attempt. Takes into account if
+   * the student made the same mistake as the context of a previously given AI explanation.
+   *
+   * @param attemptId the ID of the attempt
+   * @param answerIndex the index of the answer in the attempt
+   * @return a list of AIResponseDTO objects
+   */
+  @GetMapping("/publishedResponses/{attemptId}/{answerIndex}")
+  public ResponseEntity<List<AIResponseDTO>> getPublishedResponsesForAnswer(
+      @PathVariable String attemptId, @PathVariable int answerIndex) {
+    Optional<List<AIAttemptResponse>> aiResponsesOpt =
+        aiResponseService.getPublishedResponsesForAnswer(attemptId, answerIndex);
+    if (aiResponsesOpt.isPresent()) {
+      List<AIResponseDTO> aiResponseDTOs =
+          aiResponsesOpt.get().stream().map(AIResponseDTO::new).toList();
+      return ResponseEntity.ok(aiResponseDTOs);
+    } else {
+      return ResponseEntity.notFound().build();
+    }
   }
 
   /**
