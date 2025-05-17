@@ -56,7 +56,6 @@ public class QuestionService {
       final String text = createTrueFalseQuestionDTO.text();
       final boolean correctAnswerValue = createTrueFalseQuestionDTO.correctAnswerValue();
       final TrueFalseQuestion newQuestion = new TrueFalseQuestion(text, correctAnswerValue);
-
       final Integer questionIndexForVariant = createTrueFalseQuestionDTO.questionIndexForVariant();
 
       if (questionIndexForVariant != null) {
@@ -95,8 +94,7 @@ public class QuestionService {
       final String correctAnswerValue = createShortAnswerQuestionDTO.requiredKeywords();
       final ShortQuestion newQuestion = new ShortQuestion(text, correctAnswerValue);
 
-      final Integer questionIndexForVariant =
-          createShortAnswerQuestionDTO.questionIndexForVariant();
+      final Integer questionIndexForVariant = createShortAnswerQuestionDTO.questionIndexForVariant();
 
       if (questionIndexForVariant != null) {
         final boolean success = exercise.addVariant(newQuestion, questionIndexForVariant);
@@ -190,7 +188,7 @@ public class QuestionService {
 
   /**
    * Deletes a question at questionIndex from the exercise with the given id and persists the change
-   * in the DB. If the exercise does not exist, questionIndex is not valid or exercise is not a
+   * in the DB. If the exercise does not exist, questionIndex is not valid, or exercise is not a
    * draft, nothing happens. If variantIndex is provided, the variant at that index will be deleted
    * instead of the whole question.
    *
