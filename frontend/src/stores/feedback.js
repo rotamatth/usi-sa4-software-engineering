@@ -320,6 +320,32 @@ export const useFeedbackStore = defineStore('feedback', {
                 console.error('Error adding comment:', error);
                 throw error;
             }
-        }
+        },
+
+        // Get published AI responses
+        async fetchPublishedResponses(attemptId, answerIndex) {
+            try {
+                const response = await fetch(`http://localhost:8080/ai/publishedResponses/${attemptId}/${answerIndex}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch published responses');
+                }
+
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('Error fetching published responses:', error);
+                throw error;
+            }
+        },
     }
 })
