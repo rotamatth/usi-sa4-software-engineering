@@ -3,34 +3,34 @@
     <button 
       class="variant-button" 
       @click="showVariants"
-      :disabled="!hasAdditionalVariants"
+      :disabled="variants.length <= 0"
     >
-      <span class="variant-count">{{ additionalVariantCount }}</span>
+      <span class="variant-count">{{ variants.length }}</span>
       <span class="variant-text">Variants</span>
     </button>
     
     <div v-if="isVariantsVisible" class="variants-dropdown">
       <div class="variants-header">
-        <h3>Variants ({{ additionalVariantCount }})</h3>
+        <h3>Variants ({{ variants.length }})</h3>
         <button class="close-button" @click="hideVariants">×</button>
       </div>
       <div class="variants-list">
         <div 
-          v-for="index in additionalVariantsIndices" 
+          v-for="(variant, index) in variants" 
           :key="index"
           class="variant-item"
-          :class="{ 'active': index === activeVariantIndex }"
+          :class="{ 'active': index === activeVariantIndex, 'original': index === 0 }"
           @click="selectVariant(index)"
         >
           <div class="variant-info">
-            <span class="variant-index">Variant {{ index }}</span>
+            <span class="variant-index">{{ index === 0 ? 'Original' : `Variant ${index}` }}</span>
             <span class="variant-text">{{ getVariantPreview(variants[index]) }}</span>
           </div>
           <div class="variant-actions">
             <button 
               class="delete-variant" 
               @click.stop="deleteVariant(index)"
-              :disabled="variants.length <= 1"
+              :disabled="index === 0 || variants.length <= 1"
               title="Delete Variant"
             >
               Delete
@@ -74,27 +74,8 @@ export default {
     }
   },
   computed: {
-    variantCount() {
-      return this.variants.length;
-    },
-    additionalVariantCount() {
-      // 不计算题目本身(索引0)，只统计额外变体
-      return Math.max(0, this.variants.length - 1);
-    },
     hasMultipleVariants() {
       return this.variants.length > 1;
-    },
-    hasAdditionalVariants() {
-      // 只有有额外变体时才启用按钮
-      return this.variants.length > 1;
-    },
-    additionalVariantsIndices() {
-      // 返回除了索引0外的所有变体索引
-      const indices = [];
-      for (let i = 1; i < this.variants.length; i++) {
-        indices.push(i);
-      }
-      return indices;
     }
   },
   methods: {
@@ -224,6 +205,16 @@ export default {
 
 .variant-item.active {
   background-color: #e6f7ff;
+}
+
+.variant-item.original {
+  background-color: #f0f8ff;
+  border-left: 3px solid #1890ff;
+}
+
+.variant-item.original .variant-index {
+  color: #1890ff;
+  font-weight: bold;
 }
 
 .variant-info {
