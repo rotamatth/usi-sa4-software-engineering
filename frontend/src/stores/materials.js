@@ -206,7 +206,29 @@ export const useMaterialsStore = defineStore('materials', {
 
         getMaterialsByTopicId(topicId) {
             return this.materials.filter(material => material.topicId === topicId)
-        }
+        },
+
+        async fetchPublicAIHistory(fileId) {
+            this.loading = true;
+            try {
+                const res = await fetch(`http://localhost:8080/ai/getPublicResponses/${fileId}`, {
+                    method: 'GET',
+                    credentials: 'include',
+                    mode: 'cors',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                if (!res.ok) throw new Error('Failed to fetch public AI history');
+                return await res.json();
+            } catch (error) {
+                console.error('Error fetching public AI history:', error);
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
     },
     getters: {
         isLoading: (state) => state.loading,
