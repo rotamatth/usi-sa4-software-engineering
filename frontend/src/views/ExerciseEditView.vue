@@ -44,20 +44,16 @@
           <VariantButton 
             :question-index="index"
             :variants="question.variants"
-            :active-variant-index="activeVariantIndices[index] || 0"
+            :active-variant-index="0"
             :question-type="question.questionType"
             @add-variant="openAddVariantModal"
             @delete-variant="confirmDeleteVariant"
-            @select-variant="selectVariant"
           />
           <button type="button" class="remove-option-button" @click="removeQuestion(index)">Remove</button>
         </div>
       </div>
       <div class="question-body">
-        <component 
-          :is="getQuestionComponent(question.questionType)" 
-          :question="getSelectedVariantQuestion(question, index)">
-        </component>
+        <component :is="getQuestionComponent(question.questionType)" :question="question"></component>
       </div>
     </div>
     <p v-else style="color: lightgrey">No questions yet, add some question first.</p>
@@ -211,7 +207,6 @@ export default {
       },
       showVariantModal: false,
       selectedQuestionIndex: -1,
-      activeVariantIndices: {},
       variantForm: {
         questionType: '',
         text: '',
@@ -297,16 +292,6 @@ export default {
           return null;
       }
     },
-    getSelectedVariantQuestion(question, index) {
-      const selectedIndex = this.activeVariantIndices[index] || 0;
-      if (question.variants && question.variants.length > selectedIndex) {
-        return {
-          ...question,
-          variants: [question.variants[selectedIndex]]
-        };
-      }
-      return question;
-    },
     getQuestionTypeLabel(type) {
       switch (type) {
         case 'MULTIPLE_CHOICE':
@@ -369,13 +354,6 @@ export default {
     },
     exit() {
       window.location.href = "http://localhost:3000/teacher/exercises";
-    },
-    selectVariant(questionIndex, variantIndex) {
-      console.log(`Selecting variant ${variantIndex} for question ${questionIndex}`);
-      this.activeVariantIndices = {
-        ...this.activeVariantIndices,
-        [questionIndex]: variantIndex
-      };
     },
     openAddVariantModal(questionIndex) {
       this.selectedQuestionIndex = questionIndex;

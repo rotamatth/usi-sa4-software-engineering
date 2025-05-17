@@ -3,33 +3,32 @@
     <button 
       class="variant-button" 
       @click="showVariants"
-      :disabled="!hasAdditionalVariants"
+      :disabled="!hasMultipleVariants"
     >
-      <span class="variant-count">{{ additionalVariantCount }}</span>
+      <span class="variant-count">{{ variantCount }}</span>
       <span class="variant-text">Variants</span>
     </button>
     
     <div v-if="isVariantsVisible" class="variants-dropdown">
       <div class="variants-header">
-        <h3>Variants ({{ additionalVariantCount }})</h3>
+        <h3>Variants ({{ variantCount }})</h3>
         <button class="close-button" @click="hideVariants">×</button>
       </div>
       <div class="variants-list">
         <div 
-          v-for="index in additionalVariantsIndices" 
+          v-for="(variant, index) in variants" 
           :key="index"
           class="variant-item"
           :class="{ 'active': index === activeVariantIndex }"
-          @click="selectVariant(index)"
         >
           <div class="variant-info">
-            <span class="variant-index">Variant {{ index }}</span>
-            <span class="variant-text">{{ getVariantPreview(variants[index]) }}</span>
+            <span class="variant-index">Variant {{ index + 1 }}</span>
+            <span class="variant-text">{{ getVariantPreview(variant) }}</span>
           </div>
           <div class="variant-actions">
             <button 
               class="delete-variant" 
-              @click.stop="deleteVariant(index)"
+              @click="deleteVariant(index)"
               :disabled="variants.length <= 1"
               title="Delete Variant"
             >
@@ -77,24 +76,8 @@ export default {
     variantCount() {
       return this.variants.length;
     },
-    additionalVariantCount() {
-      // 不计算题目本身(索引0)，只统计额外变体
-      return Math.max(0, this.variants.length - 1);
-    },
     hasMultipleVariants() {
       return this.variants.length > 1;
-    },
-    hasAdditionalVariants() {
-      // 只有有额外变体时才启用按钮
-      return this.variants.length > 1;
-    },
-    additionalVariantsIndices() {
-      // 返回除了索引0外的所有变体索引
-      const indices = [];
-      for (let i = 1; i < this.variants.length; i++) {
-        indices.push(i);
-      }
-      return indices;
     }
   },
   methods: {
@@ -110,10 +93,6 @@ export default {
     },
     deleteVariant(variantIndex) {
       this.$emit('delete-variant', this.questionIndex, variantIndex);
-    },
-    selectVariant(variantIndex) {
-      this.$emit('select-variant', this.questionIndex, variantIndex);
-      this.hideVariants();
     },
     getVariantPreview(variant) {
       // if no variant, return 'Unknown variant'
