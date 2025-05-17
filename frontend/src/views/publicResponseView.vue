@@ -46,8 +46,14 @@
                       <div class="response-content" v-html="item.response"></div>
                     </div>
                     <div class="comment-section" v-if="item.comment">
-                      <h3>Comment</h3>
-                      <p class="comment-text">{{ item.comment }}</p>
+                      <h3>Comments ({{ item.comment.length }})</h3>
+                      <div v-if="item.comment && item.comment.length > 0" class="comments-list">
+                        <div v-for="(comment, index) in item.comment" :key="index" class="comment-item">
+                          <div class="comment-bubble">
+                            <p class="comment-text">{{ comment }}</p>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -256,14 +262,93 @@ onMounted(() => {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* 新增的评论样式 */
 .comment-section {
   margin-top: 20px;
   padding-top: 15px;
   border-top: 1px solid #e9ecef;
 }
-.comment-text {
-  color: #495057;
-  line-height: 1.6;
-  margin: 0;
+
+.comments-list {
+  margin: 15px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
-</style> 
+
+.comment-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.comment-bubble {
+  background-color: #f0f2f5;
+  border-radius: 18px;
+  padding: 12px 16px;
+  position: relative;
+  max-width: 80%;
+  align-self: flex-start;
+}
+
+.comment-bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 12px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 8px solid #f0f2f5;
+}
+
+.comment-text {
+  color: #050505;
+  line-height: 1.4;
+  margin: 0;
+  word-break: break-word;
+}
+
+@media (max-width: 768px) {
+  .content-wrapper {
+    padding: 20px;
+  }
+  
+  .page-title {
+    font-size: 28px;
+  }
+  
+  .history-content {
+    padding: 20px;
+  }
+  
+  .comment-bubble {
+    max-width: 90%;
+  }
+}
+
+@media (max-width: 480px) {
+  .content-wrapper {
+    padding: 15px;
+  }
+  
+  .page-title {
+    font-size: 24px;
+  }
+  
+  .header-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  
+  .card-body {
+    padding: 15px;
+  }
+  
+  .comment-bubble {
+    max-width: 100%;
+  }
+}
+</style>
