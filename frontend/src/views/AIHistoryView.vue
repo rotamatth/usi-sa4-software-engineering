@@ -79,18 +79,22 @@
                                         
                                         <!-- Comments Section -->
                                         <div class="comment-section" v-if="item.published">
-                                            <h3>Comments</h3>
+                                            <h3>Comments ({{ item.comment.length }})</h3>
                                             
                                             <!-- Display existing comments -->
                                             <div v-if="item.comment && item.comment.length > 0" class="comments-list">
                                                 <div v-for="(comment, index) in item.comment" :key="index" class="comment-item">
-                                                    <p class="comment-text">{{ comment }}</p>
-                                                    <button 
-                                                        class="edit-comment-button"
-                                                        @click="startEditComment(item, index)"
-                                                    >
-                                                        <i class="pi pi-pencil"></i> Edit
-                                                    </button>
+                                                    <div class="comment-bubble">
+                                                        <p class="comment-text">{{ comment }}</p>
+                                                        <div class="comment-actions">
+                                                            <button 
+                                                                class="edit-comment-button"
+                                                                @click="startEditComment(item, index)"
+                                                            >
+                                                                <i class="pi pi-pencil"></i> Edit
+                                                            </button>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                             
@@ -798,6 +802,92 @@ onMounted(async () => {
 .confirm-button:disabled {
     opacity: 0.7;
     cursor: not-allowed;
+}
+
+.comments-list {
+    margin: 15px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.comment-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.comment-bubble {
+    background-color: #f0f2f5;
+    border-radius: 18px;
+    padding: 12px 16px;
+    position: relative;
+    max-width: 80%;
+    align-self: flex-start;
+}
+
+.comment-bubble::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 12px;
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 8px solid #f0f2f5;
+}
+
+.comment-text {
+    color: #050505;
+    line-height: 1.4;
+    margin: 0;
+    word-break: break-word;
+}
+
+.comment-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+.edit-comment-button {
+    background: none;
+    border: none;
+    color: #65676B;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.edit-comment-button:hover {
+    background-color: #e4e6eb;
+    color: #050505;
+}
+
+.edit-comment-button i {
+    margin-right: 4px;
+}
+
+.add-comment-button {
+    background-color: #e7f3ff;
+    color: #1877f2;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 10px;
+}
+
+.add-comment-button:hover {
+    background-color: #dbe7f2;
+}
+
+.add-comment-button i {
+    margin-right: 6px;
 }
 
 @media (max-width: 768px) {
