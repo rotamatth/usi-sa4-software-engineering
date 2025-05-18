@@ -47,7 +47,7 @@
             </div>
           </div>
 
-          <div class="question-text">{{ exerciseData?.questions?.[index]?.variants?.[0]?.text || 'Loading question...' }}</div>
+          <div class="question-text">{{ getVariantTextForFeedback(exerciseData, index, item.variantIndex) }}</div>
 
           <!-- user's answer -->
           <div class="user-answer">
@@ -122,6 +122,7 @@ onMounted(async () => {
     try {
       const exercise = await exerciseStore.fetchExercise(id)
       exerciseData.value = exercise
+      console.log('ExerciseData in FeedbackView:', JSON.stringify(exerciseData.value, null, 2));
     } catch (err) {
       console.error('Error fetching exercise:', err)
     }
@@ -151,48 +152,83 @@ const scoreMessage = computed(() => {
   return 'Keep practicing!'
 })
 
-
+// Helper to get the specific variant's text
+function getVariantTextForFeedback(exercise, questionIndexInAttempt, variantIndexAnswered) {
+  if (!exercise || !exercise.questions || !exercise.questions[questionIndexInAttempt]) {
+    return 'Question data not loaded.';
+  }
+  // exercise.questions[questionIndexInAttempt] is a VariableQuestionDTO
+  const variableQuestion = exercise.questions[questionIndexInAttempt];
+  if (variableQuestion && variableQuestion.variants && variableQuestion.variants[variantIndexAnswered]) {
+    return variableQuestion.variants[variantIndexAnswered].text;
+  }
+  return 'Specific question variant text not found.';
+}
 
 // show answer
 function formatCorrectAnswer(item, index) {
-  const question = exerciseData.value?.questions?.[index]
-  if (!question) return 'Unknown Correct Answer' // Guard against undefined question
+  // 'item' is a feedback item, 'index' is its index in the feedback array (question index in attempt)
+  // We need the original VariableQuestionDTO to get all its variants, then select the one specified by item.variantIndex
+  const variableQuestion = exerciseData.value?.questions?.[index]; // This is the VariableQuestionDTO
+  if (!variableQuestion || !variableQuestion.variants) return 'Correct answer data not available';
 
-  if (item.questionType === 'MULTIPLE_CHOICE') {
-    if (!Array.isArray(question.options)) return 'Options not available';
-    const correctIndexes = question.correctAnswerValue || [];
-    return correctIndexes.map(i => question.options[i] || 'Invalid Option Index').join(', ');
-  } else if (item.questionType === 'TRUE_FALSE') {
-    return question.correctAnswerValue ? 'True' : 'False';
-  } else if (item.questionType === 'SHORT_ANSWER') {
-    // For students, we typically don't show the exact correct sentence here
-    // but if we needed to, it would be from question.correctAnswerSentence
-    return ''; // Or a generic message like "Refer to explanation"
+  const answeredVariantIndex = item.variantIndex; // Assuming this will be populated by the store
+  if (answeredVariantIndex === undefined || answeredVariantIndex < 0 || answeredVariantIndex >= variableQuestion.variants.length) {
+    return 'Variant index missing or invalid for correct answer';
   }
-  return 'Correct answer not applicable';
+  const actualVariant = variableQuestion.variants[answeredVariantIndex]; // This is the specific variant DTO (e.g., TrueFalseQuestionDTO)
+
+  if (!actualVariant) return 'Correct answer variant not found';
+
+  if (actualVariant.questionType === 'MULTIPLE_CHOICE') {
+    if (!Array.isArray(actualVariant.options)) return 'Options not available';
+    const correctIndexes = actualVariant.correctAnswerValue || []; // Assuming correctAnswerValue holds the indices for MCQs in the variant
+    return correctIndexes.map(i => actualVariant.options[i] || 'Invalid Option Index').join(', ');
+  } else if (actualVariant.questionType === 'TRUE_FALSE') {
+    return actualVariant.correctAnswerValue ? 'True' : 'False';
+  } else if (actualVariant.questionType === 'SHORT_ANSWER') {
+    // For SHORT_ANSWER, the 'correctAnswerSentence' might be on the variant or you might have specific keywords.
+    // Assuming 'correctAnswerSentence' is a property on the SHORT_ANSWER variant.
+    return actualVariant.correctAnswerSentence || 'Correct sentence not available';
+  }
+  return 'Correct answer not applicable for this question type';
 }
 
 function formatUserAnswer(item, index) {
-  const question = exerciseData.value?.questions?.[index];
-  if (!question) return 'Loading answer...'; // Or handle as an error
+  // 'item' is a feedback item from feedbackStore.feedback. It contains the user's raw answer (frontendValue).
+  // 'index' is the question's index within the attempt.
+  // We need the original VariableQuestionDTO to access its variants, and then the specific variant using item.variantIndex
+  // to correctly interpret MULTIPLE_CHOICE answers if options are needed.
 
-  if (item.questionType === 'MULTIPLE_CHOICE') {
-    const frontend = item.frontendValue
-    if (!Array.isArray(question.options)) return 'Options not available for this question.'
+  const variableQuestion = exerciseData.value?.questions?.[index]; // This is the VariableQuestionDTO for the question.
+  if (!variableQuestion || !variableQuestion.variants) return 'Loading answer details...';
 
-    if (Array.isArray(frontend)) {
-      return frontend.map(i => question.options[i] || 'Invalid Option Index').join(', ') || 'No selection';
-    } else if (typeof frontend === 'number') {
-      return question.options[frontend] || 'Invalid Option Index';
+  const answeredVariantIndex = item.variantIndex; // Assuming this will be populated by the store
+  if (answeredVariantIndex === undefined || answeredVariantIndex < 0 || answeredVariantIndex >= variableQuestion.variants.length) {
+    // If variantIndex is not available, we can only show the raw frontendValue.
+    return item.frontendValue !== undefined ? String(item.frontendValue) : 'No answer provided (variant info missing)';
+  }
+  const actualVariant = variableQuestion.variants[answeredVariantIndex]; // The specific variant DTO
+
+  if (!actualVariant) return 'Answer details not available (variant not found)';
+
+  if (actualVariant.questionType === 'MULTIPLE_CHOICE') {
+    const frontendValue = item.frontendValue; // This should be an array of selected indices
+    if (!Array.isArray(actualVariant.options)) return 'Options not available for this question.';
+
+    if (Array.isArray(frontendValue)) {
+      return frontendValue.map(i => actualVariant.options[i] || 'Invalid Option Index').join(', ') || 'No selection';
+    } else if (typeof frontendValue === 'number') { // Fallback for single selection, though less likely for our DTO
+      return actualVariant.options[frontendValue] || 'Invalid Option Index';
     } else {
-      return 'No answer provided or invalid format';
+      return 'No answer provided or invalid format for Multiple Choice';
     }
-  } else if (item.questionType === 'TRUE_FALSE') {
+  } else if (actualVariant.questionType === 'TRUE_FALSE') {
     if (item.frontendValue === true) return 'True';
     if (item.frontendValue === false) return 'False';
-    return 'No answer provided';
-  } else if (item.questionType === 'SHORT_ANSWER') {
-    return item.frontendValue || 'No answer provided'; // Directly show the student's text
+    return 'No answer provided for True/False';
+  } else if (actualVariant.questionType === 'SHORT_ANSWER') {
+    return item.frontendValue || 'No answer provided for Short Answer';
   }
   
   return item.frontendValue !== undefined ? String(item.frontendValue) : 'No answer provided';
