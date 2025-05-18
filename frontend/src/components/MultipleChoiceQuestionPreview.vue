@@ -1,9 +1,9 @@
 <template>
-  <div class="multiple-choice-question">
-    <p>{{ question.text }}</p>
+  <div class="multiple-choice-question" v-if="actualQuestion">
+    <p>{{ actualQuestion.text }}</p>
     <ul>
       <li
-          v-for="(option, index) in question.options"
+          v-for="(option, index) in actualQuestion.options"
           :key="index" :class="{ 'correct-option': isCorrectOption(index), 'incorrect-option': !isCorrectOption(index) }"
       >
         {{ option }}
@@ -18,20 +18,46 @@
 export default {
   name: 'MultipleChoiceQuestionPreview',
   props: {
-    question: {
+    question: { // This is VariableQuestionDTO
       type: Object,
       required: true
     }
   },
+  computed: {
+    actualQuestion() {
+      // The actual question data is in the first variant
+      if (this.question && this.question.variants && this.question.variants.length > 0) {
+        const firstVariant = this.question.variants[0];
+        console.log('MultipleChoiceQuestion:', JSON.stringify(firstVariant));
+        console.log('Right answer:', firstVariant.correctAnswerValue);
+        return firstVariant; // 
+      }
+      return null;
+    }
+  },
   methods: {
     isCorrectOption(index) {
-      // Support different data structures
-      if (Array.isArray(this.question.correctAnswerValue)) {
-        return this.question.correctAnswerValue.includes(index);
-      } else if (this.question.correctAnswerValue && typeof this.question.correctAnswerValue === 'object') {
-        return index in this.question.correctAnswerValue || this.question.correctAnswerValue[index] === true;
+      if (!this.actualQuestion) {
+        console.warn('actualQuestion does not exist');
+        return false;
       }
-      return false;
+      
+      // get correct answers
+      const correctAnswers = this.actualQuestion.correctAnswerValue;
+      console.log('Right answers:', correctAnswers);
+      
+      if (!correctAnswers) {
+        console.warn('correctAnswerValue does not exist');
+        return false;
+      }
+      
+      // check if the index is in the correct answers
+      const isCorrect = Array.isArray(correctAnswers) 
+        ? correctAnswers.includes(index)
+        : typeof correctAnswers === 'object' && correctAnswers.has(index);
+      
+      console.log(`Option ${index} is correct:`, isCorrect);
+      return isCorrect;
     }
   }
 };

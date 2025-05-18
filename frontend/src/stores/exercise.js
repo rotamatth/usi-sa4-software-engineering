@@ -222,6 +222,85 @@ export const useExerciseStore = defineStore('exercise', {
                 console.error('Error fetching AI answers:', error);
                 throw error;
             }
+        },
+        async addVariant(questionData, questionIndex, exercise) {
+            console.log('Adding variant to question', questionIndex, questionData);
+            
+            // set questionIndexForVariant parameter to mark this as a variant instead of a new question
+            questionData.questionIndexForVariant = questionIndex;
+            
+            let url;
+            switch (questionData.questionType) {
+                case 'MULTIPLE_CHOICE':
+                    url = `http://localhost:8080/exercises/${exercise.id}/addMultipleChoiceQuestion`;
+                    break;
+                case 'TRUE_FALSE':
+                    url = `http://localhost:8080/exercises/${exercise.id}/addTrueFalseQuestion`;
+                    break;
+                case 'SHORT_ANSWER':
+                    url = `http://localhost:8080/exercises/${exercise.id}/addShortAnswerQuestion`;
+                    break;
+            }
+            
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(questionData)
+                });
+                
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        console.warn('Authentication failed, redirecting to login page');
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
+                
+                const updatedExercise = await res.json();
+                
+                // update the exercise object with the new variant
+                exercise.questions = updatedExercise.questions;
+                
+                return updatedExercise;
+            } catch (error) {
+                console.error('Error adding variant:', error);
+                throw error;
+            }
+        },
+        
+        async deleteVariant(questionIndex, variantIndex, exercise) {
+            console.log('Deleting variant', variantIndex, 'from question', questionIndex);
+            
+            try {
+                const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/deleteQuestion/${questionIndex}?variantIndex=${variantIndex}`, {
+                    method: 'DELETE',
+                    credentials: 'include',
+                });
+                
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        console.warn('Authentication failed, redirecting to login page');
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
+                
+                const updatedExercise = await res.json();
+                
+                // update the exercise object with the new variant
+                exercise.questions = updatedExercise.questions;
+                
+                return updatedExercise;
+            } catch (error) {
+                console.error('Error deleting variant:', error);
+                throw error;
+            }
         }
     }
 })

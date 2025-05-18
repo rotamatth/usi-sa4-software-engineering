@@ -79,11 +79,14 @@ export const useFeedbackStore = defineStore('feedback', {
                 // console.log('Feedback data received:', data)
                 this.feedbackData = data
 
-                // Add isCorrect to every question data
+                // Add isCorrect and variantIndex to every question feedback item
                 const checked = data.checkedAnswers || []
-                this.feedback = data.answers.map((item, index) => ({
-                    ...item,
-                    isCorrect: checked[index] === true
+                const variantsAnsweredByStudent = data.variantsAnswered || [] // Get the list of variant indices
+
+                this.feedback = data.answers.map((answerItem, index) => ({
+                    ...answerItem, // Spread AnswerDTO properties (frontendValue, questionType)
+                    isCorrect: checked[index]?.correct,
+                    variantIndex: variantsAnsweredByStudent[index] // Add the variantIndex for this answer
                 }))
 
                 // Store the attempt ID in localStorage as a backup
@@ -102,10 +105,12 @@ export const useFeedbackStore = defineStore('feedback', {
                         console.log('Using cached feedback data:', parsedData)
 
                         this.feedbackData = parsedData
-                        const checked = parsedData.checkedAnswers || []
+                        const checkedFromCache = parsedData.checkedAnswers || []
+                        const variantsFromCache = parsedData.variantsAnswered || []
                         this.feedback = parsedData.answers.map((item, index) => ({
                             ...item,
-                            isCorrect: checked[index] === true
+                            isCorrect: checkedFromCache[index]?.correct,
+                            variantIndex: variantsFromCache[index] // Also handle for cached data
                         }))
 
                         return parsedData

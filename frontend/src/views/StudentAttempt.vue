@@ -47,7 +47,7 @@
             </div>
           </div>
 
-          <div class="question-text">{{ exerciseData?.questions?.[index]?.text || 'Loading question...' }}</div>
+          <div class="question-text">{{ exerciseData?.questions?.[index]?.variants?.[0]?.text || 'Loading question...' }}</div>
 
           <!-- user's answer -->
           <div class="user-answer">
