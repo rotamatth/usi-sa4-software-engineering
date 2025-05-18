@@ -10,7 +10,7 @@
       <div class="feedback-list">
         <div v-for="(item, index) in teacherFeedback.items" :key="index" class="feedback-item" 
              :class="{ 'correct': item.isCorrect, 'incorrect': !item.isCorrect }">
-          <div class="question-number">Question {{ index + 1 }}</div>
+          <div class="question-number">{{ extractQuestionNumber(item.questionText) }}</div>
           <div class="question-text">{{ item.questionText }}</div>
           <div class="result-icon">{{ item.isCorrect ? '✓' : '✗' }}</div>
           <div class="answer-details">
@@ -430,7 +430,7 @@ export default {
                   variant, 
                   variantAnswer, 
                   variantIsCorrect, 
-                  `Question${index + 1}variant#${variantIndex + 1}`
+                  `Question${index + 1}  variant#${variantIndex + 1}`
                 );
                 allFeedbackItems.push(variantFeedbackItem);
               }
@@ -573,12 +573,26 @@ export default {
       // Create feedback item, ensuring all required fields exist
       const feedbackItem = {
         questionText: `${questionLabel}: ${questionVariant.text || 'Question text not found'}`,
+        originalQuestionIndex: this.exercise.questions.indexOf(question), // 存储原始问题索引
+        isVariant: questionLabel !== 'Origin', // 判断是否为变体题目
+        variantInfo: null, // 存储变体信息
         questionType: question.questionType,
         isCorrect: isCorrect,
         aiGradedScore: isCorrect ? 1 : 0,
         aiReasoning: "No AI grading in teacher self-test mode.",
         explanation: "This is teacher self-test mode. You can compare your answers with the correct answers."
       };
+      
+      // 如果是变体题，解析变体信息
+      if (questionLabel !== 'Origin') {
+        const variantMatch = questionLabel.match(/Question(\d+)variant#(\d+)/);
+        if (variantMatch && variantMatch.length >= 3) {
+          feedbackItem.variantInfo = {
+            questionNumber: parseInt(variantMatch[1]),
+            variantNumber: parseInt(variantMatch[2])
+          };
+        }
+      }
       
       // Add specific fields based on question type
       if (question.questionType === 'MULTIPLE_CHOICE') {
@@ -602,6 +616,37 @@ export default {
       }
       
       return feedbackItem;
+    },
+    // 新增方法来提取问题编号
+    extractQuestionNumber(questionText) {
+      if (!questionText) return "Question";
+      
+      // 直接从反馈项的originalQuestionIndex和variantInfo属性中获取问题编号
+      const item = this.teacherFeedback.items.find(item => item.questionText === questionText);
+      if (!item) return "Question";
+      
+      const questionNumber = item.originalQuestionIndex + 1;
+      
+      if (item.isVariant && item.variantInfo) {
+        return `Question ${questionNumber} (Variant ${item.variantInfo.variantNumber})`;
+      } else {
+        return `Question ${questionNumber}`;
+      }
+    },
+    
+    // 辅助方法，从问题文本中找到对应的问题索引
+    getQuestionIndexFromText(questionText) {
+      // 遍历所有问题，找到匹配的问题文本
+      for (let i = 0; i < this.exercise.questions.length; i++) {
+        const question = this.exercise.questions[i];
+        if (question.variants && question.variants.length > 0) {
+          const variant = question.variants[0];
+          if (questionText.includes(variant.text)) {
+            return i;
+          }
+        }
+      }
+      return -1;
     }
   }
 };
