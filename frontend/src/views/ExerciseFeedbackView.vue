@@ -94,7 +94,7 @@
           </div>
 
           <!-- Published AI Responses Section -->
-          <div class="user-answer">
+          <div v-if="hasPublishedResponses(index)" class="user-answer">
             <h4>Published AI Responses:</h4>
             <button 
               class="view-published-btn"
@@ -487,6 +487,11 @@ const showPublishedResponses = (index) => {
 const closePopup = () => {
   showPopup.value = false;
   currentPopupIndex.value = null;
+};
+
+// Add method to check if there are published responses
+const hasPublishedResponses = (index) => {
+  return publishedResponses.value[index]?.length > 0;
 };
 
 </script>
