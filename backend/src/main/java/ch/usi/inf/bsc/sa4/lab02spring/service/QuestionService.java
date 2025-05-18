@@ -3,14 +3,18 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.*;
+import ch.usi.inf.bsc.sa4.lab02spring.model.AbstractQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ShortQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.VariableQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,24 +28,17 @@ public class QuestionService {
   /** Repository for managing exercise data persistence operations. */
   private final ExerciseRepository exerciseRepository;
 
-  private final PromptTemplate variantPromptTemplate;
-  private final ObjectMapper mapper;
+  private final AIService aiService;
 
   /**
    * Constructs a new QuestionService with the specified dependencies.
    *
    * @param exerciseRepository the repository for managing exercise data persistence operations
-   * @param variantPromptTemplate the prompt template for generating variants
-   * @param mapper the ObjectMapper for JSON serialization/deserialization
    */
   @Autowired
-  public QuestionService(
-      ExerciseRepository exerciseRepository,
-      PromptTemplate variantPromptTemplate,
-      ObjectMapper mapper) {
+  public QuestionService(ExerciseRepository exerciseRepository, AIService aiService) {
     this.exerciseRepository = exerciseRepository;
-    this.variantPromptTemplate = variantPromptTemplate;
-    this.mapper = mapper;
+    this.aiService = aiService;
   }
 
   /**
@@ -257,54 +254,114 @@ public class QuestionService {
     return result;
   }
 
-
   /**
    * Generates a new variant of a question based on the provided prompt and existing variants.
-   *  @param eId the id of the exercise to generate a variant for.
+   *
+   * @param eId the id of the exercise to generate a variant for.
    * @param index the index of the question to generate a variant for.
    * @return an optional containing the generated variant as a string
    */
-  public Optional<AbstractQuestion> generateVariant(String eId, int index) {
+  public Optional<VariableQuestion> generateVariant(String eId, int index) throws Exception {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eId);
     Optional<AbstractQuestion> result = Optional.empty();
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
       final VariableQuestion question = exercise.getQuestions().get(index);
-
-      //generate prompt to create Obj AbstractQuestion of the same type we are calling
+      // generate prompt to create Obj AbstractQuestion of the same type we are calling
       QuestionType questionType = question.getQuestionType();
       String commonText = question.getCommonText();
-        List<String> existingVariants = question.getAllVariants().stream()
-            .map(AbstractQuestion::getText)
-            .toList();
-        switch (questionType) {
-            case TRUE_FALSE -> {
-                result = Optional.of(
-                    this.mapper.convertValue(
-                        this.variantPromptTemplate.(
-                            commonText, existingVariants, this.variantPromptTemplate),
-                        TrueFalseQuestion.class));
-            }
-            case SHORT_ANSWER -> {
-                result = Optional.of(
-                    this.mapper.convertValue(
-                        this.variantPromptTemplate.generateVariantFromPrompt(
-                            commonText, existingVariants, this.variantPromptTemplate),
-                        ShortQuestion.class));
-            }
-            case MULTIPLE_CHOICE -> {
-                result = Optional.of(
-                    this.mapper.convertValue(
-                        this.variantPromptTemplate.generateVariantFromPrompt(
-                            commonText, existingVariants, this.variantPromptTemplate),
-                        MultipleChoiceQuestion.class));
-            }
+      List<String> existingVariants =
+          question.getAllVariants().stream().map(AbstractQuestion::getText).toList();
+      switch (questionType) {
+        case TRUE_FALSE -> {
+          final String prompt =
+              """
+                        You are an expert True/False question‐writer. Given the common text (stem) of a statement
+                        and its existing variants, generate ONE new statement variant with the SAME meaning but
+                        reworded. Return output strictly as JSON:
+                        {
+                          "text": "...",
+                          "correctAnswer": true|false
+                        }
+                        Common text: {{%s}}
+                        Existing variants: {{%s}}
+                      """
+                  .formatted(commonText, String.join(", ", existingVariants));
+          final String generatedQuestion = aiService.questionAnswer(prompt);
+          final AbstractQuestion newVariant = parseQuestion(generatedQuestion, questionType);
+          result = Optional.of(newVariant);
         }
-    }
-      //obj to add at the end of the list QuestionVariants (addVariant in Exercise with params)
+        case SHORT_ANSWER -> {
+          final String prompt =
+              """
+                            You are an expert short-answer question-writer. Given the common text (stem) of a question
+                            and its existing variants, generate ONE new variant (rephrase the question) on the same topic.
+                            Return output strictly as JSON:
+                            {
+                            "text": "...",
+                            "correctAnswerValue": "A concise one-sentence answer here."
+                            }
+                            Common text: {{%s}}
+                            Existing variants: {{%s}}
+                        """
+                  .formatted(commonText, String.join(", ", existingVariants));
+          final String generatedQuestion = aiService.questionAnswer(prompt);
+          final AbstractQuestion newVariant = parseQuestion(generatedQuestion, questionType);
+          result = Optional.of(newVariant);
+        }
+        case MULTIPLE_CHOICE -> {
+          final String prompt =
+              """
+                            You are an expert multiple-choice question-writer. Given the common text (stem) of a question
+                            and its existing variants, generate ONE new variant (rephrase the question) on the same topic.
+                            Return output strictly as JSON:
+                            {
+                              "text": "...",
+                              "options": "A|B|C|D",
+                              "correctAnswerValue": [1, 2, 3, 4]
+                            }
+                            Common text: {{%s}}
+                            Existing variants: {{%s}}
+                        """
+                  .formatted(commonText, String.join(", ", existingVariants));
+          final String generatedQuestion = aiService.questionAnswer(prompt);
+          final AbstractQuestion newVariant = parseQuestion(generatedQuestion, questionType);
+          result = Optional.of(newVariant);
+        }
+      }
+    } else {
+      throw new IllegalArgumentException("Exercise not found or not in draft mode");
     }
 
-    return result;//abstractQuestionDTO
+    if (result.isPresent()) {
+      exerciseOpt.get().addVariant(result.get(), index);
+      return Optional.of(exerciseOpt.get().getQuestions().get(index));
+    }
+    return Optional.empty();
+  }
+
+  public AbstractQuestion parseQuestion(String jsonResponse, QuestionType questionType)
+      throws Exception {
+    ObjectMapper objectMapper = new ObjectMapper();
+    if (jsonResponse.startsWith("```json\n")) {
+      jsonResponse = jsonResponse.substring(8);
+    }
+
+    if (jsonResponse.endsWith("```")) {
+      jsonResponse = jsonResponse.substring(0, jsonResponse.length() - 3);
+    }
+    switch (questionType) {
+      case TRUE_FALSE -> {
+        return objectMapper.readValue(jsonResponse, TrueFalseQuestion.class);
+      }
+      case SHORT_ANSWER -> {
+        return objectMapper.readValue(jsonResponse, ShortQuestion.class);
+      }
+      case MULTIPLE_CHOICE -> {
+        return objectMapper.readValue(jsonResponse, MultipleChoiceQuestion.class);
+      }
+      default -> throw new IllegalArgumentException("Unsupported question type: " + questionType);
+    }
+  }
 }
-

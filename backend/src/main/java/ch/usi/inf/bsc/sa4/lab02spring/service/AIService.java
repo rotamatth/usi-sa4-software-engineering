@@ -1,4 +1,5 @@
 package ch.usi.inf.bsc.sa4.lab02spring.service;
+
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
