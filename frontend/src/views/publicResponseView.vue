@@ -30,7 +30,7 @@
 
             <div v-else>
               <div class="history-items">
-                <div v-for="item in history" :key="item.id" class="history-card">
+                <div v-for="item in sortedHistory" :key="item.id" class="history-card">
                   <div class="card-body">
                     <div class="card-header">
                       <div class="publish-status published">
@@ -44,6 +44,22 @@
                     <div class="response-section">
                       <h3>Response:</h3>
                       <div class="response-content" v-html="item.response"></div>
+                    </div>
+                    <div class="rating-section">
+                      <button 
+                        class="rating-button likes" 
+                        @click="handleThumbsUp(item)"
+                        :disabled="loading"
+                      >
+                        👍 {{ item.likes || 0 }}
+                      </button>
+                      <button 
+                        class="rating-button dislikes"
+                        @click="handleThumbsDown(item)"
+                        :disabled="loading"
+                      >
+                        👎 {{ item.dislikes || 0 }}
+                      </button>
                     </div>
                     <div class="comment-section" v-if="item.comment">
                       <h3>Comments ({{ item.comment.length }})</h3>
@@ -67,38 +83,100 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useMaterialsStore } from '@/stores/materials';
+import { useUsersStore } from '@/stores/users';
 
 const route = useRoute();
 const materialsStore = useMaterialsStore();
+const usersStore = useUsersStore();
 const fileId = route.params.fileId;
 
 const history = ref([]);
 const loading = ref(false);
 const error = ref('');
+const currentUserId = ref('');
 
-const loadPublicHistory = async () => {
-  try {
-    loading.value = true;
-    error.value = '';
-    if (!fileId) {
-      error.value = 'Invalid file ID';
-      return;
+// Get current user id
+const getCurrentUserId = async () => {
+    try {
+        const user = await usersStore.getCurrentUser();
+        if (user && user.id) {
+            currentUserId.value = user.id;
+            return user.id;
+        }
+        return null;
+    } catch (err) {
+        console.error('Error getting current user:', err);
+        return null;
     }
-    const data = await materialsStore.fetchPublicAIHistory(fileId);
-    history.value = data;
-  } catch (err) {
-    error.value = 'Failed to load public answers: ' + err.message;
-    console.error('Error loading public answers:', err);
-  } finally {
-    loading.value = false;
-  }
 };
 
-onMounted(() => {
-  loadPublicHistory();
+// Sort responses by votes (likes - dislikes)
+const sortedHistory = computed(() => {
+    return [...history.value].sort((a, b) => {
+        const aVotes = (a.likes || 0) - (a.dislikes || 0);
+        const bVotes = (b.likes || 0) - (b.dislikes || 0);
+        return bVotes - aVotes;
+    });
+});
+
+// Handle thumbs up
+const handleThumbsUp = async (item) => {
+    try {
+        loading.value = true;
+        const updatedResponse = await materialsStore.thumbsUp(item.id, currentUserId.value);
+        const index = history.value.findIndex(h => h.id === item.id);
+        if (index !== -1) {
+            history.value[index] = updatedResponse;
+        }
+    } catch (err) {
+        console.error('Error giving thumbs up:', err);
+        error.value = err.message;
+    } finally {
+        loading.value = false;
+    }
+};
+
+// Handle thumbs down
+const handleThumbsDown = async (item) => {
+    try {
+        loading.value = true;
+        const updatedResponse = await materialsStore.thumbsDown(item.id, currentUserId.value);
+        const index = history.value.findIndex(h => h.id === item.id);
+        if (index !== -1) {
+            history.value[index] = updatedResponse;
+        }
+    } catch (err) {
+        console.error('Error giving thumbs down:', err);
+        error.value = err.message;
+    } finally {
+        loading.value = false;
+    }
+};
+
+const loadPublicHistory = async () => {
+    try {
+        loading.value = true;
+        error.value = '';
+        if (!fileId) {
+            error.value = 'Invalid file ID';
+            return;
+        }
+        const data = await materialsStore.fetchPublicAIHistory(fileId);
+        history.value = data;
+    } catch (err) {
+        error.value = 'Failed to load public answers: ' + err.message;
+        console.error('Error loading public answers:', err);
+    } finally {
+        loading.value = false;
+    }
+};
+
+onMounted(async () => {
+    await getCurrentUserId();
+    await loadPublicHistory();
 });
 </script>
 
@@ -350,5 +428,29 @@ onMounted(() => {
   .comment-bubble {
     max-width: 100%;
   }
+}
+
+.rating-section {
+    margin-top: 15px;
+    display: flex;
+    gap: 15px;
+}
+
+.rating-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.rating-button:hover {
+    background-color: #f8f9fa;
+}
+
+.rating-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 </style>
