@@ -307,7 +307,8 @@ class QuestionServiceTest {
   }
 
   @Test
-  @DisplayName("Should return empty when exercise does not exist, is not in draft mode, or question index is invalid for setCommonText")
+  @DisplayName(
+      "Should return empty when exercise does not exist, is not in draft mode, or question index is invalid for setCommonText")
   void testSetCommonTextNotFoundOrNotDraftOrInvalidIndex() {
     // Arrange
     String exerciseId = "non-existent-id";
