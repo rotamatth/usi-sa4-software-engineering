@@ -53,6 +53,9 @@
           <button type="button" class="remove-option-button" @click="removeQuestion(index)">Remove</button>
         </div>
       </div>
+      <div v-if="question.commonText" class="question-common-text">
+        <strong>背景材料:</strong> {{ question.commonText }}
+      </div>
       <div class="question-body">
         <component 
           :is="getQuestionComponent(question.questionType)" 
@@ -64,6 +67,9 @@
 
     <h2>Add New Question</h2>
     <div class="new-question-form">
+      <label for="currentCommonText">Common Text:</label>
+      <textarea v-model="currentCommonText" id="currentCommonText" placeholder=""></textarea>
+
       <label for="questionType">Question Type:</label>
       <select v-model="newQuestion.questionType" id="questionType">
         <option value="MULTIPLE_CHOICE">Multiple Choice</option>
@@ -73,9 +79,6 @@
 
       <label for="questionText">Question:</label>
       <input type="text" v-model="newQuestion.text" id="questionText" placeholder="Enter question"/>
-
-      <label for="commonText">Common Text:</label>
-      <textarea v-model="newQuestion.commonText" id="commonText" placeholder="输入题目背景"></textarea>
 
       <div v-if="newQuestion.questionType === 'MULTIPLE_CHOICE'">
         <label>Options:</label>
@@ -204,14 +207,14 @@ export default {
       newTitle: "",
       newDescription: "",
       draggedIndex: null,
+      currentCommonText: '',
       newQuestion: {
         questionType: 'MULTIPLE_CHOICE',
         text: '',
         options: [],
         correctOptions: [],
         correctAnswerValue: true,
-        correctAnswerSentence: '',
-        commonText: ''
+        correctAnswerSentence: ''
       },
       showVariantModal: false,
       selectedQuestionIndex: -1,
@@ -347,7 +350,7 @@ export default {
       const questionPayload = {
         questionType: this.newQuestion.questionType,
         text: this.newQuestion.text,
-        commonText: this.newQuestion.commonText,
+        commonText: this.currentCommonText,
       };
 
       if (this.newQuestion.questionType === 'MULTIPLE_CHOICE') {
@@ -359,7 +362,14 @@ export default {
         questionPayload.requiredKeywords = this.newQuestion.correctAnswerSentence;
       }
 
+      console.log('添加题目 - 发送数据:', questionPayload);
+      console.log('Current commonText:', this.currentCommonText);
+
       useExerciseStore().addQuestion(questionPayload, this.exercise);
+
+      setTimeout(() => {
+        console.log('添加后题目列表:', JSON.stringify(this.exercise.questions));
+      }, 500);
 
       // Reset newQuestion form
       this.newQuestion = {
@@ -976,5 +986,16 @@ export default {
 
 .delete-button:hover {
   background-color: #d32f2f;
+}
+
+.question-common-text {
+  background-color: #f5f5f5;
+  border-left: 4px solid #4a90e2;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 4px;
+  color: #333;
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 </style>
