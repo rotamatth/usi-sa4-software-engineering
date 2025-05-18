@@ -280,6 +280,14 @@ export default {
     onDrop(event, index) {
       event.preventDefault();
       this.swapQuestions(this.draggedIndex, index);
+      
+      // swap active variant indices
+      const firstIndex = this.draggedIndex;
+      const secondIndex = index;
+      const tempVariantIndex = this.activeVariantIndices[firstIndex];
+      this.activeVariantIndices[firstIndex] = this.activeVariantIndices[secondIndex];
+      this.activeVariantIndices[secondIndex] = tempVariantIndex;
+      
       this.draggedIndex = null;
     },
     swapQuestions(firstIndex, secondIndex) {
