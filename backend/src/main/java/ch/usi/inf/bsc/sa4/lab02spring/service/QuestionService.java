@@ -222,4 +222,31 @@ public class QuestionService {
 
     return result;
   }
+
+  /**
+   * Sets the common text for a question at questionIndex in the exercise with the given id and
+   * persists the change in the DB. If the exercise does not exist, questionIndex is not valid or
+   * the exercise is not a draft, nothing happens.
+   *
+   * @param eid the id of the exercise to set the common text for.
+   * @param questionIndex the index of the question to set the common text for.
+   * @param commonText the common text to set.
+   * @return an optional containing the modified exercise if it exists and the index is valid, an
+   *     empty optional otherwise.
+   * @spec.modifies the exercise with the given id in the system
+   */
+  public Optional<Exercise> setCommonText(String eid, int questionIndex, String commonText) {
+    final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
+    Optional<Exercise> result = Optional.empty();
+
+    if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
+      final Exercise exercise = exerciseOpt.get();
+      if (exercise.isValidQuestionIndex(questionIndex)) {
+        exercise.setCommonText(questionIndex, commonText);
+        result = Optional.of(this.exerciseRepository.save(exercise));
+      }
+    }
+
+    return result;
+  }
 }
