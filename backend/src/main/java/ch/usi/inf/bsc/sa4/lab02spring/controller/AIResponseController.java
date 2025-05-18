@@ -3,9 +3,11 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIResponseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CommentDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -181,6 +183,34 @@ public class AIResponseController {
         aiResponseService
             .generateResponseForIncorrectAnswer(attemptId, answerIndex)
             .map(AIResponseDTO::new));
+  }
+
+  /**
+   * Retrieves all published AI responses that have been made with the same context as the specified
+   * answer in the specified attempt. Ignores responses from the specified attempt itself.
+   *
+   * @param attemptId the ID of the attempt
+   * @param answerIndex the index of the answer in the attempt
+   * @return a 200 with the list of AIResponseDTO objects if the attempt and answer are found, 404
+   *     otherwise
+   */
+  @GetMapping("/publishedResponses/{attemptId}/{answerIndex}")
+  @Operation(
+      summary = "Get all published AI responses for a specific answer",
+      description =
+          "Retrieves all published AI responses that have been made with the same context as the specified answer in "
+              + "the specified attempt. Ignores responses from the specified attempt itself.")
+  public ResponseEntity<List<AIResponseDTO>> getPublishedResponsesForAnswer(
+      @PathVariable String attemptId, @PathVariable int answerIndex) {
+    final Optional<List<AIAttemptResponse>> aiResponsesOpt =
+        aiResponseService.getPublishedResponsesForAnswer(attemptId, answerIndex);
+    if (aiResponsesOpt.isPresent()) {
+      final List<AIResponseDTO> aiResponseDTOs =
+          aiResponsesOpt.get().stream().map(AIResponseDTO::new).toList();
+      return ResponseEntity.ok(aiResponseDTOs);
+    } else {
+      return ResponseEntity.notFound().build();
+    }
   }
 
   /**
