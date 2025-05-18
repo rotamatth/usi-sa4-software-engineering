@@ -20,28 +20,11 @@
             <div v-if="!item.isCorrect && item.questionType !== 'SHORT_ANSWER'" class="correct-answer">
               <strong>Correct Answer:</strong> {{ formatCorrectAnswerForDisplay(item) }}
             </div>
-            <div v-if="item.questionType === 'SHORT_ANSWER' && !item.isCorrect" class="correct-answer">
-              <strong>Teacher's Correct Answer:</strong> {{ item.correctAnswerSentence }}
+            <div v-if="item.questionType === 'SHORT_ANSWER'" class="short-answer-comparison">
+              <strong>Teacher's Answer (Reference):</strong> {{ item.correctAnswerSentence }}
+              <p class="note">Note: Short answers are evaluated by AI in the backend. In teacher test mode, the teacher's answer is shown for reference only.</p>
             </div>
             <div class="explanation" v-if="item.questionType !== 'SHORT_ANSWER'">{{ item.explanation }}</div>
-
-            <!-- Teacher Override for Short Answer -->
-            <div v-if="item.questionType === 'SHORT_ANSWER'" class="teacher-override">
-              <div v-if="item.teacherOverride === undefined">
-                <p><strong>Final Grade:</strong> {{ item.isCorrect ? 'Correct' : 'Incorrect' }}</p>
-                <button @click="initiateOverride(index)">Override Grade</button>
-              </div>
-              <div v-else class="teacher-override">
-                <h4>Teacher Override</h4>
-                <label>
-                  <input type="checkbox" v-model="item.teacherOverriddenCorrect" @change="updateTeacherConfirmedGrade(index)"> Mark as Correct
-                </label>
-                <textarea v-model="item.teacherOverriddenReasoning" placeholder="Reason for override (optional)"></textarea>
-                <p><strong>Final Grade:</strong> {{ item.isCorrect ? 'Correct' : 'Incorrect' }}</p>
-                <button @click="confirmOverride(index)">Confirm Override</button>
-                <button @click="cancelOverride(index)">Cancel Override</button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -81,12 +64,6 @@
           <h2>Question {{ currentQuestionIndex + 1 }}</h2>
           <p class="question-text">{{ currentQuestion.text }}</p>
           
-          <!-- Debug info, can be removed after fixing -->
-          <div class="debug-info" style="background: #f0f0f0; padding: 8px; margin: 10px 0; border-radius: 4px; font-size: 12px; display: none;">
-            <p><strong>Debug:</strong> Question Type: {{ currentQuestionType }}</p>
-            <pre>{{ JSON.stringify(currentQuestion, null, 2) }}</pre>
-          </div>
-
           <!-- Dynamic component based on question questionType -->
           <component :is="getQuestionComponent(currentQuestionType)" :question="currentQuestion"
             :answer="userAnswers[currentQuestionIndex]" @update-answer="updateAnswer" />
@@ -94,7 +71,7 @@
           <!-- Variant questions section -->
           <div v-if="hasVariants" class="variants-section">
             <h3>Variant Questions</h3>
-            <div v-for="(variant, variantIndex) in currentQuestionVariants" :key="variantIndex" class="variant-item">
+            <div v-for="(variant, variantIndex) in currentQuestionVariants" :key="`variant-${currentQuestionIndex}-${variantIndex}-${currentQuestionType}`" class="variant-item">
               <div class="variant-header">Variant #{{ variantIndex + 1 }}</div>
               <p class="variant-text">{{ variant.text }}</p>
               
@@ -102,20 +79,13 @@
               <component :is="getQuestionComponent(currentQuestionType)" 
                 :question="variant"
                 :answer="getVariantAnswer(currentQuestionIndex, variantIndex + 1)"
-                @update-answer="(answer) => updateVariantAnswer(currentQuestionIndex, variantIndex + 1, answer)" />
+                @update-answer="(answer) => updateVariantAnswer(currentQuestionIndex, variantIndex + 1, answer)" 
+                :key="`variant-${currentQuestionIndex}-${variantIndex}-${currentQuestionType}`" />
             </div>
           </div>
         </div>
         <div v-else class="no-question">
           No questions available
-          
-          <!-- Debug info, can be removed after fixing -->
-          <div class="debug-info" style="background: #f0f0f0; padding: 8px; margin: 10px 0; border-radius: 4px; font-size: 12px; display: none;">
-            <p><strong>Debug:</strong> Current Question Index: {{ currentQuestionIndex }}</p>
-            <p>Exercise Questions Count: {{ exercise?.questions?.length || 0 }}</p>
-            <p>Exercise Questions Structure:</p>
-            <pre>{{ JSON.stringify(exercise?.questions, null, 2) }}</pre>
-          </div>
         </div>
 
         <!-- Navigation buttons -->
@@ -443,7 +413,7 @@ export default {
           let isCorrect = this.evaluateAnswer(question.questionType, userAnswer, questionVariant);
           
           // Create feedback item
-          const feedbackItem = this.createFeedbackItem(question, questionVariant, userAnswer, isCorrect, '原型题');
+          const feedbackItem = this.createFeedbackItem(question, questionVariant, userAnswer, isCorrect, 'Origin');
           allFeedbackItems.push(feedbackItem);
           
           // Process variant question answers
@@ -460,7 +430,7 @@ export default {
                   variant, 
                   variantAnswer, 
                   variantIsCorrect, 
-                  `问题${index + 1}的变体#${variantIndex + 1}`
+                  `Question${index + 1}variant#${variantIndex + 1}`
                 );
                 allFeedbackItems.push(variantFeedbackItem);
               }
@@ -481,47 +451,6 @@ export default {
       } finally {
         this.submitting = false;
       }
-    },
-    initiateOverride(index) {
-      const item = this.teacherFeedback.items[index];
-      item.teacherOverride = true;
-      item.teacherOverriddenCorrect = item.isCorrect; // Pre-fill with current status
-      item.teacherOverriddenReasoning = item.explanation || ''; // Pre-fill with current explanation or AI reasoning if preferred
-      // Vue.set(this.teacherFeedback.items, index, item); // Ensure reactivity if needed, though direct mutation often works
-      this.$forceUpdate(); // Force update if Vue doesn't pick up nested changes
-    },
-    updateTeacherConfirmedGrade(index) {
-        const item = this.teacherFeedback.items[index];
-        // This method is primarily for when the checkbox changes the teacherOverriddenCorrect
-        // The actual confirmation of the override happens in confirmOverride
-        // We can update the live isCorrect based on the checkbox for immediate feedback
-        if (item.teacherOverride !== undefined) {
-             item.isCorrect = item.teacherOverriddenCorrect;
-        }
-        this.$forceUpdate(); 
-    },
-    confirmOverride(index) {
-      const item = this.teacherFeedback.items[index];
-      item.isCorrect = item.teacherOverriddenCorrect;
-      item.explanation = item.teacherOverriddenReasoning; // Teacher's reasoning becomes the main explanation
-      // item.teacherConfirmedGrade = item.isCorrect ? 1 : 0;
-      delete item.teacherOverride; // Remove override state
-      delete item.teacherOverriddenCorrect;
-      delete item.teacherOverriddenReasoning;
-      // Vue.set(this.teacherFeedback.items, index, item);
-      this.$forceUpdate(); 
-    },
-    cancelOverride(index) {
-      const item = this.teacherFeedback.items[index];
-      // Revert to AI's grade and reasoning before override was initiated
-      item.isCorrect = item.aiGradedScore === 1;
-      item.explanation = item.aiReasoning; // Or keep original explanation if there was one
-      // item.teacherConfirmedGrade = item.aiGradedScore;
-      delete item.teacherOverride;
-      delete item.teacherOverriddenCorrect;
-      delete item.teacherOverriddenReasoning;
-      // Vue.set(this.teacherFeedback.items, index, item);
-      this.$forceUpdate(); 
     },
     formatUserAnswer(item) {
       if (!item || !item.questionType) {
@@ -587,20 +516,19 @@ export default {
     },
     getVariantAnswer(questionIndex, variantIndex) {
       // Get the answer for a specific variant, return default value if it doesn't exist
-      if (!this.variantAnswers[questionIndex] || !this.variantAnswers[questionIndex][variantIndex]) {
-        const questionType = this.exercise.questions[questionIndex].questionType;
-        
-        if (questionType === 'MULTIPLE_CHOICE') {
+      if (!this.variantAnswers[questionIndex] || this.variantAnswers[questionIndex][variantIndex] === undefined) {
+        if (this.exercise.questions[questionIndex]?.questionType === 'MULTIPLE_CHOICE') {
           return new Set();
-        } else if (questionType === 'TRUE_FALSE') {
+        } else if (this.exercise.questions[questionIndex]?.questionType === 'TRUE_FALSE') {
           return null;
-        } else if (questionType === 'SHORT_ANSWER') {
+        } else if (this.exercise.questions[questionIndex]?.questionType === 'SHORT_ANSWER') {
           return '';
         }
         return null;
       }
       
-      return this.variantAnswers[questionIndex][variantIndex];
+      const answer = this.variantAnswers[questionIndex][variantIndex];
+      return answer;
     },
     updateVariantAnswer(questionIndex, variantIndex, answer) {
       // Initialize the variant answer object for the question (if it doesn't exist)
@@ -611,7 +539,8 @@ export default {
       // Save the variant answer
       this.variantAnswers[questionIndex][variantIndex] = answer;
       
-      console.log(`Updated variant answer: Question ${questionIndex}, Variant ${variantIndex}`, answer);
+      // Force update to ensure UI reflects changes
+      this.$forceUpdate();
     },
     // Helper method to evaluate if an answer is correct
     evaluateAnswer(questionType, userAnswer, questionVariant) {
@@ -631,8 +560,10 @@ export default {
         isCorrect = userAnswer === questionVariant.correctAnswerValue;
       }
       else if (questionType === 'SHORT_ANSWER') {
-        // Short answer question - in teacher self-evaluation mode, default to marking as correct
-        isCorrect = true;
+        // For short answer questions, we don't evaluate correctness in frontend
+        // The actual evaluation is done by AI in the backend
+        // In teacher test mode, we just show the answers without judging
+        return true; // Always mark as correct in teacher mode
       }
       
       return isCorrect;
@@ -665,6 +596,9 @@ export default {
       } else if (question.questionType === 'SHORT_ANSWER') {
         feedbackItem.userAnswer = userAnswer || '';
         feedbackItem.correctAnswerSentence = questionVariant.correctAnswerValue || 'No standard answer set';
+        
+        // Simple explanation without analysis for short answer questions
+        feedbackItem.explanation = "Short answers are evaluated by AI in the backend. In teacher test mode, answers are shown for reference only.";
       }
       
       return feedbackItem;
@@ -778,6 +712,22 @@ export default {
   margin-top: 15px;
   font-style: italic;
   color: #555;
+}
+
+.short-answer-comparison {
+  background-color: #f9f9f9;
+  padding: 15px;
+  border-left: 3px solid #4a90e2;
+  margin: 10px 0;
+}
+
+.short-answer-comparison .note {
+  font-size: 0.9rem;
+  color: #666;
+  font-style: italic;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #ccc;
 }
 
 .feedback-actions {
