@@ -229,6 +229,62 @@ export const useMaterialsStore = defineStore('materials', {
                 this.loading = false;
             }
         },
+
+        // Add thumbs up API
+        async thumbsUp(aiId, userId) {
+            this.loading = true;
+            try {
+                const res = await fetch(
+                    `http://localhost:8080/ai/${aiId}/thumbsUp?userId=${userId}`,
+                    {
+                        method: 'POST',
+                        mode: 'cors',
+                        credentials: 'include',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
+                
+                if (!res.ok) throw new Error('Failed to thumbs up');
+                
+                return await res.json();
+            } catch (error) {
+                console.error('Error giving thumbs up:', error);
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        // Add thumbs down API
+        async thumbsDown(aiId, userId) {
+            this.loading = true;
+            try {
+                const res = await fetch(
+                    `http://localhost:8080/ai/${aiId}/thumbsDown?userId=${userId}`,
+                    {
+                        method: 'POST',
+                        mode: 'cors',
+                        credentials: 'include',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
+                
+                if (!res.ok) throw new Error('Failed to thumbs down');
+                
+                return await res.json();
+            } catch (error) {
+                console.error('Error giving thumbs down:', error);
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
     },
     getters: {
         isLoading: (state) => state.loading,
