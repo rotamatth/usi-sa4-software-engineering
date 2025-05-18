@@ -136,28 +136,22 @@ export default {
     };
   },
   computed: {
-    currentQuestion() { // This should return the actual AbstractQuestion
+    currentQuestion() {
       if (
         this.exercise &&
         this.exercise.questions &&
-        this.exercise.questions.length > this.currentQuestionIndex &&
-        this.exercise.questions[this.currentQuestionIndex] &&
-        this.exercise.questions[this.currentQuestionIndex].variants &&
-        this.exercise.questions[this.currentQuestionIndex].variants.length > 0
+        this.exercise.questions.length > this.currentQuestionIndex
       ) {
-        // Return the first variant, which is the actual question data
-        return this.exercise.questions[this.currentQuestionIndex].variants[0];
+        // this.exercise.questions now holds the array of pre-selected variants for the attempt.
+        return this.exercise.questions[this.currentQuestionIndex];
       }
       return null;
     },
-    currentQuestionType() { // Helper to get type from VariableQuestionDTO for getQuestionComponent
-      if (
-        this.exercise &&
-        this.exercise.questions &&
-        this.exercise.questions.length > this.currentQuestionIndex &&
-        this.exercise.questions[this.currentQuestionIndex]
-      ) {
-        return this.exercise.questions[this.currentQuestionIndex].questionType;
+    currentQuestionType() {
+      const question = this.currentQuestion; // This is now the pre-selected variant.
+      if (question) {
+        // The variant itself (e.g., TrueFalseQuestionDTO) should have its own questionType property.
+        return question.questionType;
       }
       return null;
     },
@@ -281,8 +275,40 @@ export default {
       }
     },
     async fetchExerciseData() {
-      this.exercise = await exerciseStore.fetchExercise(this.exerciseId);
-      console.log(this.exercise);
+      const rawExercise = await exerciseStore.fetchExercise(this.exerciseId);
+
+      if (rawExercise && rawExercise.questions) {
+        const questionsForThisAttempt = rawExercise.questions.map(variableQuestion => {
+          if (variableQuestion.variants && variableQuestion.variants.length > 0) {
+            const originalVariantIndex = Math.floor(Math.random() * variableQuestion.variants.length);
+            const selectedVariant = variableQuestion.variants[originalVariantIndex];
+            return {
+              // Store the actual variant object that will be used for display and interaction
+              ...selectedVariant,
+              // Also store the original VariableQuestionDTO's questionType for consistency if needed
+              // and the original index of the chosen variant for submission.
+              originalVariableQuestionType: variableQuestion.questionType,
+              originalVariantIndex: originalVariantIndex,
+              allVariants: variableQuestion.variants
+            };
+          } else {
+            console.warn('Question DTO has no variants or variants array is empty:', variableQuestion);
+            return {
+              text: 'Error: Question variant not available.',
+              questionType: variableQuestion.questionType || 'UNKNOWN_TYPE',
+              options: [],
+              correctAnswerValue: null,
+              originalVariantIndex: -1, // Indicate no valid variant was selected
+              allVariants: []
+            };
+          }
+        });
+        this.exercise = { ...rawExercise, questions: questionsForThisAttempt };
+      } else {
+        this.exercise = rawExercise; // Fallback if exercise is null or has no questions
+      }
+
+      console.log('Processed exercise data for current attempt (variants selected with index):', JSON.stringify(this.exercise, null, 2));
       this.initializeQuestionStatus();
       this.initializeUserAnswers();
     },
@@ -301,39 +327,33 @@ export default {
         const userId = userData[0].id;
         console.log("User ID for submission:", userId);
 
-        // Prepare variantsAnswered: list of indices of questions that have a valid answer
-        const variantsAnswered = [];
-        this.userAnswers.forEach((answer, index) => {
-          if (this.hasValidAnswer(answer)) {
-            variantsAnswered.push(index);
-          }
-        });
-        console.log("Variants answered (indices):", variantsAnswered);
+        // Prepare variantsAnswered: list of original variant indices for each question answered.
+        const variantsAnsweredIndices = this.exercise.questions.map(q => q.originalVariantIndex);
 
-        // Prepare the attempt object
         const attempt = {
           userid: userId,
           exerciseid: this.exercise.id,
           answers: this.userAnswers.map((answer, index) => {
-            const question = this.exercise.questions[index];
+            const questionAttemptData = this.exercise.questions[index];
 
-            // Format answer according to what backend expects
             let formattedAnswer;
-            if (question.questionType === 'MULTIPLE_CHOICE') {
-              formattedAnswer = Array.from(answer); // Convert Set to Array
+            if (questionAttemptData.questionType === 'MULTIPLE_CHOICE') {
+              formattedAnswer = Array.from(answer);
             } else {
               formattedAnswer = answer;
             }
 
+            // AnswerDTO on the backend expects only frontendValue and questionType.
+            // The variantIndex is now passed in the separate 'variantsAnswered' list.
             return {
-              questionType: question.questionType,
+              questionType: questionAttemptData.questionType,
               frontendValue: formattedAnswer
             };
           }),
-          variantsAnswered: variantsAnswered // Add the new field
+          variantsAnswered: variantsAnsweredIndices // Pass the list of variant indices
         };
 
-        console.log("Submitting attempt:", attempt);
+        console.log("Submitting attempt:", JSON.stringify(attempt, null, 2));
 
         // Show a loading indicator or message
         this.submitting = true;
