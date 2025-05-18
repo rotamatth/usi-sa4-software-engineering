@@ -136,28 +136,22 @@ export default {
     };
   },
   computed: {
-    currentQuestion() { // This should return the actual AbstractQuestion
+    currentQuestion() {
       if (
         this.exercise &&
         this.exercise.questions &&
-        this.exercise.questions.length > this.currentQuestionIndex &&
-        this.exercise.questions[this.currentQuestionIndex] &&
-        this.exercise.questions[this.currentQuestionIndex].variants &&
-        this.exercise.questions[this.currentQuestionIndex].variants.length > 0
+        this.exercise.questions.length > this.currentQuestionIndex
       ) {
-        // Return the first variant, which is the actual question data
-        return this.exercise.questions[this.currentQuestionIndex].variants[0];
+        // this.exercise.questions now holds the array of pre-selected variants for the attempt.
+        return this.exercise.questions[this.currentQuestionIndex];
       }
       return null;
     },
-    currentQuestionType() { // Helper to get type from VariableQuestionDTO for getQuestionComponent
-      if (
-        this.exercise &&
-        this.exercise.questions &&
-        this.exercise.questions.length > this.currentQuestionIndex &&
-        this.exercise.questions[this.currentQuestionIndex]
-      ) {
-        return this.exercise.questions[this.currentQuestionIndex].questionType;
+    currentQuestionType() {
+      const question = this.currentQuestion; // This is now the pre-selected variant.
+      if (question) {
+        // The variant itself (e.g., TrueFalseQuestionDTO) should have its own questionType property.
+        return question.questionType;
       }
       return null;
     },
@@ -282,7 +276,31 @@ export default {
     },
     async fetchExerciseData() {
       this.exercise = await exerciseStore.fetchExercise(this.exerciseId);
-      console.log(this.exercise);
+
+      if (this.exercise && this.exercise.questions) {
+        const questionsForThisAttempt = this.exercise.questions.map(variableQuestion => {
+          if (variableQuestion.variants && variableQuestion.variants.length > 0) {
+            const randomIndex = Math.floor(Math.random() * variableQuestion.variants.length);
+            // The selected variant (e.g., TrueFalseQuestionDTO) already contains all necessary fields,
+            // including its own questionType, as confirmed by the console log.
+            return variableQuestion.variants[randomIndex];
+          } else {
+            // Fallback for safety, in case a question has no variants.
+            console.warn('Question DTO has no variants or variants array is empty:', variableQuestion);
+            return {
+              text: 'Error: Question variant not available.',
+              questionType: variableQuestion.questionType || 'UNKNOWN_TYPE',
+              // Provide default structures for common question types to prevent downstream errors
+              options: [], // For MultipleChoiceQuestion
+              correctAnswerValue: null, // For TrueFalseQuestion
+              // Add other fields if necessary for other question types
+            };
+          }
+        });
+        this.exercise.questions = questionsForThisAttempt;
+      }
+
+      console.log('Processed exercise data for current attempt (variants selected):', JSON.stringify(this.exercise, null, 2));
       this.initializeQuestionStatus();
       this.initializeUserAnswers();
     },
