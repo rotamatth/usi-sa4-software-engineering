@@ -25,9 +25,13 @@ import org.springframework.stereotype.Service;
 @Service
 public class QuestionService {
 
+  private static final int END_OF_PROMPT = 3;
+  private static final int START_OF_PROMPT = 8;
+
   /** Repository for managing exercise data persistence operations. */
   private final ExerciseRepository exerciseRepository;
 
+  /** Service for interacting with AI functionalities. */
   private final AIService aiService;
 
   /**
@@ -268,24 +272,25 @@ public class QuestionService {
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
       final VariableQuestion question = exercise.getQuestions().get(index);
-      // generate prompt to create Obj AbstractQuestion of the same type we are calling
-      QuestionType questionType = question.getQuestionType();
-      String commonText = question.getCommonText();
-      List<String> existingVariants =
+      final QuestionType questionType = question.getQuestionType();
+      final String commonText = question.getCommonText();
+      final List<String> existingVariants =
           question.getAllVariants().stream().map(AbstractQuestion::getText).toList();
       switch (questionType) {
         case TRUE_FALSE -> {
           final String prompt =
               """
-                        You are an expert True/False question‐writer. Given the common text (stem) of a statement
-                        and its existing variants, generate ONE new statement variant with the SAME meaning but
-                        reworded. Return output strictly as JSON:
+                        You are an expert True/False question‐writer. %n
+                         Given the common text (stem) of a statement %n
+                        and its existing variants, generate ONE new statement variant %n
+                        related to the common text and other variants. %n
+                        Return output strictly as JSON: %n
                         {
                           "text": "...",
                           "correctAnswer": true|false
-                        }
-                        Common text: {{%s}}
-                        Existing variants: {{%s}}
+                        } %n
+                        Common text: {{%s}} %n
+                        Existing variants: {{%s}} %n
                       """
                   .formatted(commonText, String.join(", ", existingVariants));
           final String generatedQuestion = aiService.questionAnswer(prompt);
@@ -295,15 +300,17 @@ public class QuestionService {
         case SHORT_ANSWER -> {
           final String prompt =
               """
-                            You are an expert short-answer question-writer. Given the common text (stem) of a question
-                            and its existing variants, generate ONE new variant (rephrase the question) on the same topic.
-                            Return output strictly as JSON:
+                            You are an expert short-answer question-writer. %n
+                            Given the common text (stem) of a question %n
+                            and its existing variants, generate ONE new variant %n
+                            (rephrase the question) on the same topic.%n
+                            Return output strictly as JSON:%n
                             {
                             "text": "...",
                             "correctAnswerValue": "A concise one-sentence answer here."
-                            }
-                            Common text: {{%s}}
-                            Existing variants: {{%s}}
+                            }%n
+                            Common text: {{%s}} %n
+                            Existing variants: {{%s}} %n
                         """
                   .formatted(commonText, String.join(", ", existingVariants));
           final String generatedQuestion = aiService.questionAnswer(prompt);
@@ -313,9 +320,11 @@ public class QuestionService {
         case MULTIPLE_CHOICE -> {
           final String prompt =
               """
-                            You are an expert multiple-choice question-writer. Given the common text (stem) of a question
-                            and its existing variants, generate ONE new variant (rephrase the question) on the same topic.
-                            Return output strictly as JSON:
+                            You are an expert multiple-choice question-writer. %n
+                            Given the common text (stem) of a question %n
+                            and its existing variants, generate ONE new variant %n
+                            (rephrase the question) on the same topic. %n
+                            Return output strictly as JSON: %n
                             {
                               "text": "...",
                               "options": "A|B|C|D",
@@ -341,15 +350,24 @@ public class QuestionService {
     return Optional.empty();
   }
 
+  /**
+   * Parses a JSON response string into an AbstractQuestion object based on the specified question
+   * type.
+   *
+   * @param jsonResponse the JSON response string to parse
+   * @param questionType the type of question to parse
+   * @return the parsed AbstractQuestion object
+   * @throws Exception if parsing fails
+   */
   public AbstractQuestion parseQuestion(String jsonResponse, QuestionType questionType)
       throws Exception {
-    ObjectMapper objectMapper = new ObjectMapper();
+    final ObjectMapper objectMapper = new ObjectMapper();
     if (jsonResponse.startsWith("```json\n")) {
-      jsonResponse = jsonResponse.substring(8);
+      jsonResponse = jsonResponse.substring(START_OF_PROMPT);
     }
 
     if (jsonResponse.endsWith("```")) {
-      jsonResponse = jsonResponse.substring(0, jsonResponse.length() - 3);
+      jsonResponse = jsonResponse.substring(0, jsonResponse.length() - END_OF_PROMPT);
     }
     switch (questionType) {
       case TRUE_FALSE -> {

@@ -41,6 +41,7 @@ public class AIResponseController {
   /** The AIResponseService instance for managing AI responses. */
   private final AIResponseService aiResponseService;
 
+  /** The QuestionService instance for managing questions. */
   private final QuestionService questionService;
 
   /**
@@ -177,6 +178,13 @@ public class AIResponseController {
         .orElse(List.of());
   }
 
+  /**
+   * Generates a variant of a question given its ID and the index of the variant.
+   *
+   * @param eid the exercise ID
+   * @param index the index of the variant
+   * @return an Optional containing the generated VariableQuestion, or empty if not found
+   */
   @PostMapping("/{eid}/generateVariant")
   public Optional<VariableQuestion> generateVariant(
       @PathVariable("eid") String eid, @RequestParam("index") int index) throws Exception {
