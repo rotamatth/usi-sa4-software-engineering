@@ -16,6 +16,9 @@ public class VariableQuestion {
   /** SecureRandom instance for generating random numbers */
   private static final SecureRandom secureRandom = new SecureRandom();
 
+  /** The common text of the question. This is the text shared among all variants. */
+  private String commonText;
+
   /**
    * All the possible variants of the question. These questions are all the same type. The first
    * variant is the original question.
@@ -38,6 +41,7 @@ public class VariableQuestion {
     this.variants = new ArrayList<>();
     this.variants.add(initialQuestion);
     this.type = initialQuestion.getQuestionType();
+    this.commonText = "";
   }
 
   /**
@@ -49,7 +53,7 @@ public class VariableQuestion {
    * @throws IllegalArgumentException if variants is null or empty, or if type is null
    */
   @PersistenceCreator
-  public VariableQuestion(List<AbstractQuestion> variants, QuestionType type) {
+  public VariableQuestion(String commonText, List<AbstractQuestion> variants, QuestionType type) {
     if (variants == null || variants.isEmpty()) {
       throw new IllegalArgumentException("Variants list cannot be null or empty");
     }
@@ -58,6 +62,7 @@ public class VariableQuestion {
     }
     this.variants = new ArrayList<>(variants);
     this.type = type;
+    this.commonText = commonText;
   }
 
   /**
@@ -188,5 +193,23 @@ public class VariableQuestion {
    */
   public boolean isValidAnswer(Answer answer) {
     return type == answer.getQuestionType();
+  }
+
+  /**
+   * Get the common text of the question.
+   *
+   * @return the common text
+   */
+  public String getCommonText() {
+    return commonText;
+  }
+
+  /**
+   * Set the common text of the question.
+   *
+   * @param commonText the common text to set
+   */
+  public void setCommonText(String commonText) {
+    this.commonText = commonText;
   }
 }

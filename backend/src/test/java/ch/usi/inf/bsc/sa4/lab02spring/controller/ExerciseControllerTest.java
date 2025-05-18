@@ -451,4 +451,48 @@ class ExerciseControllerTest {
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     assertNull(response.getBody());
   }
+
+  @Test
+  @DisplayName("When successful, return the exercise with common text set")
+  void testSetCommonText() {
+    // Arrange
+    String exerciseId = "test-id";
+    int questionIndex = 0;
+    String commonText = "Common text for all variants";
+    Exercise exercise = new Exercise("test-title", "test-description");
+    ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
+    when(questionService.setCommonText(exerciseId, questionIndex, commonText))
+        .thenReturn(Optional.of(exercise));
+
+    // Act
+    ResponseEntity<ExerciseDTO> response =
+        exerciseController.setCommonText(exerciseId, questionIndex, commonText);
+
+    // Assert
+    assertTrue(response.getStatusCode().is2xxSuccessful());
+    assertNotNull(response.getBody());
+    assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
+    assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
+    verify(questionService).setCommonText(exerciseId, questionIndex, commonText);
+  }
+
+  @Test
+  @DisplayName("When setting common text fails, setCommonText should return Not Found")
+  void testSetCommonTextFailure() {
+    // Arrange
+    String exerciseId = "non-existent-id";
+    int questionIndex = 0;
+    String commonText = "Common text for all variants";
+    when(questionService.setCommonText(exerciseId, questionIndex, commonText))
+        .thenReturn(Optional.empty());
+
+    // Act
+    ResponseEntity<ExerciseDTO> response =
+        exerciseController.setCommonText(exerciseId, questionIndex, commonText);
+
+    // Assert
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNull(response.getBody());
+    verify(questionService).setCommonText(exerciseId, questionIndex, commonText);
+  }
 }

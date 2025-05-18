@@ -9,7 +9,8 @@ import java.util.List;
  * Data Transfer Object for variable questions. It contains a list of variants and the question
  * type.
  */
-public record VariableQuestionDTO(QuestionType questionType, List<AbstractQuestion> variants) {
+public record VariableQuestionDTO(
+    String commonText, QuestionType questionType, List<AbstractQuestion> variants) {
 
   /**
    * Constructor for VariableQuestionDTO.
@@ -17,6 +18,6 @@ public record VariableQuestionDTO(QuestionType questionType, List<AbstractQuesti
    * @param question the VariableQuestion to be converted to DTO
    */
   public VariableQuestionDTO(VariableQuestion question) {
-    this(question.getQuestionType(), question.getAllVariants());
+    this(question.getCommonText(), question.getQuestionType(), question.getAllVariants());
   }
 }
