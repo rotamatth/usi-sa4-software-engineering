@@ -74,6 +74,9 @@
       <label for="questionText">Question:</label>
       <input type="text" v-model="newQuestion.text" id="questionText" placeholder="Enter question"/>
 
+      <label for="commonText">Common Text:</label>
+      <textarea v-model="newQuestion.commonText" id="commonText" placeholder="输入题目背景"></textarea>
+
       <div v-if="newQuestion.questionType === 'MULTIPLE_CHOICE'">
         <label>Options:</label>
         <div v-for="(option, index) in newQuestion.options" :key="index" class="option-item">
@@ -207,7 +210,8 @@ export default {
         options: [],
         correctOptions: [],
         correctAnswerValue: true,
-        correctAnswerSentence: ''
+        correctAnswerSentence: '',
+        commonText: ''
       },
       showVariantModal: false,
       selectedQuestionIndex: -1,
@@ -236,7 +240,8 @@ export default {
           options: [],
           correctOptions: [],
           correctAnswerValue: true,
-          correctAnswerSentence: ''
+          correctAnswerSentence: '',
+          commonText: this.newQuestion.commonText
         }
       } else if (this.newQuestion.questionType === 'TRUE_FALSE') {
         this.newQuestion = {
@@ -245,7 +250,8 @@ export default {
           options: [],
           correctOptions: [],
           correctAnswerValue: true,
-          correctAnswerSentence: ''
+          correctAnswerSentence: '',
+          commonText: this.newQuestion.commonText
         }
       } else if (this.newQuestion.questionType === 'SHORT_ANSWER') {
         this.newQuestion = {
@@ -254,7 +260,8 @@ export default {
           options: [],
           correctOptions: [],
           correctAnswerValue: true,
-          correctAnswerSentence: ''
+          correctAnswerSentence: '',
+          commonText: this.newQuestion.commonText
         }
       }
     }
@@ -340,6 +347,7 @@ export default {
       const questionPayload = {
         questionType: this.newQuestion.questionType,
         text: this.newQuestion.text,
+        commonText: this.newQuestion.commonText,
       };
 
       if (this.newQuestion.questionType === 'MULTIPLE_CHOICE') {
@@ -360,7 +368,8 @@ export default {
         options: [],
         correctOptions: [],
         correctAnswerValue: true,
-        correctAnswerSentence: ''
+        correctAnswerSentence: '',
+        commonText: ''
       };
     },
     saveTitle() {
