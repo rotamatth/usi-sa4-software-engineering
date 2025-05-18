@@ -467,6 +467,7 @@ public class AIResponseService {
                         .get(answerIndex)
                         .equals(currentAttempt.getVariantsAnswered().get(answerIndex)))
             .toList();
+    final List<AIAttemptResponse> similarResponses = new ArrayList<>();
     for (final Attempt otherAttempt : attempts) {
       final Answer otherAnswer = otherAttempt.getAnswers().get(answerIndex);
       final CheckedAnswer otherCheckedAnswer = otherAttempt.getCheckedAnswers().get(answerIndex);
@@ -483,7 +484,6 @@ public class AIResponseService {
 
         final String aiResponse = aiService.questionAnswer(prompt);
 
-        final List<AIAttemptResponse> similarResponses = new ArrayList<>();
         if ("true".equalsIgnoreCase(aiResponse.strip())) {
           similarResponses.addAll(
               otherAttempt.getAiResponses().stream()
