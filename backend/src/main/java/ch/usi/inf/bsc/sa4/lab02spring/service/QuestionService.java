@@ -8,10 +8,11 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ShortQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
+import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -25,14 +26,24 @@ public class QuestionService {
   /** Repository for managing exercise data persistence operations. */
   private final ExerciseRepository exerciseRepository;
 
+  private final PromptTemplate variantPromptTemplate;
+  private final ObjectMapper mapper;
+
   /**
-   * Constructs a new QuestionService with the specified exercise repository.
+   * Constructs a new QuestionService with the specified dependencies.
    *
    * @param exerciseRepository the repository for managing exercise data persistence operations
+   * @param variantPromptTemplate the prompt template for generating variants
+   * @param mapper the ObjectMapper for JSON serialization/deserialization
    */
   @Autowired
-  public QuestionService(ExerciseRepository exerciseRepository) {
+  public QuestionService(
+      ExerciseRepository exerciseRepository,
+      PromptTemplate variantPromptTemplate,
+      ObjectMapper mapper) {
     this.exerciseRepository = exerciseRepository;
+    this.variantPromptTemplate = variantPromptTemplate;
+    this.mapper = mapper;
   }
 
   /**
@@ -94,7 +105,8 @@ public class QuestionService {
       final String correctAnswerValue = createShortAnswerQuestionDTO.requiredKeywords();
       final ShortQuestion newQuestion = new ShortQuestion(text, correctAnswerValue);
 
-      final Integer questionIndexForVariant = createShortAnswerQuestionDTO.questionIndexForVariant();
+      final Integer questionIndexForVariant =
+          createShortAnswerQuestionDTO.questionIndexForVariant();
 
       if (questionIndexForVariant != null) {
         final boolean success = exercise.addVariant(newQuestion, questionIndexForVariant);
@@ -111,8 +123,8 @@ public class QuestionService {
   }
 
   /**
-   * Adds a multiple choice question to the exercise with the given id and persists the change in
-   * the DB. If the exercise does not exist, exercise is not a draft or submitted data is
+   * Adds multiple choice question to the exercise with the given id and persists the change in the
+   * DB. If the exercise does not exist, the exercise is not a draft or submitted data is
    * inconsistent (correctOptions are not valid indices for options), nothing happens.
    *
    * @param eid the id of the exercise to add the question to.
@@ -127,6 +139,8 @@ public class QuestionService {
     Optional<Exercise> result = Optional.empty();
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
+      final Exercise exercise = exerciseOpt.get();
+
       final List<String> options = createMultipleChoiceQuestionDTO.options();
       final Set<Integer> correctOptions = createMultipleChoiceQuestionDTO.correctOptions();
 
@@ -143,9 +157,7 @@ public class QuestionService {
       final Integer questionIndexForVariant =
           createMultipleChoiceQuestionDTO.questionIndexForVariant();
 
-      final Exercise exercise = exerciseOpt.get();
-
-        if (questionIndexForVariant != null) {
+      if (questionIndexForVariant != null) {
         final boolean success = exercise.addVariant(newQuestion, questionIndexForVariant);
         if (success) {
           result = Optional.of(this.exerciseRepository.save(exercise));
@@ -197,7 +209,6 @@ public class QuestionService {
    * @param variantIndex the index of the variant to delete (optional).
    * @return an optional containing the exercise with the question removed if it exists, an empty
    *     optional otherwise.
-   * @spec.modifies the exercise with the given id in the system
    */
   public Optional<Exercise> deleteQuestion(String id, int questionIndex, Integer variantIndex) {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
@@ -215,33 +226,6 @@ public class QuestionService {
           exercise.deleteQuestion(questionIndex);
           result = Optional.of(this.exerciseRepository.save(exercise));
         }
-      }
-    }
-
-    return result;
-  }
-
-  /**
-   * Sets the common text for a question at questionIndex in the exercise with the given id and
-   * persists the change in the DB. If the exercise does not exist, questionIndex is not valid or
-   * the exercise is not a draft, nothing happens.
-   *
-   * @param eid the id of the exercise to set the common text for.
-   * @param questionIndex the index of the question to set the common text for.
-   * @param commonText the common text to set.
-   * @return an optional containing the modified exercise if it exists and the index is valid, an
-   *     empty optional otherwise.
-   * @spec.modifies the exercise with the given id in the system
-   */
-  public Optional<Exercise> setCommonText(String eid, int questionIndex, String commonText) {
-    final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
-    Optional<Exercise> result = Optional.empty();
-
-    if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
-      final Exercise exercise = exerciseOpt.get();
-      if (exercise.isValidQuestionIndex(questionIndex)) {
-        exercise.setCommonText(questionIndex, commonText);
-        result = Optional.of(this.exerciseRepository.save(exercise));
       }
     }
 
