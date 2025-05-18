@@ -1,6 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.data.annotation.PersistenceConstructor;
 
 /**
@@ -15,8 +17,11 @@ public class ShortQuestion extends AbstractQuestion<String, String> {
    * @param text the question text or prompt
    * @param correctAnswerValue the set of required keywords to be matched in a correct answer
    */
+  @JsonCreator
   @PersistenceConstructor
-  public ShortQuestion(String text, String correctAnswerValue) {
+  public ShortQuestion(
+      @JsonProperty("text") String text,
+      @JsonProperty("correctAnswerValue") String correctAnswerValue) {
     super(text, correctAnswerValue, QuestionType.SHORT_ANSWER);
   }
 

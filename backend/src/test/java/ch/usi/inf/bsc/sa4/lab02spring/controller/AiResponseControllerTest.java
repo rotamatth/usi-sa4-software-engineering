@@ -10,7 +10,8 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
-import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
+import ch.usi.inf.bsc.sa4.lab02spring.service.AIService;
+import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -27,7 +28,8 @@ class AIResponseControllerTest {
   @Autowired MockMvc mockMvc;
 
   @MockBean private AIResponseService aiResponseService;
-  @MockBean private UserService userService;
+  @MockBean private AIService aiService;
+  @MockBean private QuestionService questionService;
 
   @Test
   @DisplayName("POST /ai/materialPrompt returns AIResponseDTO")
@@ -120,13 +122,11 @@ class AIResponseControllerTest {
   @Test
   @DisplayName("GET /ai/{eid}/getAllAnswers returns published attempt responses")
   void getAllAnswers_returnsPublishedResponsesForExercise() throws Exception {
-    // given
     List<AIAttemptResponse> stubbed =
         List.of(
             new AIAttemptResponse("resp1", "att1", 0), new AIAttemptResponse("resp2", "att2", 1));
     when(aiResponseService.getAllResponsesFromAttemptsOfExercise("e1")).thenReturn(stubbed);
 
-    // when / then
     mockMvc
         .perform(get("/ai/e1/getAllAnswers"))
         .andExpect(status().isOk())
@@ -138,7 +138,6 @@ class AIResponseControllerTest {
   @Test
   @DisplayName("POST /ai/{aiID}/publish toggles published flag")
   void publish_togglesPublishedFlagAndReturnsUpdated() throws Exception {
-    // given
     AIAttemptResponse updated = new AIAttemptResponse("updatedAnswer", "attX", 0);
     when(aiResponseService.setPublished("r1", false)).thenReturn(updated);
 

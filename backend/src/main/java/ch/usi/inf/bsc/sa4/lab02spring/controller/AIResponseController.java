@@ -3,10 +3,11 @@ package ch.usi.inf.bsc.sa4.lab02spring.controller;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.AIResponseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CommentDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.FileAIPromptDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.VariableQuestion;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIAttemptResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
-import ch.usi.inf.bsc.sa4.lab02spring.service.UserService;
+import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
 import io.swagger.v3.oas.annotations.Operation;
 import java.util.List;
 import java.util.Optional;
@@ -40,14 +41,19 @@ public class AIResponseController {
   /** The AIResponseService instance for managing AI responses. */
   private final AIResponseService aiResponseService;
 
+  /** The QuestionService instance for managing questions. */
+  private final QuestionService questionService;
+
   /**
    * Constructor for AIResponseController. Used by Spring Boot to inject dependencies.
    *
    * @param aiResponseService the AI response service
    */
   @Autowired
-  public AIResponseController(AIResponseService aiResponseService, UserService userService) {
+  public AIResponseController(
+      AIResponseService aiResponseService, QuestionService questionService) {
     this.aiResponseService = aiResponseService;
+    this.questionService = questionService;
   }
 
   /**
@@ -173,7 +179,20 @@ public class AIResponseController {
   }
 
   /**
-   * Change the published status of an AIResponse given its ID and the new status.
+   * Generates a variant of a question given its ID and the index of the variant.
+   *
+   * @param eid the exercise ID
+   * @param index the index of the variant
+   * @return an Optional containing the generated VariableQuestion, or empty if not found
+   */
+  @PostMapping("/{eid}/generateVariant")
+  public Optional<VariableQuestion> generateVariant(
+      @PathVariable("eid") String eid, @RequestParam("index") int index) throws Exception {
+    return questionService.generateVariant(eid, index);
+  }
+
+  /**
+   * Change the published s tatus of an AIResponse given its ID and the new status.
    *
    * @param aiID the ID of the AIResponse
    * @param published published status

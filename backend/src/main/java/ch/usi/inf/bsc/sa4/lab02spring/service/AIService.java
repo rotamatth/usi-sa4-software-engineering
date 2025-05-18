@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 /**
@@ -23,7 +24,7 @@ public class AIService {
    * @param chatModel the chat model to be used by the service
    */
   @Autowired
-  public AIService(ChatModel chatModel) {
+  public AIService(@Qualifier("ollamaChatModel") ChatModel chatModel) {
     this.chatModel = chatModel;
     this.chatClient = ChatClient.create(this.chatModel);
   }
@@ -38,7 +39,6 @@ public class AIService {
     return chatClient.prompt().user(question).call().content();
   }
 
-  /* METHOD quesstionAnswer added so sonarQube doesnt complain of me not using chatClient
+  /* METHOD questionAnswer added so sonarQube doesn't complain of me not using chatClient
    * This is the method found in the example prof gave us */
-
 }
