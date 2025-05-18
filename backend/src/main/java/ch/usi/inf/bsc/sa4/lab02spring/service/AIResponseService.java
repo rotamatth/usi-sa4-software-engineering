@@ -444,7 +444,7 @@ public class AIResponseService {
     final Optional<Exercise> exerciseOpt =
         attemptOpt.flatMap(attempt -> exerciseRepository.findById(attempt.getExerciseid()));
 
-    if (exerciseOpt.isEmpty()) {
+    if (exerciseOpt.isEmpty() || attemptOpt.isEmpty()) {
       return Optional.empty();
     }
 
