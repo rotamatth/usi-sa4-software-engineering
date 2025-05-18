@@ -428,4 +428,62 @@ public class AIResponseService {
     r.setComments(comments);
     return aiResponseRepository.save(r);
   }
+
+  /**
+   * Retrieves all published AI responses that have been made with the same context as the specified
+   * answer in the specified attempt. Ignores responses from the specified attempt itself.
+   *
+   * @param attemptId the ID of the attempt
+   * @param answerIndex the index of the answer in the attempt
+   * @return an Optional with the list of published AI responses if the attempt id and answer index
+   *     are valid, an empty Optional otherwise
+   */
+  public Optional<List<AIAttemptResponse>> getPublishedResponsesForAnswer(
+      String attemptId, int answerIndex) {
+
+    final Optional<Attempt> attemptOpt = attemptRepository.findById(attemptId);
+
+    if (attemptOpt.isEmpty()) {
+      return Optional.empty();
+    }
+    final Attempt attempt = attemptOpt.get();
+    if (answerIndex < 0 || attempt.getAnswers().size() <= answerIndex) {
+      return Optional.empty();
+    }
+
+    List<Attempt> attempts = attemptRepository.findByExerciseidContaining(attempt.getExerciseid());
+    // remove the attempts of the same id from the list
+    attempts.removeIf(a -> a.getAttemptid().equals(attemptId));
+    // Filter attempts to get those that are to the same exercise
+    attempts =
+        attempts.stream().filter(a -> a.getExerciseid().equals(attempt.getExerciseid())).toList();
+    // Filter again to get those that have the same exact answer
+    attempts =
+        attempts.stream()
+            .filter(
+                a ->
+                    a.getAnswers()
+                        .get(answerIndex)
+                        .value()
+                        .equals(attempt.getAnswers().get(answerIndex).value()))
+            .toList();
+    // Filter again to get those that are answering the same variant
+    attempts =
+        attempts.stream()
+            .filter(
+                a ->
+                    a.getVariantsAnswered()
+                        .get(answerIndex)
+                        .equals(attempt.getVariantsAnswered().get(answerIndex)))
+            .toList();
+    // get all the published AI responses from these attempts to the answer at answerIndex
+    final List<AIAttemptResponse> aiResponses =
+        attempts.stream()
+            .flatMap(a -> a.getAiResponses().stream())
+            .filter(AIResponse::isPublished)
+            .filter(r -> r.getIndex() == answerIndex)
+            .toList();
+
+    return Optional.of(aiResponses);
+  }
 }
