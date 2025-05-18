@@ -356,4 +356,22 @@ public class ExerciseController {
     return ResponseEntity.of(
         exerciseService.changeDescription(id, description).map(ExerciseDTO::new));
   }
+
+  /**
+   * Sets the common text of a variable question in an exercise.
+   *
+   * @param id the ID of the exercise
+   * @param questionIndex the index of the question
+   * @param commonText the new common text
+   * @return updated exercise with the new common text
+   */
+  @PostMapping("/{id}/{questionIndex}/setCommonText")
+  @Operation(
+      summary = "Set common text for variable question",
+      description = "Sets the common text for a variable question in the specified exercise.")
+  public ResponseEntity<ExerciseDTO> setCommonText(
+      @PathVariable String id, @PathVariable int questionIndex, @RequestParam String commonText) {
+    return ResponseEntity.of(
+        questionService.setCommonText(id, questionIndex, commonText).map(ExerciseDTO::new));
+  }
 }
