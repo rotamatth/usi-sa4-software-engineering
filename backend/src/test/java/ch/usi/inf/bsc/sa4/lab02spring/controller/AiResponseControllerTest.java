@@ -11,6 +11,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIFileResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ai_responses.AIResponse;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIResponseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AIService;
+import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -28,6 +29,7 @@ class AIResponseControllerTest {
 
   @MockBean private AIResponseService aiResponseService;
   @MockBean private AIService aiService;
+  @MockBean private QuestionService questionService;
 
   @Test
   @DisplayName("POST /ai/materialPrompt returns AIResponseDTO")
