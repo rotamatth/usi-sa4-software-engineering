@@ -156,6 +156,19 @@ public class AIResponseController {
   }
 
   /**
+   * Retrieves the AIAnswers for attempts given an attemptID (attemptID) if there are at least 2
+   * wrong and the Response is published.
+   *
+   * @param attemptID the attempt ID
+   * @return a list of AIResponseDTO objects
+   */
+  @GetMapping("/{attemptID}/getResponsesForSimilarAnswers")
+  public Optional<List<AIAttemptResponse>> getResponsesForSimilarOpenAnswers(
+      @PathVariable("attemptID") String attemptID, @RequestParam("answerIndex") int answerIndex) {
+    return aiResponseService.shortAnswerSimilarityAndResponses(attemptID, answerIndex);
+  }
+
+  /**
    * Change the published status of an AIResponse given its ID and the new status.
    *
    * @param aiID the ID of the AIResponse

@@ -150,12 +150,12 @@ public class AttemptService {
   }
 
   /**
-   * Checks if the student's answer is correct based on the provided keywords and question text.
+   * Checks if the short answer is correct using AI.
    *
    * @param answer the student's answer
-   * @param correctAnswer the list of keywords for the correct answer
-   * @param questionText the text of the question
-   * @return true if the answer is correct, false otherwise
+   * @param correctAnswer the correct answer
+   * @param questionText the question text
+   * @return a CheckedAnswer object containing the result and thought process
    */
   public CheckedAnswer isCorrectShortAnswer(
       String answer, String correctAnswer, String questionText) {
