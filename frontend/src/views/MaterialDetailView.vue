@@ -10,7 +10,7 @@
                         </h1>
                         <template v-if="isMarkdownContent && material?.fileId">
                             <button class="public-ai-btn" @click="goToPublicAIHistory">
-                                check answers
+                                see published questions
                             </button>
                         </template>
                         <p class="material-description">
