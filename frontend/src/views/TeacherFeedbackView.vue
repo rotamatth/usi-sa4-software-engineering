@@ -25,15 +25,11 @@
             </div>
             <div class="explanation" v-if="item.questionType !== 'SHORT_ANSWER'">{{ item.explanation }}</div>
 
-            <!-- AI Grading for Short Answer -->
-            <div v-if="item.questionType === 'SHORT_ANSWER'" class="ai-grading-details">
-              <h4>AI Assessment</h4>
-              <p><strong>AI Grade:</strong> {{ item.aiGradedScore === 1 ? 'Correct' : 'Incorrect' }}</p>
-              <p><strong>AI Reasoning:</strong> {{ item.aiReasoning }}</p>
-              
+            <!-- Teacher Override for Short Answer -->
+            <div v-if="item.questionType === 'SHORT_ANSWER'" class="teacher-override">
               <div v-if="item.teacherOverride === undefined">
                 <p><strong>Final Grade:</strong> {{ item.isCorrect ? 'Correct' : 'Incorrect' }}</p>
-                <button @click="initiateOverride(index)">Override AI Grade</button>
+                <button @click="initiateOverride(index)">Override Grade</button>
               </div>
               <div v-else class="teacher-override">
                 <h4>Teacher Override</h4>
@@ -94,6 +90,21 @@
           <!-- Dynamic component based on question questionType -->
           <component :is="getQuestionComponent(currentQuestionType)" :question="currentQuestion"
             :answer="userAnswers[currentQuestionIndex]" @update-answer="updateAnswer" />
+          
+          <!-- Variant questions section -->
+          <div v-if="hasVariants" class="variants-section">
+            <h3>Variant Questions</h3>
+            <div v-for="(variant, variantIndex) in currentQuestionVariants" :key="variantIndex" class="variant-item">
+              <div class="variant-header">Variant #{{ variantIndex + 1 }}</div>
+              <p class="variant-text">{{ variant.text }}</p>
+              
+              <!-- 为变体题添加回答组件 -->
+              <component :is="getQuestionComponent(currentQuestionType)" 
+                :question="variant"
+                :answer="getVariantAnswer(currentQuestionIndex, variantIndex + 1)"
+                @update-answer="(answer) => updateVariantAnswer(currentQuestionIndex, variantIndex + 1, answer)" />
+            </div>
+          </div>
         </div>
         <div v-else class="no-question">
           No questions available
@@ -187,6 +198,7 @@ export default {
       exerciseId: null,
       currentQuestionIndex: 0,
       userAnswers: [], // Store user answers
+      variantAnswers: {}, // Store variant answers, format: {questionIndex: {variantIndex: answer}}
       submitting: false,
 
       // Exercise data
@@ -214,19 +226,19 @@ export default {
       const currentQuestion = this.exercise?.questions?.[this.currentQuestionIndex];
       if (!currentQuestion) return null;
       
-      // 如果是要显示变体题目，需要从variants数组获取变体
+      // If we need to display variant questions, get the variant from the variants array
       if (currentQuestion.variants && currentQuestion.variants.length > 0) {
-        return currentQuestion.variants[0]; // 获取第一个变体
+        return currentQuestion.variants[0]; // Get the first variant
       }
       
-      // 如果没有变体，使用原型题
+      // If there are no variants, use the prototype question
       return currentQuestion;
     },
     currentQuestionType() {
       const currentQuestion = this.exercise?.questions?.[this.currentQuestionIndex];
       if (!currentQuestion) return null;
       
-      // 确保类型与当前显示的问题一致
+      // Ensure the type matches the currently displayed question
       return currentQuestion.questionType;
     },
     isCurrentQuestionBookmarked() {
@@ -250,6 +262,21 @@ export default {
     progressOffset() {
       const progress = this.completedCount / this.exercise.questions.length;
       return this.progressCircumference * (1 - progress);
+    },
+    hasVariants() {
+      const currentQuestion = this.exercise?.questions?.[this.currentQuestionIndex];
+      return currentQuestion && 
+             currentQuestion.variants && 
+             currentQuestion.variants.length > 1; // Only show variant area if there's more than 1 variant
+    },
+    currentQuestionVariants() {
+      const currentQuestion = this.exercise?.questions?.[this.currentQuestionIndex];
+      if (!currentQuestion || !currentQuestion.variants || currentQuestion.variants.length <= 1) {
+        return [];
+      }
+      
+      // Return all variants except the first one (since the first variant is already displayed as the main question)
+      return currentQuestion.variants.slice(1);
     }
   },
   created() {
@@ -358,29 +385,29 @@ export default {
         console.log('Retrieved exercise data:', this.exercise);
         console.log('Questions array:', this.exercise.questions);
         
-              // 检查每个问题是否有变体数组
+              // Check if each question has a variants array
       this.exercise.questions.forEach((question, index) => {
         console.log(`Question ${index} type:`, question.questionType);
         console.log(`Question ${index} has variants:`, !!question.variants);
         
-        // 如果没有变体数组或者为空，创建一个包含当前问题属性的变体
+        // If there's no variants array or it's empty, create a variant containing the current question properties
         if (!question.variants || question.variants.length === 0) {
           console.log(`Creating synthetic variant for question ${index}`);
           
-          // 创建一个深拷贝的变体，确保所有必要的属性都被复制
+          // Create a deep copy of the variant, ensuring all necessary properties are copied
           const variant = { 
-            // 复制问题的所有属性
+            // Copy all properties of the question
             ...question,
-            // 确保这些关键字段被正确复制
+            // Ensure these key fields are correctly copied
             text: question.text || '(No question text)',
             options: question.options ? [...question.options] : [],
             correctOptions: question.correctOptions ? [...question.correctOptions] : [],
             correctAnswerValue: question.correctAnswerValue,
-            // 添加一个标识符表明这是从原型题创建的变体
+            // Add an identifier indicating this is a variant created from the prototype question
             isGeneratedVariant: true
           };
           
-          // 将变体添加到问题的variants数组中
+          // Add the variant to the question's variants array
           question.variants = [variant];
         }
       });
@@ -400,86 +427,51 @@ export default {
         // Teacher does not need to actually submit an attempt, generate feedback locally
         console.log('Generating teacher self-test feedback');
         
-        // Build feedback items
-        const feedbackItems = this.exercise.questions.map((question, index) => {
-          // 获取当前用户答案
+        let allFeedbackItems = [];
+        
+        // Process answers for prototype questions
+        this.exercise.questions.forEach((question, index) => {
+          // Get current user answer
           const userAnswer = this.userAnswers[index];
           
-          // 获取问题的变体（如果存在）或使用原始问题
+          // Get the question variant (if it exists) or use the original question
           const questionVariant = question.variants && question.variants.length > 0 
             ? question.variants[0] 
             : question;
           
-          // Determine if answer is correct - using local validation
-          let isCorrect = false;
+          // Determine if the answer is correct
+          let isCorrect = this.evaluateAnswer(question.questionType, userAnswer, questionVariant);
           
-          if (question.questionType === 'MULTIPLE_CHOICE') {
-            // For multiple choice questions, check if selected options match correct options
-            const selectedOptions = Array.from(userAnswer || new Set());
-            // Backend's correctAnswerValue stores option indices
-            const correctOptions = questionVariant.correctAnswerValue || [];
-            
-            console.log('Multiple choice info:', {
-              selectedOptions,
-              correctOptions,
-              options: questionVariant.options
+          // Create feedback item
+          const feedbackItem = this.createFeedbackItem(question, questionVariant, userAnswer, isCorrect, '原型题');
+          allFeedbackItems.push(feedbackItem);
+          
+          // Process variant question answers
+          if (question.variants && question.variants.length > 1 && this.variantAnswers[index]) {
+            // Start from index 1, because index 0 is the prototype question
+            question.variants.slice(1).forEach((variant, variantIndex) => {
+              const variantAnswer = this.getVariantAnswer(index, variantIndex + 1);
+              
+              // Only add to feedback if the user answered the variant question
+              if (this.hasValidAnswer(variantAnswer)) {
+                const variantIsCorrect = this.evaluateAnswer(question.questionType, variantAnswer, variant);
+                const variantFeedbackItem = this.createFeedbackItem(
+                  question, 
+                  variant, 
+                  variantAnswer, 
+                  variantIsCorrect, 
+                  `问题${index + 1}的变体#${variantIndex + 1}`
+                );
+                allFeedbackItems.push(variantFeedbackItem);
+              }
             });
-            
-            isCorrect = 
-              selectedOptions.length === correctOptions.length && 
-              selectedOptions.every(option => correctOptions.includes(option));
-          } 
-          else if (question.questionType === 'TRUE_FALSE') {
-            // For true/false questions, check if it matches the correct answer
-            isCorrect = userAnswer === questionVariant.correctAnswerValue;
           }
-          else if (question.questionType === 'SHORT_ANSWER') {
-            // For short answer questions, teacher needs to judge themselves
-            // Without AI grading, temporarily mark as correct for teacher review
-            isCorrect = true;
-          }
-          
-          // Create feedback item, ensure all required fields exist
-          const feedbackItem = {
-            questionText: questionVariant.text || 'No question text found',
-            questionType: question.questionType,
-            isCorrect: isCorrect,
-            aiGradedScore: isCorrect ? 1 : 0,
-            aiReasoning: "No AI grading in teacher self-test mode.",
-            explanation: "This is teacher self-test mode. You can compare your answers with the correct ones."
-          };
-          
-          // Add specific fields based on question type
-          if (question.questionType === 'MULTIPLE_CHOICE') {
-            // Save original options array for display lookup
-            feedbackItem.options = questionVariant.options || [];
-            
-            // Save user selected indices set
-            feedbackItem.userAnswer = Array.from(userAnswer || new Set());
-            
-            // Save correct answer indices set - backend's correctAnswerValue is the indices set
-            feedbackItem.correctOptions = questionVariant.correctAnswerValue || [];
-            
-            console.log('feedbackItem multiple choice:', {
-              userAnswer: feedbackItem.userAnswer,
-              correctOptions: feedbackItem.correctOptions,
-              options: feedbackItem.options
-            });
-          } else if (question.questionType === 'TRUE_FALSE') {
-            feedbackItem.userAnswer = userAnswer;
-            feedbackItem.correctAnswerValue = questionVariant.correctAnswerValue;
-          } else if (question.questionType === 'SHORT_ANSWER') {
-            feedbackItem.userAnswer = userAnswer || '';
-            feedbackItem.correctAnswerSentence = questionVariant.correctAnswerValue || 'No standard answer set';
-          }
-          
-          return feedbackItem;
         });
 
         this.teacherFeedback = {
-          correctCount: feedbackItems.filter(item => item.isCorrect).length,
-          totalCount: this.exercise.questions.length,
-          items: feedbackItems
+          correctCount: allFeedbackItems.filter(item => item.isCorrect).length,
+          totalCount: allFeedbackItems.length,
+          items: allFeedbackItems
         };
         
         console.log('Generated feedback:', this.teacherFeedback);
@@ -592,6 +584,90 @@ export default {
         totalCount: 0,
         items: []
       };
+    },
+    getVariantAnswer(questionIndex, variantIndex) {
+      // Get the answer for a specific variant, return default value if it doesn't exist
+      if (!this.variantAnswers[questionIndex] || !this.variantAnswers[questionIndex][variantIndex]) {
+        const questionType = this.exercise.questions[questionIndex].questionType;
+        
+        if (questionType === 'MULTIPLE_CHOICE') {
+          return new Set();
+        } else if (questionType === 'TRUE_FALSE') {
+          return null;
+        } else if (questionType === 'SHORT_ANSWER') {
+          return '';
+        }
+        return null;
+      }
+      
+      return this.variantAnswers[questionIndex][variantIndex];
+    },
+    updateVariantAnswer(questionIndex, variantIndex, answer) {
+      // Initialize the variant answer object for the question (if it doesn't exist)
+      if (!this.variantAnswers[questionIndex]) {
+        this.variantAnswers[questionIndex] = {};
+      }
+      
+      // Save the variant answer
+      this.variantAnswers[questionIndex][variantIndex] = answer;
+      
+      console.log(`Updated variant answer: Question ${questionIndex}, Variant ${variantIndex}`, answer);
+    },
+    // Helper method to evaluate if an answer is correct
+    evaluateAnswer(questionType, userAnswer, questionVariant) {
+      let isCorrect = false;
+      
+      if (questionType === 'MULTIPLE_CHOICE') {
+        // Multiple choice question
+        const selectedOptions = Array.from(userAnswer || new Set());
+        const correctOptions = questionVariant.correctAnswerValue || [];
+        
+        isCorrect = 
+          selectedOptions.length === correctOptions.length && 
+          selectedOptions.every(option => correctOptions.includes(option));
+      } 
+      else if (questionType === 'TRUE_FALSE') {
+        // True/False question
+        isCorrect = userAnswer === questionVariant.correctAnswerValue;
+      }
+      else if (questionType === 'SHORT_ANSWER') {
+        // Short answer question - in teacher self-evaluation mode, default to marking as correct
+        isCorrect = true;
+      }
+      
+      return isCorrect;
+    },
+    // Helper method to create feedback items
+    createFeedbackItem(question, questionVariant, userAnswer, isCorrect, questionLabel) {
+      // Create feedback item, ensuring all required fields exist
+      const feedbackItem = {
+        questionText: `${questionLabel}: ${questionVariant.text || 'Question text not found'}`,
+        questionType: question.questionType,
+        isCorrect: isCorrect,
+        aiGradedScore: isCorrect ? 1 : 0,
+        aiReasoning: "No AI grading in teacher self-test mode.",
+        explanation: "This is teacher self-test mode. You can compare your answers with the correct answers."
+      };
+      
+      // Add specific fields based on question type
+      if (question.questionType === 'MULTIPLE_CHOICE') {
+        // Save original options array for display lookup
+        feedbackItem.options = questionVariant.options || [];
+        
+        // Save user's selected index set
+        feedbackItem.userAnswer = Array.from(userAnswer || new Set());
+        
+        // Save correct answer index set
+        feedbackItem.correctOptions = questionVariant.correctAnswerValue || [];
+      } else if (question.questionType === 'TRUE_FALSE') {
+        feedbackItem.userAnswer = userAnswer;
+        feedbackItem.correctAnswerValue = questionVariant.correctAnswerValue;
+      } else if (question.questionType === 'SHORT_ANSWER') {
+        feedbackItem.userAnswer = userAnswer || '';
+        feedbackItem.correctAnswerSentence = questionVariant.correctAnswerValue || 'No standard answer set';
+      }
+      
+      return feedbackItem;
     }
   }
 };
@@ -946,5 +1022,57 @@ export default {
   background-color: #ff9999;
   border-color: #ff9999;
   color: #990000;
+}
+
+/* Variant questions area styles */
+.variants-section {
+  margin-top: 30px;
+  border-top: 1px dashed #ccc;
+  padding-top: 20px;
+}
+
+.variants-section h3 {
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+  color: #555;
+}
+
+.variant-item {
+  margin-bottom: 20px;
+  padding: 15px;
+  background-color: #f5f5f5;
+  border-radius: 6px;
+  border-left: 4px solid #4a90e2;
+}
+
+.variant-header {
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #4a90e2;
+}
+
+.variant-text {
+  margin-bottom: 15px;
+}
+
+.variant-options {
+  margin-left: 15px;
+}
+
+.variant-option {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.option-indicator {
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+.correct-indicator {
+  margin-left: 8px;
+  color: #4caf50;
+  font-weight: bold;
 }
 </style>
