@@ -4,15 +4,16 @@
     <div class="teacher-feedback-container" v-if="teacherFeedback.items.length > 0">
       <div class="feedback-header">
         <h2>Exercise Test Result</h2>
-        <p class="summary">Total Score: <span class="score">{{ teacherFeedback.correctCount }}/{{ teacherFeedback.totalCount }}</span></p>
       </div>
       
       <div class="feedback-list">
         <div v-for="(item, index) in teacherFeedback.items" :key="index" class="feedback-item" 
-             :class="{ 'correct': item.isCorrect, 'incorrect': !item.isCorrect }">
-          <div class="question-number">Question {{ index + 1 }}</div>
+             :class="{ 'correct': item.isCorrect && item.questionType !== 'SHORT_ANSWER', 
+                     'incorrect': !item.isCorrect && item.questionType !== 'SHORT_ANSWER', 
+                     'neutral': item.questionType === 'SHORT_ANSWER' }">
+          <div class="question-number">{{ extractQuestionNumber(item.questionText) }}</div>
           <div class="question-text">{{ item.questionText }}</div>
-          <div class="result-icon">{{ item.isCorrect ? '✓' : '✗' }}</div>
+          <div class="result-icon" v-if="item.questionType !== 'SHORT_ANSWER'">{{ item.isCorrect ? '✓' : '✗' }}</div>
           <div class="answer-details">
             <div class="user-answer">
               <strong>Your Answer:</strong> {{ formatUserAnswer(item) }}
@@ -20,32 +21,11 @@
             <div v-if="!item.isCorrect && item.questionType !== 'SHORT_ANSWER'" class="correct-answer">
               <strong>Correct Answer:</strong> {{ formatCorrectAnswerForDisplay(item) }}
             </div>
-            <div v-if="item.questionType === 'SHORT_ANSWER' && !item.isCorrect" class="correct-answer">
-              <strong>Teacher's Correct Answer:</strong> {{ item.correctAnswerSentence }}
+            <div v-if="item.questionType === 'SHORT_ANSWER'" class="short-answer-comparison">
+              <strong>Teacher's Answer (Reference):</strong> {{ item.correctAnswerSentence }}
+              <p class="note">Note: Short answers are evaluated by AI in the backend. In teacher test mode, the teacher's answer is shown for reference only.</p>
             </div>
             <div class="explanation" v-if="item.questionType !== 'SHORT_ANSWER'">{{ item.explanation }}</div>
-
-            <!-- AI Grading for Short Answer -->
-            <div v-if="item.questionType === 'SHORT_ANSWER'" class="ai-grading-details">
-              <h4>AI Assessment</h4>
-              <p><strong>AI Grade:</strong> {{ item.aiGradedScore === 1 ? 'Correct' : 'Incorrect' }}</p>
-              <p><strong>AI Reasoning:</strong> {{ item.aiReasoning }}</p>
-              
-              <div v-if="item.teacherOverride === undefined">
-                <p><strong>Final Grade:</strong> {{ item.isCorrect ? 'Correct' : 'Incorrect' }}</p>
-                <button @click="initiateOverride(index)">Override AI Grade</button>
-              </div>
-              <div v-else class="teacher-override">
-                <h4>Teacher Override</h4>
-                <label>
-                  <input type="checkbox" v-model="item.teacherOverriddenCorrect" @change="updateTeacherConfirmedGrade(index)"> Mark as Correct
-                </label>
-                <textarea v-model="item.teacherOverriddenReasoning" placeholder="Reason for override (optional)"></textarea>
-                <p><strong>Final Grade:</strong> {{ item.isCorrect ? 'Correct' : 'Incorrect' }}</p>
-                <button @click="confirmOverride(index)">Confirm Override</button>
-                <button @click="cancelOverride(index)">Cancel Override</button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -84,10 +64,26 @@
           <!-- Question text -->
           <h2>Question {{ currentQuestionIndex + 1 }}</h2>
           <p class="question-text">{{ currentQuestion.text }}</p>
-
+          
           <!-- Dynamic component based on question questionType -->
-          <component :is="getQuestionComponent(currentQuestion.questionType)" :question="currentQuestion"
+          <component :is="getQuestionComponent(currentQuestionType)" :question="currentQuestion"
             :answer="userAnswers[currentQuestionIndex]" @update-answer="updateAnswer" />
+          
+          <!-- Variant questions section -->
+          <div v-if="hasVariants" class="variants-section">
+            <h3>Variant Questions</h3>
+            <div v-for="(variant, variantIndex) in currentQuestionVariants" :key="`variant-${currentQuestionIndex}-${variantIndex}-${currentQuestionType}`" class="variant-item">
+              <div class="variant-header">Variant #{{ variantIndex + 1 }}</div>
+              <p class="variant-text">{{ variant.text }}</p>
+              
+              <!-- 为变体题添加回答组件 -->
+              <component :is="getQuestionComponent(currentQuestionType)" 
+                :question="variant"
+                :answer="getVariantAnswer(currentQuestionIndex, variantIndex + 1)"
+                @update-answer="(answer) => updateVariantAnswer(currentQuestionIndex, variantIndex + 1, answer)" 
+                :key="`variant-${currentQuestionIndex}-${variantIndex}-${currentQuestionType}`" />
+            </div>
+          </div>
         </div>
         <div v-else class="no-question">
           No questions available
@@ -173,6 +169,7 @@ export default {
       exerciseId: null,
       currentQuestionIndex: 0,
       userAnswers: [], // Store user answers
+      variantAnswers: {}, // Store variant answers, format: {questionIndex: {variantIndex: answer}}
       submitting: false,
 
       // Exercise data
@@ -197,10 +194,23 @@ export default {
   },
   computed: {
     currentQuestion() {
-      if (!this.exercise || !this.exercise.questions || this.exercise.questions.length === 0) {
-        return null;
+      const currentQuestion = this.exercise?.questions?.[this.currentQuestionIndex];
+      if (!currentQuestion) return null;
+      
+      // If we need to display variant questions, get the variant from the variants array
+      if (currentQuestion.variants && currentQuestion.variants.length > 0) {
+        return currentQuestion.variants[0]; // Get the first variant
       }
-      return this.exercise.questions[this.currentQuestionIndex];
+      
+      // If there are no variants, use the prototype question
+      return currentQuestion;
+    },
+    currentQuestionType() {
+      const currentQuestion = this.exercise?.questions?.[this.currentQuestionIndex];
+      if (!currentQuestion) return null;
+      
+      // Ensure the type matches the currently displayed question
+      return currentQuestion.questionType;
     },
     isCurrentQuestionBookmarked() {
       return this.questionStatus[this.currentQuestionIndex] === 'bookmarked';
@@ -223,6 +233,21 @@ export default {
     progressOffset() {
       const progress = this.completedCount / this.exercise.questions.length;
       return this.progressCircumference * (1 - progress);
+    },
+    hasVariants() {
+      const currentQuestion = this.exercise?.questions?.[this.currentQuestionIndex];
+      return currentQuestion && 
+             currentQuestion.variants && 
+             currentQuestion.variants.length > 1; // Only show variant area if there's more than 1 variant
+    },
+    currentQuestionVariants() {
+      const currentQuestion = this.exercise?.questions?.[this.currentQuestionIndex];
+      if (!currentQuestion || !currentQuestion.variants || currentQuestion.variants.length <= 1) {
+        return [];
+      }
+      
+      // Return all variants except the first one (since the first variant is already displayed as the main question)
+      return currentQuestion.variants.slice(1);
     }
   },
   created() {
@@ -329,7 +354,35 @@ export default {
         }
         
         console.log('Retrieved exercise data:', this.exercise);
-        console.log('Question example:', this.exercise.questions[0]);
+        console.log('Questions array:', this.exercise.questions);
+        
+              // Check if each question has a variants array
+      this.exercise.questions.forEach((question, index) => {
+        console.log(`Question ${index} type:`, question.questionType);
+        console.log(`Question ${index} has variants:`, !!question.variants);
+        
+        // If there's no variants array or it's empty, create a variant containing the current question properties
+        if (!question.variants || question.variants.length === 0) {
+          console.log(`Creating synthetic variant for question ${index}`);
+          
+          // Create a deep copy of the variant, ensuring all necessary properties are copied
+          const variant = { 
+            // Copy all properties of the question
+            ...question,
+            // Ensure these key fields are correctly copied
+            text: question.text || '(No question text)',
+            options: question.options ? [...question.options] : [],
+            correctOptions: question.correctOptions ? [...question.correctOptions] : [],
+            correctAnswerValue: question.correctAnswerValue,
+            // Add an identifier indicating this is a variant created from the prototype question
+            isGeneratedVariant: true
+          };
+          
+          // Add the variant to the question's variants array
+          question.variants = [variant];
+        }
+      });
+        
         this.initializeQuestionStatus();
         this.initializeUserAnswers();
       } catch (error) {
@@ -341,154 +394,116 @@ export default {
       if (this.submitting) return;
       this.submitting = true;
 
-      const usersStore = useUsersStore();
-      let currentUserId = null;
       try {
-        const userData = await usersStore.checkLogin();
-        if (userData && userData.length > 0 && userData[0].id) {
-          currentUserId = userData[0].id;
-        } else {
-          throw new Error('Could not retrieve teacher user ID.');
-        }
-      } catch (err) {
-        console.error("Error fetching teacher user ID:", err);
-        alert("Could not verify teacher identity. Please ensure you are logged in.");
-        this.submitting = false;
-        return;
-      }
-
-      const attemptAnswers = this.exercise.questions.map((question, index) => {
-        let answerValue = this.userAnswers[index];
-        if (question.questionType === 'MULTIPLE_CHOICE' && answerValue instanceof Set) {
-          answerValue = Array.from(answerValue); // Convert Set to Array for DTO
-        }
-        return {
-          frontendValue: answerValue,
-          questionType: question.questionType
-        };
-      });
-
-      const attemptPayload = {
-        userid: currentUserId,
-        exerciseid: this.exercise.id,
-        answers: attemptAnswers
-      };
-
-      try {
-        const returnedAttempt = await useExerciseStore().submitAttempt(attemptPayload);
-
-        if (returnedAttempt && returnedAttempt.attemptid) {
-          const feedbackItems = this.exercise.questions.map((question, index) => {
-            const isCorrect = returnedAttempt.checkedAnswers[index];
-            let aiReasoning = "No specific reasoning provided by AI.";
-            
-            if (returnedAttempt.aiResponses) {
-              const matchingAiResponse = returnedAttempt.aiResponses.find(ar => ar.index === index);
-              if (matchingAiResponse && matchingAiResponse.response) {
-                aiReasoning = matchingAiResponse.response;
+        // Teacher does not need to actually submit an attempt, generate feedback locally
+        console.log('Generating teacher self-test feedback');
+        
+        let allFeedbackItems = [];
+        
+        // Process answers for prototype questions
+        this.exercise.questions.forEach((question, index) => {
+          // Get current user answer
+          const userAnswer = this.userAnswers[index];
+          
+          // Get the question variant (if it exists) or use the original question
+          const questionVariant = question.variants && question.variants.length > 0 
+            ? question.variants[0] 
+            : question;
+          
+          // Determine if the answer is correct
+          let isCorrect = this.evaluateAnswer(question.questionType, userAnswer, questionVariant);
+          
+          // Create feedback item
+          const feedbackItem = this.createFeedbackItem(question, questionVariant, userAnswer, isCorrect, 'Origin');
+          allFeedbackItems.push(feedbackItem);
+          
+          // Process variant question answers
+          if (question.variants && question.variants.length > 1 && this.variantAnswers[index]) {
+            // Start from index 1, because index 0 is the prototype question
+            question.variants.slice(1).forEach((variant, variantIndex) => {
+              const variantAnswer = this.getVariantAnswer(index, variantIndex + 1);
+              
+              // Only add to feedback if the user answered the variant question
+              if (this.hasValidAnswer(variantAnswer)) {
+                const variantIsCorrect = this.evaluateAnswer(question.questionType, variantAnswer, variant);
+                const variantFeedbackItem = this.createFeedbackItem(
+                  question, 
+                  variant, 
+                  variantAnswer, 
+                  variantIsCorrect, 
+                  `Question${index + 1}  variant#${variantIndex + 1}`
+                );
+                allFeedbackItems.push(variantFeedbackItem);
               }
-            }
+            });
+          }
+        });
 
-            let teacherModelAns = '';
-            if (question.questionType === 'SHORT_ANSWER' && question.correctAnswerValue && question.correctAnswerValue.length > 0) {
-              teacherModelAns = question.correctAnswerValue[0];
-            }
-
-            return {
-              questionText: question.text,
-              questionType: question.questionType,
-              userAnswer: returnedAttempt.answers[index]?.frontendValue,
-              isCorrect: isCorrect,
-              aiGradedScore: isCorrect ? 1 : 0,
-              aiReasoning: aiReasoning,
-              explanation: aiReasoning, // Use AI reasoning as the main explanation for now
-              correctAnswerSentence: teacherModelAns, // For displaying teacher's model answer for SA questions
-              // Keep other necessary fields if any, e.g., for formatCorrectAnswerForDisplay
-              options: question.options, // For MCQs
-              correctOptions: question.correctOptions, // For MCQs (if needed by formatCorrectAnswerForDisplay)
-              correctAnswerValue: question.correctAnswerValue // For T/F and SA (if needed by formatCorrectAnswerForDisplay)
-            };
-          });
-
-          this.teacherFeedback = {
-            correctCount: returnedAttempt.checkedAnswers.filter(Boolean).length,
-            totalCount: returnedAttempt.answers.length,
-            items: feedbackItems
-          };
-        } else {
-          console.error("Failed to submit attempt or invalid response from server.", returnedAttempt);
-          alert("There was an error submitting your answers for AI grading. Please try again.");
-        }
+        this.teacherFeedback = {
+          correctCount: allFeedbackItems.filter(item => item.isCorrect).length,
+          totalCount: allFeedbackItems.length,
+          items: allFeedbackItems
+        };
+        
+        console.log('Generated feedback:', this.teacherFeedback);
       } catch (error) {
-        console.error('Error generating feedback via attempt submission:', error);
-        alert(`Error: ${error.message || 'Could not get AI feedback.'}`);
+        console.error('Error generating feedback:', error);
+        alert(`Error: ${error.message || 'Could not generate feedback'}`);
       } finally {
         this.submitting = false;
       }
     },
-    initiateOverride(index) {
-      const item = this.teacherFeedback.items[index];
-      item.teacherOverride = true;
-      item.teacherOverriddenCorrect = item.isCorrect; // Pre-fill with current status
-      item.teacherOverriddenReasoning = item.explanation || ''; // Pre-fill with current explanation or AI reasoning if preferred
-      // Vue.set(this.teacherFeedback.items, index, item); // Ensure reactivity if needed, though direct mutation often works
-      this.$forceUpdate(); // Force update if Vue doesn't pick up nested changes
-    },
-    updateTeacherConfirmedGrade(index) {
-        const item = this.teacherFeedback.items[index];
-        // This method is primarily for when the checkbox changes the teacherOverriddenCorrect
-        // The actual confirmation of the override happens in confirmOverride
-        // We can update the live isCorrect based on the checkbox for immediate feedback
-        if (item.teacherOverride !== undefined) {
-             item.isCorrect = item.teacherOverriddenCorrect;
-        }
-        this.$forceUpdate(); 
-    },
-    confirmOverride(index) {
-      const item = this.teacherFeedback.items[index];
-      item.isCorrect = item.teacherOverriddenCorrect;
-      item.explanation = item.teacherOverriddenReasoning; // Teacher's reasoning becomes the main explanation
-      // item.teacherConfirmedGrade = item.isCorrect ? 1 : 0;
-      delete item.teacherOverride; // Remove override state
-      delete item.teacherOverriddenCorrect;
-      delete item.teacherOverriddenReasoning;
-      // Vue.set(this.teacherFeedback.items, index, item);
-      this.$forceUpdate(); 
-    },
-    cancelOverride(index) {
-      const item = this.teacherFeedback.items[index];
-      // Revert to AI's grade and reasoning before override was initiated
-      item.isCorrect = item.aiGradedScore === 1;
-      item.explanation = item.aiReasoning; // Or keep original explanation if there was one
-      // item.teacherConfirmedGrade = item.aiGradedScore;
-      delete item.teacherOverride;
-      delete item.teacherOverriddenCorrect;
-      delete item.teacherOverriddenReasoning;
-      // Vue.set(this.teacherFeedback.items, index, item);
-      this.$forceUpdate(); 
-    },
     formatUserAnswer(item) {
+      if (!item || !item.questionType) {
+        return 'No answer';
+      }
+
       if (item.questionType === 'MULTIPLE_CHOICE') {
-        // Assuming item.userAnswer is an array or Set of selected option texts or indices
-        // And item.options is available if it's indices
-        if (Array.isArray(item.userAnswer) && item.userAnswer.length > 0) {
-          return item.userAnswer.map(ans => typeof ans === 'number' ? item.options[ans] : ans).join(', ');
+        // Check if userAnswer and options exist
+        if (Array.isArray(item.userAnswer) && item.userAnswer.length > 0 && Array.isArray(item.options)) {
+          // Convert option indices to option text
+          return item.userAnswer
+            .map(index => {
+              // Safely check index range
+              if (typeof index === 'number' && index >= 0 && index < item.options.length) {
+                return item.options[index];
+              }
+              return `Option ${index}`; // Fallback display for invalid index
+            })
+            .join(', ');
         }
         return 'No answer';
       } else if (item.questionType === 'TRUE_FALSE') {
-        return item.userAnswer !== null ? (item.userAnswer ? 'True' : 'False') : 'No answer';
+        return item.userAnswer === true ? 'True' : item.userAnswer === false ? 'False' : 'No answer';
       }
-      return item.userAnswer || 'No answer'; // For SHORT_ANSWER and others
+      
+      // SHORT_ANSWER or other types
+      return item.userAnswer || 'No answer';
     },
     formatCorrectAnswerForDisplay(item) {
+      if (!item || !item.questionType) {
+        return 'N/A';
+      }
+
       if (item.questionType === 'MULTIPLE_CHOICE') {
-        // Assuming item.correctOptions is an array of correct option texts or indices
-        // And item.options is available if it's indices
-        return item.correctOptions.map(opt => typeof opt === 'number' ? item.options[opt] : opt).join(', ');
+        // Check if correctOptions and options exist
+        if (Array.isArray(item.correctOptions) && item.correctOptions.length > 0 && Array.isArray(item.options)) {
+          // Convert correct option indices to option text
+          return item.correctOptions
+            .map(index => {
+              // Safely check index range
+              if (typeof index === 'number' && index >= 0 && index < item.options.length) {
+                return item.options[index];
+              }
+              return `Option ${index}`; // Fallback display for invalid index
+            })
+            .join(', ');
+        }
+        return 'N/A (Cannot display correct options)';
       } else if (item.questionType === 'TRUE_FALSE') {
-        return item.correctAnswerValue ? 'True' : 'False';
+        return item.correctAnswerValue === true ? 'True' : 'False';
       } else if (item.questionType === 'SHORT_ANSWER') {
-        return item.correctAnswerSentence; // Display the sentence
+        return item.correctAnswerSentence || 'N/A'; 
       }
       return 'N/A';
     },
@@ -499,6 +514,140 @@ export default {
         totalCount: 0,
         items: []
       };
+    },
+    getVariantAnswer(questionIndex, variantIndex) {
+      // Get the answer for a specific variant, return default value if it doesn't exist
+      if (!this.variantAnswers[questionIndex] || this.variantAnswers[questionIndex][variantIndex] === undefined) {
+        if (this.exercise.questions[questionIndex]?.questionType === 'MULTIPLE_CHOICE') {
+          return new Set();
+        } else if (this.exercise.questions[questionIndex]?.questionType === 'TRUE_FALSE') {
+          return null;
+        } else if (this.exercise.questions[questionIndex]?.questionType === 'SHORT_ANSWER') {
+          return '';
+        }
+        return null;
+      }
+      
+      const answer = this.variantAnswers[questionIndex][variantIndex];
+      return answer;
+    },
+    updateVariantAnswer(questionIndex, variantIndex, answer) {
+      // Initialize the variant answer object for the question (if it doesn't exist)
+      if (!this.variantAnswers[questionIndex]) {
+        this.variantAnswers[questionIndex] = {};
+      }
+      
+      // Save the variant answer
+      this.variantAnswers[questionIndex][variantIndex] = answer;
+      
+      // Force update to ensure UI reflects changes
+      this.$forceUpdate();
+    },
+    // Helper method to evaluate if an answer is correct
+    evaluateAnswer(questionType, userAnswer, questionVariant) {
+      let isCorrect = false;
+      
+      if (questionType === 'MULTIPLE_CHOICE') {
+        // Multiple choice question
+        const selectedOptions = Array.from(userAnswer || new Set());
+        const correctOptions = questionVariant.correctAnswerValue || [];
+        
+        isCorrect = 
+          selectedOptions.length === correctOptions.length && 
+          selectedOptions.every(option => correctOptions.includes(option));
+      } 
+      else if (questionType === 'TRUE_FALSE') {
+        // True/False question
+        isCorrect = userAnswer === questionVariant.correctAnswerValue;
+      }
+      else if (questionType === 'SHORT_ANSWER') {
+        // For short answer questions, we don't evaluate correctness in frontend
+        // The actual evaluation is done by AI in the backend
+        // In teacher test mode, we just show the answers without judging
+        return true; // Always mark as correct in teacher mode
+      }
+      
+      return isCorrect;
+    },
+    // Helper method to create feedback items
+    createFeedbackItem(question, questionVariant, userAnswer, isCorrect, questionLabel) {
+      // Create feedback item, ensuring all required fields exist
+      const feedbackItem = {
+        questionText: `${questionLabel}: ${questionVariant.text || 'Question text not found'}`,
+        originalQuestionIndex: this.exercise.questions.indexOf(question), // 存储原始问题索引
+        isVariant: questionLabel !== 'Origin', // 判断是否为变体题目
+        variantInfo: null, // 存储变体信息
+        questionType: question.questionType,
+        isCorrect: isCorrect,
+        aiGradedScore: isCorrect ? 1 : 0,
+        aiReasoning: "No AI grading in teacher self-test mode.",
+        explanation: "This is teacher self-test mode. You can compare your answers with the correct answers."
+      };
+      
+      // 如果是变体题，解析变体信息
+      if (questionLabel !== 'Origin') {
+        const variantMatch = questionLabel.match(/Question(\d+)variant#(\d+)/);
+        if (variantMatch && variantMatch.length >= 3) {
+          feedbackItem.variantInfo = {
+            questionNumber: parseInt(variantMatch[1]),
+            variantNumber: parseInt(variantMatch[2])
+          };
+        }
+      }
+      
+      // Add specific fields based on question type
+      if (question.questionType === 'MULTIPLE_CHOICE') {
+        // Save original options array for display lookup
+        feedbackItem.options = questionVariant.options || [];
+        
+        // Save user's selected index set
+        feedbackItem.userAnswer = Array.from(userAnswer || new Set());
+        
+        // Save correct answer index set
+        feedbackItem.correctOptions = questionVariant.correctAnswerValue || [];
+      } else if (question.questionType === 'TRUE_FALSE') {
+        feedbackItem.userAnswer = userAnswer;
+        feedbackItem.correctAnswerValue = questionVariant.correctAnswerValue;
+      } else if (question.questionType === 'SHORT_ANSWER') {
+        feedbackItem.userAnswer = userAnswer || '';
+        feedbackItem.correctAnswerSentence = questionVariant.correctAnswerValue || 'No standard answer set';
+        
+        // Simple explanation without analysis for short answer questions
+        feedbackItem.explanation = "Short answers are evaluated by AI in the backend. In teacher test mode, answers are shown for reference only.";
+      }
+      
+      return feedbackItem;
+    },
+    // 新增方法来提取问题编号
+    extractQuestionNumber(questionText) {
+      if (!questionText) return "Question";
+      
+      // 直接从反馈项的originalQuestionIndex和variantInfo属性中获取问题编号
+      const item = this.teacherFeedback.items.find(item => item.questionText === questionText);
+      if (!item) return "Question";
+      
+      const questionNumber = item.originalQuestionIndex + 1;
+      
+      if (item.isVariant && item.variantInfo) {
+        return `Question ${questionNumber} (Variant ${item.variantInfo.variantNumber})`;
+      } else {
+        return `Question ${questionNumber}`;
+      }
+    },
+    
+    // 辅助方法，从问题文本中找到对应的问题索引
+    getQuestionIndexFromText(questionText) {
+      // 遍历所有问题，找到匹配的问题文本
+      for (let i = 0; i < this.exercise.questions.length; i++) {
+        const question = this.exercise.questions[i];
+        if (question.variants && question.variants.length > 0) {
+          const variant = question.variants[0];
+          if (questionText.includes(variant.text)) {
+            return i;
+          }
+        }
+      }
+      return -1;
     }
   }
 };
@@ -536,15 +685,6 @@ export default {
   margin-bottom: 10px;
 }
 
-.summary {
-  font-size: 1.2rem;
-}
-
-.score {
-  font-weight: bold;
-  font-size: 1.4rem;
-}
-
 .feedback-list {
   max-width: 800px;
   margin: 0 auto;
@@ -566,6 +706,12 @@ export default {
 .feedback-item.incorrect {
   background-color: #fff9f9;
   border-left: 5px solid #F44336;
+}
+
+/* 短答题的中性样式 */
+.feedback-item.neutral {
+  background-color: #f9f9f9;
+  border-left: 5px solid #9E9E9E;
 }
 
 .question-number {
@@ -609,6 +755,22 @@ export default {
   margin-top: 15px;
   font-style: italic;
   color: #555;
+}
+
+.short-answer-comparison {
+  background-color: #f9f9f9;
+  padding: 15px;
+  border-left: 3px solid #4a90e2;
+  margin: 10px 0;
+}
+
+.short-answer-comparison .note {
+  font-size: 0.9rem;
+  color: #666;
+  font-style: italic;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #ccc;
 }
 
 .feedback-actions {
@@ -853,5 +1015,57 @@ export default {
   background-color: #ff9999;
   border-color: #ff9999;
   color: #990000;
+}
+
+/* Variant questions area styles */
+.variants-section {
+  margin-top: 30px;
+  border-top: 1px dashed #ccc;
+  padding-top: 20px;
+}
+
+.variants-section h3 {
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+  color: #555;
+}
+
+.variant-item {
+  margin-bottom: 20px;
+  padding: 15px;
+  background-color: #f5f5f5;
+  border-radius: 6px;
+  border-left: 4px solid #4a90e2;
+}
+
+.variant-header {
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #4a90e2;
+}
+
+.variant-text {
+  margin-bottom: 15px;
+}
+
+.variant-options {
+  margin-left: 15px;
+}
+
+.variant-option {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.option-indicator {
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+.correct-indicator {
+  margin-left: 8px;
+  color: #4caf50;
+  font-weight: bold;
 }
 </style>
