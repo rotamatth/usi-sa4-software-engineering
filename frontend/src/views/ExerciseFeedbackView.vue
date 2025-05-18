@@ -96,46 +96,64 @@
           <!-- Published AI Responses Section -->
           <div class="user-answer">
             <h4>Published AI Responses:</h4>
-            <div v-if="loadingPublishedResponses[index]" class="ai-response-box loading">
-              <div class="ai-response-content">
-                <div class="loading-spinner"></div>
-                <p>Loading published responses...</p>
+            <button 
+              class="view-published-btn"
+              @click="showPublishedResponses(index)"
+            >
+              View Published Responses
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Published Responses Popup -->
+    <div v-if="showPopup" class="popup-overlay" @click="closePopup">
+      <div class="popup-content" @click.stop>
+        <div class="popup-header">
+          <h3>Published AI Responses</h3>
+          <button class="close-btn" @click="closePopup">&times;</button>
+        </div>
+        <div class="popup-body">
+          <div v-if="loadingPublishedResponses[currentPopupIndex]" class="ai-response-box loading">
+            <div class="ai-response-content">
+              <div class="loading-spinner"></div>
+              <p>Loading published responses...</p>
+            </div>
+          </div>
+          <div v-else-if="publishedResponses[currentPopupIndex]?.length === 0" class="no-responses">
+            No published responses available
+          </div>
+          <div v-else>
+            <div v-for="(response, responseIndex) in publishedResponses[currentPopupIndex]" 
+                 :key="responseIndex" 
+                 class="ai-response-box">
+              <div class="question-text">{{ responseQuestionTexts[response.id] || 'Loading question...' }}</div>
+              <div class="ai-response-content">{{ response.response }}</div>
+              <div class="ai-response-stats">
+                <span 
+                  class="likes" 
+                  :class="{ 'clicked': response.likes > 0 }"
+                  @click="handleThumbsUp(response.id)"
+                >
+                  👍 {{ response.likes }}
+                </span>
+                <span 
+                  class="dislikes" 
+                  :class="{ 'clicked': response.dislikes > 0 }"
+                  @click="handleThumbsDown(response.id)"
+                >
+                  👎 {{ response.dislikes }}
+                </span>
               </div>
-            </div>
-            <div v-else-if="publishedResponses[index]?.length === 0" class="no-responses">
-              No published responses available
-            </div>
-            <div v-else>
-              <div v-for="(response, responseIndex) in publishedResponses[index]" 
-                   :key="responseIndex" 
-                   class="ai-response-box">
-                <div class="ai-response-content">{{ response.response }}</div>
-                <div class="ai-response-stats">
-                  <span 
-                    class="likes" 
-                    :class="{ 'clicked': response.likes > 0 }"
-                    @click="handleThumbsUp(response.id)"
-                  >
-                    👍 {{ response.likes }}
-                  </span>
-                  <span 
-                    class="dislikes" 
-                    :class="{ 'clicked': response.dislikes > 0 }"
-                    @click="handleThumbsDown(response.id)"
-                  >
-                    👎 {{ response.dislikes }}
-                  </span>
-                </div>
-                <div v-if="response.comment" class="comment-section">
-                  <p class="comment-text">Teacher's comment: {{ response.comment }}</p>
-                </div>
+              <div v-if="response.comment" class="comment-section">
+                <p class="comment-text">Teacher's comment: {{ response.comment }}</p>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-
   </div>
 </template>
 
@@ -315,14 +333,89 @@ const handleThumbsDown = async (aiId) => {
 const publishedResponses = ref({});
 const loadingPublishedResponses = ref({});
 
-// Fetch published responses for a specific question
+// Store question texts for each response
+const responseQuestionTexts = ref({});
+
+// Add a flag to track loading status
+const isLoading = ref(false);
+
+// Fetch question text for a response
+const fetchQuestionText = async (response) => {
+  console.log('Fetching question text for response:', response);
+  if (!response.attemptId || response.index === undefined) {
+    console.log('Missing attemptId or index:', { attemptId: response.attemptId, index: response.index });
+    return;
+  }
+  
+  // If the question text already exists, it will not be retrieved again
+  if (responseQuestionTexts.value[response.id]) {
+    console.log('Question text already exists for response:', response.id);
+    return;
+  }
+  
+  try {
+    // Use the question text from exerciseData
+    if (exerciseData.value?.questions?.[response.index]?.variants?.[0]?.text) {
+      console.log('Using question text from exerciseData');
+      responseQuestionTexts.value[response.id] = exerciseData.value.questions[response.index].variants[0].text;
+      return;
+    }
+
+    // If exerciseData is not available, try to get it from the API
+    console.log('Fetching question text from API');
+    const questionText = await feedbackStore.getQuestionText(response.attemptId, response.index);
+    console.log('Question text fetched from API:', questionText);
+    responseQuestionTexts.value[response.id] = questionText;
+  } catch (error) {
+    console.error('Error fetching question text:', error);
+    responseQuestionTexts.value[response.id] = 'Question text not available';
+  }
+};
+
+// Modify fetchPublishedResponses to include question text fetching
 const fetchPublishedResponses = async (index) => {
-  if (!attemptId) return;
+  console.log('Fetching published responses for index:', index);
+  if (!attemptId) {
+    console.log('No attemptId available');
+    return;
+  }
+  
+  // If it is already loading, it will not be loaded again.
+  if (loadingPublishedResponses.value[index]) {
+    console.log('Already loading responses for index:', index);
+    return;
+  }
   
   loadingPublishedResponses.value[index] = true;
   try {
     const responses = await feedbackStore.fetchPublishedResponses(attemptId, index);
-    publishedResponses.value[index] = responses;
+    console.log('Published responses fetched:', responses);
+    
+    // Filter out responses from current attempt
+    const filteredResponses = responses.filter(response => {
+      const isFromCurrentAttempt = response.attemptId === attemptId;
+      console.log('Response attemptId:', response.attemptId, 'Current attemptId:', attemptId, 'Is from current attempt:', isFromCurrentAttempt);
+      return !isFromCurrentAttempt;
+    });
+    
+    console.log('Filtered responses:', filteredResponses);
+    
+    // Update only if the response has changed
+    if (JSON.stringify(publishedResponses.value[index]) !== JSON.stringify(filteredResponses)) {
+      publishedResponses.value[index] = filteredResponses;
+      
+      // Make sure each response has attemptId and index
+      const responsesWithIndex = filteredResponses.map(response => ({
+        ...response,
+        attemptId: response.attemptId,
+        index
+      }));
+      
+      // Fetch question text for each response
+      for (const response of responsesWithIndex) {
+        await fetchQuestionText(response);
+      }
+    }
   } catch (error) {
     console.error('Error fetching published responses:', error);
   } finally {
@@ -332,12 +425,69 @@ const fetchPublishedResponses = async (index) => {
 
 // Fetch published responses when feedback is loaded
 watch(feedback, async (newFeedback) => {
-  if (newFeedback) {
-    for (let i = 0; i < newFeedback.length; i++) {
-      await fetchPublishedResponses(i);
+  console.log('Feedback changed:', newFeedback);
+  if (isLoading.value) {
+    console.log('Already loading data, skipping...');
+    return;
+  }
+  
+  if (newFeedback && newFeedback.length > 0) {
+    isLoading.value = true;
+    try {
+      // Use Promise.all to load all responses in parallel
+      await Promise.all(
+        newFeedback.map(async (_, index) => {
+          console.log('Starting to fetch responses for index:', index);
+          await fetchPublishedResponses(index);
+        })
+      );
+    } catch (error) {
+      console.error('Error loading published responses:', error);
+    } finally {
+      isLoading.value = false;
     }
   }
 }, { immediate: true });
+
+// Modify the listener of exerciseData
+watch(exerciseData, (newExerciseData) => {
+  console.log('Exercise data changed:', newExerciseData);
+  if (isLoading.value) {
+    console.log('Already loading data, skipping exercise data update...');
+    return;
+  }
+  
+  if (newExerciseData && Object.keys(publishedResponses.value).length > 0) {
+    console.log('Updating question texts for all responses');
+    // When exerciseData is updated, re-fetch the question text for all responses
+    Object.entries(publishedResponses.value).forEach(async ([index, responses]) => {
+      console.log('Processing responses for index:', index);
+      for (const response of responses) {
+        // Make sure each response has attemptId and index
+        await fetchQuestionText({
+          ...response,
+          attemptId,
+          index: parseInt(index)
+        });
+      }
+    });
+  }
+}, { immediate: true });
+
+// Add popup state
+const showPopup = ref(false);
+const currentPopupIndex = ref(null);
+
+// Add popup methods
+const showPublishedResponses = (index) => {
+  currentPopupIndex.value = index;
+  showPopup.value = true;
+};
+
+const closePopup = () => {
+  showPopup.value = false;
+  currentPopupIndex.value = null;
+};
 
 </script>
 
@@ -588,5 +738,89 @@ watch(feedback, async (newFeedback) => {
   color: #666;
   padding: 20px;
   font-style: italic;
+}
+
+/* Popup styles */
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.popup-content {
+  background-color: white;
+  border-radius: 8px;
+  width: 80%;
+  max-width: 800px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.popup-header h3 {
+  margin: 0;
+  color: #333;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #666;
+  padding: 0;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  color: #333;
+}
+
+.popup-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.view-published-btn {
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 10px;
+  transition: background-color 0.3s;
+}
+
+.view-published-btn:hover {
+  background-color: #1976D2;
+}
+
+/* Adjust existing styles for popup context */
+.popup-content .ai-response-box {
+  margin-bottom: 15px;
+}
+
+.popup-content .question-text {
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #333;
 }
 </style>
