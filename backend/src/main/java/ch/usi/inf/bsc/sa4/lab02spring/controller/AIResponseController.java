@@ -162,10 +162,14 @@ public class AIResponseController {
    * @param attemptID the attempt ID
    * @return a list of AIResponseDTO objects
    */
-  @GetMapping("/{attemptID}/getResponsesForSimilarAnswers")
-  public Optional<List<AIAttemptResponse>> getResponsesForSimilarOpenAnswers(
+  @GetMapping("/{attemptID}/getResponsesForSimilarOpenAnswers")
+  public List<AIResponseDTO> getResponsesForSimilarOpenAnswers(
       @PathVariable("attemptID") String attemptID, @RequestParam("answerIndex") int answerIndex) {
-    return aiResponseService.shortAnswerSimilarityAndResponses(attemptID, answerIndex);
+    final Optional<List<AIAttemptResponse>> aiResponses =
+        aiResponseService.shortAnswerSimilarityAndResponses(attemptID, answerIndex);
+    return aiResponses
+        .map(responses -> responses.stream().map(AIResponseDTO::new).toList())
+        .orElse(List.of());
   }
 
   /**
