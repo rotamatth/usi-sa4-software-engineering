@@ -63,6 +63,9 @@
         <div v-if="currentQuestion" class="question-content">
           <!-- Question text -->
           <h2>Question {{ currentQuestionIndex + 1 }}</h2>
+          <div v-if="currentQuestion.commonText" class="common-text-display">
+            <p>{{ currentQuestion.commonText }}</p>
+          </div>
           <p class="question-text">{{ currentQuestion.text }}</p>
           
           <!-- Dynamic component based on question questionType -->
@@ -1067,5 +1070,13 @@ export default {
   margin-left: 8px;
   color: #4caf50;
   font-weight: bold;
+}
+
+.common-text-display {
+  margin-bottom: 15px; /* Or any other styling you prefer */
+  padding: 10px;
+  background-color: #f0f0f0; /* Light grey background as an example */
+  border-left: 3px solid #007bff; /* Blue left border as an example */
+  border-radius: 4px;
 }
 </style>
