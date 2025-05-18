@@ -128,7 +128,6 @@
             <div v-for="(response, responseIndex) in publishedResponses[currentPopupIndex]" 
                  :key="responseIndex" 
                  class="ai-response-box">
-              <div class="question-text">{{ responseQuestionTexts[response.id] || 'Loading question...' }}</div>
               <div class="ai-response-content">{{ response.response }}</div>
               <div class="ai-response-stats">
                 <span 
@@ -333,46 +332,10 @@ const handleThumbsDown = async (aiId) => {
 const publishedResponses = ref({});
 const loadingPublishedResponses = ref({});
 
-// Store question texts for each response
-const responseQuestionTexts = ref({});
-
 // Add a flag to track loading status
 const isLoading = ref(false);
 
-// Fetch question text for a response
-const fetchQuestionText = async (response) => {
-  console.log('Fetching question text for response:', response);
-  if (!response.attemptId || response.index === undefined) {
-    console.log('Missing attemptId or index:', { attemptId: response.attemptId, index: response.index });
-    return;
-  }
-  
-  // If the question text already exists, it will not be retrieved again
-  if (responseQuestionTexts.value[response.id]) {
-    console.log('Question text already exists for response:', response.id);
-    return;
-  }
-  
-  try {
-    // Use the question text from exerciseData
-    if (exerciseData.value?.questions?.[response.index]?.variants?.[0]?.text) {
-      console.log('Using question text from exerciseData');
-      responseQuestionTexts.value[response.id] = exerciseData.value.questions[response.index].variants[0].text;
-      return;
-    }
-
-    // If exerciseData is not available, try to get it from the API
-    console.log('Fetching question text from API');
-    const questionText = await feedbackStore.getQuestionText(response.attemptId, response.index);
-    console.log('Question text fetched from API:', questionText);
-    responseQuestionTexts.value[response.id] = questionText;
-  } catch (error) {
-    console.error('Error fetching question text:', error);
-    responseQuestionTexts.value[response.id] = 'Question text not available';
-  }
-};
-
-// Modify fetchPublishedResponses to include question text fetching
+// Modify fetchPublishedResponses to remove question text fetching
 const fetchPublishedResponses = async (index) => {
   console.log('Fetching published responses for index:', index);
   if (!attemptId) {
@@ -403,18 +366,6 @@ const fetchPublishedResponses = async (index) => {
     // Update only if the response has changed
     if (JSON.stringify(publishedResponses.value[index]) !== JSON.stringify(filteredResponses)) {
       publishedResponses.value[index] = filteredResponses;
-      
-      // Make sure each response has attemptId and index
-      const responsesWithIndex = filteredResponses.map(response => ({
-        ...response,
-        attemptId: response.attemptId,
-        index
-      }));
-      
-      // Fetch question text for each response
-      for (const response of responsesWithIndex) {
-        await fetchQuestionText(response);
-      }
     }
   } catch (error) {
     console.error('Error fetching published responses:', error);
@@ -446,31 +397,6 @@ watch(feedback, async (newFeedback) => {
     } finally {
       isLoading.value = false;
     }
-  }
-}, { immediate: true });
-
-// Modify the listener of exerciseData
-watch(exerciseData, (newExerciseData) => {
-  console.log('Exercise data changed:', newExerciseData);
-  if (isLoading.value) {
-    console.log('Already loading data, skipping exercise data update...');
-    return;
-  }
-  
-  if (newExerciseData && Object.keys(publishedResponses.value).length > 0) {
-    console.log('Updating question texts for all responses');
-    // When exerciseData is updated, re-fetch the question text for all responses
-    Object.entries(publishedResponses.value).forEach(async ([index, responses]) => {
-      console.log('Processing responses for index:', index);
-      for (const response of responses) {
-        // Make sure each response has attemptId and index
-        await fetchQuestionText({
-          ...response,
-          attemptId,
-          index: parseInt(index)
-        });
-      }
-    });
   }
 }, { immediate: true });
 
@@ -821,11 +747,5 @@ const hasPublishedResponses = (index) => {
 /* Adjust existing styles for popup context */
 .popup-content .ai-response-box {
   margin-bottom: 15px;
-}
-
-.popup-content .question-text {
-  font-weight: bold;
-  margin-bottom: 10px;
-  color: #333;
 }
 </style>
