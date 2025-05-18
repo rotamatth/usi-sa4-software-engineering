@@ -283,4 +283,64 @@ class QuestionServiceTest {
     // Assert
     assertTrue(result3.isEmpty());
   }
+
+  @Test
+  @DisplayName("Should set common text for question in draft exercise")
+  void testSetCommonText() {
+    // Arrange
+    String exerciseId = "test-id";
+    Exercise exercise = new Exercise("test-title", "test-description");
+    TrueFalseQuestion question = new TrueFalseQuestion("Q1", true);
+    exercise.addQuestion(question);
+    String commonText = "Common text for all variants";
+
+    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(exercise));
+    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
+
+    // Act
+    Optional<Exercise> result = questionService.setCommonText(exerciseId, 0, commonText);
+
+    // Assert
+    assertTrue(result.isPresent());
+    assertEquals(exercise, result.get());
+    verify(exerciseRepository).save(any(Exercise.class));
+  }
+
+  @Test
+  @DisplayName("Should return empty when exercise does not exist, is not in draft mode, or question index is invalid for setCommonText")
+  void testSetCommonTextNotFoundOrNotDraftOrInvalidIndex() {
+    // Arrange
+    String exerciseId = "non-existent-id";
+    String commonText = "Common text for all variants";
+
+    // Case 1: Exercise does not exist
+    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());
+
+    // Act
+    Optional<Exercise> result1 = questionService.setCommonText(exerciseId, 0, commonText);
+
+    // Assert
+    assertTrue(result1.isEmpty());
+
+    // Case 2: Exercise exists but is not in draft mode
+    Exercise nonDraftExercise = new Exercise("test-title", "test-description");
+    nonDraftExercise.closeDraftMode();
+    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(nonDraftExercise));
+
+    // Act
+    Optional<Exercise> result2 = questionService.setCommonText(exerciseId, 0, commonText);
+
+    // Assert
+    assertTrue(result2.isEmpty());
+
+    // Case 3: Exercise exists and is in draft mode but question index is invalid
+    Exercise draftExercise = new Exercise("test-title", "test-description");
+    when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(draftExercise));
+
+    // Act
+    Optional<Exercise> result3 = questionService.setCommonText(exerciseId, -1, commonText);
+
+    // Assert
+    assertTrue(result3.isEmpty());
+  }
 }
