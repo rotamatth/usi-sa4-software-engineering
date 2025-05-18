@@ -4,15 +4,16 @@
     <div class="teacher-feedback-container" v-if="teacherFeedback.items.length > 0">
       <div class="feedback-header">
         <h2>Exercise Test Result</h2>
-        <p class="summary">Total Score: <span class="score">{{ teacherFeedback.correctCount }}/{{ teacherFeedback.totalCount }}</span></p>
       </div>
       
       <div class="feedback-list">
         <div v-for="(item, index) in teacherFeedback.items" :key="index" class="feedback-item" 
-             :class="{ 'correct': item.isCorrect, 'incorrect': !item.isCorrect }">
+             :class="{ 'correct': item.isCorrect && item.questionType !== 'SHORT_ANSWER', 
+                     'incorrect': !item.isCorrect && item.questionType !== 'SHORT_ANSWER', 
+                     'neutral': item.questionType === 'SHORT_ANSWER' }">
           <div class="question-number">{{ extractQuestionNumber(item.questionText) }}</div>
           <div class="question-text">{{ item.questionText }}</div>
-          <div class="result-icon">{{ item.isCorrect ? '✓' : '✗' }}</div>
+          <div class="result-icon" v-if="item.questionType !== 'SHORT_ANSWER'">{{ item.isCorrect ? '✓' : '✗' }}</div>
           <div class="answer-details">
             <div class="user-answer">
               <strong>Your Answer:</strong> {{ formatUserAnswer(item) }}
@@ -684,15 +685,6 @@ export default {
   margin-bottom: 10px;
 }
 
-.summary {
-  font-size: 1.2rem;
-}
-
-.score {
-  font-weight: bold;
-  font-size: 1.4rem;
-}
-
 .feedback-list {
   max-width: 800px;
   margin: 0 auto;
@@ -714,6 +706,12 @@ export default {
 .feedback-item.incorrect {
   background-color: #fff9f9;
   border-left: 5px solid #F44336;
+}
+
+/* 短答题的中性样式 */
+.feedback-item.neutral {
+  background-color: #f9f9f9;
+  border-left: 5px solid #9E9E9E;
 }
 
 .question-number {
