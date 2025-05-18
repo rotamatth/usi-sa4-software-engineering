@@ -345,4 +345,18 @@ public class Exercise extends Item {
     }
     return false;
   }
+
+  /**
+   * Sets the common text for a question at the specified index if the index is valid.
+   *
+   * @param questionIndex the index of the question
+   * @param commonText the common text to set
+   * @spec.modifies this
+   * @spec.requires isDraft()
+   */
+  public void setCommonText(int questionIndex, String commonText) {
+    if (isValidQuestionIndex(questionIndex)) {
+      questions.get(questionIndex).setCommonText(commonText);
+    }
+  }
 }
