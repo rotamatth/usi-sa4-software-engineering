@@ -15,7 +15,7 @@ public class AiConfig {
         generate ONE new variant of the SAME type and TOPIC. Return output strictly as JSON:
         {
           "text": "...",
-          // "options": […],           // for MCQ
+          // "options": […],           // for MCQ questions
           // "correctAnswer": …        // boolean or index set
         }
         Question: {{questionText}}
