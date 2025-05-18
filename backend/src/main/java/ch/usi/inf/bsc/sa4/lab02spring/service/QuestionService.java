@@ -24,8 +24,10 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class QuestionService {
-
+  /** Constant values for parsing JSON responses. */
   private static final int END_OF_PROMPT = 3;
+
+  /** Constant value for the start of the prompt in JSON responses. */
   private static final int START_OF_PROMPT = 8;
 
   /** Repository for managing exercise data persistence operations. */
