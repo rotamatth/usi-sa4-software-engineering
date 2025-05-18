@@ -47,7 +47,7 @@
             </div>
           </div>
 
-          <div class="question-text">{{ exerciseData?.questions?.[index]?.variants?.[0]?.text || 'Loading question...' }}</div>
+          <div class="question-text">{{ getQuestionText(index) }}</div>
 
           <!-- user's answer -->
           <div class="user-answer">
@@ -125,7 +125,7 @@
             No published responses available
           </div>
           <div v-else>
-            <div v-for="(response, responseIndex) in publishedResponses[currentPopupIndex]" 
+            <div v-for="(response, responseIndex) in sortedPublishedResponses" 
                  :key="responseIndex" 
                  class="ai-response-box">
               <div class="ai-response-content">{{ response.response }}</div>
@@ -170,6 +170,21 @@ const route = useRoute()
 const attemptId = route.params.attemptId
 const exerciseId = computed(() => feedbackStore.feedbackData?.exerciseid)
 const exerciseData = ref(null)
+
+// Add getQuestionText function
+const getQuestionText = (index) => {
+  if (!exerciseData.value?.questions?.[index]) {
+    return 'Loading question...';
+  }
+  
+  const question = exerciseData.value.questions[index];
+// If it is a multiple choice question, display the question text
+  if (question.variants && question.variants[0]) {
+    return question.variants[0].text;
+  }
+  // If it is another type of question, display the question text directly
+  return question.text || 'Question not available';
+};
 
 onMounted(async () => {
   await feedbackStore.fetchFeedback(attemptId)
@@ -335,7 +350,7 @@ const loadingPublishedResponses = ref({});
 // Add a flag to track loading status
 const isLoading = ref(false);
 
-// Modify fetchPublishedResponses to remove question text fetching
+// Modify fetchPublishedResponses to add more logging
 const fetchPublishedResponses = async (index) => {
   console.log('Fetching published responses for index:', index);
   if (!attemptId) {
@@ -419,6 +434,24 @@ const closePopup = () => {
 const hasPublishedResponses = (index) => {
   return publishedResponses.value[index]?.length > 0;
 };
+
+// Add computed property for sorted responses
+const sortedPublishedResponses = computed(() => {
+  if (!currentPopupIndex.value || !publishedResponses.value[currentPopupIndex.value]) {
+    return [];
+  }
+  
+  return [...publishedResponses.value[currentPopupIndex.value]].sort((a, b) => {
+    // First sort by number of likes in descending order
+    const likesDiff = b.likes - a.likes;
+    if (likesDiff !== 0) {
+      return likesDiff;
+    }
+   // If the number of likes is the same, sort in ascending order by the number of dislikes
+    return a.dislikes - b.dislikes;
+  });
+});
+
 
 </script>
 
@@ -747,5 +780,11 @@ const hasPublishedResponses = (index) => {
 /* Adjust existing styles for popup context */
 .popup-content .ai-response-box {
   margin-bottom: 15px;
+}
+
+.popup-content .question-text {
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #333;
 }
 </style>
