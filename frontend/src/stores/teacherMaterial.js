@@ -582,6 +582,60 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
                 this.loading = false;
             }
         },
+
+        async addComment(aiId, comment) {
+            try {
+                const response = await fetch(`http://localhost:8080/ai/${aiId}/addComment`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors',
+                    body: JSON.stringify({ comment: comment.trim() })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Server error response:', errorText);
+                    throw new Error(`Failed to add comment: ${response.status} - ${errorText}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Error adding comment:', error);
+                throw error;
+            }
+        },
+
+        async updateComment(aiId, comment, index) {
+            try {
+                const response = await fetch(`http://localhost:8080/ai/${aiId}/updateComment?index=${index}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors',
+                    body: JSON.stringify({ comment: comment.trim() })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Server error response:', errorText);
+                    throw new Error(`Failed to update comment: ${response.status} - ${errorText}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Error updating comment:', error);
+                throw error;
+            }
+        },
     },
     getters: {
         isLoading: (state) => state.loading,

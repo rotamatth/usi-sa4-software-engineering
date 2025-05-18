@@ -76,6 +76,62 @@
                                                 👎 {{ item.dislikes }}
                                             </button>
                                         </div>
+                                        
+                                        <!-- Comments Section -->
+                                        <div class="comment-section" v-if="item.published">
+                                            <h3>Comments ({{ item.comment.length }})</h3>
+                                            
+                                            <!-- Display existing comments -->
+                                            <div v-if="item.comment && item.comment.length > 0" class="comments-list">
+                                                <div v-for="(comment, index) in item.comment" :key="index" class="comment-item">
+                                                    <div class="comment-bubble">
+                                                        <p class="comment-text">{{ comment }}</p>
+                                                        <div class="comment-actions">
+                                                            <button 
+                                                                class="edit-comment-button"
+                                                                @click="startEditComment(item, index)"
+                                                            >
+                                                                <i class="pi pi-pencil"></i> Edit
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Add comment button - always visible -->
+                                            <div class="add-comment">
+                                                <button 
+                                                    class="add-comment-button"
+                                                    @click="startAddComment(item)"
+                                                >
+                                                    <i class="pi pi-comment"></i> Add Comment
+                                                </button>
+                                            </div>
+                                            
+                                            <!-- Comment edit box -->
+                                            <div v-if="editingComment === item.id" class="comment-editor">
+                                                <textarea
+                                                    v-model="commentText"
+                                                    class="comment-input"
+                                                    :placeholder="editingCommentIndex === -1 ? 'Enter new comment...' : 'Edit comment...'"
+                                                    rows="3"
+                                                ></textarea>
+                                                <div class="comment-actions">
+                                                    <button 
+                                                        class="confirm-button"
+                                                        @click="submitComment(item)"
+                                                    >
+                                                        Confirm
+                                                    </button>
+                                                    <button 
+                                                        class="cancel-button"
+                                                        @click="cancelComment"
+                                                    >
+                                                        Cancel
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -171,9 +227,11 @@ const loadHistory = async () => {
             return;
         }
         
-        // use store to get ai history
         const data = await materialsStore.fetchAIHistory(fileId);
-        history.value = data;
+        history.value = data.map(item => ({
+            ...item,
+            comment: Array.isArray(item.comment) ? item.comment : []
+        }));
         
     } catch (err) {
         error.value = 'Failed to load AI history: ' + err.message;
@@ -234,6 +292,74 @@ const handlePublish = async (item) => {
         error.value = 'Failed to toggle publish status: ' + err.message;
     } finally {
         publishing.value = null;
+    }
+};
+
+// Comment related status
+const editingComment = ref(null);
+const editingCommentIndex = ref(-1); // -1 for new comment, >= 0 for editing existing comment
+const commentText = ref('');
+const submittingComment = ref(null);
+
+// Start adding a new comment
+const startAddComment = (item) => {
+    editingComment.value = item.id;
+    editingCommentIndex.value = -1;
+    commentText.value = '';
+};
+
+// Start editing an existing comment
+const startEditComment = (item, index) => {
+    editingComment.value = item.id;
+    editingCommentIndex.value = index;
+    commentText.value = item.comment[index] || '';
+};
+
+// Cancel comment editing
+const cancelComment = () => {
+    editingComment.value = null;
+    editingCommentIndex.value = -1;
+    commentText.value = '';
+};
+
+// Submit a comment
+const submitComment = async (item) => {
+    if (!commentText.value.trim()) {
+        error.value = 'Comment cannot be empty';
+        return;
+    }
+
+    try {
+        let updatedResponse;
+        
+        // If editing an existing comment
+        if (editingCommentIndex.value >= 0) {
+            updatedResponse = await materialsStore.updateComment(
+                item.id, 
+                commentText.value, 
+                editingCommentIndex.value
+            );
+        } 
+        // If adding a new comment
+        else {
+            updatedResponse = await materialsStore.addComment(
+                item.id, 
+                commentText.value
+            );
+        }
+
+        // Update local state
+        const index = history.value.findIndex(h => h.id === item.id);
+        if (index !== -1) {
+            history.value[index] = updatedResponse;
+        }
+
+        // Reset editing state
+        editingComment.value = null;
+        editingCommentIndex.value = -1;
+        commentText.value = '';
+    } catch (err) {
+        error.value = 'Failed to submit comment: ' + err.message;
     }
 };
 
@@ -577,6 +703,191 @@ onMounted(async () => {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 15px;
+}
+
+.comment-section {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #e9ecef;
+}
+
+.existing-comment {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.comment-text {
+    flex: 1;
+    color: #495057;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.edit-comment-button,
+.add-comment-button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    background-color: #6c757d;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+}
+
+.edit-comment-button:hover,
+.add-comment-button:hover {
+    background-color: #5a6268;
+    transform: translateY(-2px);
+}
+
+.comment-editor {
+    margin-top: 15px;
+}
+
+.comment-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.comment-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.confirm-button,
+.cancel-button {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+}
+
+.confirm-button {
+    background-color: #28a745;
+    color: white;
+}
+
+.confirm-button:hover:not(:disabled) {
+    background-color: #218838;
+    transform: translateY(-2px);
+}
+
+.cancel-button {
+    background-color: #dc3545;
+    color: white;
+}
+
+.cancel-button:hover {
+    background-color: #c82333;
+    transform: translateY(-2px);
+}
+
+.confirm-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.comments-list {
+    margin: 15px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.comment-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.comment-bubble {
+    background-color: #f0f2f5;
+    border-radius: 18px;
+    padding: 12px 16px;
+    position: relative;
+    max-width: 80%;
+    align-self: flex-start;
+}
+
+.comment-bubble::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 12px;
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 8px solid #f0f2f5;
+}
+
+.comment-text {
+    color: #050505;
+    line-height: 1.4;
+    margin: 0;
+    word-break: break-word;
+}
+
+.comment-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+.edit-comment-button {
+    background: none;
+    border: none;
+    color: #65676B;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.edit-comment-button:hover {
+    background-color: #e4e6eb;
+    color: #050505;
+}
+
+.edit-comment-button i {
+    margin-right: 4px;
+}
+
+.add-comment-button {
+    background-color: #e7f3ff;
+    color: #1877f2;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 10px;
+}
+
+.add-comment-button:hover {
+    background-color: #dbe7f2;
+}
+
+.add-comment-button i {
+    margin-right: 6px;
 }
 
 @media (max-width: 768px) {
