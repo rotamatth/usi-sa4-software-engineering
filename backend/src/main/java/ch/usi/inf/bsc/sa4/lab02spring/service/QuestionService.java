@@ -3,11 +3,9 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateMultipleChoiceQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateShortAnswerQuestionDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.CreateTrueFalseQuestionDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import ch.usi.inf.bsc.sa4.lab02spring.model.MultipleChoiceQuestion;
-import ch.usi.inf.bsc.sa4.lab02spring.model.ShortQuestion;
-import ch.usi.inf.bsc.sa4.lab02spring.model.TrueFalseQuestion;
+import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Optional;
@@ -258,4 +256,55 @@ public class QuestionService {
 
     return result;
   }
+
+
+  /**
+   * Generates a new variant of a question based on the provided prompt and existing variants.
+   *  @param eId the id of the exercise to generate a variant for.
+   * @param index the index of the question to generate a variant for.
+   * @return an optional containing the generated variant as a string
+   */
+  public Optional<AbstractQuestion> generateVariant(String eId, int index) {
+    final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eId);
+    Optional<AbstractQuestion> result = Optional.empty();
+
+    if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
+      final Exercise exercise = exerciseOpt.get();
+      final VariableQuestion question = exercise.getQuestions().get(index);
+
+      //generate prompt to create Obj AbstractQuestion of the same type we are calling
+      QuestionType questionType = question.getQuestionType();
+      String commonText = question.getCommonText();
+        List<String> existingVariants = question.getAllVariants().stream()
+            .map(AbstractQuestion::getText)
+            .toList();
+        switch (questionType) {
+            case TRUE_FALSE -> {
+                result = Optional.of(
+                    this.mapper.convertValue(
+                        this.variantPromptTemplate.(
+                            commonText, existingVariants, this.variantPromptTemplate),
+                        TrueFalseQuestion.class));
+            }
+            case SHORT_ANSWER -> {
+                result = Optional.of(
+                    this.mapper.convertValue(
+                        this.variantPromptTemplate.generateVariantFromPrompt(
+                            commonText, existingVariants, this.variantPromptTemplate),
+                        ShortQuestion.class));
+            }
+            case MULTIPLE_CHOICE -> {
+                result = Optional.of(
+                    this.mapper.convertValue(
+                        this.variantPromptTemplate.generateVariantFromPrompt(
+                            commonText, existingVariants, this.variantPromptTemplate),
+                        MultipleChoiceQuestion.class));
+            }
+        }
+    }
+      //obj to add at the end of the list QuestionVariants (addVariant in Exercise with params)
+    }
+
+    return result;//abstractQuestionDTO
 }
+
