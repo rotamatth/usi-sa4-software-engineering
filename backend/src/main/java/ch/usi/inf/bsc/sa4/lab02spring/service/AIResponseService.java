@@ -23,6 +23,7 @@ import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -427,6 +428,75 @@ public class AIResponseService {
     comments.set(index, comment);
     r.setComments(comments);
     return aiResponseRepository.save(r);
+  }
+
+  /**
+   * Retrieves all AI responses that are similar to the specified short answer in the given attempt.
+   *
+   * @param attemptId the ID of the attempt
+   * @param answerIndex the index of the answer in the attempt
+   * @return an Optional containing a list of similar AI responses if found, or an empty Optional
+   *     otherwise
+   */
+  public Optional<List<AIAttemptResponse>> shortAnswerSimilarityAndResponses(
+      String attemptId, int answerIndex) {
+    final Optional<Attempt> attemptOpt = attemptRepository.findById(attemptId);
+    final Optional<Exercise> exerciseOpt =
+        attemptOpt.flatMap(attempt -> exerciseRepository.findById(attempt.getExerciseid()));
+
+    if (exerciseOpt.isEmpty() || attemptOpt.isEmpty()) {
+      return Optional.empty();
+    }
+
+    final Attempt currentAttempt = attemptOpt.get();
+
+    final Answer currentAnswer = currentAttempt.getAnswers().get(answerIndex);
+    final CheckedAnswer currentCheckedAnswer = currentAttempt.getCheckedAnswers().get(answerIndex);
+
+    if (!(currentAnswer instanceof ShortAnswer currentShortAnswer)
+        || currentCheckedAnswer.isCorrect()) {
+      throw new IllegalArgumentException(
+          "Answer at index " + answerIndex + " is not a short answer or is correct");
+    }
+
+    final List<Attempt> attempts =
+        attemptRepository.findByExerciseidContaining(currentAttempt.getExerciseid()).stream()
+            .filter(
+                a ->
+                    a.getVariantsAnswered()
+                        .get(answerIndex)
+                        .equals(currentAttempt.getVariantsAnswered().get(answerIndex)))
+            .toList();
+    final List<AIAttemptResponse> similarResponses = new ArrayList<>();
+    for (final Attempt otherAttempt : attempts) {
+      final Answer otherAnswer = otherAttempt.getAnswers().get(answerIndex);
+      final CheckedAnswer otherCheckedAnswer = otherAttempt.getCheckedAnswers().get(answerIndex);
+
+      if (!otherCheckedAnswer.isCorrect() && otherAnswer instanceof ShortAnswer otherShortAnswer) {
+        final String prompt =
+            """
+                    Compare the following incorrect answers for similarity:%n
+                    1. Answer 1: "%s"%n
+                    2. Answer 2: "%s"%n
+                    Respond with 'true' if they are similar, otherwise 'false'.
+                    """
+                .formatted(currentShortAnswer.value(), otherShortAnswer.value());
+
+        final String aiResponse = aiService.questionAnswer(prompt);
+
+        if ("true".equalsIgnoreCase(aiResponse.strip())) {
+          similarResponses.addAll(
+              otherAttempt.getAiResponses().stream()
+                  .filter(AIAttemptResponse::isPublished)
+                  .toList());
+        }
+      }
+    }
+    if (similarResponses.isEmpty()) {
+      return Optional.empty();
+    } else {
+      return Optional.of(similarResponses);
+    }
   }
 
   /**
