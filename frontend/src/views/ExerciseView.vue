@@ -27,6 +27,10 @@
       <div v-if="currentQuestion" class="question-content">
         <!-- Question text -->
         <h2>Question {{ currentQuestionIndex + 1 }}</h2>
+        <!-- Common text -->
+        <p v-if="currentQuestion.commonText" class="common-text">
+          {{ currentQuestion.commonText }}
+        </p>
         <p class="question-text">{{ currentQuestion.text }}</p>
 
         <!-- Dynamic component based on question questionType uncomment when other questionType components ready-->
@@ -283,8 +287,9 @@ export default {
             const originalVariantIndex = Math.floor(Math.random() * variableQuestion.variants.length);
             const selectedVariant = variableQuestion.variants[originalVariantIndex];
             return {
-              // Store the actual variant object that will be used for display and interaction
               ...selectedVariant,
+              // Include the commonText from the variableQuestion
+              commonText: variableQuestion.commonText,
               // Also store the original VariableQuestionDTO's questionType for consistency if needed
               // and the original index of the chosen variant for submission.
               originalVariableQuestionType: variableQuestion.questionType,
@@ -296,6 +301,7 @@ export default {
             return {
               text: 'Error: Question variant not available.',
               questionType: variableQuestion.questionType || 'UNKNOWN_TYPE',
+              commonText: variableQuestion.commonText || '',
               options: [],
               correctAnswerValue: null,
               originalVariantIndex: -1, // Indicate no valid variant was selected
@@ -733,25 +739,17 @@ export default {
   color: #990000;
 }
 
-.submit-btn {
-  padding: 12px 20px;
-  background-color: #4caf50;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: bold;
-  margin-top: 20px;
-  width: 100%;
-  transition: background-color 0.3s;
-}
-
-.submit-btn:hover:not(:disabled) {
-  background-color: #3e9142;
-}
-
 .submit-btn:disabled {
   background-color: #a5d6a7;
   cursor: not-allowed;
+}
+
+.common-text {
+  background-color: #f5f5f5;
+  padding: 15px;
+  border-left: 4px solid #4a90e2;
+  margin-bottom: 20px;
+  font-style: italic;
+  border-radius: 4px;
 }
 </style>
