@@ -528,22 +528,118 @@ export default {
       }
     },
     async generateAIVariant(questionIndex) {
-      this.$set(this.aiVariantLoading, questionIndex, true);
+      this.aiVariantLoading[questionIndex] = true;
+      
+      // 创建诊断信息对象
+      const diagnosticInfo = {
+        time: new Date().toISOString(),
+        operation: 'AI生成变体',
+        questionIndex: questionIndex,
+        originalQuestion: null,
+        apiResponse: null,
+        error: null
+      };
+      
       try {
+        console.log('开始为问题索引', questionIndex, '生成AI变体');
+        
+        // 保存原始问题信息
+        const originalQuestion = this.exercise.questions[questionIndex];
+        diagnosticInfo.originalQuestion = {
+          commonText: originalQuestion.commonText,
+          questionType: originalQuestion.questionType,
+          variants: originalQuestion.variants ? originalQuestion.variants.length : 0
+        };
+        
+        console.log('原始问题:', {
+          commonText: originalQuestion.commonText,
+          questionType: originalQuestion.questionType,
+          variantsCount: originalQuestion.variants ? originalQuestion.variants.length : 0
+        });
+        
         const updatedVariableQuestion = await useExerciseStore().generateAIVariant(
           this.exercise.id,
           questionIndex
         );
+        
+        // 详细记录返回的变体数据结构
+        console.log('生成的AI变体完整数据:', JSON.stringify(updatedVariableQuestion, null, 2));
+        
+        // 保存API响应
+        diagnosticInfo.apiResponse = updatedVariableQuestion;
+        
+        // 记录新生成的变体具体内容
+        if (updatedVariableQuestion.variants && updatedVariableQuestion.variants.length > 0) {
+          const newVariant = updatedVariableQuestion.variants[updatedVariableQuestion.variants.length - 1];
+          console.log('新生成的变体内容:', {
+            text: newVariant.text,
+            questionType: newVariant.questionType,
+            options: newVariant.options,
+            correctOptions: newVariant.correctOptions,
+            correctAnswerValue: newVariant.correctAnswerValue,
+            correctAnswerSentence: newVariant.correctAnswerSentence || newVariant.correctAnswerValue
+          });
+        } else if (updatedVariableQuestion.allVariants && updatedVariableQuestion.allVariants.length > 0) {
+          // 处理后端返回的allVariants字段
+          const newVariant = updatedVariableQuestion.allVariants[updatedVariableQuestion.allVariants.length - 1];
+          console.log('新生成的变体内容(从allVariants):', {
+            text: newVariant.text,
+            questionType: newVariant.questionType,
+            options: newVariant.options,
+            correctOptions: newVariant.correctOptions,
+            correctAnswerValue: newVariant.correctAnswerValue,
+            correctAnswerSentence: newVariant.correctAnswerSentence || newVariant.correctAnswerValue
+          });
+        } else {
+          console.log('警告: 返回的变体数据中没有variants或allVariants数组，或者它们为空');
+        }
+        
         // 用新返回的 VariableQuestion 替换原有的
-        this.$set(this.exercise.questions, questionIndex, updatedVariableQuestion);
-        // 自动选中新生成的变体（假设新变体在 variants 最后一个）
-        if (updatedVariableQuestion.variants) {
-          this.activeVariantIndices[questionIndex] = updatedVariableQuestion.variants.length - 1;
+        this.exercise.questions[questionIndex] = updatedVariableQuestion;
+        
+        // 自动选中新生成的变体（假设新变体在 variants 或 allVariants 最后一个）
+        let newVariantIndex = -1;
+        
+        // 根据返回数据的结构确定新变体的索引
+        if (updatedVariableQuestion.variants && updatedVariableQuestion.variants.length > 0) {
+          newVariantIndex = updatedVariableQuestion.variants.length - 1;
+          console.log('从variants中选择变体，索引:', newVariantIndex);
+        } else if (updatedVariableQuestion.allVariants && updatedVariableQuestion.allVariants.length > 0) {
+          newVariantIndex = updatedVariableQuestion.allVariants.length - 1;
+          console.log('从allVariants中选择变体，索引:', newVariantIndex);
+        }
+        
+        // 如果找到了有效的变体索引，则设置激活的变体索引
+        if (newVariantIndex >= 0) {
+          this.activeVariantIndices[questionIndex] = newVariantIndex;
+          console.log('自动选中新变体索引:', newVariantIndex);
+        } else {
+          console.warn('无法确定新变体索引，保持当前选择不变');
         }
       } catch (e) {
+        console.error('AI生成变体失败:', e);
         alert('AI生成变体失败: ' + (e.message || e));
+        
+        // 保存错误信息
+        diagnosticInfo.error = {
+          message: e.message || String(e),
+          stack: e.stack
+        };
+      } finally {
+        this.aiVariantLoading[questionIndex] = false;
+        
+        // 在控制台输出完整诊断信息
+        console.log('📊 AI变体生成诊断信息:', diagnosticInfo);
+        
+        // 如果需要，可以将诊断信息保存到localStorage以便后续分析
+        try {
+          const diagHistory = JSON.parse(localStorage.getItem('aiVariantDiagnostics') || '[]');
+          diagHistory.push(diagnosticInfo);
+          localStorage.setItem('aiVariantDiagnostics', JSON.stringify(diagHistory));
+        } catch (storageError) {
+          console.warn('无法保存诊断信息到localStorage:', storageError);
+        }
       }
-      this.$set(this.aiVariantLoading, questionIndex, false);
     }
   }
 };

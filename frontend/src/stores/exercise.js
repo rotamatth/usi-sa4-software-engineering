@@ -299,6 +299,7 @@ export const useExerciseStore = defineStore('exercise', {
         },
         async generateAIVariant(exerciseId, questionIndex) {
             try {
+                console.log('🚀 开始调用AI生成变体API，exerciseId:', exerciseId, 'questionIndex:', questionIndex);
                 const res = await fetch(
                     `http://localhost:8080/ai/${exerciseId}/generateVariant?index=${questionIndex}`,
                     {
@@ -309,16 +310,42 @@ export const useExerciseStore = defineStore('exercise', {
                         },
                     }
                 );
+                console.log('📢 API响应状态:', res.status);
+                
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
+                        console.warn('⚠️ 身份验证失败，重定向到登录页面');
                         window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
                         return;
                     }
                     throw new Error('AI生成变体接口请求失败');
                 }
-                return await res.json(); // 返回 VariableQuestion 对象
+                
+                const result = await res.json(); // 返回 VariableQuestion 对象
+                console.log('✅ AI变体生成成功，返回的原始数据:', result);
+                console.log('📋 API返回的变体数据结构:', {
+                    commonText: result.commonText,
+                    questionType: result.questionType,
+                    variantsCount: result.allVariants ? result.allVariants.length : 0
+                });
+                
+                // 将后端数据结构转换为前端期望的结构
+                const adaptedResult = {
+                    ...result,
+                    type: result.questionType,  // 添加前端期望的type字段
+                    variants: result.allVariants || [],  // 将allVariants映射为前端期望的variants字段
+                };
+                
+                console.log('🔄 转换后的变体数据结构:', {
+                    commonText: adaptedResult.commonText,
+                    type: adaptedResult.type,
+                    questionType: adaptedResult.questionType,
+                    variantsCount: adaptedResult.variants.length
+                });
+                
+                return adaptedResult;
             } catch (error) {
-                console.error('AI生成变体失败:', error);
+                console.error('❌ AI生成变体失败:', error);
                 throw error;
             }
         }
