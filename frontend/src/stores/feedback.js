@@ -240,27 +240,46 @@ export const useFeedbackStore = defineStore('feedback', {
 
         async getQuestionText(attemptId, index) {
             try {
-                // Get feedback data
+                // Get feedback data, which contains the exerciseId and variantsAnswered by the student
                 const feedbackData = await this.fetchFeedback(attemptId);
-                const exerciseId = this.exerciseId;
+                const exerciseId = this.exerciseId; // Relies on fetchFeedback populating this from attemptData.exerciseid
 
                 if (!exerciseId) {
-                    throw new Error('Unable to obtain exercise ID');
+                    console.error(`getQuestionText: Unable to obtain exercise ID after fetching attempt ${attemptId}`);
+                    throw new Error('Unable to obtain exercise ID.');
                 }
 
-                // Get practice data
-                const exerciseStore = useExerciseStore();
+                if (!feedbackData || !feedbackData.variantsAnswered || feedbackData.variantsAnswered[index] === undefined) {
+                    console.error(`getQuestionText: Unable to determine variant index for question at original index ${index} in attempt ${attemptId}. VariantsAnswered:`, feedbackData?.variantsAnswered);
+                    throw new Error(`Unable to determine variant index for question (original index ${index}).`);
+                }
+                const variantIndexForThisQuestion = feedbackData.variantsAnswered[index];
+
+                const exerciseStore = useExerciseStore(); 
+                // Fetch the entire exercise structure. This might be inefficient if called many times,
+                // but is robust if exerciseStore doesn't offer a finer-grained getter for specific variant text.
                 const exercise = await exerciseStore.fetchExercise(exerciseId);
 
-                // Get the question text of the corresponding index
-                if (exercise.questions && exercise.questions[index]) {
-                    return exercise.questions[index].text;
+                if (!exercise || !exercise.questions || !exercise.questions[index]) {
+                    console.error(`getQuestionText: Exercise data or question at original index ${index} not found for exercise ${exerciseId}. Exercise:`, exercise);
+                    throw new Error(`Exercise data or question (original index ${index}) not found.`);
                 }
 
-                return 'Question text not available';
-            } catch (err) {
-                console.error('Error getting question text:', err);
-                return 'Failed to get question text';
+                const questionData = exercise.questions[index]; // This is the VariableQuestion DTO
+                if (!questionData.variants || !questionData.variants[variantIndexForThisQuestion]) {
+                    console.error(`getQuestionText: Variant at index ${variantIndexForThisQuestion} for question ${index} (original) not found. Variants available:`, questionData.variants);
+                    throw new Error(`Variant (index ${variantIndexForThisQuestion}) for question (original index ${index}) not found.`);
+                }
+
+                const questionVariant = questionData.variants[variantIndexForThisQuestion]; // This is the AbstractQuestion DTO
+                if (!questionVariant || typeof questionVariant.text !== 'string') { // Check for presence and type of text
+                    console.warn(`getQuestionText: Question text is missing or not a string for exercise ${exerciseId}, qIndex ${index}, vIndex ${variantIndexForThisQuestion}. Variant:`, questionVariant);
+                    return 'Question text not available.'; 
+                }
+                return questionVariant.text;
+            } catch (error) {
+                console.error(`Error in getQuestionText for attempt ${attemptId}, answerIndex ${index}:`, error);
+                return 'Error loading question text.'; // Return a user-friendly error message
             }
         },
         // Publish/Unpublish AI Answers
