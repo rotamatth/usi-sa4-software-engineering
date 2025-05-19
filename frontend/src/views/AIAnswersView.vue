@@ -57,24 +57,48 @@
                                             <div class="response-content" v-html="item.response"></div>
                                         </div>
                                         <div class="rating-section">
-                                            <span class="likes">👍 {{ item.likes }}</span>
-                                            <span class="dislikes">👎 {{ item.dislikes }}</span>
+                                            <button 
+                                                class="rating-button likes" 
+                                                @click="handleVote(item, 'thumbsUp')"
+                                                :disabled="voting === item.id"
+                                                :class="{ 'voted': item.voters && currentUser && item.voters[currentUser.id] === 'LIKE' }"
+                                            >
+                                                👍 {{ item.likes !== undefined ? item.likes : 0 }}
+                                            </button>
+                                            <button 
+                                                class="rating-button dislikes" 
+                                                @click="handleVote(item, 'thumbsDown')"
+                                                :disabled="voting === item.id"
+                                                :class="{ 'voted': item.voters && currentUser && item.voters[currentUser.id] === 'DISLIKE' }"
+                                            >
+                                                👎 {{ item.dislikes !== undefined ? item.dislikes : 0 }}
+                                            </button>
+                                            <span v-if="voting === item.id" class="loading-spinner-small"></span>
                                         </div>
                                         
                                         <!-- Comments Section -->
-                                        <div class="comment-section" v-if="item.published" >
-                                             <h3>Comment</h3>
-                                            <div v-if="item.comment" class="existing-comment">
-                                                <p class="comment-text">{{ item.comment }}</p>
-                                                <button 
-                                                    class="edit-comment-button"
-                                                    @click="startEditComment(item)"
-                                                >
-                                                    <i class="pi pi-pencil"></i> Edit
-                                                </button>
+                                        <div class="comment-section" v-if="item.published">
+                                            <h3>Comments ({{ item.comment ? item.comment.length : 0 }})</h3>
+                                            
+                                            <!-- Display existing comments -->
+                                            <div v-if="item.comment && item.comment.length > 0" class="comments-list">
+                                                <div v-for="(comment, index) in item.comment" :key="index" class="comment-item">
+                                                    <div class="comment-bubble">
+                                                        <p class="comment-text">{{ comment }}</p>
+                                                        <div class="comment-actions">
+                                                            <button 
+                                                                class="edit-comment-button"
+                                                                @click="startEditComment(item, index)"
+                                                            >
+                                                                <i class="pi pi-pencil"></i> Edit
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                             
-                                            <div v-if="!item.comment && item.published" class="add-comment">
+                                            <!-- Add comment button - always visible -->
+                                            <div class="add-comment">
                                                 <button 
                                                     class="add-comment-button"
                                                     @click="startAddComment(item)"
@@ -88,7 +112,7 @@
                                                 <textarea
                                                     v-model="commentText"
                                                     class="comment-input"
-                                                    placeholder="Enter your comment..."
+                                                    :placeholder="editingCommentIndex === -1 ? 'Enter new comment...' : 'Edit comment...'"
                                                     rows="3"
                                                 ></textarea>
                                                 <div class="comment-actions">
@@ -147,16 +171,19 @@ import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useFeedbackStore } from '../stores/feedback';
 import { useExerciseStore } from '../stores/exercise';
+import { useUsersStore } from '../stores/users';
 
 const route = useRoute();
 const feedbackStore = useFeedbackStore();
 const exerciseStore = useExerciseStore();
+const usersStore = useUsersStore();
 const eid = route.params.eid;
 
 const responses = ref([]);
 const loading = ref(false);
 const error = ref('');
 const questionTexts = ref({});
+const currentUser = ref(null);
 
 // For set page
 const currentPage = ref(1);
@@ -183,6 +210,7 @@ const changePage = (page) => {
 };
 
 const publishing = ref(null); // Used to track answers being posted
+const voting = ref(null); // Used to track voting status
 
 const handlePublish = async (item) => {
     try {
@@ -207,94 +235,188 @@ const handlePublish = async (item) => {
     }
 };
 
+const handleVote = async (item, voteType) => {
+    if (!currentUser.value || !currentUser.value.id) {
+        error.value = 'User ID not found. Cannot vote.';
+        console.error('User ID not found for voting.');
+        return;
+    }
+    if (voting.value) return; // Prevent multiple simultaneous votes
+
+    voting.value = item.id;
+    try {
+        let updatedResponse;
+        if (voteType === 'thumbsUp') {
+            updatedResponse = await feedbackStore.thumbsUp(item.id, currentUser.value.id);
+        } else {
+            updatedResponse = await feedbackStore.thumbsDown(item.id, currentUser.value.id);
+        }
+
+        const index = responses.value.findIndex(r => r.id === item.id);
+        if (index !== -1) {
+            // Ensure all relevant fields are updated, especially voters
+            responses.value[index] = { 
+                ...responses.value[index], // keep existing fields like questionText if already loaded
+                ...updatedResponse 
+            };
+        }
+    } catch (err) {
+        console.error(`Error during ${voteType}:`, err);
+        error.value = `Failed to ${voteType}: ` + err.message;
+    } finally {
+        voting.value = null;
+    }
+};
+
 const loadResponses = async () => {
     try {
         loading.value = true;
         error.value = '';
         
-        responses.value = await exerciseStore.fetchAIAnswers(eid);
-        console.log('AI Responses:', responses.value);
+        const userData = await usersStore.getCurrentUser();
+        if (Array.isArray(userData) && userData.length > 0) {
+            currentUser.value = userData[0]; // Correctly assign the user object from the array
+        } else if (userData && !Array.isArray(userData)) {
+            // Fallback if getCurrentUser() sometimes returns a single object (though logs show array)
+            currentUser.value = userData; 
+        } else {
+            currentUser.value = null; // No user data or empty array
+        }
         
-        // Calculate total number of pages
+        // Enhanced logging for currentUser (can be kept or simplified after fix confirmation)
+        if (!currentUser.value) {
+            console.error('AIAnswersView (loadResponses): currentUser.value is null or undefined after usersStore.getCurrentUser(). Voting will be disabled.');
+        } else if (!currentUser.value.id) {
+            console.error('AIAnswersView (loadResponses): currentUser.value exists BUT does not have an .id property. User object received:', JSON.parse(JSON.stringify(currentUser.value)), '. Voting will be disabled.');
+        } else {
+            console.log('AIAnswersView (loadResponses): currentUser.value loaded successfully with ID:', currentUser.value.id);
+        }
+        
+        responses.value = await exerciseStore.fetchAIAnswers(eid);
+        // console.log('AI Responses:', responses.value);
+        
         calculateTotalPages();
         
-        // Get the question text for the answer on the current page
-        for (const response of paginatedResponses.value) {
-            if (response.attemptId && response.index !== undefined) {
-                questionTexts.value[response.id] = await feedbackStore.getQuestionText(response.attemptId, response.index);
+        // Fetch question text for initially paginated responses
+        // This loop should be efficient and only fetch for visible items
+        const currentVisibleResponses = paginatedResponses.value; // Use the already computed paginated list
+        for (const response of currentVisibleResponses) {
+            if (response.attemptId && response.index !== undefined && !questionTexts.value[response.id]) {
+                try {
+                    questionTexts.value[response.id] = await feedbackStore.getQuestionText(response.attemptId, response.index);
+                } catch (qError) {
+                    console.error(`Failed to load question text for response ${response.id}:`, qError);
+                    questionTexts.value[response.id] = 'Error loading question text.';
+                }
+            } else if (!response.attemptId && response.userPrompt) { 
+                // Handle AIFileResponse if they were to appear here - though getAllAnswers probably doesn't return them
+                 questionTexts.value[response.id] = response.userPrompt; // Use userPrompt as question for AIFileResponse
             }
         }
         
     } catch (err) {
-        error.value = 'Failed to load AI responses: ' + err.message;
-        console.error('Error loading AI responses:', err);
+        error.value = 'Failed to load AI responses or user data: ' + err.message;
+        console.error('Error loading initial data:', err);
     } finally {
         loading.value = false;
     }
 };
 
 // Monitor page changes and load the question text of the new page
-watch(currentPage, async (newPage) => {
-    loading.value = true;
+watch(currentPage, async (newPage, oldPage) => {
+    if (newPage === oldPage) return; // Avoid redundant loads if page number hasn't actually changed
+
+    loading.value = true; // Indicate loading state for page change
     try {
-        for (const response of paginatedResponses.value) {
+        // Efficiently fetch question texts only for the new page's items that don't have it yet
+        const currentVisibleResponses = paginatedResponses.value; // paginatedResponses updates based on currentPage
+        for (const response of currentVisibleResponses) {
             if (response.attemptId && response.index !== undefined && !questionTexts.value[response.id]) {
-                questionTexts.value[response.id] = await feedbackStore.getQuestionText(response.attemptId, response.index);
+                 try {
+                    questionTexts.value[response.id] = await feedbackStore.getQuestionText(response.attemptId, response.index);
+                } catch (qError) {
+                    console.error(`Failed to load question text for response ${response.id} on page change:`, qError);
+                    questionTexts.value[response.id] = 'Error loading question text.';
+                }
+            } else if (!response.attemptId && response.userPrompt && !questionTexts.value[response.id]) {
+                // Handle AIFileResponse if they were to appear here
+                 questionTexts.value[response.id] = response.userPrompt;
             }
         }
     } catch (err) {
-        console.error('Error loading question texts for new page:', err);
+        // This catch might be too broad if errors are handled per-item inside the loop
+        console.error('Error fetching question texts on page change:', err);
+        // error.value = 'Failed to load some question details for the new page.'; // Optional: set a general error
     } finally {
-        loading.value = false;
+        loading.value = false; // Done loading for page change
     }
 });
 
 // Comment related status
 const editingComment = ref(null);
+const editingCommentIndex = ref(-1); // -1 for new comment, >= 0 for editing existing comment
 const commentText = ref('');
 const submittingComment = ref(null);
 
-// Start adding comments
+// Start adding a new comment
 const startAddComment = (item) => {
     editingComment.value = item.id;
+    editingCommentIndex.value = -1;
     commentText.value = '';
 };
 
-// Start editing a comment
-const startEditComment = (item) => {
+// Start editing an existing comment
+const startEditComment = (item, index) => {
     editingComment.value = item.id;
-    commentText.value = item.comment || '';
+    editingCommentIndex.value = index;
+    commentText.value = item.comment[index] || '';
 };
 
-// Cancel Comment
+// Cancel comment editing
 const cancelComment = () => {
     editingComment.value = null;
+    editingCommentIndex.value = -1;
     commentText.value = '';
 };
 
-// Submit a review
+// Submit a comment
 const submitComment = async (item) => {
+    if (!commentText.value.trim()) {
+        error.value = 'Comment cannot be empty';
+        return;
+    }
+
     try {
         submittingComment.value = item.id;
-        // console.log('Submitting comment for item:', item.id, 'with text:', commentText.value);
+        let updatedResponse;
         
-        const updatedResponse = await feedbackStore.addComment(item.id, commentText.value);
-        // console.log('Received updated response:', updatedResponse);
-        
-        // Update local data
+        // If editing an existing comment
+        if (editingCommentIndex.value >= 0) {
+            updatedResponse = await feedbackStore.updateComment(
+                item.id, 
+                commentText.value, 
+                editingCommentIndex.value
+            );
+        } 
+        // If adding a new comment
+        else {
+            updatedResponse = await feedbackStore.addComment(
+                item.id, 
+                commentText.value
+            );
+        }
+
+        // Update local state
         const index = responses.value.findIndex(r => r.id === item.id);
         if (index !== -1) {
             responses.value[index] = updatedResponse;
-            console.log('Updated local data:', responses.value[index]);
-        } else {
-            console.warn('Could not find item to update:', item.id);
         }
-        
-        // Reset state
+
+        // Reset editing state
         editingComment.value = null;
+        editingCommentIndex.value = -1;
         commentText.value = '';
     } catch (err) {
-        console.error('Error submitting comment:', err);
         error.value = 'Failed to submit comment: ' + err.message;
     } finally {
         submittingComment.value = null;
@@ -579,17 +701,53 @@ onMounted(() => {
 }
 
 .rating-section {
-    margin-top: 15px;
     display: flex;
-    gap: 15px;
+    align-items: center;
+    gap: 10px; /* Space between buttons */
+    margin-top: 10px;
+    margin-bottom: 15px; /* Added margin for spacing */
 }
 
-.likes {
-    color: #28a745;
+.rating-button {
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 5px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color 0.2s;
 }
 
-.dislikes {
-    color: #dc3545;
+.rating-button:hover:not(:disabled) {
+    background-color: #e0e0e0;
+}
+
+.rating-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.rating-button.voted {
+    background-color: #cce7ff; /* A light blue to indicate voted */
+    border-color: #99cfff;
+}
+
+.loading-spinner-small {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #f3f3f3; /* Light grey */
+    border-top: 2px solid #3498db; /* Blue */
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    display: inline-block; /* To sit next to buttons if needed */
+}
+
+/* Keep existing spin animation if not already global */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
 
 .pagination-controls {
@@ -682,40 +840,90 @@ onMounted(() => {
     border-top: 1px solid #e9ecef;
 }
 
-.existing-comment {
+.comments-list {
+    margin: 15px 0;
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 15px;
-    margin-bottom: 15px;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.comment-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.comment-bubble {
+    background-color: #f0f2f5;
+    border-radius: 18px;
+    padding: 12px 16px;
+    position: relative;
+    max-width: 80%;
+    align-self: flex-start;
+}
+
+.comment-bubble::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 12px;
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 8px solid #f0f2f5;
 }
 
 .comment-text {
-    flex: 1;
-    color: #495057;
-    line-height: 1.6;
+    color: #050505;
+    line-height: 1.4;
     margin: 0;
+    word-break: break-word;
 }
 
-.edit-comment-button,
-.add-comment-button {
+.comment-actions {
     display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border: none;
-    border-radius: 4px;
-    background-color: #6c757d;
-    color: white;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: 14px;
+    justify-content: flex-end;
+    margin-top: 8px;
 }
 
-.edit-comment-button:hover,
+.edit-comment-button {
+    background: none;
+    border: none;
+    color: #65676B;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.edit-comment-button:hover {
+    background-color: #e4e6eb;
+    color: #050505;
+}
+
+.edit-comment-button i {
+    margin-right: 4px;
+}
+
+.add-comment-button {
+    background-color: #e7f3ff;
+    color: #1877f2;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 10px;
+}
+
 .add-comment-button:hover {
-    background-color: #5a6268;
-    transform: translateY(-2px);
+    background-color: #dbe7f2;
+}
+
+.add-comment-button i {
+    margin-right: 6px;
 }
 
 .comment-editor {
@@ -732,12 +940,6 @@ onMounted(() => {
     font-size: 14px;
     line-height: 1.5;
     margin-bottom: 10px;
-}
-
-.comment-actions {
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
 }
 
 .confirm-button,
