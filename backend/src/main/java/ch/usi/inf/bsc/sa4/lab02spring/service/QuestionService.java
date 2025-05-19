@@ -289,7 +289,7 @@ public class QuestionService {
                         Return output strictly as JSON: %n
                         {
                           "text": "...",
-                          "correctAnswer": true|false
+                          "correctAnswerValue": true|false
                         } %n
                         Common text: {{%s}} %n
                         Existing variants: {{%s}} %n
@@ -326,10 +326,13 @@ public class QuestionService {
                             Given the common text (stem) of a question %n
                             and its existing variants, generate ONE new variant %n
                             (rephrase the question) on the same topic. %n
+                            Replace "A", "B", "C", "D" with the actual new options. %n
+                            Keep "1" "2" "3" "4" just for the correct option found in options. %n
+                            Each number corresponds to the index of the correct option starting from 1. %n
                             Return output strictly as JSON: %n
                             {
                               "text": "...",
-                              "options": "A|B|C|D",
+                              "options": ["A", "B", "C", "D"],
                               "correctAnswerValue": [1, 2, 3, 4]
                             }
                             Common text: {{%s}}

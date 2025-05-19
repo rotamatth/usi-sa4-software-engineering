@@ -1,6 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.data.annotation.PersistenceConstructor;
 
 /** Represents a true/false question with a boolean correct answer. */
@@ -12,8 +14,11 @@ public class TrueFalseQuestion extends AbstractQuestion<Boolean, Boolean> {
    * @param text the question text
    * @param correctAnswerValue the correct answer (true or false)
    */
+  @JsonCreator
   @PersistenceConstructor
-  public TrueFalseQuestion(String text, boolean correctAnswerValue) {
+  public TrueFalseQuestion(
+      @JsonProperty("text") String text,
+      @JsonProperty("correctAnswerValue") boolean correctAnswerValue) {
     super(text, correctAnswerValue, QuestionType.TRUE_FALSE);
   }
 
