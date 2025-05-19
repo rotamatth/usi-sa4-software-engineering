@@ -329,7 +329,7 @@ public class QuestionService {
                             Return output strictly as JSON: %n
                             {
                               "text": "...",
-                              "options": "["A", "B", "C", "D"]",
+                              "options": ["A", "B", "C", "D"],
                               "correctAnswerValue": [1, 2, 3, 4]
                             }
                             Common text: {{%s}}
