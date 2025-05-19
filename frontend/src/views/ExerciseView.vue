@@ -887,12 +887,27 @@ export default {
     margin-bottom: 20px;
     font-style: italic;
     border-radius: 4px;
+    max-width: 60;
 }
 
 .common-text img {
-    max-height: fit-content;
-    max-width: fit-content;
+    max-width: 50% !important; /* Set max-width to control size */
+    width: 50% !important; /* Force width to be exactly 50% of parent */
+    height: auto !important; /* Maintain aspect ratio */
+    display: block !important; /* Make it a block element */
+    margin-left: auto !important; /* Center horizontally */
+    margin-right: auto !important;
+    object-fit: contain !important; /* Ensure the entire image fits */
+}
+
+/* Add a global style for images in common-text that will apply to v-html content */
+:deep(.common-text img) {
+    max-width: 50%;
     width: 50%;
-    height: 50%;
+    height: auto;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    object-fit: contain;
 }
 </style>
