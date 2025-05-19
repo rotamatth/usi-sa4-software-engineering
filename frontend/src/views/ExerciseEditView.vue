@@ -42,6 +42,7 @@
       <div class="question-header">
         <h3>Question {{ index + 1 }} ({{ getQuestionTypeLabel(question.questionType) }})</h3>
         <div class="question-actions">
+          <button type="button" class="edit-context-button" @click="openEditContextModal(index)">Edit Context</button>
           <VariantButton 
             :question-index="index"
             :variants="question.variants"
@@ -63,7 +64,7 @@
         </div>
       </div>
       <div v-if="question.commonText" class="question-common-text">
-        <strong>Common Text:</strong> {{ question.commonText }}
+        <strong>Context:</strong> {{ question.commonText }}
       </div>
       <div class="question-body">
         <component 
@@ -76,9 +77,6 @@
 
     <h2>Add New Question</h2>
     <div class="new-question-form">
-      <label for="currentCommonText">Common Text:</label>
-      <textarea v-model="currentCommonText" id="currentCommonText" placeholder=""></textarea>
-
       <label for="questionType">Question Type:</label>
       <select v-model="newQuestion.questionType" id="questionType">
         <option value="MULTIPLE_CHOICE">Multiple Choice</option>
@@ -186,6 +184,30 @@
         </div>
       </div>
     </div>
+
+    <!-- Add new modal for editing context -->
+    <div v-if="showEditContextModal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Edit Question Context</h3>
+          <button class="close-button" @click="closeEditContextModal">×</button>
+        </div>
+        <div class="modal-body">
+          <p>Edit context for question {{ selectedQuestionIndex + 1 }}</p>
+          <label for="contextText">Context:</label>
+          <textarea
+            v-model="editingContextText"
+            id="contextText"
+            placeholder="Enter the context for this question"
+            rows="6"
+          ></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="cancel-button" @click="closeEditContextModal">Cancel</button>
+          <button class="submit-button" @click="saveContext">Save Context</button>
+        </div>
+      </div>
+    </div>
   </div>
   <p v-else>Exercise cannot be edited.</p>
 </template>
@@ -238,7 +260,9 @@ export default {
       showDeleteVariantConfirm: false,
       selectedVariantIndex: -1,
       currentCommonText: '',
-      aiVariantLoading: {}
+      aiVariantLoading: {},
+      showEditContextModal: false,
+      editingContextText: '',
     };
   },
   created() {
@@ -375,50 +399,6 @@ export default {
 
       await useExerciseStore().addQuestion(questionPayload, this.exercise);
 
-      // Print the current question list and length
-      console.log('After Add Question - Total Questions:', this.exercise.questions.length);
-      console.log('Question List:', JSON.stringify(this.exercise.questions, null, 2));
-
-      // Get the index of the new question
-      const newIndex = this.exercise.questions.length - 1;
-      console.log('newIndex:', newIndex);
-
-      // Set commonText
-      const url = `http://localhost:8080/exercises/${this.exercise.id}/${newIndex}/setCommonText?commonText=${encodeURIComponent(this.currentCommonText)}`;
-      console.log('Prepare to request setCommonText, URL:', url);
-      console.log('Parameter exercise.id:', this.exercise.id);
-      console.log('Parameter newIndex:', newIndex);
-      console.log('Parameter currentCommonText:', this.currentCommonText);
-      console.log('Parameter questions.length:', this.exercise.questions.length);
-      console.log('Parameter questions:', JSON.stringify(this.exercise.questions, null, 2));
-
-      try {
-        const response = await fetch(url, {
-          method: 'POST',
-          credentials: 'include'
-        });
-        console.log('setCommonText response.status:', response.status);
-        const respText = await response.text();
-        console.log('setCommonText response content:', respText);
-        if (!response.ok) {
-          throw new Error('Failed to set commonText');
-        }
-        console.log('Successfully set commonText');
-      } catch (err) {
-        console.error('Failed to set commonText:', err);
-        console.error('Debug information:', {
-          url,
-          exerciseId: this.exercise.id,
-          newIndex,
-          currentCommonText: this.currentCommonText,
-          questionsLength: this.exercise.questions.length,
-          questions: this.exercise.questions
-        });
-      }
-
-      // Refresh the question list to ensure commonText can be displayed
-      await this.fetchExercise();
-
       // Reset newQuestion form
       this.newQuestion = {
         questionType: 'MULTIPLE_CHOICE',
@@ -428,7 +408,6 @@ export default {
         correctAnswerValue: true,
         correctAnswerSentence: ''
       };
-      this.currentCommonText = '';
     },
     saveTitle() {
       useExerciseStore().updateExerciseTitle(this.newTitle, this.exercise);
@@ -694,6 +673,36 @@ export default {
         } catch (storageError) {
           console.warn('Cannot save diagnostic information to localStorage:', storageError);
         }
+      }
+    },
+    openEditContextModal(index) {
+      this.selectedQuestionIndex = index;
+      this.editingContextText = this.exercise.questions[index].commonText || '';
+      this.showEditContextModal = true;
+    },
+    closeEditContextModal() {
+      this.showEditContextModal = false;
+      this.selectedQuestionIndex = -1;
+      this.editingContextText = '';
+    },
+    async saveContext() {
+      try {
+        const url = `http://localhost:8080/exercises/${this.exercise.id}/${this.selectedQuestionIndex}/setCommonText?commonText=${encodeURIComponent(this.editingContextText)}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          credentials: 'include'
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to set context');
+        }
+        
+        // Update local state
+        this.exercise.questions[this.selectedQuestionIndex].commonText = this.editingContextText;
+        this.closeEditContextModal();
+      } catch (error) {
+        console.error('Error saving context:', error);
+        alert('Failed to save context: ' + error.message);
       }
     },
   }
@@ -1230,5 +1239,36 @@ export default {
   background-color: #ffe082;
   color: #888;
   cursor: not-allowed;
+}
+
+.edit-context-button {
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.edit-context-button:hover {
+  background-color: #45a049;
+}
+
+.modal-body textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-top: 8px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.modal-body textarea:focus {
+  border-color: #4a90e2;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
 }
 </style>
