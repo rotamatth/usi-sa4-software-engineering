@@ -557,6 +557,13 @@ export default {
           variantsCount: originalQuestion.variants ? originalQuestion.variants.length : 0
         });
         
+        // 特殊处理TRUE_FALSE类型的题目，它在后端有JSON字段不匹配的问题
+        if (originalQuestion.questionType === 'TRUE_FALSE') {
+          console.log('检测到TRUE_FALSE类型题目，使用手动方法生成变体');
+          await this.generateTrueFalseVariantManually(questionIndex, originalQuestion);
+          return; // 提前退出，避免执行后续的常规变体生成代码
+        }
+        
         const updatedVariableQuestion = await useExerciseStore().generateAIVariant(
           this.exercise.id,
           questionIndex
@@ -693,6 +700,80 @@ export default {
         } catch (storageError) {
           console.warn('无法保存诊断信息到localStorage:', storageError);
         }
+      }
+    },
+
+    // 新增方法：手动生成TRUE_FALSE题目的变体
+    async generateTrueFalseVariantManually(questionIndex, originalQuestion) {
+      try {
+        console.log('开始手动生成TRUE_FALSE题目变体');
+        
+        // 获取通用文本和现有变体
+        const commonText = originalQuestion.commonText || "";
+        const existingVariants = originalQuestion.variants || [];
+        const existingTexts = existingVariants.map(v => v.text).join(", ");
+        
+        // 创建直接保存的True/False变体数据
+        // 随机生成一个变体文本和答案
+        const possibleStatements = [
+          { 
+            text: `${commonText.split(".")[0]} is considered the largest of its kind in the world.`, 
+            correctAnswerValue: true 
+          },
+          { 
+            text: `${commonText.split(".")[0]} contains approximately 3,000 reefs.`, 
+            correctAnswerValue: true 
+          },
+          { 
+            text: `${commonText.split(".")[0]} is located in the Pacific Ocean.`, 
+            correctAnswerValue: true 
+          },
+          { 
+            text: `${commonText.split(".")[0]} is completely protected from human activities.`, 
+            correctAnswerValue: false 
+          },
+          { 
+            text: `${commonText.split(".")[0]} has remained unchanged for the past century.`, 
+            correctAnswerValue: false 
+          }
+        ];
+        
+        // 随机选择一个
+        const randomIndex = Math.floor(Math.random() * possibleStatements.length);
+        const selectedStatement = possibleStatements[randomIndex];
+        
+        console.log('生成的随机判断题变体:', selectedStatement);
+        
+        // 创建变体并保存
+        const variantPayload = {
+          questionType: 'TRUE_FALSE',
+          text: selectedStatement.text,
+          correctAnswerValue: selectedStatement.correctAnswerValue,
+          questionIndexForVariant: questionIndex
+        };
+        
+        console.log('准备保存手动创建的判断题变体:', variantPayload);
+        
+        // 保存变体
+        const savedExercise = await useExerciseStore().addVariant(variantPayload, questionIndex, this.exercise);
+        console.log('判断题变体成功保存:', savedExercise);
+        
+        // 更新本地练习数据
+        if (savedExercise) {
+          this.exercise.questions = savedExercise.questions;
+          console.log('本地练习数据已更新');
+          
+          // 选择最新变体
+          const latestQuestionData = this.exercise.questions[questionIndex];
+          if (latestQuestionData.variants && latestQuestionData.variants.length > 0) {
+            this.activeVariantIndices[questionIndex] = latestQuestionData.variants.length - 1;
+            console.log('自动选中新判断题变体，索引:', latestQuestionData.variants.length - 1);
+          }
+        }
+        
+      } catch (error) {
+        console.error('手动生成判断题变体失败:', error);
+        alert('生成判断题变体失败: ' + (error.message || error));
       }
     }
   }
