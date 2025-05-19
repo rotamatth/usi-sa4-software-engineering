@@ -7,7 +7,8 @@ export const useExerciseStore = defineStore('exercise', {
         async fetchExercise(exerciseId) {
             try {
                 const res = await fetch(`http://localhost:8080/exercises/${exerciseId}`, {
-                    credentials: 'include',
+                    method: 'GET',
+                    credentials: 'include'
                 })
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
@@ -35,10 +36,10 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 const res = await fetch('http://localhost:8080/attempts', {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    credentials: 'include',
                     body: JSON.stringify(attempt)
                 });
 
@@ -76,10 +77,10 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/swapQuestions`, {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    credentials: 'include',
                     body: JSON.stringify({ first: firstIndex, second: secondIndex })
                 });
                 if (!res.ok) {
@@ -114,10 +115,10 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 const res = await fetch(url, {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    credentials: 'include',
                     body: JSON.stringify(questionData)
                 });
                 if (!res.ok) {
@@ -157,9 +158,6 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/changeTitle?title=${newTitle}`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
                     credentials: 'include',
                 });
                 if (!res.ok) {
@@ -179,9 +177,6 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/changeDescription?description=${newDescription}`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
                     credentials: 'include',
                 });
                 if (!res.ok) {
@@ -245,10 +240,10 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 const res = await fetch(url, {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    credentials: 'include',
                     body: JSON.stringify(questionData)
                 });
                 

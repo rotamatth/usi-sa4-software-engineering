@@ -4,6 +4,7 @@
       <h1>Edit Exercise</h1>
       <button type="button" class="exit-button" @click="exit">Exit</button>
     </div>
+
     <div class="exercise-details">
       <h2>Title</h2>
       <div class="input-group">
@@ -27,7 +28,7 @@
       <button type="button" class="nav-button" @click="saveDescription">Save Description</button>
     </div>
 
-    <h2>Questions (drag to reorder)</h2>
+    <h2>Questions (drag to reorder)</h2>   
     <div
         v-if="exercise.questions.length > 0"
         v-for="(question, index) in exercise.questions"
@@ -207,7 +208,6 @@ export default {
       newTitle: "",
       newDescription: "",
       draggedIndex: null,
-      currentCommonText: '',
       newQuestion: {
         questionType: 'MULTIPLE_CHOICE',
         text: '',
@@ -228,7 +228,8 @@ export default {
         correctAnswerSentence: ''
       },
       showDeleteVariantConfirm: false,
-      selectedVariantIndex: -1
+      selectedVariantIndex: -1,
+      currentCommonText: ''
     };
   },
   created() {
@@ -346,11 +347,10 @@ export default {
           .filter(i => i !== index)
           .map(i => (i > index ? i - 1 : i));
     },
-    addQuestion() {
+    async addQuestion() {
       const questionPayload = {
         questionType: this.newQuestion.questionType,
         text: this.newQuestion.text,
-        commonText: this.currentCommonText,
       };
 
       if (this.newQuestion.questionType === 'MULTIPLE_CHOICE') {
@@ -362,14 +362,53 @@ export default {
         questionPayload.requiredKeywords = this.newQuestion.correctAnswerSentence;
       }
 
-      console.log('添加题目 - 发送数据:', questionPayload);
-      console.log('Current commonText:', this.currentCommonText);
+      console.log('Add Question - Send Data:', questionPayload);
 
-      useExerciseStore().addQuestion(questionPayload, this.exercise);
+      await useExerciseStore().addQuestion(questionPayload, this.exercise);
 
-      setTimeout(() => {
-        console.log('添加后题目列表:', JSON.stringify(this.exercise.questions));
-      }, 500);
+      // Print the current question list and length
+      console.log('After Add Question - Total Questions:', this.exercise.questions.length);
+      console.log('Question List:', JSON.stringify(this.exercise.questions, null, 2));
+
+      // Get the index of the new question
+      const newIndex = this.exercise.questions.length - 1;
+      console.log('newIndex:', newIndex);
+
+      // Set commonText
+      const url = `http://localhost:8080/exercises/${this.exercise.id}/${newIndex}/setCommonText?commonText=${encodeURIComponent(this.currentCommonText)}`;
+      console.log('Prepare to request setCommonText, URL:', url);
+      console.log('Parameter exercise.id:', this.exercise.id);
+      console.log('Parameter newIndex:', newIndex);
+      console.log('Parameter currentCommonText:', this.currentCommonText);
+      console.log('Parameter questions.length:', this.exercise.questions.length);
+      console.log('Parameter questions:', JSON.stringify(this.exercise.questions, null, 2));
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          credentials: 'include'
+        });
+        console.log('setCommonText response.status:', response.status);
+        const respText = await response.text();
+        console.log('setCommonText response content:', respText);
+        if (!response.ok) {
+          throw new Error('Failed to set commonText');
+        }
+        console.log('Successfully set commonText');
+      } catch (err) {
+        console.error('Failed to set commonText:', err);
+        console.error('Debug information:', {
+          url,
+          exerciseId: this.exercise.id,
+          newIndex,
+          currentCommonText: this.currentCommonText,
+          questionsLength: this.exercise.questions.length,
+          questions: this.exercise.questions
+        });
+      }
+
+      // Refresh the question list to ensure commonText can be displayed
+      await this.fetchExercise();
 
       // Reset newQuestion form
       this.newQuestion = {
@@ -378,9 +417,9 @@ export default {
         options: [],
         correctOptions: [],
         correctAnswerValue: true,
-        correctAnswerSentence: '',
-        commonText: ''
+        correctAnswerSentence: ''
       };
+      this.currentCommonText = '';
     },
     saveTitle() {
       useExerciseStore().updateExerciseTitle(this.newTitle, this.exercise);
