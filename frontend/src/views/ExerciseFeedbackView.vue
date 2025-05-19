@@ -121,8 +121,13 @@
               <p>Loading published responses...</p>
             </div>
           </div>
-          <div v-else-if="publishedResponses[currentPopupIndex]?.length === 0" class="no-responses">
-            No published responses available
+          <div v-else-if="!sortedPublishedResponses || sortedPublishedResponses.length === 0" class="no-responses">
+            <p>No published responses available</p>
+            <p class="debug-info">Debug: {{ JSON.stringify({ 
+              currentIndex: currentPopupIndex, 
+              hasResponses: !!publishedResponses.value,
+              responsesCount: publishedResponses.value?.[currentPopupIndex]?.length 
+            }) }}</p>
           </div>
           <div v-else>
             <div v-for="(response, responseIndex) in sortedPublishedResponses" 
@@ -135,17 +140,25 @@
                   :class="{ 'clicked': response.likes > 0 }"
                   @click="handleThumbsUp(response.id)"
                 >
-                  👍 {{ response.likes }}
+                  👍 {{ response.likes || 0 }}
                 </span>
                 <span 
                   class="dislikes" 
                   :class="{ 'clicked': response.dislikes > 0 }"
                   @click="handleThumbsDown(response.id)"
                 >
-                  👎 {{ response.dislikes }}
+                  👎 {{ response.dislikes || 0 }}
                 </span>
               </div>
-              <div v-if="response.comment" class="comment-section">
+              <div v-if="response.comment && Array.isArray(response.comment)" class="comment-section">
+                <div v-for="(comment, commentIndex) in response.comment" 
+                     :key="commentIndex"
+                     v-if="comment && comment.trim() !== ''"
+                     class="comment-text">
+                  Teacher's comment: {{ comment }}
+                </div>
+              </div>
+              <div v-else-if="response.comment" class="comment-section">
                 <p class="comment-text">Teacher's comment: {{ response.comment }}</p>
               </div>
             </div>
@@ -394,7 +407,6 @@ const fetchPublishedResponses = async (index) => {
     return;
   }
   
-  // If it is already loading, it will not be loaded again.
   if (loadingPublishedResponses.value[index]) {
     console.log('Already loading responses for index:', index);
     return;
@@ -413,11 +425,7 @@ const fetchPublishedResponses = async (index) => {
     });
     
     console.log('Filtered responses:', filteredResponses);
-    
-    // Update only if the response has changed
-    if (JSON.stringify(publishedResponses.value[index]) !== JSON.stringify(filteredResponses)) {
-      publishedResponses.value[index] = filteredResponses;
-    }
+    publishedResponses.value[index] = filteredResponses;
   } catch (error) {
     console.error('Error fetching published responses:', error);
   } finally {
@@ -457,6 +465,9 @@ const currentPopupIndex = ref(null);
 
 // Add popup methods
 const showPublishedResponses = (index) => {
+  // console.log('Showing published responses for index:', index);
+  // console.log('Current publishedResponses:', publishedResponses.value);
+  // console.log('Responses for this index:', publishedResponses.value[index]);
   currentPopupIndex.value = index;
   showPopup.value = true;
 };
@@ -473,19 +484,45 @@ const hasPublishedResponses = (index) => {
 
 // Add computed property for sorted responses
 const sortedPublishedResponses = computed(() => {
-  if (!currentPopupIndex.value || !publishedResponses.value[currentPopupIndex.value]) {
+  console.log('Computing sorted responses for index:', currentPopupIndex.value);
+  console.log('Current publishedResponses:', publishedResponses.value);
+  
+  // Check if currentPopupIndex exists
+  if (currentPopupIndex.value === null || currentPopupIndex.value === undefined) {
+    console.log('No current popup index');
     return [];
   }
   
-  return [...publishedResponses.value[currentPopupIndex.value]].sort((a, b) => {
+
+  if (!publishedResponses.value) {
+    console.log('No publishedResponses object');
+    return [];
+  }
+  
+
+  const currentResponses = publishedResponses.value[currentPopupIndex.value];
+  console.log('Current responses for index', currentPopupIndex.value, ':', currentResponses);
+  
+
+  if (!currentResponses || !Array.isArray(currentResponses) || currentResponses.length === 0) {
+    console.log('No responses available for current index');
+    return [];
+  }
+  
+// Create a copy of the response array and sort it
+  const sorted = [...currentResponses].sort((a, b) => {
+    console.log('Comparing responses:', { a, b });
     // First sort by number of likes in descending order
-    const likesDiff = b.likes - a.likes;
+    const likesDiff = (b.likes || 0) - (a.likes || 0);
     if (likesDiff !== 0) {
       return likesDiff;
     }
-   // If the number of likes is the same, sort in ascending order by the number of dislikes
-    return a.dislikes - b.dislikes;
+    // If the number of likes is the same, sort in ascending order by the number of dislikes
+    return (a.dislikes || 0) - (b.dislikes || 0);
   });
+  
+  console.log('Sorted responses:', sorted);
+  return sorted;
 });
 
 
@@ -822,5 +859,12 @@ const sortedPublishedResponses = computed(() => {
   font-weight: bold;
   margin-bottom: 10px;
   color: #333;
+}
+
+.debug-info {
+  font-size: 12px;
+  color: #666;
+  margin-top: 10px;
+  font-family: monospace;
 }
 </style>
