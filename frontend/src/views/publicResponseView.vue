@@ -101,14 +101,28 @@ const currentUserId = ref('');
 // Get current user id
 const getCurrentUserId = async () => {
     try {
-        const user = await usersStore.getCurrentUser();
+        const userResponse = await usersStore.getCurrentUser();
+        console.log('User response from usersStore.getCurrentUser():', userResponse);
+
+        let user = null;
+        if (Array.isArray(userResponse) && userResponse.length > 0) {
+            user = userResponse[0]; // Get the first user object from the array
+            console.log('Extracted user object from array:', user);
+        } else if (userResponse && typeof userResponse === 'object' && !Array.isArray(userResponse)) {
+            // Handle case where it might sometimes return a single object (being robust)
+            user = userResponse;
+            console.log('Received single user object:', user);
+        }
+
         if (user && user.id) {
             currentUserId.value = user.id;
+            console.log('Current User ID set to:', currentUserId.value);
             return user.id;
         }
+        console.warn('getCurrentUserId: User object or user.id not found. Processed user:', user);
         return null;
     } catch (err) {
-        console.error('Error getting current user:', err);
+        console.error('Error in publicResponseView > getCurrentUserId processing:', err);
         return null;
     }
 };
@@ -124,16 +138,31 @@ const sortedHistory = computed(() => {
 
 // Handle thumbs up
 const handleThumbsUp = async (item) => {
+    console.log('Attempting thumbs up for item:', item, 'Current User ID:', currentUserId.value);
+    if (!currentUserId.value) {
+        console.error('User ID is not available. Cannot give thumbs up.');
+        error.value = 'User information not available. Please log in again.';
+        return;
+    }
+    if (!item || !item.id) {
+        console.error('Item ID is not available. Cannot give thumbs up.');
+        error.value = 'Cannot rate this item: Item ID missing.';
+        return;
+    }
     try {
         loading.value = true;
         const updatedResponse = await materialsStore.thumbsUp(item.id, currentUserId.value);
+        console.log('Response from thumbsUp store action:', updatedResponse);
         const index = history.value.findIndex(h => h.id === item.id);
         if (index !== -1) {
             history.value[index] = updatedResponse;
+            console.log('Updated history item:', history.value[index]);
+        } else {
+            console.warn('Item not found in history after thumbsUp, id:', item.id);
         }
     } catch (err) {
         console.error('Error giving thumbs up:', err);
-        error.value = err.message;
+        error.value = err.message || 'Failed to give thumbs up.';
     } finally {
         loading.value = false;
     }
@@ -141,16 +170,31 @@ const handleThumbsUp = async (item) => {
 
 // Handle thumbs down
 const handleThumbsDown = async (item) => {
+    console.log('Attempting thumbs down for item:', item, 'Current User ID:', currentUserId.value);
+    if (!currentUserId.value) {
+        console.error('User ID is not available. Cannot give thumbs down.');
+        error.value = 'User information not available. Please log in again.';
+        return;
+    }
+    if (!item || !item.id) {
+        console.error('Item ID is not available. Cannot give thumbs down.');
+        error.value = 'Cannot rate this item: Item ID missing.';
+        return;
+    }
     try {
         loading.value = true;
         const updatedResponse = await materialsStore.thumbsDown(item.id, currentUserId.value);
+        console.log('Response from thumbsDown store action:', updatedResponse);
         const index = history.value.findIndex(h => h.id === item.id);
         if (index !== -1) {
             history.value[index] = updatedResponse;
+            console.log('Updated history item:', history.value[index]);
+        } else {
+            console.warn('Item not found in history after thumbsDown, id:', item.id);
         }
     } catch (err) {
         console.error('Error giving thumbs down:', err);
-        error.value = err.message;
+        error.value = err.message || 'Failed to give thumbs down.';
     } finally {
         loading.value = false;
     }
