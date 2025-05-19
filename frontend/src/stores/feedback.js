@@ -300,7 +300,7 @@ export const useFeedbackStore = defineStore('feedback', {
         async addComment(aiId, comment) {
             try {
                 console.log('Adding comment:', { aiId, comment });
-                const response = await fetch(`http://localhost:8080/ai/${aiId}/comment`, {
+                const response = await fetch(`http://localhost:8080/ai/${aiId}/addComment`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -320,11 +320,46 @@ export const useFeedbackStore = defineStore('feedback', {
 
                 const updatedResponse = await response.json();
                 console.log('Server response:', updatedResponse);
+
+                // Update the locally stored AI response
+                if (this.feedbackData?.aiResponses) {
+                    const index = this.feedbackData.aiResponses.findIndex(r => r.id === aiId);
+                    if (index !== -1) {
+                        this.feedbackData.aiResponses[index] = updatedResponse;
+                    }
+                }
+
                 return updatedResponse;
             } catch (error) {
                 console.error('Error adding comment:', error);
                 throw error;
             }
-        }
+        },
+
+        // Get published AI responses
+        async fetchPublishedResponses(attemptId, answerIndex) {
+            try {
+                const response = await fetch(`http://localhost:8080/ai/publishedResponses/${attemptId}/${answerIndex}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    credentials: 'include',
+                    mode: 'cors'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch published responses');
+                }
+
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('Error fetching published responses:', error);
+                throw error;
+            }
+        },
     }
 })

@@ -92,17 +92,87 @@
                 {{ isGenerating && currentGeneratingIndex === index ? 'Generating...' : 'Generate AI Response' }}
               </button>
           </div>
+
+          <!-- Published AI Responses Section -->
+          <div v-if="hasPublishedResponses(index)" class="user-answer">
+            <h4>Published AI Responses:</h4>
+            <button 
+              class="view-published-btn"
+              @click="showPublishedResponses(index)"
+            >
+              View Published Responses
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
+    <!-- Published Responses Popup -->
+    <div v-if="showPopup" class="popup-overlay" @click="closePopup">
+      <div class="popup-content" @click.stop>
+        <div class="popup-header">
+          <h3>Published AI Responses</h3>
+          <button class="close-btn" @click="closePopup">&times;</button>
+        </div>
+        <div class="popup-body">
+          <div v-if="loadingPublishedResponses[currentPopupIndex]" class="ai-response-box loading">
+            <div class="ai-response-content">
+              <div class="loading-spinner"></div>
+              <p>Loading published responses...</p>
+            </div>
+          </div>
+          <div v-else-if="!sortedPublishedResponses || sortedPublishedResponses.length === 0" class="no-responses">
+            <p>No published responses available</p>
+            <p class="debug-info">Debug: {{ JSON.stringify({ 
+              currentIndex: currentPopupIndex, 
+              hasResponses: !!publishedResponses.value,
+              responsesCount: publishedResponses.value?.[currentPopupIndex]?.length 
+            }) }}</p>
+          </div>
+          <div v-else>
+            <div v-for="(response, responseIndex) in sortedPublishedResponses" 
+                 :key="responseIndex" 
+                 class="ai-response-box">
+              <div class="ai-response-content">{{ response.response }}</div>
+              <div class="ai-response-stats">
+                <span 
+                  class="likes" 
+                  :class="{ 'clicked': response.likes > 0 }"
+                  @click="handleThumbsUp(response.id)"
+                >
+                  👍 {{ response.likes || 0 }}
+                </span>
+                <span 
+                  class="dislikes" 
+                  :class="{ 'clicked': response.dislikes > 0 }"
+                  @click="handleThumbsDown(response.id)"
+                >
+                  👎 {{ response.dislikes || 0 }}
+                </span>
+              </div>
+              <div v-if="response.comment && Array.isArray(response.comment)" class="comment-section">
+                <div v-for="(comment, commentIndex) in response.comment" 
+                     :key="commentIndex"
+                     v-if="comment && comment.trim() !== ''"
+                     class="comment-text">
+                  Teacher's comment: {{ comment }}
+                </div>
+              </div>
+              <div v-else-if="response.comment" class="comment-section">
+                <p class="comment-text">Teacher's comment: {{ response.comment }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useFeedbackStore } from '@/stores/feedback'
 import { useExerciseStore } from '@/stores/exercise'
@@ -113,6 +183,21 @@ const route = useRoute()
 const attemptId = route.params.attemptId
 const exerciseId = computed(() => feedbackStore.feedbackData?.exerciseid)
 const exerciseData = ref(null)
+
+// Add getQuestionText function
+const getQuestionText = (index) => {
+  if (!exerciseData.value?.questions?.[index]) {
+    return 'Loading question...';
+  }
+  
+  const question = exerciseData.value.questions[index];
+// If it is a multiple choice question, display the question text
+  if (question.variants && question.variants[0]) {
+    return question.variants[0].text;
+  }
+  // If it is another type of question, display the question text directly
+  return question.text || 'Question not available';
+};
 
 onMounted(async () => {
   await feedbackStore.fetchFeedback(attemptId)
@@ -266,7 +351,18 @@ const handleThumbsUp = async (aiId) => {
       console.error('No user ID found')
       return
     }
-    await feedbackStore.thumbsUp(aiId, userId)
+    const updatedResponse = await feedbackStore.thumbsUp(aiId, userId)
+    
+    // Update local data
+// Check if it is in the published answer
+    for (const index in publishedResponses.value) {
+      const responses = publishedResponses.value[index]
+      const responseIndex = responses.findIndex(r => r.id === aiId)
+      if (responseIndex !== -1) {
+        publishedResponses.value[index][responseIndex] = updatedResponse
+        break
+      }
+    }
   } catch (error) {
     console.error('Error handling thumbs up:', error)
   }
@@ -279,11 +375,156 @@ const handleThumbsDown = async (aiId) => {
       console.error('No user ID found')
       return
     }
-    await feedbackStore.thumbsDown(aiId, userId)
+    const updatedResponse = await feedbackStore.thumbsDown(aiId, userId)
+    
+    // Update local data
+    // Check if it is in the published answer
+    for (const index in publishedResponses.value) {
+      const responses = publishedResponses.value[index]
+      const responseIndex = responses.findIndex(r => r.id === aiId)
+      if (responseIndex !== -1) {
+        publishedResponses.value[index][responseIndex] = updatedResponse
+        break
+      }
+    }
   } catch (error) {
     console.error('Error handling thumbs down:', error)
   }
 }
+
+// Published responses state
+const publishedResponses = ref({});
+const loadingPublishedResponses = ref({});
+
+// Add a flag to track loading status
+const isLoading = ref(false);
+
+// Modify fetchPublishedResponses to add more logging
+const fetchPublishedResponses = async (index) => {
+  console.log('Fetching published responses for index:', index);
+  if (!attemptId) {
+    console.log('No attemptId available');
+    return;
+  }
+  
+  if (loadingPublishedResponses.value[index]) {
+    console.log('Already loading responses for index:', index);
+    return;
+  }
+  
+  loadingPublishedResponses.value[index] = true;
+  try {
+    const responses = await feedbackStore.fetchPublishedResponses(attemptId, index);
+    console.log('Published responses fetched:', responses);
+    
+    // Filter out responses from current attempt
+    const filteredResponses = responses.filter(response => {
+      const isFromCurrentAttempt = response.attemptId === attemptId;
+      console.log('Response attemptId:', response.attemptId, 'Current attemptId:', attemptId, 'Is from current attempt:', isFromCurrentAttempt);
+      return !isFromCurrentAttempt;
+    });
+    
+    console.log('Filtered responses:', filteredResponses);
+    publishedResponses.value[index] = filteredResponses;
+  } catch (error) {
+    console.error('Error fetching published responses:', error);
+  } finally {
+    loadingPublishedResponses.value[index] = false;
+  }
+};
+
+// Fetch published responses when feedback is loaded
+watch(feedback, async (newFeedback) => {
+  console.log('Feedback changed:', newFeedback);
+  if (isLoading.value) {
+    console.log('Already loading data, skipping...');
+    return;
+  }
+  
+  if (newFeedback && newFeedback.length > 0) {
+    isLoading.value = true;
+    try {
+      // Use Promise.all to load all responses in parallel
+      await Promise.all(
+        newFeedback.map(async (_, index) => {
+          console.log('Starting to fetch responses for index:', index);
+          await fetchPublishedResponses(index);
+        })
+      );
+    } catch (error) {
+      console.error('Error loading published responses:', error);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+}, { immediate: true });
+
+// Add popup state
+const showPopup = ref(false);
+const currentPopupIndex = ref(null);
+
+// Add popup methods
+const showPublishedResponses = (index) => {
+  // console.log('Showing published responses for index:', index);
+  // console.log('Current publishedResponses:', publishedResponses.value);
+  // console.log('Responses for this index:', publishedResponses.value[index]);
+  currentPopupIndex.value = index;
+  showPopup.value = true;
+};
+
+const closePopup = () => {
+  showPopup.value = false;
+  currentPopupIndex.value = null;
+};
+
+// Add method to check if there are published responses
+const hasPublishedResponses = (index) => {
+  return publishedResponses.value[index]?.length > 0;
+};
+
+// Add computed property for sorted responses
+const sortedPublishedResponses = computed(() => {
+  console.log('Computing sorted responses for index:', currentPopupIndex.value);
+  console.log('Current publishedResponses:', publishedResponses.value);
+  
+  // Check if currentPopupIndex exists
+  if (currentPopupIndex.value === null || currentPopupIndex.value === undefined) {
+    console.log('No current popup index');
+    return [];
+  }
+  
+
+  if (!publishedResponses.value) {
+    console.log('No publishedResponses object');
+    return [];
+  }
+  
+
+  const currentResponses = publishedResponses.value[currentPopupIndex.value];
+  console.log('Current responses for index', currentPopupIndex.value, ':', currentResponses);
+  
+
+  if (!currentResponses || !Array.isArray(currentResponses) || currentResponses.length === 0) {
+    console.log('No responses available for current index');
+    return [];
+  }
+  
+// Create a copy of the response array and sort it
+  const sorted = [...currentResponses].sort((a, b) => {
+    console.log('Comparing responses:', { a, b });
+    // First sort by number of likes in descending order
+    const likesDiff = (b.likes || 0) - (a.likes || 0);
+    if (likesDiff !== 0) {
+      return likesDiff;
+    }
+    // If the number of likes is the same, sort in ascending order by the number of dislikes
+    return (a.dislikes || 0) - (b.dislikes || 0);
+  });
+  
+  console.log('Sorted responses:', sorted);
+  return sorted;
+});
+
 
 </script>
 
@@ -515,5 +756,115 @@ const handleThumbsDown = async (aiId) => {
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+.comment-section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.comment-text {
+  color: #666;
+  font-style: italic;
+  margin: 0;
+}
+
+.no-responses {
+  text-align: center;
+  color: #666;
+  padding: 20px;
+  font-style: italic;
+}
+
+/* Popup styles */
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.popup-content {
+  background-color: white;
+  border-radius: 8px;
+  width: 80%;
+  max-width: 800px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.popup-header h3 {
+  margin: 0;
+  color: #333;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #666;
+  padding: 0;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  color: #333;
+}
+
+.popup-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.view-published-btn {
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 10px;
+  transition: background-color 0.3s;
+}
+
+.view-published-btn:hover {
+  background-color: #1976D2;
+}
+
+/* Adjust existing styles for popup context */
+.popup-content .ai-response-box {
+  margin-bottom: 15px;
+}
+
+.popup-content .question-text {
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.debug-info {
+  font-size: 12px;
+  color: #666;
+  margin-top: 10px;
+  font-family: monospace;
 }
 </style>
