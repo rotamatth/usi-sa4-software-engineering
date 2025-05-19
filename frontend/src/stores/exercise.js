@@ -296,6 +296,31 @@ export const useExerciseStore = defineStore('exercise', {
                 console.error('Error deleting variant:', error);
                 throw error;
             }
+        },
+        async generateAIVariant(exerciseId, questionIndex) {
+            try {
+                const res = await fetch(
+                    `http://localhost:8080/ai/${exerciseId}/generateVariant?index=${questionIndex}`,
+                    {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: {
+                            'Accept': 'application/json',
+                        },
+                    }
+                );
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('AI生成变体接口请求失败');
+                }
+                return await res.json(); // 返回 VariableQuestion 对象
+            } catch (error) {
+                console.error('AI生成变体失败:', error);
+                throw error;
+            }
         }
     }
 })

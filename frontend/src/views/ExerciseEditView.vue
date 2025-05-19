@@ -52,6 +52,14 @@
             @select-variant="selectVariant"
           />
           <button type="button" class="remove-option-button" @click="removeQuestion(index)">Remove</button>
+          <button
+            type="button"
+            class="ai-variant-button"
+            :disabled="aiVariantLoading[index]"
+            @click="generateAIVariant(index)"
+          >
+            {{ aiVariantLoading[index] ? '生成中...' : 'AI生成变体' }}
+          </button>
         </div>
       </div>
       <div v-if="question.commonText" class="question-common-text">
@@ -229,7 +237,8 @@ export default {
       },
       showDeleteVariantConfirm: false,
       selectedVariantIndex: -1,
-      currentCommonText: ''
+      currentCommonText: '',
+      aiVariantLoading: {}
     };
   },
   created() {
@@ -517,6 +526,24 @@ export default {
         console.error('Failed to delete variant:', error);
         alert('Failed to delete variant: ' + error.message);
       }
+    },
+    async generateAIVariant(questionIndex) {
+      this.$set(this.aiVariantLoading, questionIndex, true);
+      try {
+        const updatedVariableQuestion = await useExerciseStore().generateAIVariant(
+          this.exercise.id,
+          questionIndex
+        );
+        // 用新返回的 VariableQuestion 替换原有的
+        this.$set(this.exercise.questions, questionIndex, updatedVariableQuestion);
+        // 自动选中新生成的变体（假设新变体在 variants 最后一个）
+        if (updatedVariableQuestion.variants) {
+          this.activeVariantIndices[questionIndex] = updatedVariableQuestion.variants.length - 1;
+        }
+      } catch (e) {
+        alert('AI生成变体失败: ' + (e.message || e));
+      }
+      this.$set(this.aiVariantLoading, questionIndex, false);
     }
   }
 };
@@ -1036,5 +1063,21 @@ export default {
   color: #333;
   font-size: 0.95rem;
   line-height: 1.5;
+}
+
+.ai-variant-button {
+  background-color: #ffb300;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  margin-left: 8px;
+}
+.ai-variant-button:disabled {
+  background-color: #ffe082;
+  color: #888;
+  cursor: not-allowed;
 }
 </style>
