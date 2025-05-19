@@ -55,7 +55,7 @@
         </div>
       </div>
       <div v-if="question.commonText" class="question-common-text">
-        <strong>背景材料:</strong> {{ question.commonText }}
+        <strong>Common Text:</strong> {{ question.commonText }}
       </div>
       <div class="question-body">
         <component 
