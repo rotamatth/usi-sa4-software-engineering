@@ -532,10 +532,13 @@ public class AIResponseService {
         attempts.stream()
             .filter(
                 a ->
-                    a.getAnswers()
-                        .get(answerIndex)
-                        .value()
-                        .equals(attempt.getAnswers().get(answerIndex).value()))
+                    (a.getAnswers().get(answerIndex).value() != null
+                            && a.getAnswers()
+                                .get(answerIndex)
+                                .value()
+                                .equals(attempt.getAnswers().get(answerIndex).value()))
+                        || (a.getAnswers().get(answerIndex).value() == null
+                            && attempt.getAnswers().get(answerIndex).value() == null))
             .toList();
     // Filter again to get those that are answering the same variant
     attempts =
