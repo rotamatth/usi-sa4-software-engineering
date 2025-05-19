@@ -307,6 +307,14 @@ export default {
     async fetchExercise() {
       const exerciseId = this.$route.params.id;
       this.exercise = await useExerciseStore().fetchExercise(exerciseId);
+      
+      // Add navigation guard for published exercises
+      if (this.exercise && !this.exercise.draft) {
+        console.warn('Cannot edit published exercise');
+        window.location.href = "http://localhost:3000/teacher/exercises";
+        return;
+      }
+      
       this.newTitle = this.exercise.title;
       this.newDescription = this.exercise.description;
     },
