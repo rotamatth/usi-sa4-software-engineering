@@ -4,6 +4,7 @@
       <h1>Edit Exercise</h1>
       <button type="button" class="exit-button" @click="exit">Exit</button>
     </div>
+
     <div class="exercise-details">
       <h2>Title</h2>
       <div class="input-group">
@@ -27,7 +28,7 @@
       <button type="button" class="nav-button" @click="saveDescription">Save Description</button>
     </div>
 
-    <h2>Questions (drag to reorder)</h2>
+    <h2>Questions (drag to reorder)</h2>   
     <div
         v-if="exercise.questions.length > 0"
         v-for="(question, index) in exercise.questions"
@@ -41,6 +42,7 @@
       <div class="question-header">
         <h3>Question {{ index + 1 }} ({{ getQuestionTypeLabel(question.questionType) }})</h3>
         <div class="question-actions">
+          <button type="button" class="edit-context-button" @click="openEditContextModal(index)">Edit Context</button>
           <VariantButton 
             :question-index="index"
             :variants="question.variants"
@@ -50,8 +52,19 @@
             @delete-variant="confirmDeleteVariant"
             @select-variant="selectVariant"
           />
+          <button
+            type="button"
+            class="ai-variant-button"
+            :disabled="aiVariantLoading[index]"
+            @click="generateAIVariant(index)"
+          >
+            {{ aiVariantLoading[index] ? 'Generating...' : 'Generate AI Variant' }}
+          </button>
           <button type="button" class="remove-option-button" @click="removeQuestion(index)">Remove</button>
         </div>
+      </div>
+      <div v-if="question.commonText" class="question-common-text">
+        <strong>Context:</strong> {{ question.commonText }}
       </div>
       <div class="question-body">
         <component 
@@ -171,6 +184,30 @@
         </div>
       </div>
     </div>
+
+    <!-- Add new modal for editing context -->
+    <div v-if="showEditContextModal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Edit Question Context</h3>
+          <button class="close-button" @click="closeEditContextModal">×</button>
+        </div>
+        <div class="modal-body">
+          <p>Edit context for question {{ selectedQuestionIndex + 1 }}</p>
+          <label for="contextText">Context:</label>
+          <textarea
+            v-model="editingContextText"
+            id="contextText"
+            placeholder="Enter the context for this question"
+            rows="6"
+          ></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="cancel-button" @click="closeEditContextModal">Cancel</button>
+          <button class="submit-button" @click="saveContext">Save Context</button>
+        </div>
+      </div>
+    </div>
   </div>
   <p v-else>Exercise cannot be edited.</p>
 </template>
@@ -221,7 +258,11 @@ export default {
         correctAnswerSentence: ''
       },
       showDeleteVariantConfirm: false,
-      selectedVariantIndex: -1
+      selectedVariantIndex: -1,
+      currentCommonText: '',
+      aiVariantLoading: {},
+      showEditContextModal: false,
+      editingContextText: '',
     };
   },
   created() {
@@ -236,7 +277,8 @@ export default {
           options: [],
           correctOptions: [],
           correctAnswerValue: true,
-          correctAnswerSentence: ''
+          correctAnswerSentence: '',
+          commonText: this.newQuestion.commonText
         }
       } else if (this.newQuestion.questionType === 'TRUE_FALSE') {
         this.newQuestion = {
@@ -245,7 +287,8 @@ export default {
           options: [],
           correctOptions: [],
           correctAnswerValue: true,
-          correctAnswerSentence: ''
+          correctAnswerSentence: '',
+          commonText: this.newQuestion.commonText
         }
       } else if (this.newQuestion.questionType === 'SHORT_ANSWER') {
         this.newQuestion = {
@@ -254,7 +297,8 @@ export default {
           options: [],
           correctOptions: [],
           correctAnswerValue: true,
-          correctAnswerSentence: ''
+          correctAnswerSentence: '',
+          commonText: this.newQuestion.commonText
         }
       }
     }
@@ -266,8 +310,23 @@ export default {
       this.newTitle = this.exercise.title;
       this.newDescription = this.exercise.description;
     },
-    removeQuestion(index) {
-      useExerciseStore().removeQuestion(index, this.exercise);
+    async removeQuestion(index) {
+      await useExerciseStore().removeQuestion(index, this.exercise);
+      
+      // Update activeVariantIndices after question removal
+      const newActiveVariantIndices = {};
+      Object.keys(this.activeVariantIndices).forEach(questionIndex => {
+        const currentIndex = parseInt(questionIndex);
+        if (currentIndex < index) {
+          // Keep the same variant index for questions before the deleted one
+          newActiveVariantIndices[currentIndex] = this.activeVariantIndices[currentIndex];
+        } else if (currentIndex > index) {
+          // Shift down the variant indices for questions after the deleted one
+          newActiveVariantIndices[currentIndex - 1] = this.activeVariantIndices[currentIndex];
+        }
+        // The deleted question's index is simply omitted
+      });
+      this.activeVariantIndices = newActiveVariantIndices;
     },
     onDragStart(event, index) {
       this.draggedIndex = index;
@@ -336,7 +395,7 @@ export default {
           .filter(i => i !== index)
           .map(i => (i > index ? i - 1 : i));
     },
-    addQuestion() {
+    async addQuestion() {
       const questionPayload = {
         questionType: this.newQuestion.questionType,
         text: this.newQuestion.text,
@@ -351,7 +410,9 @@ export default {
         questionPayload.requiredKeywords = this.newQuestion.correctAnswerSentence;
       }
 
-      useExerciseStore().addQuestion(questionPayload, this.exercise);
+      console.log('Add Question - Send Data:', questionPayload);
+
+      await useExerciseStore().addQuestion(questionPayload, this.exercise);
 
       // Reset newQuestion form
       this.newQuestion = {
@@ -459,7 +520,206 @@ export default {
         console.error('Failed to delete variant:', error);
         alert('Failed to delete variant: ' + error.message);
       }
-    }
+    },
+    async generateAIVariant(questionIndex) {
+      this.aiVariantLoading[questionIndex] = true;
+      
+      // Create diagnostic info object
+      const diagnosticInfo = {
+        time: new Date().toISOString(),
+        operation: 'AI Generate',
+        questionIndex: questionIndex,
+        originalQuestion: null,
+        apiResponse: null,
+        error: null
+      };
+      
+      try {
+        console.log('Starting to generate AI variant for question index', questionIndex);
+        
+        // Save original question information
+        const originalQuestion = this.exercise.questions[questionIndex];
+        diagnosticInfo.originalQuestion = {
+          commonText: originalQuestion.commonText,
+          questionType: originalQuestion.questionType,
+          variants: originalQuestion.variants ? originalQuestion.variants.length : 0
+        };
+        
+        console.log('Original question:', {
+          commonText: originalQuestion.commonText,
+          questionType: originalQuestion.questionType,
+          variantsCount: originalQuestion.variants ? originalQuestion.variants.length : 0
+        });
+        
+        
+        const updatedVariableQuestion = await useExerciseStore().generateAIVariant(
+          this.exercise.id,
+          questionIndex
+        );
+        
+        // Detailed logging of returned variant data structure
+        console.log('Complete AI variant generated data:', JSON.stringify(updatedVariableQuestion, null, 2));
+        
+        // Save API response
+        diagnosticInfo.apiResponse = updatedVariableQuestion;
+        
+        // Prepare variant data for saving
+        let newVariant = null;
+        let variantSource = '';
+        
+        // Record new generated variant specific content
+        if (updatedVariableQuestion.variants && updatedVariableQuestion.variants.length > 0) {
+          newVariant = updatedVariableQuestion.variants[updatedVariableQuestion.variants.length - 1];
+          variantSource = 'variants';
+          console.log('New generated variant content:', {
+            text: newVariant.text,
+            questionType: newVariant.questionType,
+            options: newVariant.options,
+            correctOptions: newVariant.correctOptions,
+            correctAnswerValue: newVariant.correctAnswerValue,
+            correctAnswerSentence: newVariant.correctAnswerSentence || newVariant.correctAnswerValue
+          });
+        } else if (updatedVariableQuestion.allVariants && updatedVariableQuestion.allVariants.length > 0) {
+          // Handle backend returned allVariants field
+          newVariant = updatedVariableQuestion.allVariants[updatedVariableQuestion.allVariants.length - 1];
+          variantSource = 'allVariants';
+          console.log('New generated variant content (from allVariants):', {
+            text: newVariant.text,
+            questionType: newVariant.questionType,
+            options: newVariant.options,
+            correctOptions: newVariant.correctOptions,
+            correctAnswerValue: newVariant.correctAnswerValue,
+            correctAnswerSentence: newVariant.correctAnswerSentence || newVariant.correctAnswerValue
+          });
+        } else {
+          console.log('Warning: No variants or allVariants array in returned variant data, or they are empty');
+        }
+        
+        // Replace original VariableQuestion with newly returned one
+        this.exercise.questions[questionIndex] = updatedVariableQuestion;
+        
+        // Automatically select the newly generated variant (assuming it's the last one in variants or allVariants)
+        let newVariantIndex = -1;
+        
+        // Determine new variant index based on returned data structure
+        if (updatedVariableQuestion.variants && updatedVariableQuestion.variants.length > 0) {
+          newVariantIndex = updatedVariableQuestion.variants.length - 1;
+          console.log('Selecting variant from variants, index:', newVariantIndex);
+        } else if (updatedVariableQuestion.allVariants && updatedVariableQuestion.allVariants.length > 0) {
+          newVariantIndex = updatedVariableQuestion.allVariants.length - 1;
+          console.log('Selecting variant from allVariants, index:', newVariantIndex);
+        }
+        
+        // If a valid variant index was found, set the active variant index
+        if (newVariantIndex >= 0) {
+          this.activeVariantIndices[questionIndex] = newVariantIndex;
+          console.log('Automatically selected new variant index:', newVariantIndex);
+        } else {
+          console.warn('Cannot determine new variant index, keeping current selection');
+        }
+
+        // ===== New code: Save generated variant to database =====
+        if (newVariant) {
+          console.log('Starting to save AI generated variant to database...');
+          
+          // Prepare variant data
+          const variantPayload = {
+            questionType: newVariant.questionType,
+            text: newVariant.text,
+            questionIndexForVariant: questionIndex  // Mark this as a variant not a new question
+          };
+          
+          // Add specific properties based on question type
+          if (newVariant.questionType === 'MULTIPLE_CHOICE') {
+            variantPayload.options = newVariant.options || [];
+            variantPayload.correctOptions = newVariant.correctOptions || [];
+          } else if (newVariant.questionType === 'TRUE_FALSE') {
+            variantPayload.correctAnswerValue = newVariant.correctAnswerValue;
+          } else if (newVariant.questionType === 'SHORT_ANSWER') {
+            variantPayload.requiredKeywords = newVariant.correctAnswerSentence || newVariant.correctAnswerValue;
+          }
+          
+          try {
+            console.log('Variant save request data:', variantPayload);
+            const savedExercise = await useExerciseStore().addVariant(variantPayload, questionIndex, this.exercise);
+            console.log('Variant successfully saved to database, updated exercise:', savedExercise);
+            
+            // Update local exercise data
+            if (savedExercise) {
+              this.exercise.questions = savedExercise.questions;
+              console.log('Local exercise data updated');
+            }
+
+            // Get latest index
+            const latestQuestionData = this.exercise.questions[questionIndex];
+            if (latestQuestionData.variants && latestQuestionData.variants.length > 0) {
+              this.activeVariantIndices[questionIndex] = latestQuestionData.variants.length - 1;
+              console.log('After update, selected latest variant, index:', latestQuestionData.variants.length - 1);
+            }
+          } catch (saveError) {
+            console.error('Failed to save AI generated variant:', saveError);
+            alert('AI variant generated, but saving failed: ' + (saveError.message || saveError));
+          }
+        } else {
+          console.warn('No variant data found to save');
+        }
+        // ===== New code end =====
+
+      } catch (e) {
+        console.error('AI variant generation failed:', e);
+        alert('AI variant generation failed: ' + (e.message || e));
+        
+        // Save error information
+        diagnosticInfo.error = {
+          message: e.message || String(e),
+          stack: e.stack
+        };
+      } finally {
+        this.aiVariantLoading[questionIndex] = false;
+        
+        // Output complete diagnostic information to console
+        console.log('📊 AI variant generation diagnostic info:', diagnosticInfo);
+        
+        // If needed, save diagnostic information to localStorage for later analysis
+        try {
+          const diagHistory = JSON.parse(localStorage.getItem('aiVariantDiagnostics') || '[]');
+          diagHistory.push(diagnosticInfo);
+          localStorage.setItem('aiVariantDiagnostics', JSON.stringify(diagHistory));
+        } catch (storageError) {
+          console.warn('Cannot save diagnostic information to localStorage:', storageError);
+        }
+      }
+    },
+    openEditContextModal(index) {
+      this.selectedQuestionIndex = index;
+      this.editingContextText = this.exercise.questions[index].commonText || '';
+      this.showEditContextModal = true;
+    },
+    closeEditContextModal() {
+      this.showEditContextModal = false;
+      this.selectedQuestionIndex = -1;
+      this.editingContextText = '';
+    },
+    async saveContext() {
+      try {
+        const url = `http://localhost:8080/exercises/${this.exercise.id}/${this.selectedQuestionIndex}/setCommonText?commonText=${encodeURIComponent(this.editingContextText)}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          credentials: 'include'
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to set context');
+        }
+        
+        // Update local state
+        this.exercise.questions[this.selectedQuestionIndex].commonText = this.editingContextText;
+        this.closeEditContextModal();
+      } catch (error) {
+        console.error('Error saving context:', error);
+        alert('Failed to save context: ' + error.message);
+      }
+    },
   }
 };
 </script>
@@ -814,7 +1074,7 @@ export default {
   outline: none;
 }
 
-/* 美化Short Answer题目的样式 */
+/* Style for Short Answer questions */
 .modal-body div[v-if="variantForm.questionType === 'SHORT_ANSWER'"] {
   background-color: #f6fbf3;
   padding: 18px;
@@ -967,5 +1227,63 @@ export default {
 
 .delete-button:hover {
   background-color: #d32f2f;
+}
+
+.question-common-text {
+  background-color: #f5f5f5;
+  border-left: 4px solid #4a90e2;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 4px;
+  color: #333;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.ai-variant-button {
+  background-color: #ffb300;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  margin-left: 8px;
+}
+.ai-variant-button:disabled {
+  background-color: #ffe082;
+  color: #888;
+  cursor: not-allowed;
+}
+
+.edit-context-button {
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.edit-context-button:hover {
+  background-color: #45a049;
+}
+
+.modal-body textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-top: 8px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.modal-body textarea:focus {
+  border-color: #4a90e2;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
 }
 </style>

@@ -7,7 +7,8 @@ export const useExerciseStore = defineStore('exercise', {
         async fetchExercise(exerciseId) {
             try {
                 const res = await fetch(`http://localhost:8080/exercises/${exerciseId}`, {
-                    credentials: 'include',
+                    method: 'GET',
+                    credentials: 'include'
                 })
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
@@ -35,10 +36,10 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 const res = await fetch('http://localhost:8080/attempts', {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    credentials: 'include',
                     body: JSON.stringify(attempt)
                 });
 
@@ -76,10 +77,10 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/swapQuestions`, {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    credentials: 'include',
                     body: JSON.stringify({ first: firstIndex, second: secondIndex })
                 });
                 if (!res.ok) {
@@ -114,10 +115,10 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 const res = await fetch(url, {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    credentials: 'include',
                     body: JSON.stringify(questionData)
                 });
                 if (!res.ok) {
@@ -157,9 +158,6 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/changeTitle?title=${newTitle}`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
                     credentials: 'include',
                 });
                 if (!res.ok) {
@@ -179,9 +177,6 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/changeDescription?description=${newDescription}`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
                     credentials: 'include',
                 });
                 if (!res.ok) {
@@ -245,10 +240,10 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 const res = await fetch(url, {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    credentials: 'include',
                     body: JSON.stringify(questionData)
                 });
                 
@@ -299,6 +294,58 @@ export const useExerciseStore = defineStore('exercise', {
                 return updatedExercise;
             } catch (error) {
                 console.error('Error deleting variant:', error);
+                throw error;
+            }
+        },
+        async generateAIVariant(exerciseId, questionIndex) {
+            try {
+                console.log('🚀 Starting AI variant generation API call, exerciseId:', exerciseId, 'questionIndex:', questionIndex);
+                const res = await fetch(
+                    `http://localhost:8080/ai/${exerciseId}/generateVariant?index=${questionIndex}`,
+                    {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: {
+                            'Accept': 'application/json',
+                        },
+                    }
+                );
+                console.log('📢 API response status:', res.status);
+                
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        console.warn('⚠️ Authentication failed, redirecting to login page');
+                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        return;
+                    }
+                    throw new Error('AI variant generation API request failed');
+                }
+                
+                const result = await res.json(); // Returns VariableQuestion object
+                console.log('✅ AI variant generation successful, raw data returned:', result);
+                console.log('📋 API returned variant data structure:', {
+                    commonText: result.commonText,
+                    questionType: result.questionType,
+                    variantsCount: result.allVariants ? result.allVariants.length : 0
+                });
+                
+                // Convert backend data structure to frontend expected structure
+                const adaptedResult = {
+                    ...result,
+                    type: result.questionType,  // Add type field expected by frontend
+                    variants: result.allVariants || [],  // Map allVariants to variants field expected by frontend
+                };
+                
+                console.log('🔄 Converted variant data structure:', {
+                    commonText: adaptedResult.commonText,
+                    type: adaptedResult.type,
+                    questionType: adaptedResult.questionType,
+                    variantsCount: adaptedResult.variants.length
+                });
+                
+                return adaptedResult;
+            } catch (error) {
+                console.error('❌ AI variant generation failed:', error);
                 throw error;
             }
         }
