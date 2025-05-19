@@ -191,7 +191,13 @@ const totalPages = computed(() => Math.ceil(history.value.length / pageSize));
 const paginatedHistory = computed(() => {
     const start = (currentPage.value - 1) * pageSize;
     const end = start + pageSize;
-    return history.value.slice(start, end);
+    // Sort history by votes (likes - dislikes) before pagination
+    const sortedHistory = [...history.value].sort((a, b) => {
+        const aVotes = (a.likes || 0) - (a.dislikes || 0);
+        const bVotes = (b.likes || 0) - (b.dislikes || 0);
+        return bVotes - aVotes;
+    });
+    return sortedHistory.slice(start, end);
 });
 
 // change page
