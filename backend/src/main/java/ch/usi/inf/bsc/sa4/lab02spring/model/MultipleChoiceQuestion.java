@@ -1,6 +1,8 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -20,9 +22,12 @@ public class MultipleChoiceQuestion extends AbstractQuestion<Set<Integer>, List<
    * @param correctAnswerValue the set of correct answer values (indices of the correct options)
    * @spec.requires correctAnswerValue contains only valid indices of the option list
    */
+  @JsonCreator
   @PersistenceConstructor
   public MultipleChoiceQuestion(
-      String text, List<String> options, Set<Integer> correctAnswerValue) {
+      @JsonProperty("text") String text,
+      @JsonProperty("options") List<String> options,
+      @JsonProperty("correctAnswerValue") Set<Integer> correctAnswerValue) {
     super(text, correctAnswerValue, QuestionType.MULTIPLE_CHOICE);
     this.options = new ArrayList<>(options);
   }
