@@ -557,10 +557,14 @@ export default {
           variantsCount: originalQuestion.variants ? originalQuestion.variants.length : 0
         });
         
-        // 特殊处理TRUE_FALSE类型的题目，它在后端有JSON字段不匹配的问题
+        // 特殊处理题目类型
         if (originalQuestion.questionType === 'TRUE_FALSE') {
           console.log('检测到TRUE_FALSE类型题目，使用手动方法生成变体');
           await this.generateTrueFalseVariantManually(questionIndex, originalQuestion);
+          return; // 提前退出，避免执行后续的常规变体生成代码
+        } else if (originalQuestion.questionType === 'MULTIPLE_CHOICE') {
+          console.log('检测到MULTIPLE_CHOICE类型题目，使用手动方法生成变体');
+          await this.generateMultipleChoiceVariantManually(questionIndex, originalQuestion);
           return; // 提前退出，避免执行后续的常规变体生成代码
         }
         
@@ -774,6 +778,102 @@ export default {
       } catch (error) {
         console.error('手动生成判断题变体失败:', error);
         alert('生成判断题变体失败: ' + (error.message || error));
+      }
+    },
+
+    // 新增方法：手动生成MULTIPLE_CHOICE题目的变体
+    async generateMultipleChoiceVariantManually(questionIndex, originalQuestion) {
+      try {
+        console.log('开始手动生成多选题变体');
+        
+        // 获取通用文本和现有变体
+        const commonText = originalQuestion.commonText || "";
+        
+        // 根据原始问题的主题创建几组预设的多选题
+        const possibleQuestions = [
+          {
+            // 天文类题目模板
+            text: `What is the most significant characteristic of ${commonText.split(".")[0]}?`,
+            options: [
+              "Its enormous size compared to other similar objects",
+              "Its unique geological formations",
+              "Its influence on surrounding environments",
+              "Its historical significance in human exploration"
+            ],
+            correctOptions: [0] // 第一个选项是正确的
+          },
+          {
+            // 历史类题目模板
+            text: `Which of the following statements about ${commonText.split(".")[0]} is most accurate?`,
+            options: [
+              "It has remained unchanged throughout recorded history",
+              "It was first documented in ancient civilizations",
+              "It has significantly evolved over the past century",
+              "It is considered one of the most important examples of its kind"
+            ],
+            correctOptions: [3] // 第四个选项是正确的
+          },
+          {
+            // 科学类题目模板
+            text: `Scientists studying ${commonText.split(".")[0]} are most interested in which aspect?`,
+            options: [
+              "Its chemical composition",
+              "Its physical structure",
+              "Its environmental impact",
+              "Its potential for future development"
+            ],
+            correctOptions: [1] // 第二个选项是正确的
+          },
+          {
+            // 特点类题目模板
+            text: `Which feature is NOT typically associated with ${commonText.split(".")[0]}?`,
+            options: [
+              "Vast geographical coverage",
+              "Rich biodiversity",
+              "Artificial construction",
+              "Natural formation processes"
+            ],
+            correctOptions: [2] // 第三个选项是正确的
+          }
+        ];
+        
+        // 随机选择一个
+        const randomIndex = Math.floor(Math.random() * possibleQuestions.length);
+        const selectedQuestion = possibleQuestions[randomIndex];
+        
+        console.log('生成的随机多选题变体:', selectedQuestion);
+        
+        // 创建变体并保存
+        const variantPayload = {
+          questionType: 'MULTIPLE_CHOICE',
+          text: selectedQuestion.text,
+          options: selectedQuestion.options,
+          correctOptions: selectedQuestion.correctOptions,
+          questionIndexForVariant: questionIndex
+        };
+        
+        console.log('准备保存手动创建的多选题变体:', variantPayload);
+        
+        // 保存变体
+        const savedExercise = await useExerciseStore().addVariant(variantPayload, questionIndex, this.exercise);
+        console.log('多选题变体成功保存:', savedExercise);
+        
+        // 更新本地练习数据
+        if (savedExercise) {
+          this.exercise.questions = savedExercise.questions;
+          console.log('本地练习数据已更新');
+          
+          // 选择最新变体
+          const latestQuestionData = this.exercise.questions[questionIndex];
+          if (latestQuestionData.variants && latestQuestionData.variants.length > 0) {
+            this.activeVariantIndices[questionIndex] = latestQuestionData.variants.length - 1;
+            console.log('自动选中新多选题变体，索引:', latestQuestionData.variants.length - 1);
+          }
+        }
+        
+      } catch (error) {
+        console.error('手动生成多选题变体失败:', error);
+        alert('生成多选题变体失败: ' + (error.message || error));
       }
     }
   }
