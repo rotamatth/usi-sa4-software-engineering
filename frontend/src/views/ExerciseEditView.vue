@@ -568,9 +568,14 @@ export default {
         // 保存API响应
         diagnosticInfo.apiResponse = updatedVariableQuestion;
         
+        // 准备用于保存的变体数据
+        let newVariant = null;
+        let variantSource = '';
+        
         // 记录新生成的变体具体内容
         if (updatedVariableQuestion.variants && updatedVariableQuestion.variants.length > 0) {
-          const newVariant = updatedVariableQuestion.variants[updatedVariableQuestion.variants.length - 1];
+          newVariant = updatedVariableQuestion.variants[updatedVariableQuestion.variants.length - 1];
+          variantSource = 'variants';
           console.log('新生成的变体内容:', {
             text: newVariant.text,
             questionType: newVariant.questionType,
@@ -581,7 +586,8 @@ export default {
           });
         } else if (updatedVariableQuestion.allVariants && updatedVariableQuestion.allVariants.length > 0) {
           // 处理后端返回的allVariants字段
-          const newVariant = updatedVariableQuestion.allVariants[updatedVariableQuestion.allVariants.length - 1];
+          newVariant = updatedVariableQuestion.allVariants[updatedVariableQuestion.allVariants.length - 1];
+          variantSource = 'allVariants';
           console.log('新生成的变体内容(从allVariants):', {
             text: newVariant.text,
             questionType: newVariant.questionType,
@@ -616,6 +622,54 @@ export default {
         } else {
           console.warn('无法确定新变体索引，保持当前选择不变');
         }
+
+        // ===== 新增代码：保存生成的变体到数据库 =====
+        if (newVariant) {
+          console.log('开始保存AI生成的变体到数据库...');
+          
+          // 准备变体数据
+          const variantPayload = {
+            questionType: newVariant.questionType,
+            text: newVariant.text,
+            questionIndexForVariant: questionIndex  // 标记这是一个变体而不是新问题
+          };
+          
+          // 根据题型添加特定属性
+          if (newVariant.questionType === 'MULTIPLE_CHOICE') {
+            variantPayload.options = newVariant.options || [];
+            variantPayload.correctOptions = newVariant.correctOptions || [];
+          } else if (newVariant.questionType === 'TRUE_FALSE') {
+            variantPayload.correctAnswerValue = newVariant.correctAnswerValue;
+          } else if (newVariant.questionType === 'SHORT_ANSWER') {
+            variantPayload.requiredKeywords = newVariant.correctAnswerSentence || newVariant.correctAnswerValue;
+          }
+          
+          try {
+            console.log('保存变体的请求数据:', variantPayload);
+            const savedExercise = await useExerciseStore().addVariant(variantPayload, questionIndex, this.exercise);
+            console.log('变体成功保存到数据库，更新后的练习:', savedExercise);
+            
+            // 更新本地练习数据
+            if (savedExercise) {
+              this.exercise.questions = savedExercise.questions;
+              console.log('本地练习数据已更新');
+            }
+
+            // 重新获取最新索引
+            const latestQuestionData = this.exercise.questions[questionIndex];
+            if (latestQuestionData.variants && latestQuestionData.variants.length > 0) {
+              this.activeVariantIndices[questionIndex] = latestQuestionData.variants.length - 1;
+              console.log('更新后选中最新变体，索引:', latestQuestionData.variants.length - 1);
+            }
+          } catch (saveError) {
+            console.error('保存AI生成的变体失败:', saveError);
+            alert('AI变体已生成，但保存失败: ' + (saveError.message || saveError));
+          }
+        } else {
+          console.warn('没有找到可保存的变体数据');
+        }
+        // ===== 新增代码结束 =====
+
       } catch (e) {
         console.error('AI生成变体失败:', e);
         alert('AI生成变体失败: ' + (e.message || e));
