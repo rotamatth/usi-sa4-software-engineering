@@ -52,7 +52,6 @@
             @delete-variant="confirmDeleteVariant"
             @select-variant="selectVariant"
           />
-          <button type="button" class="remove-option-button" @click="removeQuestion(index)">Remove</button>
           <button
             type="button"
             class="ai-variant-button"
@@ -61,6 +60,7 @@
           >
             {{ aiVariantLoading[index] ? 'Generating...' : 'Generate AI Variant' }}
           </button>
+          <button type="button" class="remove-option-button" @click="removeQuestion(index)">Remove</button>
         </div>
       </div>
       <div v-if="question.commonText" class="question-common-text">
@@ -310,8 +310,23 @@ export default {
       this.newTitle = this.exercise.title;
       this.newDescription = this.exercise.description;
     },
-    removeQuestion(index) {
-      useExerciseStore().removeQuestion(index, this.exercise);
+    async removeQuestion(index) {
+      await useExerciseStore().removeQuestion(index, this.exercise);
+      
+      // Update activeVariantIndices after question removal
+      const newActiveVariantIndices = {};
+      Object.keys(this.activeVariantIndices).forEach(questionIndex => {
+        const currentIndex = parseInt(questionIndex);
+        if (currentIndex < index) {
+          // Keep the same variant index for questions before the deleted one
+          newActiveVariantIndices[currentIndex] = this.activeVariantIndices[currentIndex];
+        } else if (currentIndex > index) {
+          // Shift down the variant indices for questions after the deleted one
+          newActiveVariantIndices[currentIndex - 1] = this.activeVariantIndices[currentIndex];
+        }
+        // The deleted question's index is simply omitted
+      });
+      this.activeVariantIndices = newActiveVariantIndices;
     },
     onDragStart(event, index) {
       this.draggedIndex = index;
