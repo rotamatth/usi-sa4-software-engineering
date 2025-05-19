@@ -299,7 +299,7 @@ export const useExerciseStore = defineStore('exercise', {
         },
         async generateAIVariant(exerciseId, questionIndex) {
             try {
-                console.log('🚀 开始调用AI生成变体API，exerciseId:', exerciseId, 'questionIndex:', questionIndex);
+                console.log('🚀 Starting AI variant generation API call, exerciseId:', exerciseId, 'questionIndex:', questionIndex);
                 const res = await fetch(
                     `http://localhost:8080/ai/${exerciseId}/generateVariant?index=${questionIndex}`,
                     {
@@ -310,33 +310,33 @@ export const useExerciseStore = defineStore('exercise', {
                         },
                     }
                 );
-                console.log('📢 API响应状态:', res.status);
+                console.log('📢 API response status:', res.status);
                 
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
-                        console.warn('⚠️ 身份验证失败，重定向到登录页面');
+                        console.warn('⚠️ Authentication failed, redirecting to login page');
                         window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
                         return;
                     }
-                    throw new Error('AI生成变体接口请求失败');
+                    throw new Error('AI variant generation API request failed');
                 }
                 
-                const result = await res.json(); // 返回 VariableQuestion 对象
-                console.log('✅ AI变体生成成功，返回的原始数据:', result);
-                console.log('📋 API返回的变体数据结构:', {
+                const result = await res.json(); // Returns VariableQuestion object
+                console.log('✅ AI variant generation successful, raw data returned:', result);
+                console.log('📋 API returned variant data structure:', {
                     commonText: result.commonText,
                     questionType: result.questionType,
                     variantsCount: result.allVariants ? result.allVariants.length : 0
                 });
                 
-                // 将后端数据结构转换为前端期望的结构
+                // Convert backend data structure to frontend expected structure
                 const adaptedResult = {
                     ...result,
-                    type: result.questionType,  // 添加前端期望的type字段
-                    variants: result.allVariants || [],  // 将allVariants映射为前端期望的variants字段
+                    type: result.questionType,  // Add type field expected by frontend
+                    variants: result.allVariants || [],  // Map allVariants to variants field expected by frontend
                 };
                 
-                console.log('🔄 转换后的变体数据结构:', {
+                console.log('🔄 Converted variant data structure:', {
                     commonText: adaptedResult.commonText,
                     type: adaptedResult.type,
                     questionType: adaptedResult.questionType,
@@ -345,7 +345,7 @@ export const useExerciseStore = defineStore('exercise', {
                 
                 return adaptedResult;
             } catch (error) {
-                console.error('❌ AI生成变体失败:', error);
+                console.error('❌ AI variant generation failed:', error);
                 throw error;
             }
         }

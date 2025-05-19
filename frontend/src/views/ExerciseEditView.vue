@@ -58,7 +58,7 @@
             :disabled="aiVariantLoading[index]"
             @click="generateAIVariant(index)"
           >
-            {{ aiVariantLoading[index] ? '生成中...' : 'AI生成变体' }}
+            {{ aiVariantLoading[index] ? 'Generating...' : 'Generate AI Variant' }}
           </button>
         </div>
       </div>
@@ -530,10 +530,10 @@ export default {
     async generateAIVariant(questionIndex) {
       this.aiVariantLoading[questionIndex] = true;
       
-      // 创建诊断信息对象
+      // Create diagnostic info object
       const diagnosticInfo = {
         time: new Date().toISOString(),
-        operation: 'AI生成变体',
+        operation: 'AI Generate',
         questionIndex: questionIndex,
         originalQuestion: null,
         apiResponse: null,
@@ -541,9 +541,9 @@ export default {
       };
       
       try {
-        console.log('开始为问题索引', questionIndex, '生成AI变体');
+        console.log('Starting to generate AI variant for question index', questionIndex);
         
-        // 保存原始问题信息
+        // Save original question information
         const originalQuestion = this.exercise.questions[questionIndex];
         diagnosticInfo.originalQuestion = {
           commonText: originalQuestion.commonText,
@@ -551,7 +551,7 @@ export default {
           variants: originalQuestion.variants ? originalQuestion.variants.length : 0
         };
         
-        console.log('原始问题:', {
+        console.log('Original question:', {
           commonText: originalQuestion.commonText,
           questionType: originalQuestion.questionType,
           variantsCount: originalQuestion.variants ? originalQuestion.variants.length : 0
@@ -563,21 +563,21 @@ export default {
           questionIndex
         );
         
-        // 详细记录返回的变体数据结构
-        console.log('生成的AI变体完整数据:', JSON.stringify(updatedVariableQuestion, null, 2));
+        // Detailed logging of returned variant data structure
+        console.log('Complete AI variant generated data:', JSON.stringify(updatedVariableQuestion, null, 2));
         
-        // 保存API响应
+        // Save API response
         diagnosticInfo.apiResponse = updatedVariableQuestion;
         
-        // 准备用于保存的变体数据
+        // Prepare variant data for saving
         let newVariant = null;
         let variantSource = '';
         
-        // 记录新生成的变体具体内容
+        // Record new generated variant specific content
         if (updatedVariableQuestion.variants && updatedVariableQuestion.variants.length > 0) {
           newVariant = updatedVariableQuestion.variants[updatedVariableQuestion.variants.length - 1];
           variantSource = 'variants';
-          console.log('新生成的变体内容:', {
+          console.log('New generated variant content:', {
             text: newVariant.text,
             questionType: newVariant.questionType,
             options: newVariant.options,
@@ -586,10 +586,10 @@ export default {
             correctAnswerSentence: newVariant.correctAnswerSentence || newVariant.correctAnswerValue
           });
         } else if (updatedVariableQuestion.allVariants && updatedVariableQuestion.allVariants.length > 0) {
-          // 处理后端返回的allVariants字段
+          // Handle backend returned allVariants field
           newVariant = updatedVariableQuestion.allVariants[updatedVariableQuestion.allVariants.length - 1];
           variantSource = 'allVariants';
-          console.log('新生成的变体内容(从allVariants):', {
+          console.log('New generated variant content (from allVariants):', {
             text: newVariant.text,
             questionType: newVariant.questionType,
             options: newVariant.options,
@@ -598,44 +598,44 @@ export default {
             correctAnswerSentence: newVariant.correctAnswerSentence || newVariant.correctAnswerValue
           });
         } else {
-          console.log('警告: 返回的变体数据中没有variants或allVariants数组，或者它们为空');
+          console.log('Warning: No variants or allVariants array in returned variant data, or they are empty');
         }
         
-        // 用新返回的 VariableQuestion 替换原有的
+        // Replace original VariableQuestion with newly returned one
         this.exercise.questions[questionIndex] = updatedVariableQuestion;
         
-        // 自动选中新生成的变体（假设新变体在 variants 或 allVariants 最后一个）
+        // Automatically select the newly generated variant (assuming it's the last one in variants or allVariants)
         let newVariantIndex = -1;
         
-        // 根据返回数据的结构确定新变体的索引
+        // Determine new variant index based on returned data structure
         if (updatedVariableQuestion.variants && updatedVariableQuestion.variants.length > 0) {
           newVariantIndex = updatedVariableQuestion.variants.length - 1;
-          console.log('从variants中选择变体，索引:', newVariantIndex);
+          console.log('Selecting variant from variants, index:', newVariantIndex);
         } else if (updatedVariableQuestion.allVariants && updatedVariableQuestion.allVariants.length > 0) {
           newVariantIndex = updatedVariableQuestion.allVariants.length - 1;
-          console.log('从allVariants中选择变体，索引:', newVariantIndex);
+          console.log('Selecting variant from allVariants, index:', newVariantIndex);
         }
         
-        // 如果找到了有效的变体索引，则设置激活的变体索引
+        // If a valid variant index was found, set the active variant index
         if (newVariantIndex >= 0) {
           this.activeVariantIndices[questionIndex] = newVariantIndex;
-          console.log('自动选中新变体索引:', newVariantIndex);
+          console.log('Automatically selected new variant index:', newVariantIndex);
         } else {
-          console.warn('无法确定新变体索引，保持当前选择不变');
+          console.warn('Cannot determine new variant index, keeping current selection');
         }
 
-        // ===== 新增代码：保存生成的变体到数据库 =====
+        // ===== New code: Save generated variant to database =====
         if (newVariant) {
-          console.log('开始保存AI生成的变体到数据库...');
+          console.log('Starting to save AI generated variant to database...');
           
-          // 准备变体数据
+          // Prepare variant data
           const variantPayload = {
             questionType: newVariant.questionType,
             text: newVariant.text,
-            questionIndexForVariant: questionIndex  // 标记这是一个变体而不是新问题
+            questionIndexForVariant: questionIndex  // Mark this as a variant not a new question
           };
           
-          // 根据题型添加特定属性
+          // Add specific properties based on question type
           if (newVariant.questionType === 'MULTIPLE_CHOICE') {
             variantPayload.options = newVariant.options || [];
             variantPayload.correctOptions = newVariant.correctOptions || [];
@@ -646,36 +646,36 @@ export default {
           }
           
           try {
-            console.log('保存变体的请求数据:', variantPayload);
+            console.log('Variant save request data:', variantPayload);
             const savedExercise = await useExerciseStore().addVariant(variantPayload, questionIndex, this.exercise);
-            console.log('变体成功保存到数据库，更新后的练习:', savedExercise);
+            console.log('Variant successfully saved to database, updated exercise:', savedExercise);
             
-            // 更新本地练习数据
+            // Update local exercise data
             if (savedExercise) {
               this.exercise.questions = savedExercise.questions;
-              console.log('本地练习数据已更新');
+              console.log('Local exercise data updated');
             }
 
-            // 重新获取最新索引
+            // Get latest index
             const latestQuestionData = this.exercise.questions[questionIndex];
             if (latestQuestionData.variants && latestQuestionData.variants.length > 0) {
               this.activeVariantIndices[questionIndex] = latestQuestionData.variants.length - 1;
-              console.log('更新后选中最新变体，索引:', latestQuestionData.variants.length - 1);
+              console.log('After update, selected latest variant, index:', latestQuestionData.variants.length - 1);
             }
           } catch (saveError) {
-            console.error('保存AI生成的变体失败:', saveError);
-            alert('AI变体已生成，但保存失败: ' + (saveError.message || saveError));
+            console.error('Failed to save AI generated variant:', saveError);
+            alert('AI variant generated, but saving failed: ' + (saveError.message || saveError));
           }
         } else {
-          console.warn('没有找到可保存的变体数据');
+          console.warn('No variant data found to save');
         }
-        // ===== 新增代码结束 =====
+        // ===== New code end =====
 
       } catch (e) {
-        console.error('AI生成变体失败:', e);
-        alert('AI生成变体失败: ' + (e.message || e));
+        console.error('AI variant generation failed:', e);
+        alert('AI variant generation failed: ' + (e.message || e));
         
-        // 保存错误信息
+        // Save error information
         diagnosticInfo.error = {
           message: e.message || String(e),
           stack: e.stack
@@ -683,21 +683,19 @@ export default {
       } finally {
         this.aiVariantLoading[questionIndex] = false;
         
-        // 在控制台输出完整诊断信息
-        console.log('📊 AI变体生成诊断信息:', diagnosticInfo);
+        // Output complete diagnostic information to console
+        console.log('📊 AI variant generation diagnostic info:', diagnosticInfo);
         
-        // 如果需要，可以将诊断信息保存到localStorage以便后续分析
+        // If needed, save diagnostic information to localStorage for later analysis
         try {
           const diagHistory = JSON.parse(localStorage.getItem('aiVariantDiagnostics') || '[]');
           diagHistory.push(diagnosticInfo);
           localStorage.setItem('aiVariantDiagnostics', JSON.stringify(diagHistory));
         } catch (storageError) {
-          console.warn('无法保存诊断信息到localStorage:', storageError);
+          console.warn('Cannot save diagnostic information to localStorage:', storageError);
         }
       }
     },
-
-    // 此处移除了手动生成变体的方法，现在完全依赖后端API生成变体
   }
 };
 </script>
@@ -1052,7 +1050,7 @@ export default {
   outline: none;
 }
 
-/* 美化Short Answer题目的样式 */
+/* Style for Short Answer questions */
 .modal-body div[v-if="variantForm.questionType === 'SHORT_ANSWER'"] {
   background-color: #f6fbf3;
   padding: 18px;
