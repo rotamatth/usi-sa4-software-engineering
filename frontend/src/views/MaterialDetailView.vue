@@ -8,6 +8,11 @@
                             <i :class="getResourceIcon(material?.icon)"></i>
                             {{ material?.title }}
                         </h1>
+                        <template v-if="isMarkdownContent && material?.fileId">
+                            <button class="public-ai-btn" @click="goToPublicAIHistory">
+                                check answers
+                            </button>
+                        </template>
                         <p class="material-description">
                             {{ material?.description }}
                         </p>
@@ -154,7 +159,7 @@
 
 <script>
 import { onMounted, ref, computed, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useUsersStore } from "@/stores/users";
 import PdfViewer from "@/components/PdfViewer.vue";
 import AskAITool from "@/components/AskAITool.vue";
@@ -301,6 +306,7 @@ export default {
     },
     setup() {
         const route = useRoute();
+        const router = useRouter();
         const usersStore = useUsersStore();
         const loading = ref(false);
         const error = ref(null);
@@ -473,6 +479,12 @@ export default {
             });
         });
 
+        const goToPublicAIHistory = () => {
+            if (material.value?.fileId) {
+                router.push(`/public-response/${material.value.fileId}`);
+            }
+        };
+
         return {
             material,
             loading,
@@ -486,6 +498,7 @@ export default {
             isWikipediaContent,
             wikipediaContent,
             currentUserId,
+            goToPublicAIHistory,
         };
     },
 };
@@ -1773,5 +1786,21 @@ export default {
 
 :deep(.highlight-yellow) {
   background-color: rgba(255, 255, 0, 0.3);
+}
+
+.public-ai-btn {
+    margin-left: 20px;
+    padding: 8px 18px;
+    background: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.public-ai-btn:hover {
+    background: #0056b3;
 }
 </style>

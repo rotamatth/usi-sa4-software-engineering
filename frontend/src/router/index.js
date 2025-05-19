@@ -3,6 +3,7 @@ import LandingPage from "../views/LandingPageView.vue";
 import { useUsersStore } from "@/stores/users";
 import MaterialDetailView from "../views/MaterialDetailView.vue";
 import ExerciseEditView from "../views/ExerciseEditView.vue";
+import publicResponseView from '../views/publicResponseView.vue';
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -202,6 +203,11 @@ const router = createRouter({
                 requiresAuth: true,
                 requiresTeacher: true
             }
+        },
+        {
+            path: '/public-response/:fileId',
+            name: 'PublicResponse',
+            component: publicResponseView
         }
     ],
 });
