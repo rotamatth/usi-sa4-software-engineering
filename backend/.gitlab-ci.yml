@@ -11,6 +11,7 @@ stages:
   - test
   - format
   - quality
+  - release
   - deploy
 
 compile_job:
@@ -115,6 +116,21 @@ sonarqube-check:
     - "curl -u ${SONAR_TOKEN}: -X POST \"https://lab.si.usi.ch/sonarqube/api/permissions/add_group?projectKey=${SONARQUBE_PROJECT_KEY}&groupId=${SONARQUBE_GROUP_ID}&permission=codeviewer\" || echo Project permission already set or has error"
     - "curl -u ${SONAR_TOKEN}: -X POST \"https://lab.si.usi.ch/sonarqube/api/qualityprofiles/add_project?language=java&project=${SONARQUBE_PROJECT_KEY}&qualityProfile=SA4%202024%20Indigo%20Way\" || echo Project permission already set or has error"
     - sonar-scanner
+
+backend_release:
+  stage: release
+  services:
+    - name : ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:25-dind
+      alias: docker
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:25-git
+  script:
+    -echo "Logging into Gitlab Container Registry ... "
+    -echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    -echo "Building the Docker image ..."
+    -docker build -t :${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG} .
+    -echo "Pushing the Docker image to Gitlab Container Registry ..."
+    -docker push ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}
+
 
 pages:
   stage: deploy
