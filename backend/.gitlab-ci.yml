@@ -120,9 +120,9 @@ sonarqube-check:
 backend_release:
   stage: release
   services:
-    - name : ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:25-dind
+    - name : ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:23-dind
       alias: docker
-  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:25-git
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:23-git
   script:
     -echo "Logging into Gitlab Container Registry ... "
     -echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
