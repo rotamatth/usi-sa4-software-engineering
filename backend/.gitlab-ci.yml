@@ -5,6 +5,7 @@ variables:
   SONARQUBE_PROJECT_KEY: ${CI_PROJECT_ID}:${CI_COMMIT_REF_SLUG}
   SONARQUBE_PROJECT_NAME: sa4-2025/team4-bananapeel/backend:${CI_COMMIT_REF_SLUG}
   SONARQUBE_GROUP_ID: AZX7a7eDFpucPYjQN8CZ
+  CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX_SLASH: ${FROM ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/
 
 stages:
   - build
@@ -120,7 +121,7 @@ sonarqube-check:
 backend_release:
   stage: release
   services:
-    - name : ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:24.0-dind
+    - name : ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-dind
       alias: docker
   image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:24.0-git
   script:
