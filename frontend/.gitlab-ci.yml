@@ -82,6 +82,6 @@ deploy_frontend:
     ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
     ssh-add ~/.ssh/id_rsa
   }
-  
+
 before_script:
   - *devops
