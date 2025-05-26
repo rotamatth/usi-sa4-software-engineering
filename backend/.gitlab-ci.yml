@@ -128,9 +128,9 @@ backend_release:
     -echo "Logging into Gitlab Container Registry ... "
     -echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
     -echo "Building the Docker image ..."
-    -docker build -t ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG} .
+    -docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG" .
     -echo "Pushing the Docker image to Gitlab Container Registry ..."
-    -docker push ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}
+    -docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
 
 
 pages:
