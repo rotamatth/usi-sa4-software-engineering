@@ -150,10 +150,6 @@ backend_release:
 
 backend_deploy:
   stage: deploy
-  rules:
-    - if : $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      when: manual
-      allow_failure: false
   services:
     - name : ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-dind
       alias: docker
