@@ -6,6 +6,10 @@ variables:
   SONARQUBE_PROJECT_NAME: sa4-2025/team4-bananapeel/backend:${CI_COMMIT_REF_SLUG}
   SONARQUBE_GROUP_ID: AZX7a7eDFpucPYjQN8CZ
   CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX_SLASH: ${FROM ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/
+  MONGO_PASSWORD: ${MONGO_URI_PASSWORD}
+  BACKEND_BASE_URL: "https://bananapeel.sa4.usi.ch/backend"
+  FRONTEND_BASE_URL: "https://bananapeel.sa4.usi.ch/"
+
 
 stages:
   - build
@@ -144,6 +148,31 @@ backend_release:
     - echo "Pushing the Docker image to Gitlab Container Registry ..."
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
 
+backend_deploy:
+  stage: deploy
+  rules:
+    - if : $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
+  services:
+    - name : ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-dind
+      alias: docker
+  image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-git
+  variables:
+    BACKEND_IMAGE: ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}
+  script:
+    - echo "Logging into Gitlab Container Registry ... "
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - echo "Setting up SSH agent proxy ..."
+    - setup_ssh_docker_host
+    - unset DOCKER_HOST
+    - docker context create --docker "host=ssh://$SSH_HOST" remote
+    - docker context use remote
+    - cd deployment
+    - docker --context remote compose -f docker-compose.yml down
+    - docker --context remote compose -f docker-compose.yml pull
+    - docker --context remote compose -f docker-compose.yml up -d
+
 
 pages:
   stage: deploy
@@ -154,3 +183,26 @@ pages:
     - public
   only:
   - dev
+
+.devops: &devops |
+  function setup_ssh_docker_host() {
+    echo "Setting up ssh agent proxy..."
+    apk add openssh-client
+  
+    # Run ssh-agent (inside the build environment)
+    eval $(ssh-agent -s)
+  
+    mkdir -p ~/.ssh
+  
+    echo "$DOCKER_CD_KEY_2025_PF_ENC" | base64 -d > ~/.ssh/id_rsa
+    chmod 600 ~/.ssh/id_rsa
+  
+    ssh-keyscan -H "$DOCKER_STAGING_HOST" >>~/.ssh/known_hosts
+    ssh-add ~/.ssh/id_rsa
+  }
+
+
+before_script:
+  - export GRADLE_USER_HOME=`pwd`/.gradle
+  - *devops
+
