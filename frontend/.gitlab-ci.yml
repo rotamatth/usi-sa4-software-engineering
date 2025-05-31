@@ -1,4 +1,7 @@
 image: node:23
+variables:
+  FRONTEND_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+  CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX: "${FROM{CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/"
 
 stages:
   - install
@@ -8,16 +11,16 @@ stages:
 
 cache:
   paths:
-    - ./node_modules/
+    - node_modules/
 
 install_dependencies:
   stage: install
   script:
-    - yarn install
+    - yarn install --frozen-lockfile
   artifacts:
     expire_in: 2 hours
     paths:
-      - ./node_modules/
+      - node_modules/
 
 build:
   stage: build
@@ -26,17 +29,39 @@ build:
   artifacts:
     expire_in: 2 hours
     paths:
-      - ./dist/
+      - dist/
 
 release_frontend:
   stage: release
+  image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-git
   services:
     - name: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-dind
       alias: docker
-  image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-git
+  needs: [build]            # ensure dist/ artefact is present
   script:
-    - echo "Logging in to Gitlab Container registry with CI credentials..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG" .
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
 
+
+
+deploy_frontend:
+  stage: deploy
+  image: docker:24-git
+  services:
+    - docker:24-dind
+  needs: [release_frontend]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'   # deploy only from main
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - ssh "$SSH_HOST" "docker network create banana-network || true"
+    - scp deployment/docker-compose.yml "$SSH_HOST":/srv/banana/frontend/docker-compose.yml
+    - |
+      ssh "$SSH_HOST" "
+        FRONTEND_IMAGE=$FRONTEND_IMAGE \
+        docker compose -f /srv/banana/frontend/docker-compose.yml pull && \
+        FRONTEND_IMAGE=$FRONTEND_IMAGE \
+        docker compose -f /srv/banana/frontend/docker-compose.yml up -d
+      "
