@@ -11,16 +11,16 @@ stages:
 
 cache:
   paths:
-    - node_modules/
+    - ./node_modules/
 
 install_dependencies:
   stage: install
   script:
-    - yarn install --frozen-lockfile
+    - yarn install
   artifacts:
     expire_in: 2 hours
     paths:
-      - node_modules/
+      - ./node_modules/
 
 build:
   stage: build
@@ -29,7 +29,7 @@ build:
   artifacts:
     expire_in: 2 hours
     paths:
-      - dist/
+      - ./dist/
 
 release_frontend:
   stage: release
@@ -39,6 +39,7 @@ release_frontend:
       alias: docker
   needs: [build]            # ensure dist/ artefact is present
   script:
+    - echo "Logging in to Gitlab Container registry with CI credentials..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG" .
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
