@@ -115,13 +115,12 @@ public class ExerciseService {
       String eid, Optional<LocalDateTime> startTime, Optional<LocalDateTime> endTime) {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
-    if (exerciseOpt.isPresent()) {
-      Exercise exercise = exerciseOpt.get();
+    if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
+      final Exercise exercise = exerciseOpt.get();
       exercise.closeDraftMode();
       startTime.ifPresent(exercise::setStartTime);
       endTime.ifPresent(exercise::setEndTime);
-      exerciseRepository.save(exercise);
-      return Optional.of(exercise);
+      return Optional.of(this.exerciseRepository.save(exercise));
     }
     return Optional.empty();
   }

@@ -376,6 +376,7 @@ public class Exercise extends Item {
 
   /**
    * Sets the start time for the exercise
+   *
    * @param startTime the start time
    */
   public void setStartTime(LocalDateTime startTime) {
@@ -384,6 +385,7 @@ public class Exercise extends Item {
 
   /**
    * Sets the end time for the exercise
+   *
    * @param endTime the end time
    */
   public void setEndTime(LocalDateTime endTime) {
@@ -392,6 +394,7 @@ public class Exercise extends Item {
 
   /**
    * Gets the start time of the exercise
+   *
    * @return Optional containing the start time
    */
   public Optional<LocalDateTime> getStartTime() {
@@ -400,6 +403,7 @@ public class Exercise extends Item {
 
   /**
    * Gets the end time of the exercise
+   *
    * @return Optional containing the end time
    */
   public Optional<LocalDateTime> getEndTime() {
@@ -408,6 +412,7 @@ public class Exercise extends Item {
 
   /**
    * Checks if the exercise is available at the specified time
+   *
    * @param currentTime the time to check availability for
    * @return true if the exercise is available at the specified time, false otherwise
    */
