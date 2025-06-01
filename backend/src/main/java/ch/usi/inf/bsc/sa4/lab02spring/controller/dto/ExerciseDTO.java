@@ -26,6 +26,9 @@ public class ExerciseDTO extends ItemDTO {
   /** The end time of the exercise (can be null). */
   private final LocalDateTime endTime;
 
+  /** Indicates whether the exercise is available for solving now. */
+  private final boolean availableNow;
+
   /**
    * Constructs an ExerciseDTO from the given Exercise model.
    *
@@ -38,6 +41,7 @@ public class ExerciseDTO extends ItemDTO {
     this.topicid = exercise.getTopicid();
     this.startTime = exercise.getStartTime().orElse(null);
     this.endTime = exercise.getEndTime().orElse(null);
+    this.availableNow = exercise.isAvailable(LocalDateTime.now());
   }
 
   /**
@@ -83,5 +87,14 @@ public class ExerciseDTO extends ItemDTO {
    */
   public LocalDateTime getEndTime() {
     return endTime;
+  }
+
+  /**
+   * Indicates whether the exercise is available for solving now.
+   *
+   * @return true if the exercise is available; false otherwise
+   */
+  public boolean isAvailableNow() {
+    return availableNow;
   }
 }
