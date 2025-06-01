@@ -193,12 +193,8 @@ public class ExerciseService {
 
     if (exerciseOpt.isPresent()) {
       final Exercise exercise = exerciseOpt.get();
-      if (startTime != null) {
-        exercise.setStartTime(startTime);
-      }
-      if (endTime != null) {
-        exercise.setEndTime(endTime);
-      }
+      exercise.setStartTime(startTime);
+      exercise.setEndTime(endTime);
       return Optional.of(this.exerciseRepository.save(exercise));
     }
     return Optional.empty();
