@@ -9,6 +9,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -115,24 +116,32 @@ class ExerciseControllerTest {
   }
 
   @Test
-  @DisplayName("When successful, return the exercise with draft mode set to false")
+  @DisplayName(
+      "When successful, return the exercise with draft mode set to false and optional dates")
   void testCloseDraftMode() {
     // Arrange
     String exerciseId = "test-id";
+    LocalDateTime startTime = LocalDateTime.of(2023, 10, 1, 10, 0);
+    LocalDateTime endTime = LocalDateTime.of(2023, 10, 15, 18, 0);
     Exercise exercise = new Exercise("test-title", "test-description");
     exercise.closeDraftMode(); // Ensure draft mode is closed
+    exercise.setStartTime(startTime);
+    exercise.setEndTime(endTime);
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
-    when(exerciseService.closeDraftMode(exerciseId)).thenReturn(Optional.of(exercise));
+    when(exerciseService.closeDraftMode(exerciseId, Optional.of(startTime), Optional.of(endTime)))
+        .thenReturn(Optional.of(exercise));
 
     // Act
-    ResponseEntity<ExerciseDTO> response = exerciseController.closeDraftMode(exerciseId);
+    ResponseEntity<ExerciseDTO> response =
+        exerciseController.closeDraftMode(exerciseId, startTime, endTime);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
     assertNotNull(response.getBody());
     assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
     assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
-    assertEquals(expectedDTO.getQuestions(), response.getBody().getQuestions());
+    assertEquals(expectedDTO.getStartTime(), response.getBody().getStartTime());
+    assertEquals(expectedDTO.getEndTime(), response.getBody().getEndTime());
     assertFalse(response.getBody().isDraft());
   }
 
@@ -141,10 +150,12 @@ class ExerciseControllerTest {
   void testCloseDraftModeFailure() {
     // Arrange
     String exerciseId = "non-existent-id";
-    when(exerciseService.closeDraftMode(exerciseId)).thenReturn(Optional.empty());
+    when(exerciseService.closeDraftMode(exerciseId, Optional.empty(), Optional.empty()))
+        .thenReturn(Optional.empty());
 
     // Act
-    ResponseEntity<ExerciseDTO> response = exerciseController.closeDraftMode(exerciseId);
+    ResponseEntity<ExerciseDTO> response =
+        exerciseController.closeDraftMode(exerciseId, null, null);
 
     // Assert
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
