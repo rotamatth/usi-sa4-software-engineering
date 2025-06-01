@@ -36,7 +36,7 @@ release_frontend:
     - name: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-dind
       alias: docker
   image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-git
-  needs: [build]            # ensure dist/ artefact is present
+  needs: [build]
   script:
     - echo "Logging in to Gitlab Container registry with CI credentials..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
