@@ -1,4 +1,4 @@
-FROM ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}nginx:stable-alpine
+FROM ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX_SLASH}nginx:stable-alpine
 
 COPY deployment/nginx/nginx.conf /etc/nginx/conf.d/default.conf
 
