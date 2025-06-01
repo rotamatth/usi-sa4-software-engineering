@@ -307,9 +307,7 @@ public class ExerciseController {
       @RequestParam(required = false) LocalDateTime startTime,
       @RequestParam(required = false) LocalDateTime endTime) {
     return ResponseEntity.of(
-        exerciseService
-            .closeDraftMode(id, Optional.ofNullable(startTime), Optional.ofNullable(endTime))
-            .map(ExerciseDTO::new));
+        exerciseService.closeDraftMode(id, startTime, endTime).map(ExerciseDTO::new));
   }
 
   /**

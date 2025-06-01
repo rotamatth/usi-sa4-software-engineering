@@ -128,7 +128,7 @@ class ExerciseControllerTest {
     exercise.setStartTime(startTime);
     exercise.setEndTime(endTime);
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
-    when(exerciseService.closeDraftMode(exerciseId, Optional.of(startTime), Optional.of(endTime)))
+    when(exerciseService.closeDraftMode(exerciseId, startTime, endTime))
         .thenReturn(Optional.of(exercise));
 
     // Act
@@ -150,8 +150,7 @@ class ExerciseControllerTest {
   void testCloseDraftModeFailure() {
     // Arrange
     String exerciseId = "non-existent-id";
-    when(exerciseService.closeDraftMode(exerciseId, Optional.empty(), Optional.empty()))
-        .thenReturn(Optional.empty());
+    when(exerciseService.closeDraftMode(exerciseId, null, null)).thenReturn(Optional.empty());
 
     // Act
     ResponseEntity<ExerciseDTO> response =

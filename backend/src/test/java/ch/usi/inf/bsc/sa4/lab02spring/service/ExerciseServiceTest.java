@@ -72,7 +72,7 @@ class ExerciseServiceTest {
     when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
 
     // Act
-    Optional<Exercise> result = exerciseService.closeDraftMode(exerciseId);
+    Optional<Exercise> result = exerciseService.closeDraftMode(exerciseId, null, null);
 
     // Assert
     assertTrue(result.isPresent());
@@ -188,7 +188,7 @@ class ExerciseServiceTest {
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.empty());
 
     // Act
-    Optional<Exercise> result1 = exerciseService.closeDraftMode(exerciseId);
+    Optional<Exercise> result1 = exerciseService.closeDraftMode(exerciseId, null, null);
 
     // Assert
     assertTrue(result1.isEmpty());
@@ -199,7 +199,7 @@ class ExerciseServiceTest {
     when(exerciseRepository.findById(exerciseId)).thenReturn(Optional.of(nonDraftExercise));
 
     // Act
-    Optional<Exercise> result2 = exerciseService.closeDraftMode(exerciseId);
+    Optional<Exercise> result2 = exerciseService.closeDraftMode(exerciseId, null, null);
 
     // Assert
     assertTrue(result2.isEmpty());

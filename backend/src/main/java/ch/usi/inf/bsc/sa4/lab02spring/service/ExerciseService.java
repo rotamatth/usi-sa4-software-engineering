@@ -112,14 +112,18 @@ public class ExerciseService {
    * @spec.modifies the exercise with the given id in the system
    */
   public Optional<Exercise> closeDraftMode(
-      String eid, Optional<LocalDateTime> startTime, Optional<LocalDateTime> endTime) {
+      String eid, LocalDateTime startTime, LocalDateTime endTime) {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
       exercise.closeDraftMode();
-      startTime.ifPresent(exercise::setStartTime);
-      endTime.ifPresent(exercise::setEndTime);
+      if (startTime != null) {
+        exercise.setStartTime(startTime);
+      }
+      if (endTime != null) {
+        exercise.setEndTime(endTime);
+      }
       return Optional.of(this.exerciseRepository.save(exercise));
     }
     return Optional.empty();
