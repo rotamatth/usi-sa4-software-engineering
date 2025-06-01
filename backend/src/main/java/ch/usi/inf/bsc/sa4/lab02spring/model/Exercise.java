@@ -35,10 +35,10 @@ public class Exercise extends Item {
   private ExerciseStatistic statistics;
 
   /** The time the exercise becomes available, if applicable */
-  private Optional<LocalDateTime> startTime = Optional.empty();
+  private LocalDateTime startTime;
 
   /** The time the exercise stops being available, if applicable */
-  private Optional<LocalDateTime> endTime = Optional.empty();
+  private LocalDateTime endTime;
 
   /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
   @PersistenceConstructor
@@ -56,8 +56,8 @@ public class Exercise extends Item {
     this.draft = draft;
     this.topicid = topicid;
     this.statistics = statistics;
-    this.startTime = Optional.empty();
-    this.endTime = Optional.empty();
+    this.startTime = null;
+    this.endTime = null;
   }
 
   /**
@@ -81,8 +81,8 @@ public class Exercise extends Item {
     }
     this.draft = true;
     this.statistics = statistics;
-    this.startTime = Optional.empty();
-    this.endTime = Optional.empty();
+    this.startTime = null;
+    this.endTime = null;
   }
 
   /** Constructor for a new empty exercise. */
@@ -90,8 +90,8 @@ public class Exercise extends Item {
     super(title, description, "");
     this.questions = new ArrayList<>();
     this.draft = true;
-    this.startTime = Optional.empty();
-    this.endTime = Optional.empty();
+    this.startTime = null;
+    this.endTime = null;
   }
 
   public ExerciseStatistic getStatistics() {
@@ -380,7 +380,7 @@ public class Exercise extends Item {
    * @param startTime the start time
    */
   public void setStartTime(LocalDateTime startTime) {
-    this.startTime = Optional.ofNullable(startTime);
+    this.startTime = startTime;
   }
 
   /**
@@ -389,7 +389,7 @@ public class Exercise extends Item {
    * @param endTime the end time
    */
   public void setEndTime(LocalDateTime endTime) {
-    this.endTime = Optional.ofNullable(endTime);
+    this.endTime = endTime;
   }
 
   /**
@@ -398,7 +398,7 @@ public class Exercise extends Item {
    * @return Optional containing the start time
    */
   public Optional<LocalDateTime> getStartTime() {
-    return startTime;
+    return Optional.ofNullable(startTime);
   }
 
   /**
@@ -407,7 +407,7 @@ public class Exercise extends Item {
    * @return Optional containing the end time
    */
   public Optional<LocalDateTime> getEndTime() {
-    return endTime;
+    return Optional.ofNullable(endTime);
   }
 
   /**
@@ -417,10 +417,10 @@ public class Exercise extends Item {
    * @return true if the exercise is available at the specified time, false otherwise
    */
   public boolean isAvailable(LocalDateTime currentTime) {
-    if (startTime.isPresent() && currentTime.isBefore(startTime.get())) {
+    if (startTime != null && currentTime.isBefore(startTime)) {
       return false;
     }
-    if (endTime.isPresent() && currentTime.isAfter(endTime.get())) {
+    if (endTime != null && currentTime.isAfter(endTime)) {
       return false;
     }
     return true;
