@@ -1,9 +1,11 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -32,6 +34,12 @@ public class Exercise extends Item {
   /** The statistics associated with the exercise */
   private ExerciseStatistic statistics;
 
+  /** The time the exercise becomes available, if applicable */
+  private Optional<LocalDateTime> startTime = Optional.empty();
+
+  /** The time the exercise stops being available, if applicable */
+  private Optional<LocalDateTime> endTime = Optional.empty();
+
   /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
   @PersistenceConstructor
   public Exercise(
@@ -48,6 +56,8 @@ public class Exercise extends Item {
     this.draft = draft;
     this.topicid = topicid;
     this.statistics = statistics;
+    this.startTime = Optional.empty();
+    this.endTime = Optional.empty();
   }
 
   /**
@@ -71,6 +81,8 @@ public class Exercise extends Item {
     }
     this.draft = true;
     this.statistics = statistics;
+    this.startTime = Optional.empty();
+    this.endTime = Optional.empty();
   }
 
   /** Constructor for a new empty exercise. */
@@ -78,6 +90,8 @@ public class Exercise extends Item {
     super(title, description, "");
     this.questions = new ArrayList<>();
     this.draft = true;
+    this.startTime = Optional.empty();
+    this.endTime = Optional.empty();
   }
 
   public ExerciseStatistic getStatistics() {
