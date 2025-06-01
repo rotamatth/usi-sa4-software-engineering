@@ -379,4 +379,24 @@ public class ExerciseController {
     return ResponseEntity.of(
         questionService.setCommonText(id, questionIndex, commonText).map(ExerciseDTO::new));
   }
+
+  /**
+   * Changes the time of an exercise.
+   *
+   * @param id the ID of the exercise
+   * @param startTime the new start time (optional)
+   * @param endTime the new end time (optional)
+   * @return updated exercise with the new time settings
+   */
+  @PostMapping("/{id}/changeTime")
+  @Operation(
+      summary = "Change exercise time",
+      description = "Changes the start and/or end time of the specified exercise.")
+  public ResponseEntity<ExerciseDTO> changeTime(
+      @PathVariable String id,
+      @RequestParam(required = false) LocalDateTime startTime,
+      @RequestParam(required = false) LocalDateTime endTime) {
+    return ResponseEntity.of(
+        exerciseService.changeTime(id, startTime, endTime).map(ExerciseDTO::new));
+  }
 }

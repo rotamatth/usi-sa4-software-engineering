@@ -178,6 +178,12 @@ public class Exercise extends Item {
    * @return true if the attempt is valid for this exercise
    */
   public boolean isValidAttempt(Attempt studentAttempt) {
+    // 检查是否在有效时间范围内
+    LocalDateTime currentTime = LocalDateTime.now();
+    if (!isAvailable(currentTime)) {
+      return false;
+    }
+
     if (numOfQuestions() != studentAttempt.numOfAnswers()
         || numOfQuestions() != studentAttempt.getVariantsAnswered().size()) {
       return false;

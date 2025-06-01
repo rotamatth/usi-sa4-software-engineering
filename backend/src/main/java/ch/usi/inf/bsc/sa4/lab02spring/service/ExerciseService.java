@@ -181,6 +181,30 @@ public class ExerciseService {
   }
 
   /**
+   * Changes the time of the exercise with the given id and persists the change in the DB.
+   *
+   * @param id the id of the exercise to change the time for
+   * @param startTime the new start time (can be null)
+   * @param endTime the new end time (can be null)
+   * @return an optional containing the modified exercise if it exists, an empty optional otherwise
+   */
+  public Optional<Exercise> changeTime(String id, LocalDateTime startTime, LocalDateTime endTime) {
+    final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
+
+    if (exerciseOpt.isPresent()) {
+      final Exercise exercise = exerciseOpt.get();
+      if (startTime != null) {
+        exercise.setStartTime(startTime);
+      }
+      if (endTime != null) {
+        exercise.setEndTime(endTime);
+      }
+      return Optional.of(this.exerciseRepository.save(exercise));
+    }
+    return Optional.empty();
+  }
+
+  /**
    * Deletes exercise and all its associated attempts from the database.
    *
    * @param id of the exercise to be deleted
