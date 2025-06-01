@@ -10,6 +10,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -89,7 +90,10 @@ public class AttemptService {
         exerciseRepository.findById(createAttemptDTO.exerciseid());
     final Optional<User> userOpt = userService.getById(createAttemptDTO.userid());
 
-    if (exerciseOpt.isPresent() && userOpt.isPresent() && !exerciseOpt.get().isDraft()) {
+    if (exerciseOpt.isPresent()
+        && userOpt.isPresent()
+        && !exerciseOpt.get().isDraft()
+        && exerciseOpt.get().isAvailable(LocalDateTime.now())) {
       final Exercise exercise = exerciseOpt.get();
       if (exercise.isValidAttempt(newAttempt)) {
         final boolean status = exercise.checkAttempt(newAttempt);
