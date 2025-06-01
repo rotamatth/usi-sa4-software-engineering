@@ -373,4 +373,51 @@ public class Exercise extends Item {
       questions.get(questionIndex).setCommonText(commonText);
     }
   }
+
+  /**
+   * Sets the start time for the exercise
+   * @param startTime the start time
+   */
+  public void setStartTime(LocalDateTime startTime) {
+    this.startTime = Optional.ofNullable(startTime);
+  }
+
+  /**
+   * Sets the end time for the exercise
+   * @param endTime the end time
+   */
+  public void setEndTime(LocalDateTime endTime) {
+    this.endTime = Optional.ofNullable(endTime);
+  }
+
+  /**
+   * Gets the start time of the exercise
+   * @return Optional containing the start time
+   */
+  public Optional<LocalDateTime> getStartTime() {
+    return startTime;
+  }
+
+  /**
+   * Gets the end time of the exercise
+   * @return Optional containing the end time
+   */
+  public Optional<LocalDateTime> getEndTime() {
+    return endTime;
+  }
+
+  /**
+   * Checks if the exercise is available at the specified time
+   * @param currentTime the time to check availability for
+   * @return true if the exercise is available at the specified time, false otherwise
+   */
+  public boolean isAvailable(LocalDateTime currentTime) {
+    if (startTime.isPresent() && currentTime.isBefore(startTime.get())) {
+      return false;
+    }
+    if (endTime.isPresent() && currentTime.isAfter(endTime.get())) {
+      return false;
+    }
+    return true;
+  }
 }
