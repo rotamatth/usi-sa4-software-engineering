@@ -83,5 +83,5 @@ deploy_frontend:
     ssh-add ~/.ssh/id_rsa
   }
   
-  before_script:
-    - *devops
+before_script:
+  - *devops
