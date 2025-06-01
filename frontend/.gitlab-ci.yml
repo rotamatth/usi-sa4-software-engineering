@@ -1,8 +1,7 @@
 image: node:23
 variables:
   FRONTEND_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
-  CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX: "${FROM{CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}"
-
+  CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX: "${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}"
 stages:
   - install
   - build
@@ -48,21 +47,41 @@ release_frontend:
 
 deploy_frontend:
   stage: deploy
-  image: docker:24-git
+  image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-git
   services:
-    - docker:24-dind
-  needs: [release_frontend]
+    - name: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-dind
+      alias: docker
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'   # deploy only from main
-  before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  tags:
+    - ci-dev-runner
+  variables:
+    FRONTEND_IMAGE: ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}
   script:
-    - ssh "$SSH_HOST" "docker network create banana-network || true"
-    - scp deployment/docker-compose.yml "$SSH_HOST":/srv/banana/frontend/docker-compose.yml
-    - |
-      ssh "$SSH_HOST" "
-        FRONTEND_IMAGE=$FRONTEND_IMAGE \
-        docker compose -f /srv/banana/frontend/docker-compose.yml pull && \
-        FRONTEND_IMAGE=$FRONTEND_IMAGE \
-        docker compose -f /srv/banana/frontend/docker-compose.yml up -d
-      "
+    - echo "Logging in to GitLab Container registry..."
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - setup_ssh_docker_host
+    - unset DOCKER_HOST  # prevent accidental override
+    - docker context create --docker "host=ssh://$SSH_HOST" remote || true
+    - docker context use remote
+    - docker --context remote info
+    - docker --context remote compose -f deployment/docker-compose.yml pull
+    - docker --context remote compose -f deployment/docker-compose.yml up -d
+
+.devops: &devops |
+  function setup_ssh_docker_host() {
+    echo "Setting up SSH agent for Docker context..."
+    apk add --no-cache openssh-client > /dev/null
+
+    eval $(ssh-agent -s)
+    mkdir -p ~/.ssh
+
+    echo "$DEPLOY_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/id_rsa
+    chmod 600 ~/.ssh/id_rsa
+
+    ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+    ssh-add ~/.ssh/id_rsa
+  }
+  
+  before_script:
+    - *devops
