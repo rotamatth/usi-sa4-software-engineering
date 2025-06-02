@@ -15,7 +15,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.StatisticService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -304,8 +304,8 @@ public class ExerciseController {
       description = "Disables draft mode of the exercise and optionally sets start and end dates.")
   public ResponseEntity<ExerciseDTO> closeDraftMode(
       @PathVariable String id,
-      @RequestParam(required = false) LocalDateTime startTime,
-      @RequestParam(required = false) LocalDateTime endTime) {
+      @RequestParam(required = false) Instant startTime,
+      @RequestParam(required = false) Instant endTime) {
     return ResponseEntity.of(
         exerciseService.closeDraftMode(id, startTime, endTime).map(ExerciseDTO::new));
   }
@@ -394,8 +394,8 @@ public class ExerciseController {
       description = "Changes the start and/or end time of the specified exercise.")
   public ResponseEntity<ExerciseDTO> changeTime(
       @PathVariable String id,
-      @RequestParam(required = false) LocalDateTime startTime,
-      @RequestParam(required = false) LocalDateTime endTime) {
+      @RequestParam(required = false) Instant startTime,
+      @RequestParam(required = false) Instant endTime) {
     return ResponseEntity.of(
         exerciseService.changeTime(id, startTime, endTime).map(ExerciseDTO::new));
   }

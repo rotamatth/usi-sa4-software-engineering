@@ -1,7 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,10 +21,10 @@ public class ExerciseDTO extends ItemDTO {
   private final String topicid;
 
   /** The start time of the exercise (can be null). */
-  private final LocalDateTime startTime;
+  private final Instant startTime;
 
   /** The end time of the exercise (can be null). */
-  private final LocalDateTime endTime;
+  private final Instant endTime;
 
   /** Indicates whether the exercise is available for solving now. */
   private final boolean availableNow;
@@ -41,7 +41,7 @@ public class ExerciseDTO extends ItemDTO {
     this.topicid = exercise.getTopicid();
     this.startTime = exercise.getStartTime().orElse(null);
     this.endTime = exercise.getEndTime().orElse(null);
-    this.availableNow = exercise.isAvailable(LocalDateTime.now());
+    this.availableNow = exercise.isAvailable(Instant.now());
   }
 
   /**
@@ -76,7 +76,7 @@ public class ExerciseDTO extends ItemDTO {
    *
    * @return start time, or null if not set
    */
-  public LocalDateTime getStartTime() {
+  public Instant getStartTime() {
     return startTime;
   }
 
@@ -85,7 +85,7 @@ public class ExerciseDTO extends ItemDTO {
    *
    * @return end time, or null if not set
    */
-  public LocalDateTime getEndTime() {
+  public Instant getEndTime() {
     return endTime;
   }
 

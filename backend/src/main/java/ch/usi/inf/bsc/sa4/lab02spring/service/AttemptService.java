@@ -10,7 +10,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.User;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -93,7 +93,7 @@ public class AttemptService {
     if (exerciseOpt.isPresent()
         && userOpt.isPresent()
         && !exerciseOpt.get().isDraft()
-        && exerciseOpt.get().isAvailable(LocalDateTime.now())) {
+        && exerciseOpt.get().isAvailable(Instant.now())) {
       final Exercise exercise = exerciseOpt.get();
       if (exercise.isValidAttempt(newAttempt)) {
         final boolean status = exercise.checkAttempt(newAttempt);

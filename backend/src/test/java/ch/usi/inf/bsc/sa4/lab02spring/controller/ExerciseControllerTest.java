@@ -9,7 +9,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -121,8 +123,8 @@ class ExerciseControllerTest {
   void testCloseDraftMode() {
     // Arrange
     String exerciseId = "test-id";
-    LocalDateTime startTime = LocalDateTime.of(2023, 10, 1, 10, 0);
-    LocalDateTime endTime = LocalDateTime.of(2023, 10, 15, 18, 0);
+    Instant startTime = LocalDateTime.of(2023, 10, 1, 10, 0).toInstant(ZoneOffset.UTC);
+    Instant endTime = LocalDateTime.of(2023, 10, 15, 18, 0).toInstant(ZoneOffset.UTC);
     Exercise exercise = new Exercise("test-title", "test-description");
     exercise.closeDraftMode(); // Ensure draft mode is closed
     exercise.setStartTime(startTime);

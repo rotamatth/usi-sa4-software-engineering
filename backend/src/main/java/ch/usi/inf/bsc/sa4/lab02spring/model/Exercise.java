@@ -1,7 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -35,10 +35,10 @@ public class Exercise extends Item {
   private ExerciseStatistic statistics;
 
   /** The time the exercise becomes available, if applicable */
-  private LocalDateTime startTime;
+  private Instant startTime;
 
   /** The time the exercise stops being available, if applicable */
-  private LocalDateTime endTime;
+  private Instant endTime;
 
   /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
   @PersistenceConstructor
@@ -379,7 +379,7 @@ public class Exercise extends Item {
    *
    * @param startTime the start time
    */
-  public void setStartTime(LocalDateTime startTime) {
+  public void setStartTime(Instant startTime) {
     this.startTime = startTime;
   }
 
@@ -388,7 +388,7 @@ public class Exercise extends Item {
    *
    * @param endTime the end time
    */
-  public void setEndTime(LocalDateTime endTime) {
+  public void setEndTime(Instant endTime) {
     this.endTime = endTime;
   }
 
@@ -397,7 +397,7 @@ public class Exercise extends Item {
    *
    * @return Optional containing the start time
    */
-  public Optional<LocalDateTime> getStartTime() {
+  public Optional<Instant> getStartTime() {
     return Optional.ofNullable(startTime);
   }
 
@@ -406,7 +406,7 @@ public class Exercise extends Item {
    *
    * @return Optional containing the end time
    */
-  public Optional<LocalDateTime> getEndTime() {
+  public Optional<Instant> getEndTime() {
     return Optional.ofNullable(endTime);
   }
 
@@ -416,7 +416,7 @@ public class Exercise extends Item {
    * @param currentTime the time to check availability for
    * @return true if the exercise is available at the specified time, false otherwise
    */
-  public boolean isAvailable(LocalDateTime currentTime) {
+  public boolean isAvailable(Instant currentTime) {
     if (startTime != null && currentTime.isBefore(startTime)) {
       return false;
     }

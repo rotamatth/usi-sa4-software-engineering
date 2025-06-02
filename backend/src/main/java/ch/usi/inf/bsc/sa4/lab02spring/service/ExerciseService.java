@@ -5,7 +5,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -111,8 +111,7 @@ public class ExerciseService {
    * @return an optional containing the modified exercise if it exists, an empty optional otherwise.
    * @spec.modifies the exercise with the given id in the system
    */
-  public Optional<Exercise> closeDraftMode(
-      String eid, LocalDateTime startTime, LocalDateTime endTime) {
+  public Optional<Exercise> closeDraftMode(String eid, Instant startTime, Instant endTime) {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
@@ -188,7 +187,7 @@ public class ExerciseService {
    * @param endTime the new end time (can be null)
    * @return an optional containing the modified exercise if it exists, an empty optional otherwise
    */
-  public Optional<Exercise> changeTime(String id, LocalDateTime startTime, LocalDateTime endTime) {
+  public Optional<Exercise> changeTime(String id, Instant startTime, Instant endTime) {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
 
     if (exerciseOpt.isPresent()) {

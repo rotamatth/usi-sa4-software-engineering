@@ -2,7 +2,8 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.time.LocalDateTime;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -328,7 +329,7 @@ class ExerciseTests {
   @Test
   void testIsAvailableWithNoStartOrEndTime() {
     Exercise exercise = new Exercise("Test Title", "Test Description");
-    LocalDateTime currentTime = LocalDateTime.now();
+    Instant currentTime = Instant.now();
 
     assertTrue(exercise.isAvailable(currentTime));
   }
@@ -336,10 +337,10 @@ class ExerciseTests {
   @Test
   void testIsAvailableBeforeStartTime() {
     Exercise exercise = new Exercise("Test Title", "Test Description");
-    LocalDateTime startTime = LocalDateTime.now().plusHours(1);
+    Instant startTime = Instant.now().plus(Duration.ofHours(1));
     exercise.setStartTime(startTime);
 
-    LocalDateTime currentTime = LocalDateTime.now();
+    Instant currentTime = Instant.now();
 
     assertFalse(exercise.isAvailable(currentTime));
   }
@@ -347,10 +348,10 @@ class ExerciseTests {
   @Test
   void testIsAvailableAfterEndTime() {
     Exercise exercise = new Exercise("Test Title", "Test Description");
-    LocalDateTime endTime = LocalDateTime.now().minusHours(1);
+    Instant endTime = Instant.now().minus(Duration.ofHours(1));
     exercise.setEndTime(endTime);
 
-    LocalDateTime currentTime = LocalDateTime.now();
+    Instant currentTime = Instant.now();
 
     assertFalse(exercise.isAvailable(currentTime));
   }
@@ -358,12 +359,12 @@ class ExerciseTests {
   @Test
   void testIsAvailableWithinStartAndEndTime() {
     Exercise exercise = new Exercise("Test Title", "Test Description");
-    LocalDateTime startTime = LocalDateTime.now().minusHours(1);
-    LocalDateTime endTime = LocalDateTime.now().plusHours(1);
+    Instant startTime = Instant.now().minus(Duration.ofHours(1));
+    Instant endTime = Instant.now().plus(Duration.ofHours(1));
     exercise.setStartTime(startTime);
     exercise.setEndTime(endTime);
 
-    LocalDateTime currentTime = LocalDateTime.now();
+    Instant currentTime = Instant.now();
 
     assertTrue(exercise.isAvailable(currentTime));
   }
