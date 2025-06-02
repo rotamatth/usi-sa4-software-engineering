@@ -12,6 +12,7 @@
                 v-model="exercise.startTime"
                 :format="'yyyy-MM-dd HH:mm'"
                 id="startTime"
+                model-type="iso"
                 placeholder="Select start date and time (optional)"
                 @update:model-value="printTimes"
             />
@@ -20,6 +21,7 @@
                 v-model="exercise.endTime"
                 :format="'yyyy-MM-dd HH:mm'"
                 id="endTime"
+                model-type="iso"
                 placeholder="Select end date and time (optional)"
                 @update:model-value="printTimes"
             />
@@ -68,11 +70,12 @@ export default {
         async publishExercise() {
             this.publishing = true;
             const exerciseId = this.$route.params.id;
-            this.exercise = useExerciseStore().publishExercise(exerciseId, {
-                startTime: this.exercise.startTime,
-                endTime: this.exercise.endTime,
-            });
-            this.publishing = false;
+            useExerciseStore().publishExercise(
+                exerciseId,
+                this.exercise.startTime,
+                this.exercise.endTime
+            );
+            this.exit();
         },
         exit() {
             window.location.href = "http://localhost:3000/teacher/exercises";

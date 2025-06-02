@@ -353,10 +353,10 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 let url = `http://localhost:8080/exercises/${exerciseId}/closeDraftMode`;
                 if (startTime) {
-                    url += `?startTime=${startTime}`;
+                    url += `?startTime=${encodeURIComponent(startTime)}`;
                 }
                 if (endTime) {
-                    url += `?endTime=${startTime}`;
+                    url += `&endTime=${encodeURIComponent(endTime)}`;
                 }
 
                 const response = await fetch(url, {
