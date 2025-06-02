@@ -192,10 +192,7 @@ const fetchPracticeData = async () => {
           opacity: new Date(exercise.endTime) < new Date() ? '0.5' : '1',
         },
       },
-      dates: {
-        start: new Date(exercise.startTime),
-        end: new Date(exercise.endTime),
-      },
+      dates: new Date(exercise.endTime),
       popover: {
         label: exercise.title || 'Exercise',
       },

@@ -6,6 +6,11 @@
                 <i class="pi pi-pencil"></i> Draft
             </div>
 
+            <!-- Expired badge -->
+            <div v-if="type === 'exercise' && isExpired" class="expired-badge">
+                <i class="pi pi-clock"></i> Expired
+            </div>
+
             <h3 class="subtopic-title">{{ title }}</h3>
 
             <!-- Description section -->
@@ -37,6 +42,18 @@
                 <span class="progress-text">
                     {{ progressStatus }}
                 </span>
+            </div>
+
+            <!-- Time information -->
+            <div v-if="type === 'exercise' && (startTime || endTime)" class="time-info">
+                <div v-if="startTime" class="time-item">
+                    <i class="pi pi-calendar"></i>
+                    <span>Start Time: {{ formatDate(startTime) }}</span>
+                </div>
+                <div v-if="endTime" class="time-item">
+                    <i class="pi pi-calendar"></i>
+                    <span>End Time: {{ formatDate(endTime) }}</span>
+                </div>
             </div>
 
             <!-- Action buttons -->
@@ -89,6 +106,14 @@ export default {
             default: "",
         },
         contentType: {
+            type: String,
+            default: "",
+        },
+        startTime: {
+            type: String,
+            default: "",
+        },
+        endTime: {
             type: String,
             default: "",
         },
@@ -155,6 +180,13 @@ export default {
                 ? this.content.substring(0, 97) + "..."
                 : this.content;
         },
+        // Check if exercise is expired
+        isExpired() {
+            if (this.type !== 'exercise' || !this.endTime) return false;
+            const now = new Date();
+            const endDate = new Date(this.endTime);
+            return now > endDate;
+        },
     },
     methods: {
         handleClick() {
@@ -168,6 +200,17 @@ export default {
                     },
                 });
             }
+        },
+        formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleString('en-US', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
         },
     },
 };
@@ -189,6 +232,26 @@ export default {
     display: flex;
     align-items: center;
     gap: 6px;
+}
+
+.expired-badge {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    background: #dc3545;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.expired-badge i {
+    font-size: 14px;
 }
 
 .subtopic-description {
@@ -308,5 +371,29 @@ export default {
     margin-top: 20px;
     display: flex;
     justify-content: flex-end;
+}
+
+.time-info {
+    margin-top: 12px;
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.time-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #6c757d;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.time-item:last-child {
+    margin-bottom: 0;
+}
+
+.time-item i {
+    color: #0066cc;
 }
 </style>

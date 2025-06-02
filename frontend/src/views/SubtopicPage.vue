@@ -55,6 +55,8 @@
                             :description="item.description"
                             :content="item.content"
                             :content-type="item.contentType"
+                            :start-time="item.startTime"
+                            :end-time="item.endTime"
                             @click="selectSubtopic(item)"
                         />
                     </div>
@@ -215,6 +217,8 @@ export default {
                             )
                                 ? 100
                                 : 0,
+                            startTime: exercise.startTime,
+                            endTime: exercise.endTime
                         })),
                 ];
             } catch (err) {
