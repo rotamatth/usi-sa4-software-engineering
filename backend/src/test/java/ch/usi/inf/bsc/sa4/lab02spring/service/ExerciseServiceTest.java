@@ -8,6 +8,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.*;
 import ch.usi.inf.bsc.sa4.lab02spring.model.ExerciseStatistic;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+import java.time.Instant;
 import java.util.*;
 import java.util.ArrayList;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +24,8 @@ class ExerciseServiceTest {
   @Mock private ExerciseRepository exerciseRepository;
 
   @Mock private AttemptRepository attemptRepository;
+
+  @Mock private AttemptService attemptService;
 
   @InjectMocks private ExerciseService exerciseService;
 
@@ -261,5 +264,31 @@ class ExerciseServiceTest {
 
     // Assert
     assertTrue(result2.isEmpty());
+  }
+
+  @Test
+  @DisplayName("Should change exercise time successfully")
+  void testChangeTimeSuccess() {
+    String eid = "exercise-id";
+    Instant start = Instant.now();
+    Instant end = Instant.now().plusSeconds(3600);
+    Exercise exercise = new Exercise("title", "desc");
+    when(exerciseRepository.findById(eid)).thenReturn(Optional.of(exercise));
+    when(exerciseRepository.save(any(Exercise.class))).thenReturn(exercise);
+    Optional<Exercise> result = exerciseService.changeTime(eid, start, end);
+    assertTrue(result.isPresent());
+    assertEquals(exercise, result.get());
+    verify(exerciseRepository).save(any(Exercise.class));
+  }
+
+  @Test
+  @DisplayName("Should return empty when changing time for non-existent exercise")
+  void testChangeTimeNotFound() {
+    String eid = "exercise-id";
+    Instant start = Instant.now();
+    Instant end = Instant.now().plusSeconds(3600);
+    when(exerciseRepository.findById(eid)).thenReturn(Optional.empty());
+    Optional<Exercise> result = exerciseService.changeTime(eid, start, end);
+    assertTrue(result.isEmpty());
   }
 }

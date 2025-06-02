@@ -507,4 +507,29 @@ class ExerciseControllerTest {
     assertNull(response.getBody());
     verify(questionService).setCommonText(exerciseId, questionIndex, commonText);
   }
+
+  @Test
+  @DisplayName("Should change exercise time successfully")
+  void testChangeTime() {
+    String eid = "exercise-id";
+    Instant start = Instant.now();
+    Instant end = Instant.now().plusSeconds(3600);
+    Exercise exercise = new Exercise("title", "desc");
+    when(exerciseService.changeTime(eid, start, end)).thenReturn(Optional.of(exercise));
+    ResponseEntity<ExerciseDTO> response = exerciseController.changeTime(eid, start, end);
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertNotNull(response.getBody());
+  }
+
+  @Test
+  @DisplayName("Should return NOT_FOUND when changing time for non-existent exercise")
+  void testChangeTimeNotFound() {
+    String eid = "exercise-id";
+    Instant start = Instant.now();
+    Instant end = Instant.now().plusSeconds(3600);
+    when(exerciseService.changeTime(eid, start, end)).thenReturn(Optional.empty());
+    ResponseEntity<ExerciseDTO> response = exerciseController.changeTime(eid, start, end);
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNull(response.getBody());
+  }
 }
