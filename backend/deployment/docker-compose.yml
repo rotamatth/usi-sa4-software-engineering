@@ -1,25 +1,19 @@
-version: '3.5'
-
 services:
   mongodb:
     image: mongo:6
     networks: [ banana-network ]
     restart: always
     environment:
-      - MONGO_INITDB_ROOT_USERNAME=dev
       - MONGO_INITDB_ROOT_PASSWORD=${MONGO_URI_PASSWORD}
-      - MONGO_INITDB_DATABASE=seworld
 
   backend:
-    image: ${BACKEND_IMAGE}
+    image: sha256:3f5d3656cbfc7aaf8d48ad583161897a1b1383a052e9e5d599dca8fa0c2085fc
     container_name: banana-backend
     networks: [ banana-network ]
     depends_on:
       - mongodb
     environment:
-      - MONGODB_URI=mongodb://USER:PASSWORD@socialexperiment.sa4.usi.ch:27020/?tls=true&authSource=seworld
-      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
-      - BACKEND_BASE_URL=${BACKEND_BASE_URL}
+      - MONGODB_URI=mongodb://USER:PASSWORD@mongodb:27017/seworld?authSource=seworld
 
 
 networks:
