@@ -147,6 +147,8 @@ backend_release:
     - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG" .
     - echo "Pushing the Docker image to Gitlab Container Registry ..."
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
+  dependencies:
+    - build_job
 
 backend_deploy:
   stage: deploy
@@ -168,6 +170,8 @@ backend_deploy:
     - docker --context remote compose -f docker-compose.yml down
     - docker --context remote compose -f docker-compose.yml pull
     - docker --context remote compose -f docker-compose.yml up -d
+  dependencies:
+    - backend_release
 
 
 pages:
