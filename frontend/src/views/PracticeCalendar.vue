@@ -14,23 +14,44 @@
           @update:from-page="updateCurrentMonth"
         />
       </div>
-      <div class="exercise-list">
-        <div v-if="currentMonthExercises.length === 0" class="no-exercises">
-          No exercises scheduled for this month
+      <div class="exercise-list-container">
+        <div class="month-navigation">
+          <button @click="previousMonth" class="nav-button">&lt;</button>
+          <h2 @click="showMonthPicker = true" class="month-title">{{ currentMonth }}</h2>
+          <button @click="nextMonth" class="nav-button">&gt;</button>
         </div>
-        <div v-else class="exercise-items">
-          <div v-for="exercise in sortedMonthExercises" 
-               :key="exercise.id" 
-               class="exercise-item" 
-               :class="{ 
-                 'expired': isExpired(exercise.endTime),
-                 'clickable': !isExpired(exercise.endTime)
-               }"
-               @click="!isExpired(exercise.endTime) && navigateToExercise(exercise.id)">
-            <div class="exercise-title">{{ exercise.title }}</div>
-            <div class="exercise-duration">
-              {{ formatDate(exercise.startTime) }} - {{ formatDate(exercise.endTime) }}
+        <div v-if="showMonthPicker" class="month-picker-overlay" @click="showMonthPicker = false">
+          <div class="month-picker" @click.stop>
+            <div class="month-picker-header">
+              <button @click="decrementYear" class="year-nav">&lt;</button>
+              <span>{{ currentYear }}</span>
+              <button @click="incrementYear" class="year-nav">&gt;</button>
             </div>
+            <div class="month-grid">
+              <button 
+                v-for="month in months" 
+                :key="month.value"
+                @click="selectMonth(month.value)"
+                class="month-button"
+                :class="{ 'selected': isCurrentMonth(month.value) }"
+              >
+                {{ month.label }}
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="exercise-list">
+          <div v-for="exercise in currentMonthExercises" :key="exercise.id" class="exercise-item" :class="{ 'expired': isExerciseExpired(exercise.endTime) }">
+            <div class="exercise-color" :style="{ backgroundColor: isExerciseExpired(exercise.endTime) ? '#999' : getColorForExercise(exercise.id) }"></div>
+            <div class="exercise-info">
+              <h3 @click="!isExerciseExpired(exercise.endTime) && handleExerciseClick(exercise)" :class="{ 'clickable': !isExerciseExpired(exercise.endTime) }">
+                {{ exercise.title }}
+              </h3>
+              <p>{{ formatDate(exercise.startTime) }} - {{ formatDate(exercise.endTime) }}</p>
+            </div>
+          </div>
+          <div v-if="currentMonthExercises.length === 0" class="no-exercises">
+            No exercises scheduled for this month
           </div>
         </div>
       </div>
@@ -77,46 +98,79 @@ const calendarAttributes = ref([])
 const currentMonth = ref('')
 const exercises = ref([])
 
-// Format date to readable string
-const formatDate = (date) => {
-  return new Date(date).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  })
+// Add new reactive variables
+const currentDate = ref(new Date())
+const showMonthPicker = ref(false)
+const currentYear = ref(new Date().getFullYear())
+
+const months = [
+  { label: 'January', value: 0 },
+  { label: 'February', value: 1 },
+  { label: 'March', value: 2 },
+  { label: 'April', value: 3 },
+  { label: 'May', value: 4 },
+  { label: 'June', value: 5 },
+  { label: 'July', value: 6 },
+  { label: 'August', value: 7 },
+  { label: 'September', value: 8 },
+  { label: 'October', value: 9 },
+  { label: 'November', value: 10 },
+  { label: 'December', value: 11 }
+]
+
+// Calculate exercises for current month
+const currentMonthExercises = computed(() => {
+  const startOfMonth = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth(), 1)
+  const endOfMonth = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() + 1, 0)
+  
+  return exercises.value
+    .filter(exercise => {
+      const exerciseStart = new Date(exercise.startTime)
+      const exerciseEnd = new Date(exercise.endTime)
+      return (exerciseStart >= startOfMonth && exerciseStart <= endOfMonth) ||
+             (exerciseEnd >= startOfMonth && exerciseEnd <= endOfMonth) ||
+             (exerciseStart <= startOfMonth && exerciseEnd >= endOfMonth)
+    })
+    .sort((a, b) => new Date(b.endTime) - new Date(a.endTime))
+})
+
+// Add exercise click handler
+const handleExerciseClick = (exercise) => {
+  const now = new Date()
+  const endTime = new Date(exercise.endTime)
+  
+  if (endTime >= now) {
+    router.push(`/exercise/${exercise.id}`)
+  }
+}
+
+// Check if exercise is expired
+const isExerciseExpired = (endTime) => {
+  return new Date(endTime) < new Date()
+}
+
+// Month navigation functions
+const previousMonth = () => {
+  currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() - 1, 1)
+  updateCurrentMonth({ month: currentDate.value.getMonth(), year: currentDate.value.getFullYear() })
+}
+
+const nextMonth = () => {
+  currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() + 1, 1)
+  updateCurrentMonth({ month: currentDate.value.getMonth(), year: currentDate.value.getFullYear() })
+}
+
+// Date formatting function
+const formatDate = (dateString) => {
+  const date = new Date(dateString)
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
 // Update current month when calendar page changes
 const updateCurrentMonth = (page) => {
-  currentMonth.value = page.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-}
-
-// Get exercises for current month
-const currentMonthExercises = computed(() => {
-  if (!currentMonth.value) return []
-  
-  const [month, year] = currentMonth.value.split(' ')
-  const monthIndex = new Date(`${month} 1, ${year}`).getMonth()
-  const yearNum = parseInt(year)
-  
-  return exercises.value.filter(exercise => {
-    const startDate = new Date(exercise.startTime)
-    const endDate = new Date(exercise.endTime)
-    return (startDate.getMonth() === monthIndex && startDate.getFullYear() === yearNum) ||
-           (endDate.getMonth() === monthIndex && endDate.getFullYear() === yearNum)
-  })
-})
-
-// Sort exercises by end time (from farthest to nearest)
-const sortedMonthExercises = computed(() => {
-  return [...currentMonthExercises.value].sort((a, b) => {
-    return new Date(a.endTime) - new Date(b.endTime)
-  })
-})
-
-// Check if exercise is expired
-const isExpired = (endTime) => {
-  return new Date(endTime) < new Date()
+  const date = new Date(page.year, page.month, 1)
+  currentMonth.value = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  currentDate.value = date
 }
 
 // Fetch practice data from backend
@@ -129,13 +183,13 @@ const fetchPracticeData = async () => {
     calendarAttributes.value = exercises.value.map(exercise => ({
       key: exercise.id,
       highlight: {
-        color: isExpired(exercise.endTime) ? 'gray' : getColorForExercise(exercise.id),
+        color: new Date(exercise.endTime) < new Date() ? 'gray' : getColorForExercise(exercise.id),
         fillMode: 'light',
         contentStyle: {
           height: '4px',
           marginTop: '2px',
           marginBottom: '2px',
-          opacity: isExpired(exercise.endTime) ? '0.5' : '1',
+          opacity: new Date(exercise.endTime) < new Date() ? '0.5' : '1',
         },
       },
       dates: {
@@ -157,13 +211,27 @@ const fetchPracticeData = async () => {
   }
 }
 
-// Navigate to exercise detail page
-const navigateToExercise = (exerciseId) => {
-  router.push(`/exercise/${exerciseId}`)
+const decrementYear = () => {
+  currentYear.value--
+}
+
+const incrementYear = () => {
+  currentYear.value++
+}
+
+const selectMonth = (month) => {
+  currentDate.value = new Date(currentYear.value, month, 1)
+  updateCurrentMonth({ month, year: currentYear.value })
+  showMonthPicker.value = false
+}
+
+const isCurrentMonth = (month) => {
+  return currentDate.value.getMonth() === month && currentDate.value.getFullYear() === currentYear.value
 }
 
 onMounted(() => {
   fetchPracticeData()
+  currentYear.value = currentDate.value.getFullYear()
 })
 </script>
 
@@ -178,15 +246,15 @@ onMounted(() => {
 
 .calendar-layout {
   display: flex;
-  gap: 20px;
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
   position: relative;
+  gap: 20px;
 }
 
 .calendar-container {
-  flex: 1;
+  flex: 2;
   background: white;
   padding: 20px;
   border-radius: 8px;
@@ -197,14 +265,87 @@ onMounted(() => {
   align-self: flex-start;
 }
 
-.exercise-list {
-  width: 300px;
+.exercise-list-container {
+  flex: 1;
   background: white;
   padding: 20px;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  max-height: calc(100vh - 100px);
+  min-width: 300px;
+}
+
+.month-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.nav-button {
+  background: #f0f0f0;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.2s;
+}
+
+.nav-button:hover {
+  background: #e0e0e0;
+}
+
+.exercise-list {
+  max-height: 600px;
   overflow-y: auto;
+}
+
+.exercise-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+  gap: 12px;
+  transition: background-color 0.2s;
+}
+
+.exercise-item.expired {
+  opacity: 0.6;
+}
+
+.exercise-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.exercise-info h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #333;
+  transition: color 0.2s;
+}
+
+.exercise-info h3.clickable {
+  cursor: pointer;
+  color: #2196F3;
+}
+
+.exercise-info h3.clickable:hover {
+  color: #1976D2;
+  text-decoration: underline;
+}
+
+.exercise-info p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.no-exercises {
+  text-align: center;
+  color: #666;
+  padding: 20px;
 }
 
 h1 {
@@ -212,75 +353,6 @@ h1 {
   margin-bottom: 30px;
   color: #333;
   width: 100%;
-}
-
-h2 {
-  color: #333;
-  margin-bottom: 20px;
-  font-size: 1.2em;
-  position: sticky;
-  top: 0;
-  background: white;
-  padding: 10px 0;
-  z-index: 1;
-}
-
-.no-exercises {
-  color: #666;
-  font-style: italic;
-}
-
-.exercise-items {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.exercise-item {
-  padding: 10px;
-  border-radius: 4px;
-  background: #f5f5f5;
-  transition: all 0.3s ease;
-}
-
-.exercise-item.clickable {
-  cursor: pointer;
-}
-
-.exercise-item.clickable:hover {
-  background: #e8e8e8;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.exercise-item.expired {
-  background: #e0e0e0;
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.exercise-item.expired:hover {
-  background: #e0e0e0;
-  transform: none;
-  box-shadow: none;
-}
-
-.exercise-item.expired .exercise-title {
-  color: #666;
-}
-
-.exercise-item.expired .exercise-duration {
-  color: #999;
-}
-
-.exercise-title {
-  font-weight: bold;
-  margin-bottom: 5px;
-}
-
-.exercise-duration {
-  font-size: 0.9em;
-  color: #666;
 }
 
 :deep(.vc-container) {
@@ -300,21 +372,80 @@ h2 {
   margin: 2px 0;
 }
 
-.exercise-list::-webkit-scrollbar {
-  width: 6px;
+.month-title {
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
 }
 
-.exercise-list::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
+.month-title:hover {
+  background-color: #f0f0f0;
 }
 
-.exercise-list::-webkit-scrollbar-thumb {
-  background: #888;
-  border-radius: 3px;
+.month-picker-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
 }
 
-.exercise-list::-webkit-scrollbar-thumb:hover {
-  background: #555;
+.month-picker {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  width: 300px;
+}
+
+.month-picker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.year-nav {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.year-nav:hover {
+  background-color: #f0f0f0;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.month-button {
+  padding: 8px;
+  border: 1px solid #eee;
+  background: none;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.month-button:hover {
+  background-color: #f0f0f0;
+}
+
+.month-button.selected {
+  background-color: #2196F3;
+  color: white;
+  border-color: #2196F3;
 }
 </style> 
