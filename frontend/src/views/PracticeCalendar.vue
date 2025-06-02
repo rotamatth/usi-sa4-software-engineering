@@ -44,10 +44,17 @@
           <div v-for="exercise in currentMonthExercises" :key="exercise.id" class="exercise-item" :class="{ 'expired': isExerciseExpired(exercise.endTime) }">
             <div class="exercise-color" :style="{ backgroundColor: isExerciseExpired(exercise.endTime) ? '#999' : getColorForExercise(exercise.id) }"></div>
             <div class="exercise-info">
-              <h3 @click="!isExerciseExpired(exercise.endTime) && handleExerciseClick(exercise)" :class="{ 'clickable': !isExerciseExpired(exercise.endTime) }">
+              <h3 @click="handleExerciseClick(exercise)" :class="{ 'expired-text': isExerciseExpired(exercise.endTime) }">
                 {{ exercise.title }}
+                <span v-if="isExerciseExpired(exercise.endTime)" class="expired-label">(Expired)</span>
               </h3>
-              <p>{{ formatDate(exercise.startTime) }} - {{ formatDate(exercise.endTime) }}</p>
+              <p>
+                <template v-if="exercise.startTime">{{ formatDate(exercise.startTime) }}</template>
+                <template v-if="exercise.startTime && !exercise.endTime"> -</template>
+                <template v-if="!exercise.startTime && exercise.endTime">- </template>
+                <template v-if="exercise.startTime && exercise.endTime"> - </template>
+                <template v-if="exercise.endTime">{{ formatDate(exercise.endTime) }}</template>
+              </p>
             </div>
           </div>
           <div v-if="currentMonthExercises.length === 0" class="no-exercises">
@@ -131,21 +138,28 @@ const currentMonthExercises = computed(() => {
              (exerciseEnd >= startOfMonth && exerciseEnd <= endOfMonth) ||
              (exerciseStart <= startOfMonth && exerciseEnd >= endOfMonth)
     })
-    .sort((a, b) => new Date(b.endTime) - new Date(a.endTime))
+    .sort((a, b) => {
+      const aExpired = isExerciseExpired(a.endTime)
+      const bExpired = isExerciseExpired(b.endTime)
+      
+      // 如果过期状态不同，未过期的排在前面
+      if (aExpired !== bExpired) {
+        return aExpired ? 1 : -1
+      }
+      
+      // 如果都过期或都未过期，按结束时间排序
+      return new Date(b.endTime) - new Date(a.endTime)
+    })
 })
 
 // Add exercise click handler
 const handleExerciseClick = (exercise) => {
-  const now = new Date()
-  const endTime = new Date(exercise.endTime)
-  
-  if (endTime >= now) {
-    router.push(`/exercise/${exercise.id}`)
-  }
+  router.push(`/exercise/${exercise.id}`)
 }
 
 // Check if exercise is expired
 const isExerciseExpired = (endTime) => {
+  if (!endTime) return false
   return new Date(endTime) < new Date()
 }
 
@@ -163,7 +177,7 @@ const nextMonth = () => {
 // Date formatting function
 const formatDate = (dateString) => {
   const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 // Update current month when calendar page changes
@@ -320,16 +334,22 @@ onMounted(() => {
   font-size: 16px;
   color: #333;
   transition: color 0.2s;
-}
-
-.exercise-info h3.clickable {
   cursor: pointer;
-  color: #2196F3;
 }
 
-.exercise-info h3.clickable:hover {
-  color: #1976D2;
+.exercise-info h3:hover {
+  color: #2196F3;
   text-decoration: underline;
+}
+
+.exercise-info h3.expired-text {
+  color: #666;
+}
+
+.expired-label {
+  color: #ff4444;
+  font-size: 14px;
+  margin-left: 8px;
 }
 
 .exercise-info p {
