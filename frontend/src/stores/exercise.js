@@ -388,11 +388,16 @@ export const useExerciseStore = defineStore('exercise', {
         async changeTime(exerciseId, startTime, endTime) {
             try {
                 let url = `http://localhost:8080/exercises/${exerciseId}/changeTime`;
+                const params = new URLSearchParams();
                 if (startTime) {
-                    url += `?startTime=${encodeURIComponent(startTime)}`;
+                    params.append('startTime', startTime);
                 }
                 if (endTime) {
-                    url += `&endTime=${encodeURIComponent(endTime)}`;
+                    params.append('endTime', endTime);
+                }
+                const queryString = params.toString();
+                if (queryString) {
+                    url += `?${queryString}`;
                 }
 
                 const response = await fetch(url, {
