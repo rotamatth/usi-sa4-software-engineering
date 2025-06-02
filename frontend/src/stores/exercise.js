@@ -385,5 +385,42 @@ export const useExerciseStore = defineStore('exercise', {
                 console.error("Error publishing exercise:", error);
             }
         },
+        async changeTime(exerciseId, startTime, endTime) {
+            try {
+                let url = `http://localhost:8080/exercises/${exerciseId}/changeTime`;
+                if (startTime) {
+                    url += `?startTime=${encodeURIComponent(startTime)}`;
+                }
+                if (endTime) {
+                    url += `&endTime=${encodeURIComponent(endTime)}`;
+                }
+
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Accept: "application/json",
+                        Origin: "http://localhost:3000",
+                    },
+                    credentials: "include",
+                    mode: "cors",
+                });
+
+                if (!response.ok) {
+                    // If authentication error, redirect to login page
+                    if (response.status === 401 || response.status === 403) {
+                        window.location.href =
+                            "http://localhost:8080/login/oauth2/code/switch-edu-id";
+                        return;
+                    }
+                    throw new Error("Failed to change exercise time");
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error("Error changing exercise time:", error);
+                throw error;
+            }
+        }
     }
 })

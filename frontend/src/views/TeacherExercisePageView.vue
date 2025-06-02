@@ -46,6 +46,8 @@
             <th>Exercise</th>
             <th>Topic</th>
             <th>Status</th>
+            <th>Start Time</th>
+            <th>End Time</th>
             <th>Actions</th>
             <th>AI Feedbacks</th>
           </tr>
@@ -66,6 +68,8 @@
                     {{ exercise.status }}
                   </span>
             </td>
+            <td>{{ formatDateTime(exercise.startTime) }}</td>
+            <td>{{ formatDateTime(exercise.endTime) }}</td>
             <td class="actions-cell">
               <button
                   v-if="exercise.draft"
@@ -79,6 +83,13 @@
                   @click="viewStats(exercise.id)"
               >
                 Stats
+              </button>
+              <button
+                  v-if="!exercise.draft"
+                  class="action-button time"
+                  @click="editTime(exercise.id)"
+              >
+                Update Time
               </button>
               <button
                   v-if="exercise.draft"
@@ -229,6 +240,10 @@ export default defineComponent({
       router.push(`/teacher/exercises/${exerciseId}/stats`);
     };
 
+    const editTime = (exerciseId) => {
+      router.push(`/teacher/exercises/${exerciseId}/time`);
+    };
+
     const publishExercise = async (exerciseId) => {
       router.push(`/teacher/exercises/${exerciseId}/publish`);
     };
@@ -246,6 +261,8 @@ export default defineComponent({
           status: isCompleted ? 'Completed' : (exercise.draft ? 'Draft' : 'Published'),
           isCompleted,
           questionsCount: exercise.questions.length,
+          startTime: exercise.startTime,
+          endTime: exercise.endTime
         };
       });
     });
@@ -287,6 +304,18 @@ export default defineComponent({
       return 'published';
     };
 
+    const formatDateTime = (dateTimeStr) => {
+      if (!dateTimeStr) return '-';
+      const date = new Date(dateTimeStr);
+      return date.toLocaleString('zh-CN', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    };
+
     onMounted(() => {
       loadExercises();
     });
@@ -302,9 +331,11 @@ export default defineComponent({
       createNewExercise,
       editExercise,
       viewStats,
+      editTime,
       publishExercise,
       showError,
-      getStatusClass
+      getStatusClass,
+      formatDateTime
     };
   }
 });
@@ -537,6 +568,11 @@ tr:hover {
 
 .action-button.view-feedback {
   background-color: #5048c4;
+  color: white;
+}
+
+.action-button.time {
+  background-color: #2ecc71;
   color: white;
 }
 
