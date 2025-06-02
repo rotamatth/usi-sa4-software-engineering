@@ -10,22 +10,18 @@
             <label for="startTime">Start Time</label>
             <Datepicker
                 v-model="exercise.startTime"
-                :min-date="null"
-                :enable-time-picker="true"
                 :format="'yyyy-MM-dd HH:mm'"
                 id="startTime"
                 placeholder="Select start date and time (optional)"
-                :clearable="true"
+                @update:model-value="printTimes"
             />
             <label for="endTime" style="margin-top: 18px">End Time</label>
             <Datepicker
                 v-model="exercise.endTime"
-                :min-date="null"
-                :enable-time-picker="true"
                 :format="'yyyy-MM-dd HH:mm'"
                 id="endTime"
                 placeholder="Select end date and time (optional)"
-                :clearable="true"
+                @update:model-value="printTimes"
             />
             <button
                 type="button"
@@ -36,18 +32,6 @@
             >
                 {{ publishing ? "Publishing..." : "Publish" }}
             </button>
-            <p
-                v-if="publishSuccess"
-                style="color: #4caf50; margin-top: 18px; font-weight: 600"
-            >
-                Exercise published successfully!
-            </p>
-            <p
-                v-if="publishError"
-                style="color: #f44336; margin-top: 18px; font-weight: 600"
-            >
-                {{ publishError }}
-            </p>
         </div>
     </div>
 
@@ -71,8 +55,6 @@ export default {
                 endTime: "",
             },
             publishing: false,
-            publishSuccess: false,
-            publishError: "",
         };
     },
     created() {
@@ -85,23 +67,19 @@ export default {
         },
         async publishExercise() {
             this.publishing = true;
-            this.publishSuccess = false;
-            this.publishError = "";
-            try {
-                const exerciseId = this.$route.params.id;
-                await useExerciseStore().publishExercise(exerciseId, {
-                    startTime: this.exercise.startTime,
-                    endTime: this.exercise.endTime,
-                });
-                this.publishSuccess = true;
-            } catch (e) {
-                this.publishError = e.message || "Failed to publish exercise";
-            } finally {
-                this.publishing = false;
-            }
+            const exerciseId = this.$route.params.id;
+            this.exercise = useExerciseStore().publishExercise(exerciseId, {
+                startTime: this.exercise.startTime,
+                endTime: this.exercise.endTime,
+            });
+            this.publishing = false;
         },
         exit() {
             window.location.href = "http://localhost:3000/teacher/exercises";
+        },
+        printTimes() {
+            console.log("Start Time:", this.exercise.startTime);
+            console.log("End Time:", this.exercise.endTime);
         },
     },
 };
