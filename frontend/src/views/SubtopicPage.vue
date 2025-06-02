@@ -617,45 +617,4 @@ export default {
     border-bottom-color: #0055aa;
 }
 
-@media (max-width: 768px) {
-    .reading-header {
-        padding: 15px;
-    }
-
-    .reading-title {
-        font-size: 20px;
-    }
-
-    .reading-content .content-wrapper {
-        padding: 15px;
-    }
-
-    .material-description {
-        font-size: 16px;
-    }
-
-    .material-content {
-        font-size: 15px;
-    }
-}
-
-@media (max-width: 480px) {
-    .reading-header {
-        padding: 10px;
-    }
-
-    .reading-title {
-        font-size: 18px;
-    }
-
-    .reading-content .content-wrapper {
-        padding: 10px;
-    }
-
-    .back-button,
-    .close-button {
-        padding: 6px;
-        font-size: 18px;
-    }
-}
 </style>
