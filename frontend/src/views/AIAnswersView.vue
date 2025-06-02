@@ -34,101 +34,117 @@
                                 <div v-for="item in paginatedResponses" :key="item.id" class="history-card">
                                     <div class="card-body">
                                         <div class="card-header">
-                                            <div class="publish-status" :class="{ 'published': item.published }">
-                                                {{ item.published ? 'Published' : 'Unpublished' }}
+                                            <div class="header-content">
+                                                <div class="publish-status" :class="{ 'published': item.published }">
+                                                    {{ item.published ? 'Published' : 'Unpublished' }}
+                                                </div>
+                                                <button 
+                                                    class="publish-button" 
+                                                    :class="{ 'published': item.published }"
+                                                    @click="handlePublish(item)"
+                                                    :disabled="publishing === item.id"
+                                                >
+                                                    <i class="pi" :class="item.published ? 'pi-check' : 'pi-send'"></i>
+                                                    {{ item.published ? 'Unpublish' : 'Publish' }}
+                                                    <span v-if="publishing === item.id" class="loading-spinner"></span>
+                                                </button>
                                             </div>
-                                            <button 
-                                                class="publish-button" 
-                                                :class="{ 'published': item.published }"
-                                                @click="handlePublish(item)"
-                                                :disabled="publishing === item.id"
-                                            >
-                                                <i class="pi" :class="item.published ? 'pi-check' : 'pi-send'"></i>
-                                                {{ item.published ? 'Unpublish' : 'Publish' }}
-                                                <span v-if="publishing === item.id" class="loading-spinner"></span>
-                                            </button>
                                         </div>
+
+                                        <!-- Always visible question section -->
                                         <div class="question-section">
                                             <h3>Question:</h3>
                                             <p>{{ questionTexts[item.id] || 'Loading question...' }}</p>
                                         </div>
-                                        <div class="response-section">
-                                            <h3>Response:</h3>
-                                            <div class="response-content" v-html="item.response"></div>
-                                        </div>
-                                        <div class="rating-section">
-                                            <button 
-                                                class="rating-button likes" 
-                                                @click="handleVote(item, 'thumbsUp')"
-                                                :disabled="voting === item.id"
-                                                :class="{ 'voted': item.voters && currentUser && item.voters[currentUser.id] === 'LIKE' }"
-                                            >
-                                                👍 {{ item.likes !== undefined ? item.likes : 0 }}
-                                            </button>
-                                            <button 
-                                                class="rating-button dislikes" 
-                                                @click="handleVote(item, 'thumbsDown')"
-                                                :disabled="voting === item.id"
-                                                :class="{ 'voted': item.voters && currentUser && item.voters[currentUser.id] === 'DISLIKE' }"
-                                            >
-                                                👎 {{ item.dislikes !== undefined ? item.dislikes : 0 }}
-                                            </button>
-                                            <span v-if="voting === item.id" class="loading-spinner-small"></span>
-                                        </div>
-                                        
-                                        <!-- Comments Section -->
-                                        <div class="comment-section" v-if="item.published">
-                                            <h3>Comments ({{ item.comment ? item.comment.length : 0 }})</h3>
+
+                                        <!-- Collapsible response and comments section -->
+                                        <div class="collapsible-section">
+                                            <div class="section-header" @click="toggleCard(item.id)">
+                                                <h3>Response and Comments</h3>
+                                                <i class="pi" :class="collapsedCards[item.id] ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+                                            </div>
                                             
-                                            <!-- Display existing comments -->
-                                            <div v-if="item.comment && item.comment.length > 0" class="comments-list">
-                                                <div v-for="(comment, index) in item.comment" :key="index" class="comment-item">
-                                                    <div class="comment-bubble">
-                                                        <p class="comment-text">{{ comment }}</p>
+                                            <div class="section-content" v-show="!collapsedCards[item.id]">
+                                                <div class="response-section">
+                                                    <h3>Response:</h3>
+                                                    <div class="response-content" v-html="item.response"></div>
+                                                </div>
+                                                
+                                                <div class="rating-section">
+                                                    <button 
+                                                        class="rating-button likes" 
+                                                        @click="handleVote(item, 'thumbsUp')"
+                                                        :disabled="voting === item.id"
+                                                        :class="{ 'voted': item.voters && currentUser && item.voters[currentUser.id] === 'LIKE' }"
+                                                    >
+                                                        👍 {{ item.likes !== undefined ? item.likes : 0 }}
+                                                    </button>
+                                                    <button 
+                                                        class="rating-button dislikes" 
+                                                        @click="handleVote(item, 'thumbsDown')"
+                                                        :disabled="voting === item.id"
+                                                        :class="{ 'voted': item.voters && currentUser && item.voters[currentUser.id] === 'DISLIKE' }"
+                                                    >
+                                                        👎 {{ item.dislikes !== undefined ? item.dislikes : 0 }}
+                                                    </button>
+                                                    <span v-if="voting === item.id" class="loading-spinner-small"></span>
+                                                </div>
+                                                
+                                                <!-- Comments Section -->
+                                                <div class="comment-section" v-if="item.published">
+                                                    <h3>Comments ({{ item.comment ? item.comment.length : 0 }})</h3>
+                                                    
+                                                    <!-- Display existing comments -->
+                                                    <div v-if="item.comment && item.comment.length > 0" class="comments-list">
+                                                        <div v-for="(comment, index) in item.comment" :key="index" class="comment-item">
+                                                            <div class="comment-bubble">
+                                                                <p class="comment-text">{{ comment }}</p>
+                                                                <div class="comment-actions">
+                                                                    <button 
+                                                                        class="edit-comment-button"
+                                                                        @click="startEditComment(item, index)"
+                                                                    >
+                                                                        <i class="pi pi-pencil"></i> Edit
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <!-- Add comment button - always visible -->
+                                                    <div class="add-comment">
+                                                        <button 
+                                                            class="add-comment-button"
+                                                            @click="startAddComment(item)"
+                                                        >
+                                                            <i class="pi pi-comment"></i> Add Comment
+                                                        </button>
+                                                    </div>
+                                                    
+                                                    <!-- Comment edit box -->
+                                                    <div v-if="editingComment === item.id" class="comment-editor">
+                                                        <textarea
+                                                            v-model="commentText"
+                                                            class="comment-input"
+                                                            :placeholder="editingCommentIndex === -1 ? 'Enter new comment...' : 'Edit comment...'"
+                                                            rows="3"
+                                                        ></textarea>
                                                         <div class="comment-actions">
                                                             <button 
-                                                                class="edit-comment-button"
-                                                                @click="startEditComment(item, index)"
+                                                                class="confirm-button"
+                                                                @click="submitComment(item)"
+                                                                :disabled="submittingComment === item.id"
                                                             >
-                                                                <i class="pi pi-pencil"></i> Edit
+                                                                Confirm
+                                                            </button>
+                                                            <button 
+                                                                class="cancel-button"
+                                                                @click="cancelComment"
+                                                            >
+                                                                Cancel
                                                             </button>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            </div>
-                                            
-                                            <!-- Add comment button - always visible -->
-                                            <div class="add-comment">
-                                                <button 
-                                                    class="add-comment-button"
-                                                    @click="startAddComment(item)"
-                                                >
-                                                    <i class="pi pi-comment"></i> Add Comment
-                                                </button>
-                                            </div>
-                                            
-                                            <!-- Comment edit box -->
-                                            <div v-if="editingComment === item.id" class="comment-editor">
-                                                <textarea
-                                                    v-model="commentText"
-                                                    class="comment-input"
-                                                    :placeholder="editingCommentIndex === -1 ? 'Enter new comment...' : 'Edit comment...'"
-                                                    rows="3"
-                                                ></textarea>
-                                                <div class="comment-actions">
-                                                    <button 
-                                                        class="confirm-button"
-                                                        @click="submitComment(item)"
-                                                        :disabled="submittingComment === item.id"
-                                                    >
-                                                        Confirm
-                                                    </button>
-                                                    <button 
-                                                        class="cancel-button"
-                                                        @click="cancelComment"
-                                                    >
-                                                        Cancel
-                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -184,6 +200,7 @@ const loading = ref(false);
 const error = ref('');
 const questionTexts = ref({});
 const currentUser = ref(null);
+const collapsedCards = ref({});
 
 // For set page
 const currentPage = ref(1);
@@ -423,6 +440,11 @@ const submitComment = async (item) => {
     }
 };
 
+// Add toggle function
+const toggleCard = (itemId) => {
+  collapsedCards.value[itemId] = !collapsedCards.value[itemId];
+};
+
 onMounted(() => {
     loadResponses();
 });
@@ -587,6 +609,7 @@ onMounted(() => {
 
 .card-body {
     padding: 20px;
+    transition: all 0.3s ease;
 }
 
 .card-header {
@@ -594,6 +617,21 @@ onMounted(() => {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 15px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.card-header:hover {
+    background-color: #e9ecef;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
 }
 
 .publish-status {
@@ -975,5 +1013,37 @@ onMounted(() => {
 .confirm-button:disabled {
     opacity: 0.7;
     cursor: not-allowed;
+}
+
+.collapsible-section {
+    margin-top: 20px;
+    border-top: 1px solid #e9ecef;
+    padding-top: 15px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.section-header:hover {
+    background-color: #e9ecef;
+}
+
+.section-header h3 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 16px;
+}
+
+.section-content {
+    padding: 15px 0;
+    transition: all 0.3s ease;
 }
 </style>
