@@ -14,6 +14,7 @@
                 id="startTime"
                 model-type="iso"
                 placeholder="Select start date and time (optional)"
+                :max-date="exercise.endTime || null"
                 @update:model-value="printTimes"
             />
             <label for="endTime" style="margin-top: 18px">End Time</label>
@@ -23,6 +24,7 @@
                 id="endTime"
                 model-type="iso"
                 placeholder="Select end date and time (optional)"
+                :min-date="exercise.startTime || null"
                 @update:model-value="printTimes"
             />
             <button
