@@ -7,23 +7,15 @@
             </button>
         </div>
         <div class="exercise-details">
-            <label for="startTime">Start Time</label>
+            <label for="timeRange">Exercise Time Range</label>
             <Datepicker
-                v-model="exercise.startTime"
+                v-model="dateRange"
                 :format="'yyyy-MM-dd HH:mm'"
-                id="startTime"
+                id="timeRange"
                 model-type="iso"
-                placeholder="Select start date and time (optional)"
-                @update:model-value="printTimes"
-            />
-            <label for="endTime" style="margin-top: 18px">End Time</label>
-            <Datepicker
-                v-model="exercise.endTime"
-                :format="'yyyy-MM-dd HH:mm'"
-                id="endTime"
-                model-type="iso"
-                placeholder="Select end date and time (optional)"
-                @update:model-value="printTimes"
+                range
+                placeholder="Select start and end time (optional)"
+                @update:model-value="handleDateRangeChange"
             />
             <button
                 type="button"
@@ -56,6 +48,7 @@ export default {
                 startTime: "",
                 endTime: "",
             },
+            dateRange: [],
             publishing: false,
         };
     },
@@ -66,6 +59,19 @@ export default {
         async fetchExercise() {
             const exerciseId = this.$route.params.id;
             this.exercise = await useExerciseStore().fetchExercise(exerciseId);
+            if (this.exercise.startTime || this.exercise.endTime) {
+                this.dateRange = [this.exercise.startTime, this.exercise.endTime];
+            }
+        },
+        handleDateRangeChange(range) {
+            if (range && range.length === 2) {
+                this.exercise.startTime = range[0];
+                this.exercise.endTime = range[1];
+            } else {
+                this.exercise.startTime = "";
+                this.exercise.endTime = "";
+            }
+            this.printTimes();
         },
         async publishExercise() {
             this.publishing = true;

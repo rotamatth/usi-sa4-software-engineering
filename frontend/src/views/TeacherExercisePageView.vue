@@ -230,37 +230,7 @@ export default defineComponent({
     };
 
     const publishExercise = async (exerciseId) => {
-      try {
-        // Use the correct API endpoint to publish the exercise
-        const response = await fetch(`http://localhost:8080/exercises/${exerciseId}/closeDraftMode`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Origin': 'http://localhost:3000'
-          },
-          credentials: 'include',
-          mode: 'cors'
-        });
-
-        if (!response.ok) {
-          // If authentication error, redirect to login page
-          if (response.status === 401 || response.status === 403) {
-            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-            return;
-          }
-          throw new Error('Failed to publish exercise');
-        }
-
-        await loadExercises(); // Reload data to update status
-      } catch (err) {
-        console.error('Error publishing exercise:', err);
-        error.value = 'Failed to publish exercise';
-        // If network error, possibly due to CORS issues, try redirecting to login page
-        if (err.message === 'Failed to fetch') {
-          window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-        }
-      }
+      router.push(`/teacher/exercises/${exerciseId}/publish`);
     };
 
     const exercises = computed(() => {
