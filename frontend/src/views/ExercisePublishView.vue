@@ -71,13 +71,20 @@ export default {
         },
         async publishExercise() {
             this.publishing = true;
-            const exerciseId = this.$route.params.id;
-            useExerciseStore().publishExercise(
-                exerciseId,
-                this.exercise.startTime,
-                this.exercise.endTime
-            );
-            this.exit();
+            try {
+                const exerciseId = this.$route.params.id;
+                await useExerciseStore().publishExercise(
+                    exerciseId,
+                    this.exercise.startTime,
+                    this.exercise.endTime
+                );
+                this.exit();
+            } catch (error) {
+                console.error('Error publishing exercise:', error);
+                alert('Failed to publish exercise. Please try again.');
+            } finally {
+                this.publishing = false;
+            }
         },
         exit() {
             window.location.href = "http://localhost:3000/teacher/exercises";
