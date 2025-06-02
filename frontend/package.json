@@ -10,6 +10,7 @@
     },
     "dependencies": {
         "@gerhobbelt/markdown-it-github-headings": "^2.0.0-2",
+        "@vuepic/vue-datepicker": "^11.0.2",
         "chart.js": "^4.4.8",
         "highlight.js": "^11.11.1",
         "highlightjs": "^9.16.2",
