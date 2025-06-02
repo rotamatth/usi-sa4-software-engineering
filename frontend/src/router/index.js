@@ -4,6 +4,7 @@ import { useUsersStore } from "@/stores/users";
 import MaterialDetailView from "../views/MaterialDetailView.vue";
 import ExerciseEditView from "../views/ExerciseEditView.vue";
 import publicResponseView from "../views/publicResponseView.vue";
+import PracticeCalendar from "../views/PracticeCalendar.vue";
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -12,6 +13,12 @@ const router = createRouter({
             path: "/",
             name: "landing",
             component: LandingPage,
+        },
+        {
+            path: "/practice-calendar",
+            name: "practice-calendar",
+            component: PracticeCalendar,
+            meta: { requiresAuth: true, requiresStudent: true },
         },
         {
             path: "/users",
