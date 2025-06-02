@@ -199,10 +199,9 @@ const fetchPracticeData = async () => {
     }))
     
     // Set initial month
-    if (calendarAttributes.value.length > 0) {
-      const firstDate = new Date(calendarAttributes.value[0].dates.start)
-      currentMonth.value = firstDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-    }
+    const now = new Date()
+    currentMonth.value = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    currentDate.value = now
   } catch (error) {
     console.error('Failed to fetch exercise data:', error)
   }
