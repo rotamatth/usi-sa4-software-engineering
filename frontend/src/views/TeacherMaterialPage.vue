@@ -48,97 +48,73 @@
                             class="material-section"
                         >
                             <h2 class="section-title">{{ topic.name }}</h2>
-                            <div class="material-table">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>Name</th>
-                                            <th>Description</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr
-                                            v-for="material in getMaterialsByTopic(
-                                                topic.id
-                                            )"
-                                            :key="material.id"
-                                        >
-                                            <td class="material-name">
-                                                <i
-                                                    :class="
-                                                        getResourceIcon(
-                                                            material.contentType
-                                                        )
-                                                    "
-                                                ></i>
-                                                {{ material.title }}
-                                            </td>
-                                            <td>
-                                                {{
-                                                    material.description ||
-                                                    "No description"
-                                                }}
-                                            </td>
-                                            <td class="actions">
-                                                <button
-                                                    class="action-icon view-button"
-                                                    @click="
-                                                        viewMaterial(material)
-                                                    "
-                                                    title="View"
-                                                >
-                                                    <i class="pi pi-eye"></i>
-                                                </button>
-                                                <button
-                                                    class="action-icon edit-button"
-                                                    @click="
-                                                        openEditMaterialModal(
-                                                            material
-                                                        )
-                                                    "
-                                                    title="Edit"
-                                                >
-                                                    <i class="pi pi-pencil"></i>
-                                                </button>
-                                                <button
-                                                    class="action-icon delete-button"
-                                                    @click="
-                                                        confirmDelete(
-                                                            material,
-                                                            topic.id
-                                                        )
-                                                    "
-                                                    title="Delete"
-                                                >
-                                                    <i class="pi pi-trash"></i>
-                                                </button>
-
-                                                <button
-                                                    v-if="material.contentType === 'md'"
-                                                    class="action-icon ai-history-button"
-                                                    @click="viewAIHistory(material)"
-                                                >
-                                                    <i class="pi pi-history"></i>
-                                                </button>
-
-                                            </td>
-                                        </tr>
-                                        <tr
-                                            v-if="
-                                                !getMaterialsByTopic(topic.id)
-                                                    .length
+                            <div
+                                class="material-cards-container"
+                                v-if="getMaterialsByTopic(topic.id).length > 0"
+                            >
+                                <div
+                                    class="material-card"
+                                    v-for="material in getMaterialsByTopic(
+                                        topic.id
+                                    )"
+                                    :key="material.id"
+                                >
+                                    <div class="card-header">
+                                        <i
+                                            :class="
+                                                getResourceIcon(
+                                                    material.contentType
+                                                )
                                             "
+                                        ></i>
+                                        <h3 class="material-title">
+                                            {{ material.title }}
+                                        </h3>
+                                    </div>
+                                    <div class="material-description">
+                                        {{
+                                            material.description ||
+                                            "No description"
+                                        }}
+                                    </div>
+                                    <div class="card-actions">
+                                        <button
+                                            class="action-icon view-button"
+                                            @click="viewMaterial(material)"
+                                            title="View"
                                         >
-                                            <td
-                                                colspan="4"
-                                                class="empty-message"
-                                            >
-                                                No materials in this topic
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                            <i class="pi pi-eye"></i>
+                                        </button>
+                                        <button
+                                            class="action-icon edit-button"
+                                            @click="openEditMaterialModal(material)"
+                                            title="Edit"
+                                        >
+                                            <i class="pi pi-pencil"></i>
+                                        </button>
+                                        <button
+                                            class="action-icon delete-button"
+                                            @click="confirmDelete(material, topic.id)"
+                                            title="Delete"
+                                        >
+                                            <i class="pi pi-trash"></i>
+                                        </button>
+                                        <button
+                                            v-if="material.contentType === 'md'"
+                                            class="action-icon ai-history-button"
+                                            @click="viewAIHistory(material)"
+                                            title="View AI History"
+                                        >
+                                            <i class="pi pi-history"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                v-else
+                                class="empty-message"
+                            >
+                                No materials in this topic yet.
                             </div>
                         </section>
                     </div>
@@ -625,86 +601,67 @@ export default {
     justify-content: space-between;
 }
 
-.material-table {
-    width: 100%;
-    overflow-x: auto;
+.material-cards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
     padding: 10px;
 }
 
-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
+.material-card {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-th {
-    text-align: left;
-    padding: 20px;
+.material-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.card-header i {
+    font-size: 24px;
+    color: #0066cc;
+    width: 40px;
+    height: 40px;
+    background-color: rgba(0, 102, 204, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.material-title {
+    font-size: 18px;
     font-weight: 600;
     color: #2c3e50;
-    background-color: #f8f9fa;
-    border-bottom: 2px solid #e0e0e0;
+    margin: 0;
+    flex-grow: 1;
+}
+
+.material-description {
     font-size: 15px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    color: #6c757d;
+    margin-bottom: 20px;
+    flex-grow: 1;
 }
 
-td {
-    padding: 20px;
-    border-bottom: 1px solid #e0e0e0;
-    color: #2c3e50;
-    transition: background-color 0.2s ease;
-}
-
-tr:hover td {
-    background-color: #f8f9fa;
-}
-
-.material-name {
+.card-actions {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    font-weight: 500;
-    color: #0066cc;
-}
-
-.material-name i {
-    color: #0066cc;
-    font-size: 20px;
-    width: 32px;
-    height: 32px;
-    background-color: rgba(0, 102, 204, 0.1);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-}
-
-.material-name:hover i {
-    background-color: #0066cc;
-    color: white;
-    transform: scale(1.1);
-}
-
-.actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.action-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: 16px;
-    color: white;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: auto;
 }
 
 .view-button {
@@ -741,7 +698,7 @@ tr:hover td {
     text-align: center;
     color: #6c757d;
     font-style: italic;
-    padding: 30px !important;
+    padding: 30px;
 }
 
 /* Modal styles */
@@ -919,6 +876,41 @@ tr:hover td {
     box-shadow: 0 4px 12px rgba(156, 39, 176, 0.3);
 }
 
+@media (max-width: 1200px) {
+    .content-wrapper {
+        padding: 30px;
+    }
+
+    .material-cards-container {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+    }
+}
+
+@media (max-width: 992px) {
+  .content-wrapper {
+    padding: 25px;
+  }
+
+  .page-title {
+    font-size: 30px;
+  }
+
+  .page-title i {
+    font-size: 28px;
+  }
+
+  .section-title {
+    font-size: 20px;
+    padding: 20px 25px;
+  }
+
+  .material-cards-container {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+  }
+}
+
 @media (max-width: 768px) {
     .content-wrapper {
         padding: 20px;
@@ -932,6 +924,28 @@ tr:hover td {
 
     .page-title {
         font-size: 28px;
+        gap: 10px;
+    }
+
+    .page-title i {
+      font-size: 24px;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .action-button {
+        width: auto;
+        flex-grow: 1;
+        justify-content: center;
+    }
+
+    .refresh-button {
+      margin-right: 0;
     }
 
     .section-title {
@@ -939,14 +953,94 @@ tr:hover td {
         padding: 20px;
     }
 
-    .material-table {
-        overflow-x: auto;
+    .material-cards-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 30px;
+        padding: 10px;
     }
 
-    th,
-    td {
-        padding: 15px;
-        font-size: 14px;
+    .material-card {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .material-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .card-header i {
+        font-size: 24px;
+        color: #0066cc;
+        width: 40px;
+        height: 40px;
+        background-color: rgba(0, 102, 204, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .material-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        flex-grow: 1;
+    }
+
+    .material-description {
+        font-size: 15px;
+        color: #6c757d;
+        margin-bottom: 20px;
+        flex-grow: 1;
+    }
+
+    .card-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: auto;
+    }
+
+    .empty-message {
+        text-align: center;
+        color: #6c757d;
+        font-style: italic;
+        padding: 30px;
+    }
+
+    .modal-content {
+        width: 95%;
+        max-width: none;
+    }
+
+    .modal-header,
+    .modal-body {
+        padding: 20px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .form-actions button {
+        width: 100%;
+        justify-content: center;
     }
 }
 
@@ -963,25 +1057,60 @@ tr:hover td {
         font-size: 24px;
     }
 
-    th,
-    td {
-        padding: 12px;
-        font-size: 13px;
+     .page-title i {
+      font-size: 20px;
     }
 
-    .material-name {
-        gap: 8px;
+    .header-section {
+       gap: 15px;
     }
 
-    .material-name i {
-        width: 28px;
-        height: 28px;
+    .header-actions {
+      gap: 8px;
+    }
+
+    .material-cards-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 5px;
+    }
+
+    .material-card {
+        padding: 15px;
+    }
+
+    .card-header {
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .card-header i {
+        font-size: 20px;
+        width: 36px;
+        height: 36px;
+    }
+
+    .material-title {
         font-size: 16px;
+    }
+
+    .material-description {
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+
+    .card-actions {
+      gap: 8px;
     }
 
     .action-icon {
         width: 32px;
         height: 32px;
+        font-size: 14px;
+    }
+
+    .empty-message {
+        padding: 20px;
         font-size: 14px;
     }
 
@@ -991,6 +1120,10 @@ tr:hover td {
 
     .modal-header h2 {
         font-size: 20px;
+    }
+
+    .modal-header, .modal-body {
+        padding: 15px;
     }
 
     .form-group input,
