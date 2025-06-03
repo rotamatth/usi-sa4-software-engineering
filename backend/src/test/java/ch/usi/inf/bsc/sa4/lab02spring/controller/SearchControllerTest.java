@@ -1,0 +1,100 @@
+package ch.usi.inf.bsc.sa4.lab02spring.controller;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SearchResultDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import ch.usi.inf.bsc.sa4.lab02spring.service.SearchService;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+
+class SearchControllerTest {
+
+  @Mock private SearchService searchService;
+
+  private SearchController searchController;
+
+  @BeforeEach
+  void setUp() {
+    MockitoAnnotations.openMocks(this);
+    searchController = new SearchController(searchService);
+  }
+
+  @Test
+  void searchByKeyword_ShouldReturnSearchResults() {
+    // Arrange
+    String keyword = "test";
+    List<TopicDTO> topics = Arrays.asList(
+        new TopicDTO("1", "Test Topic 1", new ArrayList<>()),
+        new TopicDTO("2", "Test Topic 2", new ArrayList<>())
+    );
+    
+    Exercise exercise = new Exercise("Test Exercise", "Test Description");
+    List<ExerciseDTO> exercises = List.of(new ExerciseDTO(exercise));
+    List<MaterialDTO> materials = new ArrayList<>();
+    
+    SearchResultDTO expectedResult = new SearchResultDTO(topics, exercises, materials);
+    when(searchService.searchByKeyword(keyword)).thenReturn(expectedResult);
+
+    // Act
+    SearchResultDTO result = searchController.searchByKeyword(keyword);
+
+    // Assert
+    assertNotNull(result);
+    assertEquals(expectedResult, result);
+    assertEquals(2, result.getTopics().size());
+    assertEquals(1, result.getExercises().size());
+    assertEquals(0, result.getMaterials().size());
+    
+    verify(searchService).searchByKeyword(keyword);
+  }
+
+  @Test
+  void searchByKeyword_WithNoResults_ShouldReturnEmptyLists() {
+    // Arrange
+    String keyword = "nonexistent";
+    SearchResultDTO expectedResult = new SearchResultDTO(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+    when(searchService.searchByKeyword(keyword)).thenReturn(expectedResult);
+
+    // Act
+    SearchResultDTO result = searchController.searchByKeyword(keyword);
+
+    // Assert
+    assertNotNull(result);
+    assertEquals(expectedResult, result);
+    assertTrue(result.getTopics().isEmpty());
+    assertTrue(result.getExercises().isEmpty());
+    assertTrue(result.getMaterials().isEmpty());
+    
+    verify(searchService).searchByKeyword(keyword);
+  }
+
+  @Test
+  void searchByKeyword_WithEmptyKeyword_ShouldReturnEmptyLists() {
+    // Arrange
+    String keyword = "";
+    SearchResultDTO expectedResult = new SearchResultDTO(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+    when(searchService.searchByKeyword(keyword)).thenReturn(expectedResult);
+
+    // Act
+    SearchResultDTO result = searchController.searchByKeyword(keyword);
+
+    // Assert
+    assertNotNull(result);
+    assertEquals(expectedResult, result);
+    assertTrue(result.getTopics().isEmpty());
+    assertTrue(result.getExercises().isEmpty());
+    assertTrue(result.getMaterials().isEmpty());
+    
+    verify(searchService).searchByKeyword(keyword);
+  }
+} 
