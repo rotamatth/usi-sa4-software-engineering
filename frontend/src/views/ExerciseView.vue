@@ -63,10 +63,13 @@
 
       <!-- Submit button - only visible on mobile, moved here for better mobile layout -->
       <div class="mobile-submit-container show-on-mobile">
-        <button @click="submitAttempt" class="submit-btn mobile-submit-btn" :disabled="submitting">
+        <button @click="submitAttempt" class="submit-btn mobile-submit-btn" :disabled="submitting || !isExerciseInTimeRange()">
           <span v-if="submitting">Submitting...</span>
           <span v-else>Submit entire exercise</span>
         </button>
+        <p v-if="!isExerciseInTimeRange()" class="submit-time-warning">
+          {{ getTimeWarningMessage() }}
+        </p>
       </div>
     </div>
 
@@ -141,7 +144,7 @@
           <span v-if="submitting">Submitting...</span>
           <span v-else>Submit entire exercise</span>
         </button>
-        <p v-if="!isExerciseInTimeRange()" class="submit-time-warning">
+        <p v-if="!isExerciseInTimeRange()" class="submit-time-warning hide-on-mobile">
           {{ getTimeWarningMessage() }}
         </p>
       </div>
@@ -1109,7 +1112,7 @@ export default {
 /* Mobile submit container */
 .mobile-submit-container {
   margin-top: 20px;
-  padding: 0;
+  padding: 0 0 60px 0;
 
   @media (max-width: 768px) {
     margin-top: 15px;
