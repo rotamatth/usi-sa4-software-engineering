@@ -13,4 +13,16 @@ public class SearchResultDTO {
     this.exercises = exercises;
     this.materials = materials;
   }
+
+  public List<TopicDTO> getTopics() {
+    return topics;
+  }
+
+  public List<ExerciseDTO> getExercises() {
+    return exercises;
+  }
+
+  public List<MaterialDTO> getMaterials() {
+    return materials;
+  }
 }
