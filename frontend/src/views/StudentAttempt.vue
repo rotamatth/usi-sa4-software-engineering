@@ -59,12 +59,19 @@
               <h4>AI feedback:</h4>
               <div v-for="(response, responseIndex) in getAIResponse(index)" 
                    :key="responseIndex" 
-                   class="ai-response-box">
+                   class="ai-response-box"
+                   v-show="responseIndex === 0 || !collapsedResponses[`${item.id}-${index}`]">
                 <div class="ai-response-content">{{ response.response }}</div>
                 <div class="ai-response-stats">
                   <span class="likes">👍 {{ response.likes }}</span>
                   <span class="dislikes">👎 {{ response.dislikes }}</span>
                 </div>
+              </div>
+              <div v-if="getAIResponse(index).length > 1" 
+                   class="toggle-responses" 
+                   @click="toggleResponse(item.id, index)">
+                  <span>{{ collapsedResponses[`${item.id}-${index}`] ? 'Show More Responses' : 'Show Less Responses' }}</span>
+                  <i class="pi" :class="collapsedResponses[`${item.id}-${index}`] ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
               </div>
           </div>
 
@@ -192,6 +199,13 @@ const handleGenerateAIResponse = async (index) => {
     currentGeneratingIndex.value = null
   }
 }
+
+const collapsedResponses = ref({});
+
+const toggleResponse = (itemId, index) => {
+    const key = `${itemId}-${index}`;
+    collapsedResponses.value[key] = !collapsedResponses.value[key];
+};
 
 </script>
 
@@ -372,6 +386,33 @@ const handleGenerateAIResponse = async (index) => {
   display: flex;
   align-items: center;
   gap: 5px;
+}
+
+.toggle-responses {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin: 10px 0;
+    font-size: 14px;
+    color: #495057;
+}
+
+.toggle-responses:hover {
+    background-color: #e9ecef;
+}
+
+.toggle-responses i {
+    color: #6c757d;
+    transition: transform 0.3s ease;
+}
+
+.toggle-responses:hover i {
+    color: #495057;
 }
 
 </style>
