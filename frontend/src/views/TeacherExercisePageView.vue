@@ -704,4 +704,168 @@ tr:hover {
     opacity: 1;
   }
 }
+
+@media (max-width: 768px) {
+  .exercise-list-container {
+    padding: 20px;
+  }
+
+  .header-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .header-section h1 {
+    font-size: 2rem;
+    text-align: left;
+    padding-right: 0;
+  }
+
+   .header-section h1::after {
+    left: 0;
+    transform: translateX(0%);
+  }
+
+  .create-button {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .search-bar {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .filter-container {
+    min-width: auto;
+    width: 100%;
+  }
+
+  .filter-select {
+    width: 100%;
+  }
+
+  .exercises-table table,
+  .exercises-table tbody,
+  .exercises-table tr,
+  .exercises-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .exercises-table thead {
+    display: none;
+  }
+
+  .exercises-table tr {
+    margin-bottom: 20px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background-color: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    padding: 15px;
+  }
+
+  .exercises-table td {
+    border-bottom: 1px solid #e9ecef;
+    padding: 10px 0;
+    text-align: right !important;
+    position: relative;
+    padding-left: 50%;
+  }
+
+  .exercises-table td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 10px;
+    width: calc(50% - 20px);
+    padding-right: 10px;
+    white-space: nowrap;
+    font-weight: 600;
+    color: #495057;
+    text-align: left;
+  }
+
+   .actions-cell {
+     justify-content: flex-end;
+     padding-top: 10px;
+     border-bottom: none;
+   }
+}
+
+@media (max-width: 480px) {
+  .exercise-list-container {
+    padding: 15px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .header-section h1 {
+    font-size: 1.8rem;
+  }
+
+  .create-button {
+    padding: 10px 20px;
+    font-size: 0.9rem;
+  }
+
+  .search-input,
+  .filter-select {
+    padding: 10px 15px;
+    font-size: 0.9rem;
+  }
+
+  .exercises-table tr {
+    padding: 10px;
+    margin-bottom: 15px;
+  }
+
+  .exercises-table td {
+     padding: 8px 0;
+     padding-left: 40%;
+     font-size: 0.9rem;
+  }
+
+  .exercises-table td::before {
+    width: calc(40% - 15px);
+    padding-right: 5px;
+    font-size: 0.9rem;
+  }
+
+  .actions-cell {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+  }
+
+  .action-button {
+    width: auto;
+    text-align: center;
+    justify-content: center;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+
+  .loading-message {
+    padding: 30px;
+  }
+
+  .loading-spinner {
+    width: 40px;
+    height: 40px;
+    border-width: 4px;
+    margin-bottom: 20px;
+  }
+
+  .error-message {
+    padding: 20px;
+  }
+
+  .retry-button {
+    padding: 10px 20px;
+    font-size: 0.9rem;
+  }
+}
 </style>
