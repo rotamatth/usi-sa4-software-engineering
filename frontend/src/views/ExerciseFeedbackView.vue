@@ -158,15 +158,30 @@
                 </span>
               </div>
               <div v-if="response.comment && Array.isArray(response.comment)" class="comment-section">
-                <div v-for="(comment, commentIndex) in response.comment" 
-                     :key="commentIndex"
-                     v-if="comment && comment.trim() !== ''"
-                     class="comment-text">
-                  Teacher's comment: {{ comment }}
+                <div class="comment-header" @click="toggleComments(response.id)">
+                  <h3>Comments ({{ response.comment.length }})</h3>
+                  <i class="pi" :class="collapsedComments[response.id] ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+                </div>
+                <div class="comment-content" v-show="!collapsedComments[response.id]">
+                  <div v-for="(comment, commentIndex) in response.comment" 
+                       :key="commentIndex"
+                       class="comment-bubble">
+                    <div class="comment-header">Teacher's comment</div>
+                    <div class="comment-content">{{ comment }}</div>
+                  </div>
                 </div>
               </div>
               <div v-else-if="response.comment" class="comment-section">
-                <p class="comment-text">Teacher's comment: {{ response.comment }}</p>
+                <div class="comment-header" @click="toggleComments(response.id)">
+                  <h3>Comments (1)</h3>
+                  <i class="pi" :class="collapsedComments[response.id] ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+                </div>
+                <div class="comment-content" v-show="!collapsedComments[response.id]">
+                  <div class="comment-bubble">
+                    <div class="comment-header">Teacher's comment</div>
+                    <div class="comment-content">{{ response.comment }}</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -423,6 +438,7 @@ const fetchPublishedResponses = async (index) => {
   try {
     const responses = await feedbackStore.fetchPublishedResponses(attemptId, index);
     console.log('Published responses fetched:', responses);
+    console.log('Comments in responses:', responses.map(r => r.comment));
     
     // Filter out responses from current attempt
     const filteredResponses = responses.filter(response => {
@@ -432,6 +448,7 @@ const fetchPublishedResponses = async (index) => {
     });
     
     console.log('Filtered responses:', filteredResponses);
+    console.log('Comments in filtered responses:', filteredResponses.map(r => r.comment));
     publishedResponses.value[index] = filteredResponses;
   } catch (error) {
     console.error('Error fetching published responses:', error);
@@ -537,6 +554,14 @@ const collapsedResponses = ref({});
 const toggleResponse = (itemId, index) => {
     const key = `${itemId}-${index}`;
     collapsedResponses.value[key] = !collapsedResponses.value[key];
+};
+
+
+const collapsedComments = ref({});
+
+
+const toggleComments = (responseId) => {
+  collapsedComments.value[responseId] = !collapsedComments.value[responseId];
 };
 
 </script>
@@ -772,25 +797,46 @@ const toggleResponse = (itemId, index) => {
 }
 
 .comment-section {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid #e0e0e0;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #e9ecef;
 }
 
-.comment-text {
-  color: #666;
-  font-style: italic;
-  margin: 0;
+.comment-bubble {
+  background-color: #f0f2f5;
+  border-radius: 18px;
+  padding: 12px 16px;
+  position: relative;
+  max-width: 80%;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.no-responses {
-  text-align: center;
-  color: #666;
-  padding: 20px;
-  font-style: italic;
+.comment-bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 12px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 8px solid #f0f2f5;
 }
 
-/* Popup styles */
+.comment-header {
+  font-weight: 600;
+  color: #0066cc;
+  margin-bottom: 6px;
+  font-size: 0.9em;
+}
+
+.comment-content {
+  color: #2c3e50;
+  line-height: 1.4;
+  font-size: 0.95em;
+}
+
 .popup-overlay {
   position: fixed;
   top: 0;
@@ -806,26 +852,28 @@ const toggleResponse = (itemId, index) => {
 
 .popup-content {
   background-color: white;
-  border-radius: 8px;
+  border-radius: 16px;
   width: 80%;
   max-width: 800px;
   max-height: 80vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
 
 .popup-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 15px 20px;
-  border-bottom: 1px solid #e0e0e0;
+  padding: 20px;
+  border-bottom: 1px solid #e9ecef;
 }
 
 .popup-header h3 {
   margin: 0;
-  color: #333;
+  color: #2c3e50;
+  font-size: 24px;
+  font-weight: 700;
 }
 
 .close-btn {
@@ -833,13 +881,14 @@ const toggleResponse = (itemId, index) => {
   border: none;
   font-size: 24px;
   cursor: pointer;
-  color: #666;
+  color: #6c757d;
   padding: 0;
   line-height: 1;
+  transition: color 0.3s ease;
 }
 
 .close-btn:hover {
-  color: #333;
+  color: #2c3e50;
 }
 
 .popup-body {
@@ -848,63 +897,131 @@ const toggleResponse = (itemId, index) => {
 }
 
 .view-published-btn {
-  background-color: #2196F3;
+  background-color: #0066cc;
   color: white;
   border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
+  padding: 10px 20px;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 14px;
+  font-weight: 600;
   margin-top: 10px;
-  transition: background-color 0.3s;
+  transition: all 0.3s ease;
 }
 
 .view-published-btn:hover {
-  background-color: #1976D2;
-}
-
-/* Adjust existing styles for popup context */
-.popup-content .ai-response-box {
-  margin-bottom: 15px;
-}
-
-.popup-content .question-text {
-  font-weight: bold;
-  margin-bottom: 10px;
-  color: #333;
-}
-
-.debug-info {
-  font-size: 12px;
-  color: #666;
-  margin-top: 10px;
-  font-family: monospace;
+  background-color: #0055aa;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 102, 204, 0.2);
 }
 
 .toggle-responses {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    background-color: #f8f9fa;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-    margin: 10px 0;
-    font-size: 14px;
-    color: #495057;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin: 10px 0;
+  font-size: 14px;
+  color: #2c3e50;
+  font-weight: 600;
 }
 
 .toggle-responses:hover {
-    background-color: #e9ecef;
+  background-color: #e9ecef;
+  transform: translateY(-2px);
 }
 
 .toggle-responses i {
-    color: #6c757d;
-    transition: transform 0.3s ease;
+  color: #6c757d;
+  transition: transform 0.3s ease;
 }
 
 .toggle-responses:hover i {
     color: #495057;
+}
+
+
+.popup-content .comment-section {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #e9ecef;
+}
+
+.popup-content .comment-section .comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  margin-bottom: 10px;
+}
+
+.popup-content .comment-section .comment-header:hover {
+  background-color: #e9ecef;
+}
+
+.popup-content .comment-section .comment-header h3 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.popup-content .comment-section .comment-header i {
+  color: #6c757d;
+  transition: transform 0.3s ease;
+}
+
+.popup-content .comment-section .comment-content {
+  transition: all 0.3s ease;
+}
+
+.popup-content .comment-bubble {
+  background-color: #f0f2f5;
+  border-radius: 18px;
+  padding: 12px 16px;
+  position: relative;
+  max-width: 80%;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.popup-content .comment-bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 12px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 8px solid #f0f2f5;
+}
+
+.popup-content .comment-bubble .comment-header {
+  font-weight: 600;
+  color: #0066cc;
+  margin-bottom: 6px;
+  font-size: 0.9em;
+  background: none;
+  padding: 0;
+  cursor: default;
+}
+
+.popup-content .comment-bubble .comment-header:hover {
+  background: none;
+}
+
+.popup-content .comment-bubble .comment-content {
+  color: #2c3e50;
+  line-height: 1.4;
+  font-size: 0.95em;
 }
 </style>
