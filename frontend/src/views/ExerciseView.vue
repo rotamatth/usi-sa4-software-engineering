@@ -106,7 +106,7 @@
     </div>
   </div>
 
-  <p v-else>Exercise is a draft and cannot be solved yet, come back later.</p>
+  <p v-else>Exercise cannot be solved yet, come back later.</p>
 </template>
 
 <script>
