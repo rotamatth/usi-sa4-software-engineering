@@ -466,21 +466,64 @@ export default {
     opacity: 0.5;
 }
 
+/* basic responsive layout */
+
 @media (max-width: 768px) {
-    .content-wrapper {
-        padding: 20px;
+    .header-section {
+        margin-bottom: 20px;
+    }
+
+    .topic-title {
+        font-size: 28px;
+    }
+
+    .filter-controls {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .filter-controls button {
+        padding: 6px 12px;
+        font-size: 14px;
+    }
+
+    :deep(.subtopic-wrapper) {
+        width: calc(50% - 15px); /* change to two columns layout */
     }
 
     .subtopics-list {
-        gap: 25px;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .content-wrapper {
+        padding: 15px;
     }
 
     .topic-title {
         font-size: 24px;
     }
+
+    .header-section {
+        padding: 15px;
+    }
+
+    .filter-controls button {
+        width: 100%;
+        margin: 5px 0;
+    }
+
+    :deep(.subtopic-wrapper) {
+        width: 100%; /* change to one column layout */
+    }
+
+    .subtopics-list {
+        gap: 15px;
+    }
 }
 
-/* Reading Mode Styles */
+    /* reading mode responsive layout */
 .reading-mode {
     position: fixed;
     top: 0;
@@ -594,29 +637,4 @@ export default {
     border-bottom-color: #0055aa;
 }
 
-@media (max-width: 768px) {
-    .reading-header {
-        padding: 15px 20px;
-    }
-
-    .reading-title {
-        font-size: 20px;
-    }
-
-    .reading-content .content-wrapper {
-        padding: 0 20px;
-    }
-
-    .material-description {
-        font-size: 16px;
-    }
-
-    .material-content {
-        font-size: 15px;
-    }
-
-    .content-link {
-        padding: 2px 0;
-    }
-}
 </style>

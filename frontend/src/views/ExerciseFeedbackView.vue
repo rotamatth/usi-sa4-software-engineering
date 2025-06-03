@@ -700,7 +700,7 @@ const sortedPublishedResponses = computed(() => {
   align-items: center;
   gap: 5px;
   cursor: pointer;
-  padding: 5px 10px;
+  padding: 20px 30px;
   border-radius: 4px;
   transition: background-color 0.3s;
 }
