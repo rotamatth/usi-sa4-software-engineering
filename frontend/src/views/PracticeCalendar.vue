@@ -5,7 +5,7 @@
             <div class="calendar-container">
                 <h2 class="calendar-header">Deadlines</h2>
                 <Calendar
-                    :attributes="calendarAttributes"
+                    :attributes="[...calendarAttributes, ...attrs]"
                     :masks="masks"
                     is-expanded
                     trim-weeks
@@ -388,6 +388,15 @@ const isCurrentMonth = (month) => {
         currentDate.value.getFullYear() === currentYear.value
     );
 };
+
+// today's underline
+const attrs = ref([
+  {
+    key: 'today',
+    bar: true,
+    dates: new Date(),
+  },
+]);
 
 onMounted(() => {
     fetchPracticeData();
