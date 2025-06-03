@@ -1,5 +1,5 @@
 <template>
-  <div class="exercise-page-container" v-if="!exercise.draft">
+  <div class="exercise-page-container" v-if="!exercise.draft && new Date() >= new Date(exercise.startTime)">
 
     <!-- Exercise Header - full width -->
     <div class="exercise-header">
