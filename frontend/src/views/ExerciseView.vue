@@ -53,6 +53,14 @@
           Next
         </button>
       </div>
+
+      <!-- Submit button - only visible on mobile, moved here for better mobile layout -->
+      <div class="mobile-submit-container show-on-mobile">
+        <button @click="submitAttempt" class="submit-btn mobile-submit-btn" :disabled="submitting">
+          <span v-if="submitting">Submitting...</span>
+          <span v-else>Submit entire exercise</span>
+        </button>
+      </div>
     </div>
 
 
@@ -115,7 +123,7 @@
           </div>
         </div>
 
-        <button @click="submitAttempt" class="submit-btn" :disabled="submitting">
+        <button @click="submitAttempt" class="submit-btn hide-on-mobile" :disabled="submitting">
           <span v-if="submitting">Submitting...</span>
           <span v-else>Submit entire exercise</span>
         </button>
@@ -627,10 +635,19 @@ export default {
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  
+
+  @media (max-width: 768px) {
+    padding: 16px 24px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    min-width: 120px;
+  }
+
   @media (max-width: 480px) {
-    padding: 8px 15px;
-    font-size: 0.9rem;
+    padding: 14px 20px;
+    font-size: 1rem;
+    min-width: 100px;
   }
 }
 
@@ -666,8 +683,14 @@ export default {
   gap: 10px;
   flex-wrap: wrap;
   margin: 20px 0;
-  
+
+  @media (max-width: 768px) {
+    margin: 15px 0 10px 0;
+    gap: 8px;
+  }
+
   @media (max-width: 480px) {
+    margin: 10px 0 8px 0;
     gap: 8px;
   }
 }
@@ -927,6 +950,7 @@ export default {
 @media (max-width: 768px) {
   .mobile-progress-container {
     display: block;
+    margin-bottom: 8px;
   }
 }
 
@@ -957,9 +981,9 @@ export default {
 @media (max-width: 768px) {
   .mobile-status-boxes {
     display: flex !important;
-    gap: 8px;
+    gap: 6px;
     justify-content: space-between;
-    margin-bottom: 8px;
+    margin-bottom: 5px;
   }
 }
 
@@ -999,5 +1023,19 @@ export default {
 .mobile-status-label {
   font-size: 0.7rem;
   display: block;
+}
+
+/* Mobile submit container */
+.mobile-submit-container {
+  margin-top: 20px;
+  padding: 0;
+
+  @media (max-width: 768px) {
+    margin-top: 15px;
+  }
+}
+
+.mobile-submit-btn {
+  width: 100%;
 }
 </style>
