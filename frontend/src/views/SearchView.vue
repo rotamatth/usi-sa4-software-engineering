@@ -61,9 +61,16 @@ export default {
       this.error = null;
       this.results = null;
       try {
-        const res = await fetch(`http://localhost:3000/search/${encodeURIComponent(this.keyword)}`);
+        const res = await fetch(`http://localhost:8080/search/${encodeURIComponent(this.keyword)}`, {
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include'
+        });
         if (!res.ok) throw new Error("Failed to fetch search results");
         const data = await res.json();
+        console.log('Search results from server:', data);
         this.results = {
           topics: data.topics || [],
           exercises: data.exercises || [],
