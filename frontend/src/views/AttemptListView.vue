@@ -2,6 +2,13 @@
     <div class="attempts-list-container">
         <div class="header-section">
             <h1>Attempts for {{ exerciseTitle }}</h1>
+            <div class="exercise-time-info" v-if="exercise && (exercise.startTime || exercise.endTime)">
+                <p v-if="exercise.startTime">Start Time: {{ formatDate(exercise.startTime) }}</p>
+                <p v-if="exercise.endTime">End Time: {{ formatDate(exercise.endTime) }}</p>
+                <p v-if="!isExerciseInTimeRange()" class="time-warning">
+                    {{ getTimeWarningMessage() }}
+                </p>
+            </div>
         </div>
 
         <div v-if="loading" class="loading-message">
@@ -15,7 +22,9 @@
             <p class="api-note">This might be because the attempts feature is still under development.</p>
             <div class="error-actions">
                 <button @click="fetchAttempts" class="retry-button">Retry</button>
-                <button @click="startNewAttempt" class="start-button">Start Exercise</button>
+                <button @click="startNewAttempt" class="start-button" :disabled="isExerciseNotStarted()">
+                    {{ getStartButtonText() }}
+                </button>
             </div>
         </div>
 
@@ -25,7 +34,9 @@
                 <h3>No Attempts Yet</h3>
                 <p>You haven't attempted this exercise yet. Would you like to start?</p>
                 <div class="empty-state-actions">
-                    <button @click="startNewAttempt" class="start-button">Start Exercise</button>
+                    <button @click="startNewAttempt" class="start-button" :disabled="isExerciseNotStarted()">
+                        {{ getStartButtonText() }}
+                    </button>
                 </div>
             </div>
         </div>
@@ -59,9 +70,21 @@
             </div>
 
             <div class="attempts-actions">
-                <button @click="startNewAttempt" class="start-button">
-                    Start New Attempt
+                <button @click="startNewAttempt" class="start-button" :disabled="isExerciseNotStarted()">
+                    {{ getStartButtonText() }}
                 </button>
+            </div>
+        </div>
+
+        <!-- Add dialog component -->
+        <div v-if="showExpiredDialog" class="dialog-overlay">
+            <div class="dialog-content">
+                <h3>Exercise Expired</h3>
+                <p>This exercise has expired. You can only preview the content and cannot submit your answers.</p>
+                <div class="dialog-actions">
+                    <button @click="proceedToPreview" class="proceed-button">Continue to Preview</button>
+                    <button @click="closeDialog" class="cancel-button">Cancel</button>
+                </div>
             </div>
         </div>
     </div>
@@ -87,6 +110,7 @@ export default {
         const loading = ref(true);
         const error = ref(null);
         const currentUserId = ref(null);
+        const showExpiredDialog = ref(false);
 
         // Computed properties
         const exerciseTitle = computed(() => exercise.value?.title || exercise.value?.name || 'Exercise');
@@ -247,7 +271,23 @@ export default {
         };
 
         const startNewAttempt = () => {
-            router.push(`/exercise/${exerciseId.value}`);
+            if (isExerciseNotStarted()) {
+                return;
+            }
+            if (exercise.value && exercise.value.endTime && new Date(exercise.value.endTime) < new Date()) {
+                showExpiredDialog.value = true;
+            } else {
+                router.push(`/exercise/${exerciseId.value}`);
+            }
+        };
+
+        const proceedToPreview = () => {
+            router.push(`/exercise/${exerciseId.value}?preview=true`);
+            showExpiredDialog.value = false;
+        };
+
+        const closeDialog = () => {
+            showExpiredDialog.value = false;
         };
 
         const viewFeedback = (attempt) => {
@@ -299,6 +339,60 @@ export default {
             }
         };
 
+        const getStartButtonText = () => {
+            if (!exercise.value) return 'Start Exercise';
+            const now = new Date();
+            if (exercise.value.startTime && new Date(exercise.value.startTime) > now) {
+                return 'Not Available Yet';
+            }
+            if (exercise.value.endTime && new Date(exercise.value.endTime) < now) {
+                return 'Continue Exercise (Expired)';
+            }
+            return 'Start Exercise';
+        };
+
+        const isExerciseInTimeRange = () => {
+            if (!exercise.value) return false;
+            const now = new Date();
+            if (exercise.value.startTime && new Date(exercise.value.startTime) > now) {
+                return false;
+            }
+            if (exercise.value.endTime && new Date(exercise.value.endTime) < now) {
+                return false;
+            }
+            return true;
+        };
+
+        const getTimeWarningMessage = () => {
+            if (!exercise.value) return '';
+            const now = new Date();
+            if (exercise.value.startTime && new Date(exercise.value.startTime) > now) {
+                return `This exercise will be available from ${formatDate(exercise.value.startTime)}`;
+            }
+            if (exercise.value.endTime && new Date(exercise.value.endTime) < now) {
+                return `This exercise has ended on ${formatDate(exercise.value.endTime)}`;
+            }
+            return '';
+        };
+
+        const formatDate = (dateString) => {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            });
+        };
+
+        const isExerciseNotStarted = () => {
+            if (!exercise.value) return true;
+            const now = new Date();
+            return exercise.value.startTime && new Date(exercise.value.startTime) > now;
+        };
+
         onMounted(async () => {
             await fetchExercise();
             await fetchAttempts();
@@ -316,7 +410,15 @@ export default {
             goToExerciseList,
             getStatusClass,
             getStatusText,
-            fetchAttempts
+            fetchAttempts,
+            isExerciseInTimeRange,
+            getTimeWarningMessage,
+            formatDate,
+            getStartButtonText,
+            showExpiredDialog,
+            proceedToPreview,
+            closeDialog,
+            isExerciseNotStarted
         };
     }
 };
@@ -597,5 +699,103 @@ tr:hover td {
         border-radius: 8px;
         min-height: 50px;
     }
+}
+
+.time-warning {
+    color: #d32f2f;
+    font-weight: bold;
+    margin-top: 8px;
+    padding: 10px;
+    background-color: #ffebee;
+    border-radius: 4px;
+    border: 1px solid #ffcdd2;
+}
+
+.start-button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.exercise-time-info {
+    margin-top: 10px;
+    color: #666;
+    padding: 15px;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+}
+
+.exercise-time-info p {
+    margin: 5px 0;
+}
+
+.dialog-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.dialog-content {
+    background-color: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    max-width: 400px;
+    width: 90%;
+}
+
+.dialog-content h3 {
+    margin: 0 0 15px 0;
+    color: #2c3e50;
+    font-size: 1.5rem;
+}
+
+.dialog-content p {
+    margin: 0 0 20px 0;
+    color: #666;
+    line-height: 1.5;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.proceed-button {
+    background-color: #4caf50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+
+.proceed-button:hover {
+    background-color: #388e3c;
+}
+
+.cancel-button {
+    background-color: #f5f5f5;
+    color: #333;
+    border: 1px solid #ddd;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+
+.cancel-button:hover {
+    background-color: #e0e0e0;
 }
 </style>
