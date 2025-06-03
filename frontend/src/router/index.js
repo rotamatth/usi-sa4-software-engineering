@@ -128,12 +128,6 @@ const router = createRouter({
             meta: { requiresAuth: true },
         },
         {
-            path: "/exercise-feedback/:attemptId",
-            name: "ExerciseFeedback",
-            component: () => import("../views/ExerciseFeedbackView.vue"),
-            meta: { requiresAuth: true },
-        },
-        {
             path: "/topics/:topicId",
             name: "test-materialPage",
             component: () => import("../views/SubtopicPage.vue"),
