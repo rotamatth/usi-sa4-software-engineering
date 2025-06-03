@@ -241,6 +241,8 @@ export default {
   flex-direction: column;
   gap: 40px;
   animation: fadeIn 0.5s ease-out;
+  max-width: 800px;
+  margin: 0 auto;
 }
 
 @keyframes fadeIn {

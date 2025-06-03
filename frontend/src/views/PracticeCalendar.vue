@@ -434,6 +434,18 @@ onMounted(() => {
   padding-bottom: 15px;
 }
 
+.page-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(90deg, #0066cc, #0099ff);
+  border-radius: 4px;
+}
+
 .page-title i {
   font-size: 32px;
   color: #0066cc;
