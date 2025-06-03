@@ -685,11 +685,18 @@ export default {
   border: 2px solid #ccc;
   background-color: #ff9999;
   color: #990000;
-  
+
+  @media (max-width: 768px) {
+    width: 48px;
+    height: 48px;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
   @media (max-width: 480px) {
-    width: 32px;
-    height: 32px;
-    font-size: 0.9rem;
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
   }
 }
 
@@ -811,6 +818,13 @@ export default {
   width: 100%;
   transition: all 0.3s ease;
   box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+
+  @media (max-width: 768px) {
+    padding: 16px 20px;
+    font-size: 1.1rem;
+    margin-top: 10px;
+    border-radius: 8px;
+  }
 }
 
 .submit-btn:hover {
@@ -866,10 +880,7 @@ export default {
   color: #990000;
 }
 
-.submit-btn:disabled {
-  background-color: #a5d6a7;
-  cursor: not-allowed;
-}
+
 
 .common-text {
   background-color: #f5f5f5;
@@ -948,14 +959,20 @@ export default {
     display: flex !important;
     gap: 8px;
     justify-content: space-between;
+    margin-bottom: 8px;
   }
 }
 
 .mobile-status-box {
   flex: 1;
-  padding: 10px;
+  padding: 12px 8px;
   border-radius: 8px;
   text-align: center;
+
+  @media (max-width: 768px) {
+    padding: 14px 10px;
+    border-radius: 10px;
+  }
 }
 
 .mobile-status-box.completed {
