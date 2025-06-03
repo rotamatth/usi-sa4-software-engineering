@@ -9,21 +9,25 @@
                         </h1>
 
                         <div class="filter-controls">
-                            <button 
+                            <button
                                 @click="selectedFilter = 'all'"
                                 :class="{ active: selectedFilter === 'all' }"
                             >
                                 All Content
                             </button>
-                            <button 
+                            <button
                                 @click="selectedFilter = 'material'"
-                                :class="{ active: selectedFilter === 'material' }"
+                                :class="{
+                                    active: selectedFilter === 'material',
+                                }"
                             >
                                 Materials
                             </button>
-                            <button 
+                            <button
                                 @click="selectedFilter = 'exercise'"
-                                :class="{ active: selectedFilter === 'exercise' }"
+                                :class="{
+                                    active: selectedFilter === 'exercise',
+                                }"
                             >
                                 Exercises
                             </button>
@@ -126,7 +130,7 @@ export default {
         const currentUserId = ref(null);
         const showViewModal = ref(false);
         const selectedItem = ref(null);
-        const selectedFilter = ref('all');
+        const selectedFilter = ref("all");
 
         const loadResources = async () => {
             try {
@@ -218,7 +222,7 @@ export default {
                                 ? 100
                                 : 0,
                             startTime: exercise.startTime,
-                            endTime: exercise.endTime
+                            endTime: exercise.endTime,
                         })),
                 ];
             } catch (err) {
@@ -250,6 +254,10 @@ export default {
             if (item.type === "exercise" && item.draft) {
                 return;
             }
+            // Prevent navigation if exercise has not started yet
+            if (item.type === "exercise" && !hasStarted(item)) {
+                return;
+            }
 
             if (item.type === "material") {
                 // Navigate to MaterialDetailView
@@ -262,7 +270,7 @@ export default {
                     },
                 });
             } else if (item.type === "exercise") {
-                // Always navigate to the attempts list page for this exercise
+                // navigate to the attempts list page for this exercise
                 router.push(`/exercises/${item.id}/attempts`);
             }
         };
@@ -274,9 +282,16 @@ export default {
         };
 
         const filteredItems = computed(() => {
-            if (selectedFilter.value === 'all') return items.value;
-            return items.value.filter(item => item.type === selectedFilter.value);
+            if (selectedFilter.value === "all") return items.value;
+            return items.value.filter(
+                (item) => item.type === selectedFilter.value
+            );
         });
+
+        const hasStarted = (item) => {
+            if (item.type !== "exercise" || !item.startTime) return true;
+            return new Date(item.startTime) <= new Date();
+        };
 
         onMounted(loadResources);
 
@@ -291,7 +306,8 @@ export default {
             closeViewModal,
             formatContent,
             selectedFilter,
-            filteredItems
+            filteredItems,
+            hasStarted,
         };
     },
 };
