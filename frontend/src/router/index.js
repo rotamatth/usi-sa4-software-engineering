@@ -18,7 +18,7 @@ const router = createRouter({
             path: "/practice-calendar",
             name: "practice-calendar",
             component: PracticeCalendar,
-            meta: { requiresAuth: true, requiresStudent: true },
+            meta: { requiresAuth: true },
         },
         {
             path: "/users",
