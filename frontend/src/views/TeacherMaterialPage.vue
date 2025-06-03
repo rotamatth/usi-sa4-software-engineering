@@ -664,6 +664,20 @@ export default {
     margin-top: auto;
 }
 
+.action-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 16px;
+    color: white;
+}
+
 .view-button {
     background-color: #0066cc;
     box-shadow: 0 2px 6px rgba(0, 102, 204, 0.2);
