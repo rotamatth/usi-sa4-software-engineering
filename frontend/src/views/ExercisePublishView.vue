@@ -1,5 +1,5 @@
 <template>
-    <div class="exercise-publish-container" v-if="exercise && exercise.draft">
+    <div class="exercise-publish-container" v-if="exercise && exercise.draft && exercise.questions.length > 0">
         <div class="header">
             <h1>Publish Exercise</h1>
             <button type="button" class="exit-button" @click="exit">
@@ -39,7 +39,7 @@
         </div>
     </div>
 
-    <p v-else>Exercise cannot be edited.</p>
+    <p v-else>Exercise cannot be published.</p>
 </template>
 
 <script>
