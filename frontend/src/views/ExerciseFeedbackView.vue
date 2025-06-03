@@ -54,43 +54,50 @@
               <h4>Your Answer:</h4>
               <div>{{ formatUserAnswer(item, index) }}</div>
           </div>
-          <div v-if = "!item.isCorrect"
-               class="user-answer">
+          <div v-if="!item.isCorrect" class="user-answer">
               <h4>AI feedback:</h4>
               <div v-for="(response, responseIndex) in getAIResponse(index)" 
                    :key="responseIndex" 
-                   class="ai-response-box">
-                <div class="ai-response-content">{{ response.response }}</div>
-                <div class="ai-response-stats">
-                  <span 
-                    class="likes" 
-                    :class="{ 'clicked': response.likes > 0 }"
-                    @click="handleThumbsUp(response.id)"
-                  >
-                    👍 {{ response.likes }}
-                  </span>
-                  <span 
-                    class="dislikes" 
-                    :class="{ 'clicked': response.dislikes > 0 }"
-                    @click="handleThumbsDown(response.id)"
-                  >
-                    👎 {{ response.dislikes }}
-                  </span>
-                </div>
+                   class="ai-response-box"
+                   v-show="responseIndex === 0 || !collapsedResponses[`${item.id}-${index}`]">
+                  <div class="ai-response-content">{{ response.response }}</div>
+                  <div class="ai-response-stats">
+                      <span 
+                          class="likes" 
+                          :class="{ 'clicked': response.likes > 0 }"
+                          @click="handleThumbsUp(response.id)"
+                      >
+                          👍 {{ response.likes }}
+                      </span>
+                      <span 
+                          class="dislikes" 
+                          :class="{ 'clicked': response.dislikes > 0 }"
+                          @click="handleThumbsDown(response.id)"
+                      >
+                          👎 {{ response.dislikes }}
+                      </span>
+                  </div>
+              </div>
+              <div v-if="getAIResponse(index).length > 1" 
+                   class="toggle-responses" 
+                   @click="toggleResponse(item.id, index)">
+                  <span>{{ collapsedResponses[`${item.id}-${index}`] ? 'Show More Responses' : 'Show Less Responses' }}</span>
+                  <i class="pi" :class="collapsedResponses[`${item.id}-${index}`] ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
               </div>
               <div v-if="isGenerating && currentGeneratingIndex === index" class="ai-response-box loading">
-                <div class="ai-response-content">
-                  <div class="loading-spinner"></div>
-                  <p>AI is thinking, please wait......</p>
-                </div>
+                  <div class="ai-response-content">
+                      <div class="loading-spinner"></div>
+                      <p>AI is thinking, please wait......</p>
+                  </div>
               </div>
               <button 
-                class="generate-ai-btn"
-                @click="handleGenerateAIResponse(index)"
-                :disabled="isGenerating"
+                  class="generate-ai-btn"
+                  @click="handleGenerateAIResponse(index)"
+                  :disabled="isGenerating"
               >
-                {{ isGenerating && currentGeneratingIndex === index ? 'Generating...' : 'Generate AI Response' }}
+                  {{ isGenerating && currentGeneratingIndex === index ? 'Generating...' : 'Generate AI Response' }}
               </button>
+              
           </div>
 
           <!-- Published AI Responses Section -->
@@ -525,6 +532,12 @@ const sortedPublishedResponses = computed(() => {
   return sorted;
 });
 
+const collapsedResponses = ref({});
+
+const toggleResponse = (itemId, index) => {
+    const key = `${itemId}-${index}`;
+    collapsedResponses.value[key] = !collapsedResponses.value[key];
+};
 
 </script>
 
@@ -866,5 +879,32 @@ const sortedPublishedResponses = computed(() => {
   color: #666;
   margin-top: 10px;
   font-family: monospace;
+}
+
+.toggle-responses {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin: 10px 0;
+    font-size: 14px;
+    color: #495057;
+}
+
+.toggle-responses:hover {
+    background-color: #e9ecef;
+}
+
+.toggle-responses i {
+    color: #6c757d;
+    transition: transform 0.3s ease;
+}
+
+.toggle-responses:hover i {
+    color: #495057;
 }
 </style>
