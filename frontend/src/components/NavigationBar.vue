@@ -44,7 +44,6 @@ export default {
       >Exercises</RouterLink>  
       
       <RouterLink
-        v-if="currentUserType === 'STUDENT'"
         to="/practice-calendar"
         class="nav-link"
       >Practice Calendar</RouterLink>
