@@ -1,6 +1,8 @@
 <template>
     <div class="practice-calendar">
-        <h1>Practice Calendar</h1>
+        <div class="header-section">
+            <h1 class="page-title"><i class="pi pi-calendar"></i> Practice Calendar</h1>
+        </div>
         <div class="calendar-layout">
             <div class="calendar-container">
                 <h2 class="calendar-header">Deadlines</h2>
@@ -405,12 +407,38 @@ onMounted(() => {
 </script>
 
 <style scoped>
+@import url('https://unpkg.com/primeicons/primeicons.css');
+
 .practice-calendar {
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
+  flex: 1;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  background-image: linear-gradient(to bottom right, #f8f9fa, #e9ecef);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  padding: 48px 24px;
+}
+
+.header-section {
+  text-align: center;
+  position: relative;
+}
+
+.page-title {
+  font-size: 36px;
+  margin-bottom: 15px;
+  color: #2c3e50;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  position: relative;
+  display: inline-block;
+  padding-bottom: 15px;
+}
+
+.page-title i {
+  font-size: 32px;
+  color: #0066cc;
+  margin-right: 12px;
+  vertical-align: middle;
 }
 
 .calendar-layout {
@@ -462,11 +490,6 @@ onMounted(() => {
 
 .nav-button:hover {
     background: #e0e0e0;
-}
-
-.exercise-list {
-    max-height: 600px;
-    overflow-y: auto;
 }
 
 .exercise-item {
@@ -537,13 +560,6 @@ onMounted(() => {
     text-align: center;
     color: #666;
     padding: 20px;
-}
-
-h1 {
-    text-align: center;
-    margin-bottom: 30px;
-    color: #333;
-    width: 100%;
 }
 
 :deep(.vc-container) {
@@ -647,5 +663,39 @@ h1 {
     color: #333;
     text-align: center;
     width: 100%;
+}
+
+@media (max-width: 768px) {
+  .page-title {
+    font-size: 28px;
+  }
+  .practice-calendar {
+    padding: 24px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-title {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  .calendar-layout {
+    flex-direction: column;
+    gap: 0;
+  }
+  .calendar-container,
+  .exercise-list-container {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  .calendar-container {
+    margin-bottom: 20px;
+    position: static !important;
+    top: auto !important;
+  }
 }
 </style>
