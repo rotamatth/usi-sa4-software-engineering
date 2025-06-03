@@ -16,7 +16,7 @@
           <ul>
             <li v-for="topic in results.topics" :key="topic.id">{{ topic.name }}</li>
           </ul>
-          <div v-if="results.topics.length === 0">No topics found.</div>
+          <div v-if="results.topics.length === 0" class="no-results">No topics found.</div>
         </section>
         <section class="resource-section">
           <h2 class="section-title"><i class="pi pi-pencil"></i> Exercises</h2>
@@ -26,7 +26,7 @@
               <span>{{ exercise.description }}</span>
             </li>
           </ul>
-          <div v-if="results.exercises.length === 0">No exercises found.</div>
+          <div v-if="results.exercises.length === 0" class="no-results">No exercises found.</div>
         </section>
         <section class="resource-section">
           <h2 class="section-title"><i class="pi pi-file"></i> Materials</h2>
@@ -36,7 +36,7 @@
               <span>{{ material.description }}</span>
             </li>
           </ul>
-          <div v-if="results.materials.length === 0">No materials found.</div>
+          <div v-if="results.materials.length === 0" class="no-results">No materials found.</div>
         </section>
       </div>
     </div>
@@ -238,6 +238,14 @@ li:last-child {
 .error {
   color: red;
   margin-top: 1rem;
+}
+
+.no-results {
+  padding: 24px 0;
+  color: #888;
+  text-align: center;
+  font-size: 18px;
+  font-style: italic;
 }
 
 @media (max-width: 768px) {
