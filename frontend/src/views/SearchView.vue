@@ -14,27 +14,54 @@
         <section class="resource-section">
           <h2 class="section-title"><i class="pi pi-book"></i> Topics</h2>
           <ul>
-            <li v-for="topic in results.topics" :key="topic.id">{{ topic.name }}</li>
+            <a
+              v-for="topic in results.topics"
+              :key="topic.id"
+              :href="`http://localhost:3000/topics/${topic.id}`"
+              class="result-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <li>{{ topic.name }}</li>
+            </a>
           </ul>
           <div v-if="results.topics.length === 0" class="no-results">No topics found.</div>
         </section>
         <section class="resource-section">
           <h2 class="section-title"><i class="pi pi-pencil"></i> Exercises</h2>
           <ul>
-            <li v-for="exercise in results.exercises" :key="exercise.id">
-              <strong>{{ exercise.name }}</strong><br />
-              <span>{{ exercise.description }}</span>
-            </li>
+            <a
+              v-for="exercise in results.exercises"
+              :key="exercise.id"
+              :href="`http://localhost:3000/exercises/${exercise.id}/attempts`"
+              class="result-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <li>
+                <span class="result-title">{{ exercise.title }}</span><br />
+                <span class="result-description">{{ exercise.description }}</span>
+              </li>
+            </a>
           </ul>
           <div v-if="results.exercises.length === 0" class="no-results">No exercises found.</div>
         </section>
         <section class="resource-section">
           <h2 class="section-title"><i class="pi pi-file"></i> Materials</h2>
           <ul>
-            <li v-for="material in results.materials" :key="material.id">
-              <strong>{{ material.name }}</strong><br />
-              <span>{{ material.description }}</span>
-            </li>
+            <a
+              v-for="material in results.materials"
+              :key="material.id"
+              :href="`http://localhost:3000/material/${material.id}`"
+              class="result-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <li>
+                <span class="result-title">{{ material.title }}</span><br />
+                <span class="result-description">{{ material.description }}</span>
+              </li>
+            </a>
           </ul>
           <div v-if="results.materials.length === 0" class="no-results">No materials found.</div>
         </section>
@@ -197,12 +224,7 @@ export default {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
-  padding: 0 0 20px 0;
-}
-
-.resource-section:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+  padding: 0 0 10px 0;
 }
 
 .section-title {
@@ -220,7 +242,7 @@ export default {
 
 ul {
   list-style: none;
-  padding: 0 30px;
+  padding: 10px 10px 0 10px;
   margin: 0;
 }
 
@@ -282,5 +304,51 @@ li:last-child {
     font-size: 15px;
     padding: 10px 0;
   }
+}
+
+.result-link {
+  display: block;
+  color: #0066cc;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s, box-shadow 0.2s, background 0.2s;
+  border-radius: 8px;
+  margin: 4px 0;
+}
+.result-link li {
+  padding: 16px 0 16px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 17px;
+  color: #2c3e50;
+  background: transparent;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+.result-link:hover,
+.result-link:focus {
+  color: #003366;
+  background: #e9f3ff;
+  box-shadow: 0 2px 8px rgba(0,102,204,0.08);
+  text-decoration: none;
+}
+.result-link:hover li,
+.result-link:focus li {
+  background: #e9f3ff;
+  color: #003366;
+}
+
+.result-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2c3e50;
+  display: inline-block;
+}
+
+.result-description {
+  font-size: 15px;
+  color: #6c757d;
+  font-weight: 400;
+  margin-top: 2px;
+  display: inline-block;
 }
 </style> 
