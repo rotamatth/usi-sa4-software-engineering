@@ -227,6 +227,11 @@ const router = createRouter({
             name: "PublicResponse",
             component: publicResponseView,
         },
+        {
+            path: "/search",
+            name: "search",
+            component: () => import("../views/SearchView.vue"),
+        },
     ],
 });
 

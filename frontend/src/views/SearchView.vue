@@ -1,0 +1,271 @@
+<template>
+  <main class="main-content">
+    <div class="content-wrapper">
+      <div class="header-section">
+        <h1 class="page-title"><i class="pi pi-search"></i> Search</h1>
+        <div class="search-bar">
+          <input v-model="keyword" @keyup.enter="search" placeholder="Enter keyword and press Enter" />
+          <button @click="search"><i class="pi pi-search"></i></button>
+        </div>
+        <div v-if="loading">Loading...</div>
+        <div v-if="error" class="error">{{ error }}</div>
+      </div>
+      <div v-if="results" class="sections-container">
+        <section class="resource-section">
+          <h2 class="section-title"><i class="pi pi-book"></i> Topics</h2>
+          <ul>
+            <li v-for="topic in results.topics" :key="topic.id">{{ topic.name }}</li>
+          </ul>
+          <div v-if="results.topics.length === 0">No topics found.</div>
+        </section>
+        <section class="resource-section">
+          <h2 class="section-title"><i class="pi pi-pencil"></i> Exercises</h2>
+          <ul>
+            <li v-for="exercise in results.exercises" :key="exercise.id">
+              <strong>{{ exercise.name }}</strong><br />
+              <span>{{ exercise.description }}</span>
+            </li>
+          </ul>
+          <div v-if="results.exercises.length === 0">No exercises found.</div>
+        </section>
+        <section class="resource-section">
+          <h2 class="section-title"><i class="pi pi-file"></i> Materials</h2>
+          <ul>
+            <li v-for="material in results.materials" :key="material.id">
+              <strong>{{ material.name }}</strong><br />
+              <span>{{ material.description }}</span>
+            </li>
+          </ul>
+          <div v-if="results.materials.length === 0">No materials found.</div>
+        </section>
+      </div>
+    </div>
+  </main>
+</template>
+
+<script>
+export default {
+  name: "SearchView",
+  data() {
+    return {
+      keyword: "",
+      results: null,
+      loading: false,
+      error: null,
+    };
+  },
+  methods: {
+    async search() {
+      if (!this.keyword) return;
+      this.loading = true;
+      this.error = null;
+      this.results = null;
+      try {
+        const res = await fetch(`http://localhost:3000/search/${encodeURIComponent(this.keyword)}`);
+        if (!res.ok) throw new Error("Failed to fetch search results");
+        const data = await res.json();
+        this.results = {
+          topics: data.topics || [],
+          exercises: data.exercises || [],
+          materials: data.materials || [],
+        };
+      } catch (e) {
+        this.error = e.message;
+      } finally {
+        this.loading = false;
+      }
+    },
+  },
+};
+</script>
+
+<style scoped>
+@import url('https://unpkg.com/primeicons/primeicons.css');
+
+.main-content {
+  flex: 1;
+  height: calc(100vh - 80px);
+  overflow-y: auto;
+  position: relative;
+  padding: 20px 0;
+  background-color: #f8f9fa;
+  background-image: linear-gradient(to bottom right, #f8f9fa, #e9ecef);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+.content-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 40px;
+}
+
+.header-section {
+  margin-bottom: 40px;
+  text-align: center;
+  position: relative;
+}
+
+.page-title {
+  font-size: 36px;
+  margin-bottom: 15px;
+  color: #2c3e50;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  position: relative;
+  display: inline-block;
+  padding-bottom: 15px;
+}
+
+.page-title i {
+  font-size: 32px;
+  color: #0066cc;
+  margin-right: 12px;
+  vertical-align: middle;
+}
+
+.page-title::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 4px;
+  background: linear-gradient(to right, #0066cc, #0099ff);
+  border-radius: 2px;
+}
+
+.search-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.search-bar input {
+  padding: 0.5rem;
+  width: 300px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+
+.search-bar button {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(to right, #0066cc, #0099ff);
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.search-bar button:hover {
+  background: linear-gradient(to right, #0055aa, #0077cc);
+}
+
+.sections-container {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.resource-section {
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  padding: 0 0 20px 0;
+}
+
+.resource-section:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+}
+
+.section-title {
+  font-size: 22px;
+  padding: 24px 30px;
+  margin: 0;
+  color: #2c3e50;
+  border-bottom: 1px solid #e0e0e0;
+  background: linear-gradient(to right, #f8f9fa, white);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+ul {
+  list-style: none;
+  padding: 0 30px;
+  margin: 0;
+}
+
+li {
+  padding: 16px 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 17px;
+  color: #2c3e50;
+}
+
+li:last-child {
+  border-bottom: none;
+}
+
+.error {
+  color: red;
+  margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+  .content-wrapper {
+    padding: 20px;
+  }
+  .page-title {
+    font-size: 28px;
+  }
+  .section-title {
+    font-size: 20px;
+    padding: 20px;
+  }
+  ul {
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .content-wrapper {
+    padding: 10px;
+  }
+  .sections-container {
+    gap: 20px;
+  }
+  .page-title {
+    font-size: 24px;
+  }
+  .section-title {
+    font-size: 18px;
+    padding: 14px;
+  }
+  li {
+    font-size: 15px;
+    padding: 10px 0;
+  }
+}
+</style> 
