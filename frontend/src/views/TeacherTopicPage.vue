@@ -24,7 +24,9 @@
       <button 
         v-if="scrollPosition > 0"
         class="arrow-button left-arrow" 
-        @click="scrollLeft">
+        @click="scrollLeft"
+        aria-label="Previous topics"
+      >
         <span class="arrow-icon">&#10094;</span>
       </button>
       
@@ -41,7 +43,9 @@
       <button 
         v-if="scrollPosition + cardsToShow < topics.length"
         class="arrow-button right-arrow" 
-        @click="scrollRight">
+        @click="scrollRight"
+        aria-label="Next topics"
+      >
         <span class="arrow-icon">&#10095;</span>
       </button>
       
@@ -135,23 +139,20 @@ export default defineComponent({
     const scrollRight = () => {
       if (scrollPosition.value + cardsToShow.value < topics.value.length) {
         scrollPosition.value += cardsToShow.value;
-        scrollContainer.value.scrollLeft += scrollContainer.value.offsetWidth;
+        smoothScrollToPosition();
       }
     };
 
     const scrollLeft = () => {
       if (scrollPosition.value > 0) {
         scrollPosition.value -= cardsToShow.value;
-        scrollContainer.value.scrollLeft -= scrollContainer.value.offsetWidth;
+        smoothScrollToPosition();
       }
     };
 
     const goToPage = (pageIndex) => {
       scrollPosition.value = pageIndex * cardsToShow.value;
-      if (scrollContainer.value) {
-        scrollContainer.value.scrollLeft = scrollPosition.value * 
-          (scrollContainer.value.offsetWidth / cardsToShow.value);
-      }
+      smoothScrollToPosition();
     };
 
     const retryLoading = async () => {
@@ -221,6 +222,12 @@ export default defineComponent({
               topic.completion = completion;
               // save the original data, for display use
               topic.completionData = completionData;
+              
+              // Ensure image is assigned even if completion data is not available yet
+              if (!topic.imageUrl) {
+                const topicIndex = topics.value.findIndex(t => t.id === topic.id);
+                topic.imageUrl = topicIndex !== -1 && topicIndex < topicImages.length ? topicImages[topicIndex] : fallbackImage;
+              }
             }
           } catch (error) {
             console.error(`Error fetching completion for topic ${topic.id}:`, error);
@@ -233,10 +240,50 @@ export default defineComponent({
       }
     };
 
+    // Array of high-quality images for topics (indexed)
+    const topicImages = [
+      'https://images.unsplash.com/photo-1587620962725-abab7fe55159?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80', // Coding
+      'https://images.unsplash.com/photo-1498050108023-c5249f4df085?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80', // Coding workspace
+      'https://images.unsplash.com/photo-1542831371-29b0f74f9713?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80', 
+      'https://images.unsplash.com/photo-1579403124614-197f69d8187b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80', 
+      'https://images.unsplash.com/photo-1623479322729-28b25c16b011?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80', 
+      'https://images.unsplash.com/photo-1607799279861-4dd421887fb3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80', 
+      'https://images.unsplash.com/photo-1593720219276-0b1eacd0aef4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80', 
+      'https://images.unsplash.com/photo-1603695762547-fba8b88ac8ad?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80', 
+      'https://images.unsplash.com/photo-1591439657848-9f4b55b650d4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80', 
+      'https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80' 
+    ];
+
+    // Fallback image in case the index is out of range
+    const fallbackImage = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80';
+
+    // Smooth scrolling function
+    const smoothScrollToPosition = () => {
+      if (scrollContainer.value) {
+        const containerWidth = scrollContainer.value.offsetWidth;
+        // Calculate the target scroll position based on the number of cards to show and the current scroll position index
+        // Divide by cardsToShow.value to get the width of one "page" or group of cards
+        const scrollAmount = (containerWidth / cardsToShow.value) * scrollPosition.value;
+        
+        scrollContainer.value.scrollTo({
+          left: scrollAmount,
+          behavior: 'smooth'
+        });
+      }
+    };
+
     // Lifecycle hooks
     onMounted(async () => {
       window.addEventListener('resize', handleResize);
       await topicsStore.fetchTopics();
+      
+      // Apply indexed images to topics
+      if (topics.value && topics.value.length > 0) {
+        topics.value.forEach((topic, index) => {
+          topic.imageUrl = index < topicImages.length ? topicImages[index] : fallbackImage;
+        });
+      }
+      
       const userId = await fetchUserInfo();
       if (userId) {
         await fetchTopicsCompletionStage(userId);
@@ -263,7 +310,9 @@ export default defineComponent({
       currentUserId,
       showAddTopicModal,
       newTopicName,
-      addTopic
+      addTopic,
+      topicImages,
+      fallbackImage
     };
   }
 });
@@ -286,12 +335,20 @@ export default defineComponent({
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  max-width: 100vw; /* Ensure no horizontal overflow */
+  box-sizing: border-box; /* Include padding in width */
 }
 
 .header-section {
   margin-bottom: 60px;
   flex-shrink: 0;
   position: relative;
+  width: 100%; /* Ensure it takes full width */
+  max-width: 900px; /* Optional: max width for content */
+  margin-left: auto; /* Center the block */
+  margin-right: auto; /* Center the block */
+  padding: 0 20px; /* Add some padding on smaller screens */
+  box-sizing: border-box; /* Include padding in width */
 }
 
 .header-section h1 {
@@ -355,6 +412,10 @@ export default defineComponent({
   justify-content: center;
   position: relative;
   margin-top: -40px;
+  width: 100%; /* Ensure it takes full width */
+  max-width: 1200px; /* Optional: max width for content */
+  margin-left: auto; /* Center the block */
+  margin-right: auto; /* Center the block */
 }
 
 .topics-container {
@@ -365,7 +426,7 @@ export default defineComponent({
   padding: 20px 0;
   width: 100%;
   overflow-x: hidden;
-  scroll-behavior: smooth;
+  /* scroll-behavior: smooth; */ /* Managed by JS */
   flex-wrap: nowrap;
   align-items: flex-start;
 }
@@ -375,8 +436,8 @@ export default defineComponent({
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   border-radius: 16px;
   overflow: hidden;
-  min-width: 300px;
-  max-width: 340px;
+  min-width: 300px; /* Adjust min-width if needed */
+  max-width: 340px; /* Adjust max-width if needed */
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
   margin-top: -20px;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -387,23 +448,35 @@ export default defineComponent({
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
 }
 
+/* Improve the arrow buttons */
 .arrow-button {
-  background-color: rgba(255, 255, 255, 0.95);
+  background-color: white;
   border: none;
   cursor: pointer;
   z-index: 10;
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 56px;
-  height: 56px;
+  width: 45px; /* Smaller size */
+  height: 45px; /* Smaller size */
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Softer shadow */
   transition: all 0.3s ease;
   color: #2b2d42;
+}
+
+.arrow-button:hover {
+  background-color: #f8f9fa; /* Lighter hover background */
+  transform: translateY(-50%) scale(1.05); /* Slightly less aggressive scale */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); /* Slightly larger shadow on hover */
+}
+
+.arrow-button:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.3); /* Focus ring */
 }
 
 /* add the disabled state style */
@@ -411,57 +484,48 @@ export default defineComponent({
   opacity: 0.5;
   cursor: not-allowed;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.arrow-button.disabled:hover {
-  background-color: rgba(255, 255, 255, 0.95);
-  transform: translateY(-50%);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transform: translateY(-50%); /* Prevent scale on disabled */
+  background-color: white; /* Prevent background change on disabled */
 }
 
 .arrow-icon {
-  font-size: 22px;
+  font-size: 18px; /* Smaller icon */
   font-weight: bold;
 }
 
-.arrow-button:hover {
-  background-color: white;
-  transform: translateY(-50%) scale(1.1);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-}
-
 .left-arrow {
-  left: 25px;
+  left: 10px; /* Closer to the edge */
 }
 
 .right-arrow {
-  right: 25px;
+  right: 10px; /* Closer to the edge */
 }
 
-/* beautify the pagination dots */
+/* Improve pagination dots */
 .pagination-dots {
   display: flex;
   justify-content: center;
   margin-top: 40px;
-  gap: 12px;
+  gap: 10px; /* Smaller gap */
 }
 
 .dot {
-  width: 12px;
-  height: 12px;
+  width: 10px; /* Smaller dots */
+  height: 10px; /* Smaller dots */
   border-radius: 50%;
   background-color: #dee2e6;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, background-color 0.3s ease;
 }
 
 .dot.active {
   background-color: #4361ee;
-  transform: scale(1.3);
+  transform: scale(1.2); /* Slightly smaller scale on active */
 }
 
 .dot:hover {
   background-color: #adb5bd;
+  transform: scale(1.1); /* Slightly smaller scale on hover */
 }
 
 /* beautify the loading and error message */
@@ -471,14 +535,14 @@ export default defineComponent({
   align-items: center;
   justify-content: center;
   padding: 60px;
-  margin: 30px auto;
+  margin: 60px auto; /* Adjusted margin */
   max-width: 600px;
 }
 
 .loading-spinner {
-  width: 60px;
-  height: 60px;
-  border: 5px solid rgba(67, 97, 238, 0.1);
+  width: 50px; /* Smaller spinner */
+  height: 50px; /* Smaller spinner */
+  border: 4px solid rgba(67, 97, 238, 0.1); /* Thinner border */
   border-radius: 50%;
   border-top-color: #4361ee;
   animation: spin 1s linear infinite;
@@ -497,6 +561,7 @@ export default defineComponent({
   margin: 30px auto;
   max-width: 600px;
   border: 1px solid rgba(230, 57, 70, 0.2);
+  text-align: center; /* Center text */
 }
 
 .retry-button {
@@ -515,7 +580,9 @@ export default defineComponent({
 .retry-button:hover {
   background-color: #d00000;
   transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(230, 57, 70, 0.3); /* Added shadow on hover */
 }
+
 
 /* Modal styles */
 .modal-overlay {
@@ -614,4 +681,90 @@ export default defineComponent({
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Responsive design */
+@media (max-width: 1280px) {
+  .topics-container {
+    gap: 30px; /* Adjusted gap */
+  }
+}
+
+@media (max-width: 768px) {
+  .topics-container {
+    gap: 20px; /* Adjusted gap */
+  }
+  
+  .header-section h1 {
+    font-size: 2rem;
+  }
+  
+  .subtitle {
+    font-size: 1rem;
+  }
+  
+  .arrow-button {
+    width: 40px; /* Slightly smaller on mobile */
+    height: 40px; /* Slightly smaller on mobile */
+  }
+  
+  .arrow-icon {
+    font-size: 16px; /* Slightly smaller icon on mobile */
+  }
+}
+
+@media (max-width: 480px) {
+  .topic-list-container {
+    padding: 30px 15px;
+  }
+  
+  .header-section {
+    margin-bottom: 40px;
+  }
+  
+  .header-section h1 {
+    font-size: 1.8rem;
+  }
+
+  .topics-container {
+    padding: 10px 0; /* Reduced padding */
+  }
+
+  .arrow-button {
+    width: 35px; /* Even smaller on small mobile */
+    height: 35px; /* Even smaller on small mobile */
+  }
+
+  .arrow-icon {
+    font-size: 14px; /* Even smaller icon on small mobile */
+  }
+
+  .left-arrow {
+    left: 5px; /* Closer to edge */
+  }
+
+  .right-arrow {
+    right: 5px; /* Closer to edge */
+  }
+}
+/* Ensure TopicCard width responsiveness */
+@media (max-width: 1280px) {
+  :deep(.topic-card) {
+    min-width: 280px;
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 768px) {
+  :deep(.topic-card) {
+    min-width: 250px;
+    max-width: none; /* Allow card to take up more width on smaller screens */
+  }
+}
+
+@media (max-width: 480px) {
+  :deep(.topic-card) {
+    min-width: 220px;
+  }
+}
+
 </style>
