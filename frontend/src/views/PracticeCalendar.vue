@@ -44,9 +44,14 @@
           <div v-for="exercise in currentMonthExercises" :key="exercise.id" class="exercise-item" :class="{ 'expired': isExerciseExpired(exercise.endTime) }">
             <div class="exercise-color" :style="{ backgroundColor: isExerciseExpired(exercise.endTime) ? '#999' : getColorForExercise(exercise.id) }"></div>
             <div class="exercise-info">
-              <h3 @click="handleExerciseClick(exercise)" :class="{ 'expired-text': isExerciseExpired(exercise.endTime) }">
+              <h3 @click="handleExerciseClick(exercise)" 
+                  :class="{ 
+                    'expired-text': isExerciseExpired(exercise.endTime),
+                    'upcoming-text': isExerciseUpcoming(exercise.startTime)
+                  }">
                 {{ exercise.title }}
                 <span v-if="isExerciseExpired(exercise.endTime)" class="expired-label">(Expired)</span>
+                <span v-if="isExerciseUpcoming(exercise.startTime)" class="upcoming-label">(Upcoming)</span>
               </h3>
               <p>
                 <template v-if="exercise.startTime">{{ formatDate(exercise.startTime) }}</template>
@@ -139,28 +144,42 @@ const currentMonthExercises = computed(() => {
              (exerciseStart <= startOfMonth && exerciseEnd >= endOfMonth)
     })
     .sort((a, b) => {
+      const aUpcoming = isExerciseUpcoming(a.startTime)
+      const bUpcoming = isExerciseUpcoming(b.startTime)
       const aExpired = isExerciseExpired(a.endTime)
       const bExpired = isExerciseExpired(b.endTime)
       
-      // 如果过期状态不同，未过期的排在前面
+      if (aUpcoming !== bUpcoming) {
+        return aUpcoming ? -1 : 1
+      }
+      
+
       if (aExpired !== bExpired) {
         return aExpired ? 1 : -1
       }
       
-      // 如果都过期或都未过期，按结束时间排序
+
       return new Date(b.endTime) - new Date(a.endTime)
     })
 })
 
 // Add exercise click handler
 const handleExerciseClick = (exercise) => {
-  router.push(`/exercise/${exercise.id}`)
+  if (!isExerciseUpcoming(exercise.startTime)) {
+    router.push(`/exercise/${exercise.id}`)
+  }
 }
 
 // Check if exercise is expired
 const isExerciseExpired = (endTime) => {
   if (!endTime) return false
   return new Date(endTime) < new Date()
+}
+
+// Check if exercise is upcoming
+const isExerciseUpcoming = (startTime) => {
+  if (!startTime) return false
+  return new Date(startTime) > new Date()
 }
 
 // Month navigation functions
@@ -346,8 +365,24 @@ onMounted(() => {
   color: #666;
 }
 
+.exercise-info h3.upcoming-text {
+  color: #666;
+  cursor: default;
+}
+
+.exercise-info h3.upcoming-text:hover {
+  color: #666;
+  text-decoration: none;
+}
+
 .expired-label {
   color: #ff4444;
+  font-size: 14px;
+  margin-left: 8px;
+}
+
+.upcoming-label {
+  color: #2196F3;
   font-size: 14px;
   margin-left: 8px;
 }

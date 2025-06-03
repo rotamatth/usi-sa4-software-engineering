@@ -4,6 +4,13 @@
     <!-- Exercise Header - full width -->
     <div class="exercise-header">
       <h1>{{ exercise.title }}</h1>
+      <div class="exercise-time-info" v-if="exercise.startTime || exercise.endTime">
+        <p v-if="exercise.startTime">Start Time: {{ formatDate(exercise.startTime) }}</p>
+        <p v-if="exercise.endTime">End Time: {{ formatDate(exercise.endTime) }}</p>
+        <p v-if="!isExerciseAvailable" class="time-warning">
+          {{ getTimeWarningMessage() }}
+        </p>
+      </div>
       <div class="progress-indicator">
         <div class="question-dots">
           <div v-for="(question, index) in exercise.questions" :key="index" class="question-dot" :class="{
@@ -88,10 +95,13 @@
           </div>
         </div>
 
-        <button @click="submitAttempt" class="submit-btn" :disabled="submitting">
+        <button @click="submitAttempt" class="submit-btn" :disabled="submitting || !isExerciseInTimeRange()">
           <span v-if="submitting">Submitting...</span>
           <span v-else>Submit entire exercise</span>
         </button>
+        <p v-if="!isExerciseInTimeRange()" class="submit-time-warning">
+          {{ getTimeWarningMessage() }}
+        </p>
       </div>
     </div>
   </div>
@@ -136,7 +146,8 @@ export default {
       },
 
       // Track status of each question: completed, bookmarked, not-attempted
-      questionStatus: []
+      questionStatus: [],
+      isExerciseAvailable: true,
     };
   },
   computed: {
@@ -318,9 +329,12 @@ export default {
       this.initializeQuestionStatus();
       this.initializeUserAnswers();
     },
-    // Replace the submitAttempt method in ExerciseView.vue
-
     async submitAttempt() {
+      if (!this.isExerciseInTimeRange()) {
+        alert("Cannot submit: " + this.getTimeWarningMessage());
+        return;
+      }
+
       try {
         // Get current user info first
         const userData = await usersStore.checkLogin();
@@ -419,13 +433,17 @@ export default {
 
           alert("Your attempt was submitted, but we couldn't get confirmation from the server. Please check the exercises page for your results.");
 
-          // Navigate back to exercises
-          // this.$router.push(`/exercises`);
+          // Navigate back to exercises list
+          this.$router.push('/exercises');
         }
 
       } catch (error) {
         console.error("Error during attempt submission:", error);
-        alert("Error submitting attempt: " + (error.message || "Unknown error"));
+        if (error.message.includes("server")) {
+          alert("Failed to submit attempt: The exercise is not currently available. Please check the exercise time range.");
+        } else {
+          alert("Error submitting attempt: " + (error.message || "Unknown error"));
+        }
       } finally {
         // Hide loading indicator
         this.submitting = false;
@@ -481,6 +499,51 @@ export default {
         return question.correctAnswer[0];
       }
       return '';
+    },
+
+    isExerciseInTimeRange() {
+      const now = new Date();
+      if (this.exercise.startTime && new Date(this.exercise.startTime) > now) {
+        return false;
+      }
+      if (this.exercise.endTime && new Date(this.exercise.endTime) < now) {
+        return false;
+      }
+      return true;
+    },
+
+    getTimeWarningMessage() {
+      const now = new Date();
+      if (this.exercise.startTime && new Date(this.exercise.startTime) > now) {
+        return `This exercise will be available from ${this.formatDate(this.exercise.startTime)}`;
+      }
+      if (this.exercise.endTime && new Date(this.exercise.endTime) < now) {
+        return `This exercise has ended at ${this.formatDate(this.exercise.endTime)}`;
+      }
+      return '';
+    },
+
+    formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', { 
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    },
+
+    async fetchExercise() {
+      try {
+        const exerciseId = this.$route.params.id;
+        this.exercise = await useExerciseStore().fetchExercise(exerciseId);
+        this.isExerciseAvailable = this.isExerciseInTimeRange();
+        // ... rest of the existing fetchExercise code ...
+      } catch (error) {
+        console.error("Error fetching exercise:", error);
+        alert("Failed to load exercise. Please try again later.");
+      }
     }
   }
 };
@@ -529,11 +592,22 @@ export default {
   padding: 20px;
   text-align: center;
   border-bottom: 1px solid #e0e0e0;
+  background-color: #f8f8f8;
 }
 
 .exercise-header h1 {
   margin: 0;
-  font-size: 1.5rem;
+  color: #333;
+}
+
+.exercise-time-info {
+  margin-top: 10px;
+  font-size: 0.9em;
+  color: #666;
+}
+
+.exercise-time-info p {
+  margin: 5px 0;
 }
 
 /* Main question area */
@@ -751,5 +825,19 @@ export default {
   margin-bottom: 20px;
   font-style: italic;
   border-radius: 4px;
+}
+
+.time-warning {
+  color: #ff4444;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.submit-time-warning {
+  color: #ff4444;
+  font-size: 0.9em;
+  text-align: center;
+  margin-top: 10px;
+  font-weight: bold;
 }
 </style>

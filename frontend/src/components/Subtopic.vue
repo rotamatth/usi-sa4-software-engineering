@@ -60,9 +60,12 @@
             <div class="action-button-container">
                 <button
                     class="action-button"
-                    :class="{ 'disabled-button': draft }"
+                    :class="{ 
+                        'disabled-button': draft || isNotStarted,
+                        'not-started-button': isNotStarted
+                    }"
                     @click="handleClick"
-                    :disabled="draft"
+                    :disabled="draft || isNotStarted"
                 >
                     {{ buttonText }}
                 </button>
@@ -186,6 +189,13 @@ export default {
             const now = new Date();
             const endDate = new Date(this.endTime);
             return now > endDate;
+        },
+        // Check if exercise has not started yet
+        isNotStarted() {
+            if (this.type !== 'exercise' || !this.startTime) return false;
+            const now = new Date();
+            const startDate = new Date(this.startTime);
+            return now < startDate;
         },
     },
     methods: {
@@ -395,5 +405,26 @@ export default {
 
 .time-item i {
     color: #0066cc;
+}
+
+.not-started-button {
+    background-color: #e9ecef !important;
+    color: #6c757d !important;
+    cursor: not-allowed !important;
+    position: relative;
+}
+
+.not-started-button::after {
+    content: "Not Started";
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #6c757d;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
 }
 </style>
