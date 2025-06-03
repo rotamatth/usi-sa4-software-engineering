@@ -4,7 +4,12 @@
       <div class="header-section">
         <h1 class="page-title"><i class="pi pi-search"></i> Search</h1>
         <div class="search-bar">
-          <input v-model="keyword" @keyup.enter="search" placeholder="Enter keyword and press Enter" />
+          <input
+            v-model="keyword"
+            @keyup.enter="search"
+            placeholder="Enter keyword and press Enter"
+            ref="searchInput"
+          />
           <button @click="search"><i class="pi pi-search"></i></button>
         </div>
         <div v-if="loading">Loading...</div>
@@ -19,8 +24,6 @@
               :key="topic.id"
               :href="`http://localhost:3000/topics/${topic.id}`"
               class="result-link"
-              target="_blank"
-              rel="noopener noreferrer"
             >
               <li>{{ topic.name }}</li>
             </a>
@@ -35,8 +38,6 @@
               :key="exercise.id"
               :href="`http://localhost:3000/exercises/${exercise.id}/attempts`"
               class="result-link"
-              target="_blank"
-              rel="noopener noreferrer"
             >
               <li>
                 <span class="result-title">{{ exercise.title }}</span><br />
@@ -54,8 +55,6 @@
               :key="material.id"
               :href="`http://localhost:3000/material/${material.id}`"
               class="result-link"
-              target="_blank"
-              rel="noopener noreferrer"
             >
               <li>
                 <span class="result-title">{{ material.title }}</span><br />
@@ -71,6 +70,9 @@
 </template>
 
 <script>
+import { onMounted, watch, ref, nextTick } from 'vue';
+import { useRoute } from 'vue-router';
+
 export default {
   name: "SearchView",
   data() {
@@ -84,11 +86,18 @@ export default {
   methods: {
     async search() {
       if (!this.keyword) return;
+      if (this.$route.query.value !== this.keyword) {
+        const newUrl = `${this.$route.path}?value=${encodeURIComponent(this.keyword)}`;
+        window.history.pushState({}, '', newUrl);
+        // Manually update the keyword and perform the search
+        // (since watcher won't trigger on pushState)
+      }
       this.loading = true;
       this.error = null;
       this.results = null;
       try {
-        const res = await fetch(`http://localhost:8080/search/${encodeURIComponent(this.keyword)}`, {
+        const encodedKeyword = encodeURIComponent(this.keyword);
+        const res = await fetch(`http://localhost:8080/search/${encodedKeyword}`, {
           headers: {
             'Accept': 'application/json',
             'Content-Type': 'application/json'
@@ -110,6 +119,33 @@ export default {
       }
     },
   },
+  setup(_, { expose }) {
+    const route = useRoute();
+    const searchInput = ref(null);
+    const focusInput = () => {
+      nextTick(() => {
+        if (searchInput.value) searchInput.value.focus();
+      });
+    };
+    expose();
+    return { route, searchInput, focusInput };
+  },
+  mounted() {
+    this.focusInput();
+    if (this.route.query.value) {
+      this.keyword = this.route.query.value;
+      this.search();
+    }
+  },
+  watch: {
+    'route.query.value'(newVal) {
+      if (newVal !== this.keyword) {
+        this.keyword = newVal;
+        this.search();
+      }
+      this.focusInput();
+    }
+  }
 };
 </script>
 

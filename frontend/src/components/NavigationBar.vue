@@ -48,6 +48,11 @@ export default {
         class="nav-link"
       >Practice Calendar</RouterLink>
       
+      <RouterLink
+        to="/search"
+        class="nav-link"
+      >Search</RouterLink>
+      
     </div>
     <RouterLink
   :to="currentUserType === 'TEACHER' ? '/teacher-dashboard' : '/profile'"
