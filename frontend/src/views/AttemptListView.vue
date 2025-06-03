@@ -591,6 +591,11 @@ tr:hover td {
     .back-button {
         width: 100%;
         margin: 5px 0;
+        padding: 16px 24px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        border-radius: 8px;
+        min-height: 50px;
     }
 }
 </style>
