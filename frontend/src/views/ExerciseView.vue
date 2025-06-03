@@ -63,6 +63,13 @@
       </div>
     </div>
 
+    <!-- Loading symbol full screen center -->
+    <div v-if="submitting" class="fullscreen-loading">
+      <div class="loading-center">
+        <div class="loading-spinner"></div>
+        <p>Submitting your attempt...</p>
+      </div>
+    </div>
 
     <!-- Right sidebar with progress - 20% -->
     <div class="sidebar right-sidebar">
@@ -1037,5 +1044,43 @@ export default {
 
 .mobile-submit-btn {
   width: 100%;
+}
+
+/* Fullscreen loading indicator */
+.fullscreen-loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.loading-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid rgba(0, 102, 204, 0.1);
+  border-radius: 50%;
+  border-top-color: #0066cc;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 </style>
