@@ -53,6 +53,12 @@
     gap: 20px;
     justify-content: center;
     margin-top: 10px;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      gap: 15px;
+      align-items: center;
+    }
   }
   
   .option-btn {
@@ -64,6 +70,13 @@
     text-align: center;
     transition: all 0.2s ease;
     min-width: 100px;
+
+    @media (max-width: 768px) {
+      padding: 16px 20px;
+      font-size: 1.1rem;
+      min-width: 200px;
+      border-radius: 8px;
+    }
   }
   
   .option-btn:hover {

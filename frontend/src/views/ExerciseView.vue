@@ -20,13 +20,15 @@
 
     <!-- Main question area - 80% -->
     <div class="question-container">
-      <button @click="toggleBookmark" class="bookmark-btn">
-        <span v-if="isCurrentQuestionBookmarked">🔖</span>
-        <span v-else>☐</span>
-      </button>
-      <div v-if="currentQuestion" class="question-content">
-        <!-- Question text -->
+      <div class="question-header">
         <h2>Question {{ currentQuestionIndex + 1 }}</h2>
+        <button @click="toggleBookmark" class="bookmark-btn">
+          <span v-if="isCurrentQuestionBookmarked">🔖</span>
+          <span v-else>🔖</span>
+          <span class="bookmark-text">{{ isCurrentQuestionBookmarked ? 'Bookmarked' : 'Bookmark' }}</span>
+        </button>
+      </div>
+      <div v-if="currentQuestion" class="question-content">
         <!-- Common text -->
         <p v-if="currentQuestion.commonText" class="common-text">
           {{ currentQuestion.commonText }}
@@ -51,6 +53,14 @@
           Next
         </button>
       </div>
+
+      <!-- Submit button - only visible on mobile, moved here for better mobile layout -->
+      <div class="mobile-submit-container show-on-mobile">
+        <button @click="submitAttempt" class="submit-btn mobile-submit-btn" :disabled="submitting">
+          <span v-if="submitting">Submitting...</span>
+          <span v-else>Submit entire exercise</span>
+        </button>
+      </div>
     </div>
 
     <!-- Loading symbol full screen center -->
@@ -64,11 +74,12 @@
     <!-- Right sidebar with progress - 20% -->
     <div class="sidebar right-sidebar">
       <div class="status-indicator">
-        <div class="checklist-icon">📋</div>
+        <div class="checklist-icon"></div>
       </div>
 
       <div class="progress-summary">
-        <div class="progress-circle">
+        <!-- Progress circle - always visible on desktop, hidden on mobile -->
+        <div class="progress-circle hide-on-mobile">
           <svg width="60" height="60" viewBox="0 0 60 60">
             <circle cx="30" cy="30" r="25" fill="transparent" stroke="#e6e6e6" stroke-width="5" />
             <circle cx="30" cy="30" r="25" fill="transparent" stroke="#b3d9ff" stroke-width="5" stroke-dasharray="157"
@@ -76,8 +87,16 @@
             <text x="30" y="35" text-anchor="middle" fill="#333">{{ completionPercentage }}%</text>
           </svg>
         </div>
+        
+        <!-- Compact progress bar - only visible on mobile -->
+        <div class="mobile-progress-container show-on-mobile">
+          <div class="mobile-progress-bar" :style="{ width: completionPercentage + '%' }">
+            <span class="mobile-progress-text">{{ completionPercentage }}%</span>
+          </div>
+        </div>
 
-        <div class="status-legend">
+        <!-- Status boxes - always visible on desktop, hidden on mobile -->
+        <div class="status-legend hide-on-mobile">
           <div class="status-item">
             <div class="status-dot completed"></div>
             <span>Completed</span>
@@ -94,8 +113,24 @@
             <span class="status-count">{{ notAttemptedCount }}/{{ exercise.questions.length }}</span>
           </div>
         </div>
+        
+        <!-- Compact status boxes - only visible on mobile -->
+        <div class="mobile-status-boxes show-on-mobile">
+          <div class="mobile-status-box completed">
+            <span class="mobile-status-count">{{ completedCount }}</span>
+            <span class="mobile-status-label">Completed</span>
+          </div>
+          <div class="mobile-status-box not-attempted">
+            <span class="mobile-status-count">{{ notAttemptedCount }}</span>
+            <span class="mobile-status-label">Incomplete</span>
+          </div>
+          <div class="mobile-status-box bookmarked">
+            <span class="mobile-status-count">{{ bookmarkedCount }}</span>
+            <span class="mobile-status-label">Bookmarked</span>
+          </div>
+        </div>
 
-        <button @click="submitAttempt" class="submit-btn" :disabled="submitting">
+        <button @click="submitAttempt" class="submit-btn hide-on-mobile" :disabled="submitting">
           <span v-if="submitting">Submitting...</span>
           <span v-else>Submit entire exercise</span>
         </button>
@@ -504,6 +539,14 @@ export default {
   width: 100%;
   box-sizing: border-box;
   font-family: Arial, sans-serif;
+  
+  /* Mobile responsive adjustments */
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+    height: auto;
+    min-height: 100vh;
+  }
 }
 
 /* Navbar placeholder */
@@ -536,11 +579,20 @@ export default {
   padding: 20px;
   text-align: center;
   border-bottom: 1px solid #e0e0e0;
+  
+  @media (max-width: 768px) {
+    grid-column: 1;
+    padding: 15px 10px;
+  }
 }
 
 .exercise-header h1 {
   margin: 0;
   font-size: 1.5rem;
+  
+  @media (max-width: 768px) {
+    font-size: 1.2rem;
+  }
 }
 
 /* Main question area */
@@ -549,6 +601,11 @@ export default {
   grid-row: 2;
   padding: 30px;
   overflow-y: auto;
+  
+  @media (max-width: 768px) {
+    padding: 15px;
+    grid-row: 3;
+  }
 }
 
 .question-content {
@@ -572,6 +629,10 @@ export default {
   display: flex;
   justify-content: space-between;
   margin-top: 30px;
+  
+  @media (max-width: 480px) {
+    margin-top: 20px;
+  }
 }
 
 .nav-button {
@@ -581,6 +642,20 @@ export default {
   border: none;
   border-radius: 4px;
   cursor: pointer;
+
+  @media (max-width: 768px) {
+    padding: 16px 24px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    min-width: 120px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 14px 20px;
+    font-size: 1rem;
+    min-width: 100px;
+  }
 }
 
 .nav-button:disabled {
@@ -595,6 +670,17 @@ export default {
   padding: 20px;
   border-left: 1px solid #e0e0e0;
   background-color: #f9f9f9;
+  
+  @media (max-width: 768px) {
+    grid-column: 1;
+    grid-row: 2;
+    border-left: none;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 }
 
 /* Question navigation dots */
@@ -604,6 +690,16 @@ export default {
   gap: 10px;
   flex-wrap: wrap;
   margin: 20px 0;
+
+  @media (max-width: 768px) {
+    margin: 15px 0 10px 0;
+    gap: 8px;
+  }
+
+  @media (max-width: 480px) {
+    margin: 10px 0 8px 0;
+    gap: 8px;
+  }
 }
 
 .question-dot {
@@ -619,6 +715,19 @@ export default {
   border: 2px solid #ccc;
   background-color: #ff9999;
   color: #990000;
+
+  @media (max-width: 768px) {
+    width: 48px;
+    height: 48px;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 480px) {
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
+  }
 }
 
 .question-dot.current {
@@ -626,20 +735,58 @@ export default {
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.2);
 }
 
-/* Bookmark button */
-.bookmark-container {
+/* Question header and bookmark button */
+.question-header {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 10px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e0e0e0;
+  
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+.question-header h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  
+  @media (max-width: 480px) {
+    font-size: 1.1rem;
+  }
 }
 
 .bookmark-btn {
-  width: 40px;
-  height: 40px;
-  font-size: 1.5rem;
-  background: none;
-  border: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 1rem;
+  background-color: #f8f8f8;
+  border: 1px solid #ddd;
+  border-radius: 4px;
   cursor: pointer;
+  transition: all 0.2s ease;
+  
+  @media (max-width: 480px) {
+    align-self: flex-end;
+  }
+}
+
+.bookmark-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.bookmark-text {
+  font-size: 0.9rem;
+  
+  @media (max-width: 480px) {
+    font-size: 0.8rem;
+  }
 }
 
 /* Progress tracking */
@@ -699,11 +846,28 @@ export default {
   font-weight: bold;
   margin-top: 20px;
   width: 100%;
-  transition: background-color 0.3s;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+
+  @media (max-width: 768px) {
+    padding: 16px 20px;
+    font-size: 1.1rem;
+    margin-top: 10px;
+    border-radius: 8px;
+  }
 }
 
 .submit-btn:hover {
   background-color: #3e9142;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.submit-btn:disabled {
+  background-color: #a5d6a7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 /* Question navigation dots */
@@ -746,10 +910,7 @@ export default {
   color: #990000;
 }
 
-.submit-btn:disabled {
-  background-color: #a5d6a7;
-  cursor: not-allowed;
-}
+
 
 .common-text {
   background-color: #f5f5f5;
@@ -758,6 +919,131 @@ export default {
   margin-bottom: 20px;
   font-style: italic;
   border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  
+  @media (max-width: 480px) {
+    padding: 12px;
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+  }
+}
+
+/* Mobile/desktop visibility classes */
+.show-on-mobile {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .hide-on-mobile {
+    display: none !important;
+  }
+  
+  .show-on-mobile {
+    display: block !important;
+  }
+}
+
+/* Mobile progress bar */
+.mobile-progress-container {
+  width: 100%;
+  height: 20px;
+  background-color: #e6e6e6;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 15px;
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-progress-container {
+    display: block;
+    margin-bottom: 8px;
+  }
+}
+
+.mobile-progress-bar {
+  height: 100%;
+  background-color: #b3d9ff;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: width 0.3s ease;
+  min-width: 30px;
+}
+
+.mobile-progress-text {
+  font-size: 0.8rem;
+  color: #333;
+  font-weight: bold;
+}
+
+/* Mobile status boxes */
+.mobile-status-boxes {
+  width: 100%;
+  display: none;
+  margin-bottom: 15px;
+}
+
+@media (max-width: 768px) {
+  .mobile-status-boxes {
+    display: flex !important;
+    gap: 6px;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+}
+
+.mobile-status-box {
+  flex: 1;
+  padding: 12px 8px;
+  border-radius: 8px;
+  text-align: center;
+
+  @media (max-width: 768px) {
+    padding: 14px 10px;
+    border-radius: 10px;
+  }
+}
+
+.mobile-status-box.completed {
+  background-color: rgba(160, 228, 160, 0.2);
+  border: 1px solid #a0e4a0;
+}
+
+.mobile-status-box.bookmarked {
+  background-color: rgba(255, 224, 102, 0.2);
+  border: 1px solid #ffe066;
+}
+
+.mobile-status-box.not-attempted {
+  background-color: rgba(255, 153, 153, 0.2);
+  border: 1px solid #ff9999;
+}
+
+.mobile-status-count {
+  font-size: 1.2rem;
+  font-weight: bold;
+  display: block;
+}
+
+.mobile-status-label {
+  font-size: 0.7rem;
+  display: block;
+}
+
+/* Mobile submit container */
+.mobile-submit-container {
+  margin-top: 20px;
+  padding: 0;
+
+  @media (max-width: 768px) {
+    margin-top: 15px;
+  }
+}
+
+.mobile-submit-btn {
+  width: 100%;
 }
 
 /* Fullscreen loading indicator */
