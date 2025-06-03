@@ -56,6 +56,23 @@
     font-size: 1rem;
     resize: vertical;
     transition: border-color 0.3s;
+    box-sizing: border-box;
+
+    @media (max-width: 768px) {
+      padding: 12px 16px;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      min-height: 120px;
+      line-height: 1.5;
+      max-width: 100%;
+    }
+
+    @media (max-width: 480px) {
+      padding: 10px 12px;
+      font-size: 1rem;
+      min-height: 100px;
+      max-width: 100%;
+    }
   }
   
   .answer-input:focus {
