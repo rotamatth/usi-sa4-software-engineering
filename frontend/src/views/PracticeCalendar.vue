@@ -226,20 +226,26 @@ const currentMonthExercises = computed(() => {
             );
         })
         .sort((a, b) => {
-            const aUpcoming = isExerciseUpcoming(a.startTime);
-            const bUpcoming = isExerciseUpcoming(b.startTime);
+            // Expired exercises: sort by endTime descending
             const aExpired = isExerciseExpired(a.endTime);
             const bExpired = isExerciseExpired(b.endTime);
-
-            if (aUpcoming !== bUpcoming) {
-                return aUpcoming ? -1 : 1;
+            if (aExpired && bExpired) {
+                return new Date(b.endTime) - new Date(a.endTime);
             }
+            if (aExpired) return 1;
+            if (bExpired) return -1;
 
-            if (aExpired !== bExpired) {
-                return aExpired ? 1 : -1;
+            // Available exercises: sort by endTime ascending
+            const aAvailable = !isExerciseUpcoming(a.startTime);
+            const bAvailable = !isExerciseUpcoming(b.startTime);
+            if (aAvailable && bAvailable) {
+                return new Date(a.endTime) - new Date(b.endTime);
             }
+            if (aAvailable) return -1;
+            if (bAvailable) return 1;
 
-            return new Date(b.endTime) - new Date(a.endTime);
+            // Upcoming exercises: sort by startTime ascending
+            return new Date(a.startTime) - new Date(b.startTime);
         });
 });
 
