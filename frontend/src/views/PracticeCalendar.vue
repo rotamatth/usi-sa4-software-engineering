@@ -315,7 +315,10 @@ const updateCurrentMonth = (page) => {
 const fetchPracticeData = async () => {
     try {
         const response = await axios.get("/api/exercises");
-        exercises.value = response.data;
+        // Sort exercises by endTime
+        exercises.value = response.data
+            .slice()
+            .sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
 
         // Convert exercise data to calendar attributes
         calendarAttributes.value = exercises.value.map((exercise) => ({
