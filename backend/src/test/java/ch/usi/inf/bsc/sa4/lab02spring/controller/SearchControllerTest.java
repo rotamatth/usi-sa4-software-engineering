@@ -33,15 +33,15 @@ class SearchControllerTest {
   void searchByKeyword_ShouldReturnSearchResults() {
     // Arrange
     String keyword = "test";
-    List<TopicDTO> topics = Arrays.asList(
-        new TopicDTO("1", "Test Topic 1", new ArrayList<>()),
-        new TopicDTO("2", "Test Topic 2", new ArrayList<>())
-    );
-    
+    List<TopicDTO> topics =
+        Arrays.asList(
+            new TopicDTO("1", "Test Topic 1", new ArrayList<>()),
+            new TopicDTO("2", "Test Topic 2", new ArrayList<>()));
+
     Exercise exercise = new Exercise("Test Exercise", "Test Description");
     List<ExerciseDTO> exercises = List.of(new ExerciseDTO(exercise));
     List<MaterialDTO> materials = new ArrayList<>();
-    
+
     SearchResultDTO expectedResult = new SearchResultDTO(topics, exercises, materials);
     when(searchService.searchByKeyword(keyword)).thenReturn(expectedResult);
 
@@ -54,7 +54,7 @@ class SearchControllerTest {
     assertEquals(2, result.getTopics().size());
     assertEquals(1, result.getExercises().size());
     assertEquals(0, result.getMaterials().size());
-    
+
     verify(searchService).searchByKeyword(keyword);
   }
 
@@ -62,7 +62,8 @@ class SearchControllerTest {
   void searchByKeyword_WithNoResults_ShouldReturnEmptyLists() {
     // Arrange
     String keyword = "nonexistent";
-    SearchResultDTO expectedResult = new SearchResultDTO(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+    SearchResultDTO expectedResult =
+        new SearchResultDTO(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
     when(searchService.searchByKeyword(keyword)).thenReturn(expectedResult);
 
     // Act
@@ -74,7 +75,7 @@ class SearchControllerTest {
     assertTrue(result.getTopics().isEmpty());
     assertTrue(result.getExercises().isEmpty());
     assertTrue(result.getMaterials().isEmpty());
-    
+
     verify(searchService).searchByKeyword(keyword);
   }
 
@@ -82,7 +83,8 @@ class SearchControllerTest {
   void searchByKeyword_WithEmptyKeyword_ShouldReturnEmptyLists() {
     // Arrange
     String keyword = "";
-    SearchResultDTO expectedResult = new SearchResultDTO(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+    SearchResultDTO expectedResult =
+        new SearchResultDTO(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
     when(searchService.searchByKeyword(keyword)).thenReturn(expectedResult);
 
     // Act
@@ -94,7 +96,7 @@ class SearchControllerTest {
     assertTrue(result.getTopics().isEmpty());
     assertTrue(result.getExercises().isEmpty());
     assertTrue(result.getMaterials().isEmpty());
-    
+
     verify(searchService).searchByKeyword(keyword);
   }
-} 
+}

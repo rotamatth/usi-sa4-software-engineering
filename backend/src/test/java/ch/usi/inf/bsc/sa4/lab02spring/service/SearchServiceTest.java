@@ -3,10 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SearchResultDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
@@ -38,18 +35,20 @@ class SearchServiceTest {
   void searchByKeyword_ShouldReturnAllMatchingResults() {
     // Arrange
     String keyword = "test";
-    
+
     Topic topic1 = new Topic("Test Topic 1", new ArrayList<>());
     Topic topic2 = new Topic("Test Topic 2", new ArrayList<>());
     List<Topic> topics = Arrays.asList(topic1, topic2);
-    
+
     Exercise exercise = new Exercise("Test Exercise", "Test Description");
     List<Exercise> exercises = Arrays.asList(exercise);
 
     when(topicRepository.findByNameContainingIgnoreCase(keyword)).thenReturn(topics);
-    when(exerciseRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword, keyword))
+    when(exerciseRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(
+            keyword, keyword))
         .thenReturn(exercises);
-    when(materialRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword, keyword))
+    when(materialRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(
+            keyword, keyword))
         .thenReturn(new ArrayList<>());
 
     // Act
@@ -60,21 +59,25 @@ class SearchServiceTest {
     assertEquals(2, result.getTopics().size());
     assertEquals(1, result.getExercises().size());
     assertEquals(0, result.getMaterials().size());
-    
+
     verify(topicRepository).findByNameContainingIgnoreCase(keyword);
-    verify(exerciseRepository).findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword, keyword);
-    verify(materialRepository).findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword, keyword);
+    verify(exerciseRepository)
+        .findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword, keyword);
+    verify(materialRepository)
+        .findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword, keyword);
   }
 
   @Test
   void searchByKeyword_WithNoResults_ShouldReturnEmptyLists() {
     // Arrange
     String keyword = "nonexistent";
-    
+
     when(topicRepository.findByNameContainingIgnoreCase(keyword)).thenReturn(List.of());
-    when(exerciseRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword, keyword))
+    when(exerciseRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(
+            keyword, keyword))
         .thenReturn(List.of());
-    when(materialRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword, keyword))
+    when(materialRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(
+            keyword, keyword))
         .thenReturn(List.of());
 
     // Act
@@ -86,4 +89,4 @@ class SearchServiceTest {
     assertTrue(result.getExercises().isEmpty());
     assertTrue(result.getMaterials().isEmpty());
   }
-} 
+}

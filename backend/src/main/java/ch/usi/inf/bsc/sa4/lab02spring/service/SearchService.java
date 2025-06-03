@@ -65,8 +65,8 @@ public class SearchService {
   }
 
   /**
-   * Searches for topics, exercises, and materials that match the given keyword.
-   * The search is performed case-insensitively across all repositories.
+   * Searches for topics, exercises, and materials that match the given keyword. The search is
+   * performed case-insensitively across all repositories.
    *
    * @param keyword the search term to look for in topics, exercises, and materials
    * @return SearchResultDTO containing lists of matching topics, exercises, and materials
