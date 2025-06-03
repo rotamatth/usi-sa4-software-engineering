@@ -518,11 +518,10 @@ export default {
         return `This exercise will be available from ${this.formatDate(this.exercise.startTime)}`;
       }
       if (this.exercise.endTime && new Date(this.exercise.endTime) < now) {
-        return `This exercise has ended at ${this.formatDate(this.exercise.endTime)}`;
+        return `This exercise has ended on ${this.formatDate(this.exercise.endTime)}`;
       }
       return '';
     },
-
     formatDate(dateString) {
       const date = new Date(dateString);
       return date.toLocaleDateString('en-US', { 
@@ -530,10 +529,10 @@ export default {
         month: 'long',
         day: 'numeric',
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
+        hour12: false
       });
     },
-
     async fetchExercise() {
       try {
         const exerciseId = this.$route.params.id;
