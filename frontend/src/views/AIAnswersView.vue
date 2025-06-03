@@ -712,7 +712,7 @@ onMounted(() => {
     background-color: #f0f0f0;
     border: 1px solid #ccc;
     border-radius: 5px;
-    padding: 5px 10px;
+    padding: 20px 30px;
     cursor: pointer;
     display: flex;
     align-items: center;
