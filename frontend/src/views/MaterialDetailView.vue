@@ -1260,33 +1260,72 @@ export default {
 }
 
 @media (max-width: 768px) {
-    .content-wrapper {
-        padding: 20px;
-    }
+  .header-section {
+    padding: 20px;
+  }
 
-    .header-section,
-    .content-section {
-        padding: 20px;
-    }
+  .markdown-viewer, .wikipedia-content {
+    padding: 1.5rem; /* reduce padding for smaller screens */
+    font-size: 15px; /* reduce font size for smaller screens */
+  }
 
-    .page-title {
-        font-size: 24px;
-    }
+  .page-title {
+    font-size: 1.5rem; /* reduce title font size */
+    flex-direction: column; /* stack title and button vertically */
+    align-items: flex-start;
+  }
+
+  .public-ai-btn {
+    margin: 10px 0 0 0; /* adjust button margin */
+    width: 100%;
+  }
 }
 
 @media (max-width: 480px) {
-    .content-wrapper {
-        padding: 15px;
-    }
+  .content-wrapper {
+    padding: 10px;
+  }
 
-    .header-section,
-    .content-section {
-        padding: 15px;
-    }
+  .header-section {
+    padding: 15px;
+  }
 
-    .page-title {
-        font-size: 20px;
-    }
+  .markdown-viewer {
+    padding: 1rem;
+    font-size: 14px; /* smaller font size for smaller screens */
+  }
+
+  /* code blocks and tables should scroll horizontally on small screens */
+  pre, .table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch; /* smoothes out scrolling on iOS */
+  }
+
+  /* link button and description text should be smaller */
+  .new-styled-link-button {
+    padding: 15px 20px;
+    font-size: 18px;
+    width: 100%;
+  }
+
+  .link-description-text, .plain-text {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .pdf-viewer, .website-viewer {
+    height: 60vh; /* limit height to avoid overflow */
+    width: 100%;
+  }
+
+  /* remove fixed height for iframe and use aspect ratio instead */
+  .external-link-container iframe {
+    height: auto;
+    min-height: 300px;
+    aspect-ratio: 16/9; /* maintain aspect ratio */
+  }
 }
 
 /* Update code block styling */
@@ -1789,7 +1828,6 @@ export default {
 }
 
 .public-ai-btn {
-    margin-left: 20px;
     padding: 8px 18px;
     background: #007bff;
     color: #fff;
