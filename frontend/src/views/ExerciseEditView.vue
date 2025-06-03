@@ -1041,11 +1041,74 @@ h2 {
 }
 
 .new-question-form input,
-.new-question-form select {
+.new-question-form select,
+.new-question-form textarea {
   width: 100%;
   padding: 8px;
   margin-top: 5px;
   box-sizing: border-box;
+}
+
+/* Enhanced styling for question text input */
+.new-question-form input#questionText {
+  padding: 12px 16px;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  font-size: 1rem;
+  line-height: 1.5;
+  transition: all 0.2s ease;
+  background-color: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+  @media (max-width: 768px) {
+    padding: 16px 20px;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    border-radius: 12px;
+    border-width: 2px;
+    min-height: 56px;
+    margin-top: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.new-question-form input#questionText:hover {
+  border-color: #4a90e2;
+  box-shadow: 0 2px 8px rgba(74, 144, 226, 0.1);
+}
+
+.new-question-form input#questionText:focus {
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+  outline: none;
+
+  @media (max-width: 768px) {
+    box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.25);
+  }
+}
+
+.new-question-form input#questionText::placeholder {
+  color: #a0a0a0;
+  font-style: italic;
+
+  @media (max-width: 768px) {
+    font-size: 1.1rem;
+  }
+}
+
+/* Enhanced styling for question label */
+.new-question-form label[for="questionText"] {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8px;
+  display: block;
+  font-size: 1.05rem;
+
+  @media (max-width: 768px) {
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
 }
 
 /* Custom Dropdown Styles */
@@ -1384,6 +1447,14 @@ h2 {
   overflow-y: auto;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   animation: modal-appear 0.3s ease-out;
+
+  @media (max-width: 768px) {
+    width: 95%;
+    max-width: 95%;
+    max-height: 85vh;
+    border-radius: 12px;
+    margin: 20px;
+  }
 }
 
 @keyframes modal-appear {
@@ -1416,6 +1487,10 @@ h2 {
 
 .modal-body {
   padding: 24px;
+
+  @media (max-width: 768px) {
+    padding: 20px;
+  }
 }
 
 .modal-body p {
@@ -1471,7 +1546,89 @@ h2 {
   outline: none;
 }
 
-/* Style for Short Answer questions */
+/* Style for Short Answer questions in main form */
+.new-question-form div[v-if="newQuestion.questionType === 'SHORT_ANSWER'"] {
+  background-color: #f6fbf3;
+  padding: 18px;
+  border-radius: 8px;
+  border-left: 5px solid #52c41a;
+  margin: 18px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+
+  @media (max-width: 768px) {
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    border-left-width: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.new-question-form div[v-if="newQuestion.questionType === 'SHORT_ANSWER'"] label {
+  font-weight: 600;
+  color: #52c41a;
+  margin-bottom: 12px;
+  display: block;
+  font-size: 1.05rem;
+
+  @media (max-width: 768px) {
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+}
+
+.new-question-form div[v-if="newQuestion.questionType === 'SHORT_ANSWER'"] textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 15px;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  resize: vertical;
+  margin-top: 8px;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  background-color: white;
+
+  @media (max-width: 768px) {
+    min-height: 150px;
+    padding: 16px 20px;
+    font-size: 1.1rem;
+    line-height: 1.7;
+    border-radius: 12px;
+    border-width: 2px;
+    margin-top: 12px;
+  }
+}
+
+.new-question-form div[v-if="newQuestion.questionType === 'SHORT_ANSWER'"] textarea:hover {
+  border-color: #52c41a;
+  box-shadow: 0 2px 8px rgba(82, 196, 26, 0.1);
+}
+
+.new-question-form div[v-if="newQuestion.questionType === 'SHORT_ANSWER'"] textarea:focus {
+  border-color: #52c41a;
+  box-shadow: 0 0 0 3px rgba(82, 196, 26, 0.2);
+  outline: none;
+
+  @media (max-width: 768px) {
+    box-shadow: 0 0 0 4px rgba(82, 196, 26, 0.25);
+  }
+}
+
+.new-question-form div[v-if="newQuestion.questionType === 'SHORT_ANSWER'"] textarea::placeholder {
+  color: #a0a0a0;
+  font-style: italic;
+
+  @media (max-width: 768px) {
+    font-size: 1rem;
+  }
+}
+
+/* Style for Short Answer questions in modal */
 .modal-body div[v-if="variantForm.questionType === 'SHORT_ANSWER'"] {
   background-color: #f6fbf3;
   padding: 18px;
@@ -1514,27 +1671,56 @@ h2 {
   outline: none;
 }
 
-/* refine the input box */
+/* Enhanced styling for variant question text input */
 .modal-body input#variantText {
-  width: 95%;
-  padding: 10px 12px;
+  width: 100%;
+  padding: 12px 16px;
   border: 1px solid #d9e2ec;
   border-radius: 8px;
   margin-top: 8px;
   margin-bottom: 18px;
   font-size: 1rem;
+  line-height: 1.5;
   transition: all 0.2s ease;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  background-color: white;
+  box-sizing: border-box;
+
+  @media (max-width: 768px) {
+    padding: 16px 20px;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    border-radius: 12px;
+    border-width: 2px;
+    min-height: 52px;
+    margin-top: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
 }
 
 .modal-body input#variantText:hover {
   border-color: #4a90e2;
+  box-shadow: 0 2px 8px rgba(74, 144, 226, 0.1);
 }
 
 .modal-body input#variantText:focus {
   border-color: #4a90e2;
   box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
   outline: none;
+
+  @media (max-width: 768px) {
+    box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.25);
+  }
+}
+
+.modal-body input#variantText::placeholder {
+  color: #a0a0a0;
+  font-style: italic;
+
+  @media (max-width: 768px) {
+    font-size: 1rem;
+  }
 }
 
 .modal-body label {
@@ -1545,6 +1731,21 @@ h2 {
   font-size: 1.05rem;
 }
 
+/* Enhanced styling for variant question text label */
+.modal-body label[for="variantText"] {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8px;
+  display: block;
+  font-size: 1.05rem;
+
+  @media (max-width: 768px) {
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+}
+
 .modal-footer {
   display: flex;
   justify-content: flex-end;
@@ -1553,6 +1754,12 @@ h2 {
   gap: 12px;
   background-color: #f9f9f9;
   border-radius: 0 0 10px 10px;
+
+  @media (max-width: 768px) {
+    padding: 16px 20px;
+    gap: 10px;
+    flex-direction: column-reverse;
+  }
 }
 
 .cancel-button {
@@ -1565,6 +1772,15 @@ h2 {
   font-size: 0.95rem;
   font-weight: 500;
   transition: all 0.2s;
+
+  @media (max-width: 768px) {
+    padding: 14px 24px;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    min-height: 48px;
+    width: 100%;
+    font-weight: 600;
+  }
 }
 
 .cancel-button:hover {
@@ -1582,6 +1798,15 @@ h2 {
   font-size: 0.95rem;
   font-weight: 500;
   transition: all 0.2s;
+
+  @media (max-width: 768px) {
+    padding: 14px 24px;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    min-height: 48px;
+    width: 100%;
+    font-weight: 600;
+  }
 }
 
 .submit-button:hover {
@@ -1696,6 +1921,7 @@ h2 {
   background-color: #45a049;
 }
 
+/* Context modal textarea styling */
 .modal-body textarea {
   width: 100%;
   min-height: 150px;
@@ -1705,11 +1931,32 @@ h2 {
   margin-top: 8px;
   font-family: inherit;
   resize: vertical;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+
+  @media (max-width: 768px) {
+    min-height: 180px;
+    padding: 16px;
+    font-size: 1rem;
+    line-height: 1.6;
+    border-radius: 8px;
+    border-width: 2px;
+  }
 }
 
 .modal-body textarea:focus {
   border-color: #4a90e2;
   outline: none;
   box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+
+  @media (max-width: 768px) {
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.25);
+  }
 }
+
+.modal-body textarea:hover {
+  border-color: #7bb3f0;
+}
+
+
 </style>

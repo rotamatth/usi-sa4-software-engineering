@@ -317,39 +317,76 @@ export default {
   background-color: #ff4d4f;
   color: white;
   border: none;
-  border-radius: 4px;
-  padding: 3px 6px;
-  font-size: 0.75rem;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(255, 77, 79, 0.3);
+
+  @media (max-width: 768px) {
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    border-radius: 8px;
+    min-height: 40px;
+    min-width: 80px;
+  }
 }
 
 .delete-variant:hover:not(:disabled) {
   background-color: #ff7875;
+  box-shadow: 0 2px 6px rgba(255, 77, 79, 0.4);
+  transform: translateY(-1px);
 }
 
 .delete-variant:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  transform: none;
 }
 
 .add-variant {
-  padding: 10px 12px;
-  border-top: 1px solid #eee;
+  padding: 16px 20px;
+  border-top: 1px solid #e1e5e9;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+
+  @media (max-width: 768px) {
+    padding: 14px 16px;
+  }
 }
 
 .add-variant-button {
   width: 100%;
-  background-color: #52c41a;
+  background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
   color: white;
   border: none;
-  border-radius: 4px;
-  padding: 6px 0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(82, 196, 26, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  @media (max-width: 768px) {
+    padding: 14px 20px;
+    font-size: 1.1rem;
+    border-radius: 10px;
+    min-height: 48px;
+  }
 }
 
 .add-variant-button:hover {
-  background-color: #73d13d;
+  background: linear-gradient(135deg, #73d13d 0%, #52c41a 100%);
+  box-shadow: 0 4px 12px rgba(82, 196, 26, 0.4);
+  transform: translateY(-2px);
+}
+
+.add-variant-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(82, 196, 26, 0.3);
 }
 </style> 
