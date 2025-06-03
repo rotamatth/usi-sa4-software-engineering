@@ -367,10 +367,10 @@ export default {
             if (!exercise.value) return '';
             const now = new Date();
             if (exercise.value.startTime && new Date(exercise.value.startTime) > now) {
-                return `This exercise will be available from ${formatDate(exercise.value.startTime)}`;
+                return 'This exercise is not available yet';
             }
             if (exercise.value.endTime && new Date(exercise.value.endTime) < now) {
-                return `This exercise has ended on ${formatDate(exercise.value.endTime)}`;
+                return 'This exercise has expired';
             }
             return '';
         };
