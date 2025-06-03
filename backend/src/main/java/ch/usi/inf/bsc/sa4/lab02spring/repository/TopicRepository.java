@@ -20,5 +20,12 @@ public interface TopicRepository extends MongoRepository<Topic, String> {
   @Query("{ '_id': ?0 }")
   Optional<Topic> findTopicWithItems(String topicId);
 
+  /**
+   * Performs a case-insensitive search for topics by name. The search returns all topics whose
+   * names contain the specified text, regardless of case.
+   *
+   * @param name the text to search for in the topic names
+   * @return list of matching topics, or an empty list if no matches are found
+   */
   List<Topic> findByNameContainingIgnoreCase(String name);
 }

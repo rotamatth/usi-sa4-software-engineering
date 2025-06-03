@@ -393,7 +393,7 @@ class AIResponseServiceTest {
     when(otherAttempt.getVariantsAnswered()).thenReturn(List.of(0));
     when(otherAttempt.getAttemptid()).thenReturn("attempt2");
 
-    // 使用ArrayList代替List.of()来创建可变的列表
+    // Use ArrayList instead of List.of() to create a mutable list
     List<Attempt> attempts = new ArrayList<>();
     attempts.add(otherAttempt);
     when(attemptRepo.findByExerciseidContaining("exercise1")).thenReturn(attempts);

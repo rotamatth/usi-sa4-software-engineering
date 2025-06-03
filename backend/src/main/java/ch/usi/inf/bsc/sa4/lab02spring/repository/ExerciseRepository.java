@@ -10,6 +10,15 @@ import org.springframework.data.mongodb.repository.MongoRepository;
  */
 public interface ExerciseRepository extends MongoRepository<Exercise, String> {
 
+  /**
+   * Performs a case-insensitive search for exercises by title or description. The search is
+   * performed on both title and description fields, returning exercises that contain the search
+   * text in either field.
+   *
+   * @param title the text to search for in the title
+   * @param description the text to search for in the description
+   * @return list of matching exercises, or an empty list if no matches are found
+   */
   List<Exercise> findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(
       String title, String description);
 }

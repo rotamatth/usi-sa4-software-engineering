@@ -11,13 +11,50 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
+/**
+ * Service class responsible for handling search operations across the application.
+ *
+ * <p>This service provides functionality to search for topics, exercises, and materials using
+ * keywords. It performs case-insensitive searches across multiple repositories and returns the
+ * results in a structured DTO format.
+ *
+ * <p>The service coordinates searches across: - Topics repository - Exercises repository -
+ * Materials repository
+ *
+ * @author System Development Team
+ * @version 1.0
+ */
 @Service
 public class SearchService {
 
+  /**
+   * Repository for accessing and searching exercise data. Used to find exercises matching search
+   * criteria in their title or description.
+   */
   private final ExerciseRepository exerciseRepository;
+
+  /**
+   * Repository for accessing and searching material data. Used to find materials matching search
+   * criteria in their title or description.
+   */
   private final MaterialRepository materialRepository;
+
+  /**
+   * Repository for accessing and searching topic data. Used to find topics matching search criteria
+   * in their name.
+   */
   private final TopicRepository topicRepository;
 
+  /**
+   * Constructs a new SearchService with the required repositories. This constructor is used for
+   * dependency injection of the repositories needed to perform searches across different types of
+   * content.
+   *
+   * @param exerciseRepository repository for exercise data access
+   * @param materialRepository repository for material data access
+   * @param topicRepository repository for topic data access
+   * @throws IllegalArgumentException if any of the repositories is null
+   */
   public SearchService(
       ExerciseRepository exerciseRepository,
       MaterialRepository materialRepository,
@@ -29,13 +66,13 @@ public class SearchService {
 
   public SearchResultDTO searchByKeyword(String keyword) {
     // Search topics
-    List<TopicDTO> topics =
+    final List<TopicDTO> topics =
         topicRepository.findByNameContainingIgnoreCase(keyword).stream()
             .map(TopicDTO::new)
             .collect(Collectors.toList());
 
     // Search exercises
-    List<ExerciseDTO> exercises =
+    final List<ExerciseDTO> exercises =
         exerciseRepository
             .findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword, keyword)
             .stream()
@@ -43,7 +80,7 @@ public class SearchService {
             .collect(Collectors.toList());
 
     // Search materials
-    List<MaterialDTO> materials =
+    final List<MaterialDTO> materials =
         materialRepository
             .findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword, keyword)
             .stream()
