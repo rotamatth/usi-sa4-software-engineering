@@ -3,20 +3,27 @@ services:
     image: mongo:6
     networks: [ banana-network ]
     restart: always
+    volumes:
+      - mongodb_data:/data/db
     environment:
       - MONGO_INITDB_ROOT_PASSWORD=${MONGO_URI_PASSWORD}
 
   backend:
-    image: ${BACKEND_IMAGE}
+    image: sha256:3f5d3656cbfc7aaf8d48ad583161897a1b1383a052e9e5d599dca8fa0c2085fc
     container_name: banana-backend
     networks: [ banana-network ]
     depends_on:
       - mongodb
     environment:
-      - MONGODB_URI=mongodb://USER:PASSWORD@mongodb:27017/seworld?authSource=seworld
-
+      - MONGODB_URI=mongodb://USER:PASSWORD@mongodb:27020/seworld?authSource=seworld
+      - BACKEND_BASE_URL=${BACKEND_BASE_URL}
+      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
 
 networks:
   banana-network:
     external: true
     name: banana-network
+
+volumes:
+  mongodb_data:
+    driver: local
