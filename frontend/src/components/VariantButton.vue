@@ -95,6 +95,7 @@ export default {
     },
     deleteVariant(variantIndex) {
       this.$emit('delete-variant', this.questionIndex, variantIndex);
+      this.hideVariants(); // Close dropdown when delete is triggered
     },
     selectVariant(variantIndex) {
       this.$emit('select-variant', this.questionIndex, variantIndex);
