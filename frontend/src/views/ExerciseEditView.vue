@@ -40,7 +40,12 @@
         @drop="onDrop($event, index)"
     >
       <div class="question-header">
-        <h3>Question {{ index + 1 }} ({{ getQuestionTypeLabel(question.questionType) }})</h3>
+        <div class="question-title-section">
+          <h3>Question {{ index + 1 }}</h3>
+          <span class="question-type-badge" :class="'type-' + question.questionType.toLowerCase().replace('_', '-')">
+            {{ getQuestionTypeLabel(question.questionType) }}
+          </span>
+        </div>
         <div class="question-actions">
           <button type="button" class="edit-context-button" @click="openEditContextModal(index)">Edit Context</button>
           <VariantButton 
@@ -78,11 +83,41 @@
     <h2>Add New Question</h2>
     <div class="new-question-form">
       <label for="questionType">Question Type:</label>
-      <select v-model="newQuestion.questionType" id="questionType">
-        <option value="MULTIPLE_CHOICE">Multiple Choice</option>
-        <option value="TRUE_FALSE">True/False</option>
-        <option value="SHORT_ANSWER">Short Answer</option>
-      </select>
+      <div class="custom-dropdown" :class="{ 'is-open': questionTypeDropdownOpen }">
+        <div
+          class="dropdown-trigger"
+          @click="toggleQuestionTypeDropdown"
+          :class="{ 'has-value': newQuestion.questionType }"
+        >
+          <span class="dropdown-text">
+            {{ getQuestionTypeLabel(newQuestion.questionType) }}
+          </span>
+          <span class="dropdown-arrow" :class="{ 'rotated': questionTypeDropdownOpen }">▼</span>
+        </div>
+        <div v-if="questionTypeDropdownOpen" class="dropdown-menu">
+          <div
+            class="dropdown-item"
+            @click="selectQuestionType('MULTIPLE_CHOICE')"
+            :class="{ 'selected': newQuestion.questionType === 'MULTIPLE_CHOICE' }"
+          >
+            Multiple Choice
+          </div>
+          <div
+            class="dropdown-item"
+            @click="selectQuestionType('TRUE_FALSE')"
+            :class="{ 'selected': newQuestion.questionType === 'TRUE_FALSE' }"
+          >
+            True/False
+          </div>
+          <div
+            class="dropdown-item"
+            @click="selectQuestionType('SHORT_ANSWER')"
+            :class="{ 'selected': newQuestion.questionType === 'SHORT_ANSWER' }"
+          >
+            Short Answer
+          </div>
+        </div>
+      </div>
 
       <label for="questionText">Question:</label>
       <input type="text" v-model="newQuestion.text" id="questionText" placeholder="Enter question"/>
@@ -102,10 +137,34 @@
 
       <div v-if="newQuestion.questionType === 'TRUE_FALSE'">
         <label for="correctAnswerValue">Correct Answer:</label>
-        <select v-model="newQuestion.correctAnswerValue" id="correctAnswerValue">
-          <option :value="true">True</option>
-          <option :value="false">False</option>
-        </select>
+        <div class="custom-dropdown" :class="{ 'is-open': trueFalseDropdownOpen }">
+          <div
+            class="dropdown-trigger"
+            @click="toggleTrueFalseDropdown"
+            :class="{ 'has-value': newQuestion.correctAnswerValue !== null }"
+          >
+            <span class="dropdown-text">
+              {{ newQuestion.correctAnswerValue === true ? 'True' : newQuestion.correctAnswerValue === false ? 'False' : 'Select answer' }}
+            </span>
+            <span class="dropdown-arrow" :class="{ 'rotated': trueFalseDropdownOpen }">▼</span>
+          </div>
+          <div v-if="trueFalseDropdownOpen" class="dropdown-menu">
+            <div
+              class="dropdown-item"
+              @click="selectTrueFalseAnswer(true)"
+              :class="{ 'selected': newQuestion.correctAnswerValue === true }"
+            >
+              True
+            </div>
+            <div
+              class="dropdown-item"
+              @click="selectTrueFalseAnswer(false)"
+              :class="{ 'selected': newQuestion.correctAnswerValue === false }"
+            >
+              False
+            </div>
+          </div>
+        </div>
       </div>
 
       <div v-if="newQuestion.questionType === 'SHORT_ANSWER'">
@@ -147,10 +206,34 @@
 
           <div v-if="variantForm.questionType === 'TRUE_FALSE'">
             <label for="variantCorrectAnswerValue">Correct Answer:</label>
-            <select v-model="variantForm.correctAnswerValue" id="variantCorrectAnswerValue">
-              <option :value="true">True</option>
-              <option :value="false">False</option>
-            </select>
+            <div class="custom-dropdown" :class="{ 'is-open': variantTrueFalseDropdownOpen }">
+              <div
+                class="dropdown-trigger"
+                @click="toggleVariantTrueFalseDropdown"
+                :class="{ 'has-value': variantForm.correctAnswerValue !== null }"
+              >
+                <span class="dropdown-text">
+                  {{ variantForm.correctAnswerValue === true ? 'True' : variantForm.correctAnswerValue === false ? 'False' : 'Select answer' }}
+                </span>
+                <span class="dropdown-arrow" :class="{ 'rotated': variantTrueFalseDropdownOpen }">▼</span>
+              </div>
+              <div v-if="variantTrueFalseDropdownOpen" class="dropdown-menu">
+                <div
+                  class="dropdown-item"
+                  @click="selectVariantTrueFalseAnswer(true)"
+                  :class="{ 'selected': variantForm.correctAnswerValue === true }"
+                >
+                  True
+                </div>
+                <div
+                  class="dropdown-item"
+                  @click="selectVariantTrueFalseAnswer(false)"
+                  :class="{ 'selected': variantForm.correctAnswerValue === false }"
+                >
+                  False
+                </div>
+              </div>
+            </div>
           </div>
 
           <div v-if="variantForm.questionType === 'SHORT_ANSWER'">
@@ -263,10 +346,19 @@ export default {
       aiVariantLoading: {},
       showEditContextModal: false,
       editingContextText: '',
+      questionTypeDropdownOpen: false,
+      trueFalseDropdownOpen: false,
+      variantTrueFalseDropdownOpen: false,
     };
   },
   created() {
     this.fetchExercise();
+  },
+  mounted() {
+    document.addEventListener('click', this.closeDropdownsOnClickOutside);
+  },
+  unmounted() {
+    document.removeEventListener('click', this.closeDropdownsOnClickOutside);
   },
   watch: {
     'newQuestion.questionType': function () {
@@ -720,40 +812,197 @@ export default {
         alert('Failed to save context: ' + error.message);
       }
     },
+    // Custom dropdown methods
+    getQuestionTypeLabel(type) {
+      switch (type) {
+        case 'MULTIPLE_CHOICE': return 'Multiple Choice';
+        case 'TRUE_FALSE': return 'True/False';
+        case 'SHORT_ANSWER': return 'Short Answer';
+        default: return 'Select question type';
+      }
+    },
+    toggleQuestionTypeDropdown() {
+      this.questionTypeDropdownOpen = !this.questionTypeDropdownOpen;
+      this.trueFalseDropdownOpen = false;
+      this.variantTrueFalseDropdownOpen = false;
+    },
+    selectQuestionType(type) {
+      this.newQuestion.questionType = type;
+      this.questionTypeDropdownOpen = false;
+    },
+    toggleTrueFalseDropdown() {
+      this.trueFalseDropdownOpen = !this.trueFalseDropdownOpen;
+      this.questionTypeDropdownOpen = false;
+      this.variantTrueFalseDropdownOpen = false;
+    },
+    selectTrueFalseAnswer(value) {
+      this.newQuestion.correctAnswerValue = value;
+      this.trueFalseDropdownOpen = false;
+    },
+    toggleVariantTrueFalseDropdown() {
+      this.variantTrueFalseDropdownOpen = !this.variantTrueFalseDropdownOpen;
+      this.questionTypeDropdownOpen = false;
+      this.trueFalseDropdownOpen = false;
+    },
+    selectVariantTrueFalseAnswer(value) {
+      this.variantForm.correctAnswerValue = value;
+      this.variantTrueFalseDropdownOpen = false;
+    },
+    closeDropdownsOnClickOutside(event) {
+      if (!event.target.closest('.custom-dropdown')) {
+        this.questionTypeDropdownOpen = false;
+        this.trueFalseDropdownOpen = false;
+        this.variantTrueFalseDropdownOpen = false;
+      }
+    },
   }
 };
 </script>
 
 <style scoped>
 .exercise-edit-container {
-  max-width: 800px;
+  max-width: 900px;
   margin: 0 auto;
   overflow-y: auto;
-  padding: 20px 20px 10vh;
+  padding: 24px 20px 10vh;
+
+  @media (max-width: 768px) {
+    padding: 16px 16px 10vh;
+    max-width: 100%;
+  }
+}
+
+/* Questions section header */
+h2 {
+  color: #2c3e50;
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 32px 0 20px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e1e5e9;
+
+  @media (max-width: 768px) {
+    font-size: 1.3rem;
+    margin: 24px 0 16px;
+  }
 }
 
 .question-item {
-  margin-bottom: 20px; /* Reduced margin */
-  padding: 10px 20px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background-color: #f9f9f9;
+  margin-bottom: 24px;
+  padding: 0;
+  border: 1px solid #e1e5e9;
+  border-radius: 12px;
+  background-color: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  transition: all 0.2s ease;
+
+  @media (max-width: 768px) {
+    margin-bottom: 20px;
+    border-radius: 8px;
+  }
+}
+
+.question-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-color: #d1d9e0;
 }
 
 .question-header {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 24px 16px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-bottom: 1px solid #e1e5e9;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px 20px;
+    align-items: stretch;
+  }
+}
+
+.question-title-section {
+  display: flex;
   align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+.question-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #2c3e50;
+  line-height: 1.3;
+
+  @media (max-width: 768px) {
+    font-size: 1.1rem;
+  }
+}
+
+.question-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  @media (max-width: 768px) {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+  }
+}
+
+.question-type-badge.type-multiple-choice {
+  background-color: #e3f2fd;
+  color: #1976d2;
+  border: 1px solid #bbdefb;
+}
+
+.question-type-badge.type-true-false {
+  background-color: #f3e5f5;
+  color: #7b1fa2;
+  border: 1px solid #ce93d8;
+}
+
+.question-type-badge.type-short-answer {
+  background-color: #e8f5e8;
+  color: #388e3c;
+  border: 1px solid #a5d6a7;
 }
 
 .question-actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
+  flex-wrap: wrap;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
 }
 
 .question-body {
-  margin-top: 5px; /* Reduced margin */
+  padding: 20px 24px;
+  background-color: white;
+
+  @media (max-width: 768px) {
+    padding: 16px 20px;
+  }
 }
 
 .nav-button {
@@ -763,6 +1012,14 @@ export default {
   border: none;
   border-radius: 4px;
   cursor: pointer;
+
+  @media (max-width: 768px) {
+    padding: 12px 20px;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    min-height: 48px;
+    font-weight: 500;
+  }
 }
 
 .nav-button:hover:not(:disabled) {
@@ -784,11 +1041,198 @@ export default {
 }
 
 .new-question-form input,
-.new-question-form select {
+.new-question-form select,
+.new-question-form textarea {
   width: 100%;
   padding: 8px;
   margin-top: 5px;
   box-sizing: border-box;
+}
+
+/* Enhanced styling for question text input */
+.new-question-form input#questionText {
+  padding: 12px 16px;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  font-size: 1rem;
+  line-height: 1.5;
+  transition: all 0.2s ease;
+  background-color: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+  @media (max-width: 768px) {
+    padding: 16px 20px;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    border-radius: 12px;
+    border-width: 2px;
+    min-height: 56px;
+    margin-top: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.new-question-form input#questionText:hover {
+  border-color: #4a90e2;
+  box-shadow: 0 2px 8px rgba(74, 144, 226, 0.1);
+}
+
+.new-question-form input#questionText:focus {
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+  outline: none;
+
+  @media (max-width: 768px) {
+    box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.25);
+  }
+}
+
+.new-question-form input#questionText::placeholder {
+  color: #a0a0a0;
+  font-style: italic;
+
+  @media (max-width: 768px) {
+    font-size: 1.1rem;
+  }
+}
+
+/* Enhanced styling for question label */
+.new-question-form label[for="questionText"] {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8px;
+  display: block;
+  font-size: 1.05rem;
+
+  @media (max-width: 768px) {
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+}
+
+/* Custom Dropdown Styles */
+.custom-dropdown {
+  position: relative;
+  width: 100%;
+  z-index: 10;
+}
+
+.custom-dropdown.is-open {
+  z-index: 10000;
+}
+
+.dropdown-trigger {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
+  color: #2c3e50;
+  background-color: white;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.2s ease;
+  margin-top: 5px;
+
+  @media (max-width: 768px) {
+    padding: 1rem;
+    font-size: 1.2rem;
+    border-radius: 8px;
+    min-height: 50px;
+    border: 2px solid #ddd;
+  }
+}
+
+.dropdown-trigger:hover {
+  border-color: #bbb;
+}
+
+.dropdown-trigger.has-value {
+  color: #2c3e50;
+}
+
+.dropdown-text {
+  flex: 1;
+  text-align: left;
+  color: inherit;
+}
+
+.dropdown-trigger:not(.has-value) .dropdown-text {
+  color: #999;
+}
+
+.dropdown-arrow {
+  margin-left: 0.5rem;
+  transition: transform 0.2s ease;
+  font-size: 0.8rem;
+}
+
+.dropdown-arrow.rotated {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid #ddd;
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 9999;
+  max-height: 200px;
+  overflow-y: auto;
+
+  @media (max-width: 768px) {
+    border-radius: 0 0 8px 8px;
+    max-height: 250px;
+    border: 2px solid #ddd;
+    border-top: none;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    z-index: 99999;
+  }
+}
+
+.dropdown-item {
+  padding: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  border-bottom: 1px solid #f0f0f0;
+
+  @media (max-width: 768px) {
+    padding: 1rem;
+    font-size: 1.2rem;
+    line-height: 1.4;
+  }
+}
+
+.dropdown-item:hover {
+  background-color: #f8f9fa;
+}
+
+.dropdown-item.selected {
+  background-color: #e3f2fd;
+  color: #1976d2;
+  font-weight: 500;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.custom-dropdown.is-open .dropdown-trigger {
+  border-color: #1976d2;
+  border-radius: 4px 4px 0 0;
+
+  @media (max-width: 768px) {
+    border-radius: 8px 8px 0 0;
+  }
 }
 
 .new-question-form button {
@@ -867,6 +1311,14 @@ export default {
   padding: 5px 10px;
   cursor: pointer;
   font-size: 0.9rem;
+
+  @media (max-width: 768px) {
+    padding: 10px 16px;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    min-height: 44px;
+    font-weight: 500;
+  }
 }
 
 .add-button:hover {
@@ -881,6 +1333,14 @@ export default {
   padding: 5px 10px;
   cursor: pointer;
   font-size: 0.9rem;
+
+  @media (max-width: 768px) {
+    padding: 8px 12px;
+    font-size: 1rem;
+    border-radius: 6px;
+    min-height: 40px;
+    font-weight: 500;
+  }
 }
 
 .remove-option-button:hover {
@@ -975,7 +1435,7 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  z-index: 50000;
 }
 
 .modal-content {
@@ -987,6 +1447,14 @@ export default {
   overflow-y: auto;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   animation: modal-appear 0.3s ease-out;
+
+  @media (max-width: 768px) {
+    width: 95%;
+    max-width: 95%;
+    max-height: 85vh;
+    border-radius: 12px;
+    margin: 20px;
+  }
 }
 
 @keyframes modal-appear {
@@ -1019,6 +1487,10 @@ export default {
 
 .modal-body {
   padding: 24px;
+
+  @media (max-width: 768px) {
+    padding: 20px;
+  }
 }
 
 .modal-body p {
@@ -1074,7 +1546,89 @@ export default {
   outline: none;
 }
 
-/* Style for Short Answer questions */
+/* Style for Short Answer questions in main form */
+.new-question-form div[v-if="newQuestion.questionType === 'SHORT_ANSWER'"] {
+  background-color: #f6fbf3;
+  padding: 18px;
+  border-radius: 8px;
+  border-left: 5px solid #52c41a;
+  margin: 18px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+
+  @media (max-width: 768px) {
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    border-left-width: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.new-question-form div[v-if="newQuestion.questionType === 'SHORT_ANSWER'"] label {
+  font-weight: 600;
+  color: #52c41a;
+  margin-bottom: 12px;
+  display: block;
+  font-size: 1.05rem;
+
+  @media (max-width: 768px) {
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+}
+
+.new-question-form div[v-if="newQuestion.questionType === 'SHORT_ANSWER'"] textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 15px;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  resize: vertical;
+  margin-top: 8px;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  background-color: white;
+
+  @media (max-width: 768px) {
+    min-height: 150px;
+    padding: 16px 20px;
+    font-size: 1.1rem;
+    line-height: 1.7;
+    border-radius: 12px;
+    border-width: 2px;
+    margin-top: 12px;
+  }
+}
+
+.new-question-form div[v-if="newQuestion.questionType === 'SHORT_ANSWER'"] textarea:hover {
+  border-color: #52c41a;
+  box-shadow: 0 2px 8px rgba(82, 196, 26, 0.1);
+}
+
+.new-question-form div[v-if="newQuestion.questionType === 'SHORT_ANSWER'"] textarea:focus {
+  border-color: #52c41a;
+  box-shadow: 0 0 0 3px rgba(82, 196, 26, 0.2);
+  outline: none;
+
+  @media (max-width: 768px) {
+    box-shadow: 0 0 0 4px rgba(82, 196, 26, 0.25);
+  }
+}
+
+.new-question-form div[v-if="newQuestion.questionType === 'SHORT_ANSWER'"] textarea::placeholder {
+  color: #a0a0a0;
+  font-style: italic;
+
+  @media (max-width: 768px) {
+    font-size: 1rem;
+  }
+}
+
+/* Style for Short Answer questions in modal */
 .modal-body div[v-if="variantForm.questionType === 'SHORT_ANSWER'"] {
   background-color: #f6fbf3;
   padding: 18px;
@@ -1117,27 +1671,56 @@ export default {
   outline: none;
 }
 
-/* refine the input box */
+/* Enhanced styling for variant question text input */
 .modal-body input#variantText {
-  width: 95%;
-  padding: 10px 12px;
+  width: 100%;
+  padding: 12px 16px;
   border: 1px solid #d9e2ec;
   border-radius: 8px;
   margin-top: 8px;
   margin-bottom: 18px;
   font-size: 1rem;
+  line-height: 1.5;
   transition: all 0.2s ease;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  background-color: white;
+  box-sizing: border-box;
+
+  @media (max-width: 768px) {
+    padding: 16px 20px;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    border-radius: 12px;
+    border-width: 2px;
+    min-height: 52px;
+    margin-top: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
 }
 
 .modal-body input#variantText:hover {
   border-color: #4a90e2;
+  box-shadow: 0 2px 8px rgba(74, 144, 226, 0.1);
 }
 
 .modal-body input#variantText:focus {
   border-color: #4a90e2;
   box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
   outline: none;
+
+  @media (max-width: 768px) {
+    box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.25);
+  }
+}
+
+.modal-body input#variantText::placeholder {
+  color: #a0a0a0;
+  font-style: italic;
+
+  @media (max-width: 768px) {
+    font-size: 1rem;
+  }
 }
 
 .modal-body label {
@@ -1148,6 +1731,21 @@ export default {
   font-size: 1.05rem;
 }
 
+/* Enhanced styling for variant question text label */
+.modal-body label[for="variantText"] {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8px;
+  display: block;
+  font-size: 1.05rem;
+
+  @media (max-width: 768px) {
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+}
+
 .modal-footer {
   display: flex;
   justify-content: flex-end;
@@ -1156,6 +1754,12 @@ export default {
   gap: 12px;
   background-color: #f9f9f9;
   border-radius: 0 0 10px 10px;
+
+  @media (max-width: 768px) {
+    padding: 16px 20px;
+    gap: 10px;
+    flex-direction: column-reverse;
+  }
 }
 
 .cancel-button {
@@ -1168,6 +1772,15 @@ export default {
   font-size: 0.95rem;
   font-weight: 500;
   transition: all 0.2s;
+
+  @media (max-width: 768px) {
+    padding: 14px 24px;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    min-height: 48px;
+    width: 100%;
+    font-weight: 600;
+  }
 }
 
 .cancel-button:hover {
@@ -1185,6 +1798,15 @@ export default {
   font-size: 0.95rem;
   font-weight: 500;
   transition: all 0.2s;
+
+  @media (max-width: 768px) {
+    padding: 14px 24px;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    min-height: 48px;
+    width: 100%;
+    font-weight: 600;
+  }
 }
 
 .submit-button:hover {
@@ -1230,14 +1852,25 @@ export default {
 }
 
 .question-common-text {
-  background-color: #f5f5f5;
+  background: linear-gradient(135deg, #f0f7ff 0%, #e8f4fd 100%);
   border-left: 4px solid #4a90e2;
-  padding: 10px;
-  margin: 10px 0;
-  border-radius: 4px;
-  color: #333;
+  padding: 16px 20px;
+  margin: 0;
+  border-bottom: 1px solid #e1e5e9;
+  color: #2c3e50;
   font-size: 0.95rem;
-  line-height: 1.5;
+  line-height: 1.6;
+
+  @media (max-width: 768px) {
+    padding: 12px 16px;
+    font-size: 0.9rem;
+  }
+}
+
+.question-common-text strong {
+  color: #4a90e2;
+  font-weight: 600;
+  margin-right: 8px;
 }
 
 .ai-variant-button {
@@ -1249,6 +1882,16 @@ export default {
   cursor: pointer;
   font-size: 0.95rem;
   margin-left: 8px;
+
+  @media (max-width: 768px) {
+    padding: 10px 16px;
+    font-size: 1rem;
+    border-radius: 6px;
+    min-height: 44px;
+    margin-left: 0;
+    margin-top: 8px;
+    font-weight: 500;
+  }
 }
 .ai-variant-button:disabled {
   background-color: #ffe082;
@@ -1264,12 +1907,21 @@ export default {
   padding: 6px 12px;
   cursor: pointer;
   font-size: 0.95rem;
+
+  @media (max-width: 768px) {
+    padding: 10px 16px;
+    font-size: 1rem;
+    border-radius: 6px;
+    min-height: 44px;
+    font-weight: 500;
+  }
 }
 
 .edit-context-button:hover {
   background-color: #45a049;
 }
 
+/* Context modal textarea styling */
 .modal-body textarea {
   width: 100%;
   min-height: 150px;
@@ -1279,11 +1931,32 @@ export default {
   margin-top: 8px;
   font-family: inherit;
   resize: vertical;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+
+  @media (max-width: 768px) {
+    min-height: 180px;
+    padding: 16px;
+    font-size: 1rem;
+    line-height: 1.6;
+    border-radius: 8px;
+    border-width: 2px;
+  }
 }
 
 .modal-body textarea:focus {
   border-color: #4a90e2;
   outline: none;
   box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+
+  @media (max-width: 768px) {
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.25);
+  }
 }
+
+.modal-body textarea:hover {
+  border-color: #7bb3f0;
+}
+
+
 </style>
