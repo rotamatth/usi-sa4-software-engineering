@@ -9,6 +9,15 @@
                         </h1>
 
                         <div class="filter-controls">
+                            <div class="search-box">
+                                <input
+                                    v-model="searchQuery"
+                                    type="text"
+                                    placeholder="Search content..."
+                                    @input="handleSearch"
+                                />
+                                <i class="pi pi-search search-icon"></i>
+                            </div>
                             <button
                                 @click="selectedFilter = 'all'"
                                 :class="{ active: selectedFilter === 'all' }"
@@ -131,6 +140,7 @@ export default {
         const showViewModal = ref(false);
         const selectedItem = ref(null);
         const selectedFilter = ref("all");
+        const searchQuery = ref("");
 
         const loadResources = async () => {
             try {
@@ -238,7 +248,7 @@ export default {
         const formatContent = (content) => {
             if (!content) return "";
 
-            // URL正则表达式，匹配http和https开头的链接
+            // URL regex pattern, matches links starting with http and https
             const urlRegex = /(https?:\/\/[^\s]+)/g;
 
             // Convert links to HTML links
@@ -282,11 +292,28 @@ export default {
         };
 
         const filteredItems = computed(() => {
-            if (selectedFilter.value === "all") return items.value;
-            return items.value.filter(
-                (item) => item.type === selectedFilter.value
-            );
+            let filtered = items.value;
+            
+            // First apply type filtering
+            if (selectedFilter.value !== 'all') {
+                filtered = filtered.filter(item => item.type === selectedFilter.value);
+            }
+            
+            // Then apply search filtering
+            if (searchQuery.value.trim()) {
+                const query = searchQuery.value.toLowerCase().trim();
+                filtered = filtered.filter(item => 
+                    item.title.toLowerCase().includes(query) ||
+                    item.description.toLowerCase().includes(query)
+                );
+            }
+            
+            return filtered;
         });
+
+        const handleSearch = () => {
+            // Additional search logic can be added here, such as debouncing
+        };
 
         const hasStarted = (item) => {
             if (item.type !== "exercise" || !item.startTime) return true;
@@ -308,6 +335,8 @@ export default {
             selectedFilter,
             filteredItems,
             hasStarted,
+            searchQuery,
+            handleSearch
         };
     },
 };
@@ -327,6 +356,38 @@ export default {
     display: flex;
     gap: 10px;
     justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    position: relative;
+    margin-right: 10px;
+}
+
+.search-box input {
+    padding: 8px 16px;
+    padding-right: 40px;
+    border: 1px solid #e0e0e0;
+    border-radius: 20px;
+    width: 250px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: #4a90e2;
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+}
+
+.search-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    font-size: 14px;
 }
 
 .filter-controls button {
@@ -478,8 +539,18 @@ export default {
     }
 
     .filter-controls {
-        flex-wrap: wrap;
-        gap: 8px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .search-box {
+        margin-right: 0;
+        margin-bottom: 10px;
+        width: 100%;
+    }
+    
+    .search-box input {
+        width: 100%;
     }
 
     .filter-controls button {

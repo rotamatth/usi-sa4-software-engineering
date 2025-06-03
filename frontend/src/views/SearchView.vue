@@ -3,20 +3,32 @@
     <div class="content-wrapper">
       <div class="header-section">
         <h1 class="page-title"><i class="pi pi-search"></i> Search</h1>
-        <div class="search-bar">
-          <input
-            v-model="keyword"
-            @keyup.enter="search"
-            placeholder="Enter keyword and press Enter"
-            ref="searchInput"
-          />
-          <button @click="search"><i class="pi pi-search"></i></button>
+        <div class="search-container">
+          <div class="search-type-selector">
+            <button 
+              v-for="type in searchTypes" 
+              :key="type.value"
+              :class="['type-btn', { active: selectedType === type.value }]"
+              @click="selectedType = type.value"
+            >
+              {{ type.label }}
+            </button>
+          </div>
+          <div class="search-bar">
+            <input
+              v-model="keyword"
+              @keyup.enter="search"
+              placeholder="Enter keyword and press Enter"
+              ref="searchInput"
+            />
+            <button @click="search"><i class="pi pi-search"></i></button>
+          </div>
         </div>
         <div v-if="loading">Loading...</div>
         <div v-if="error" class="error">{{ error }}</div>
       </div>
       <div v-if="results" class="sections-container">
-        <section class="resource-section">
+        <section v-if="selectedType === 'all' || selectedType === 'topics'" class="resource-section">
           <h2 class="section-title"><i class="pi pi-book"></i> Topics</h2>
           <ul>
             <a
@@ -30,24 +42,27 @@
           </ul>
           <div v-if="results.topics.length === 0" class="no-results">No topics found.</div>
         </section>
-        <section class="resource-section">
+        <section v-if="selectedType === 'all' || selectedType === 'exercises'" class="resource-section">
           <h2 class="section-title"><i class="pi pi-pencil"></i> Exercises</h2>
           <ul>
             <a
               v-for="exercise in results.exercises"
               :key="exercise.id"
-              :href="`http://localhost:3000/exercises/${exercise.id}/attempts`"
               class="result-link"
             >
               <li>
-                <span class="result-title">{{ exercise.title }}</span><br />
-                <span class="result-description">{{ exercise.description }}</span>
+                <div class="exercise-content">
+                  <a :href="`http://localhost:3000/exercises/${exercise.id}/attempts`" class="exercise-info">
+                    <span class="result-title">{{ exercise.title }}</span><br />
+                    <span class="result-description">{{ exercise.description }}</span>
+                  </a>
+                </div>
               </li>
             </a>
           </ul>
           <div v-if="results.exercises.length === 0" class="no-results">No exercises found.</div>
         </section>
-        <section class="resource-section">
+        <section v-if="selectedType === 'all' || selectedType === 'materials'" class="resource-section">
           <h2 class="section-title"><i class="pi pi-file"></i> Materials</h2>
           <ul>
             <a
@@ -72,6 +87,7 @@
 <script>
 import { onMounted, watch, ref, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
+import { useTopicsStore } from '../stores/topics';
 
 export default {
   name: "SearchView",
@@ -81,23 +97,28 @@ export default {
       results: null,
       loading: false,
       error: null,
+      selectedType: 'all',
+      searchTypes: [
+        { label: 'All', value: 'all' },
+        { label: 'Topics', value: 'topics' },
+        { label: 'Exercises', value: 'exercises' },
+        { label: 'Materials', value: 'materials' }
+      ]
     };
   },
   methods: {
     async search() {
       if (!this.keyword) return;
-      if (this.$route.query.value !== this.keyword) {
-        const newUrl = `${this.$route.path}?value=${encodeURIComponent(this.keyword)}`;
+      if (this.$route.query.value !== this.keyword || this.$route.query.type !== this.selectedType) {
+        const newUrl = `${this.$route.path}?value=${encodeURIComponent(this.keyword)}&type=${this.selectedType}`;
         window.history.pushState({}, '', newUrl);
-        // Manually update the keyword and perform the search
-        // (since watcher won't trigger on pushState)
       }
       this.loading = true;
       this.error = null;
       this.results = null;
       try {
         const encodedKeyword = encodeURIComponent(this.keyword);
-        const res = await fetch(`http://localhost:8080/search/${encodedKeyword}`, {
+        const res = await fetch(`http://localhost:8080/search/${encodedKeyword}?type=${this.selectedType}`, {
           headers: {
             'Accept': 'application/json',
             'Content-Type': 'application/json'
@@ -134,6 +155,7 @@ export default {
     this.focusInput();
     if (this.route.query.value) {
       this.keyword = this.route.query.value;
+      this.selectedType = this.route.query.type || 'all';
       this.search();
     }
   },
@@ -141,6 +163,7 @@ export default {
     'route.query.value'(newVal) {
       if (newVal !== this.keyword) {
         this.keyword = newVal;
+        this.selectedType = this.route.query.type || 'all';
         this.search();
       }
       this.focusInput();
@@ -203,6 +226,39 @@ export default {
   height: 4px;
   background: linear-gradient(to right, #0066cc, #0099ff);
   border-radius: 2px;
+}
+
+.search-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.search-type-selector {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.type-btn {
+  padding: 8px 16px;
+  border: 1px solid #0066cc;
+  background: white;
+  color: #0066cc;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+}
+
+.type-btn:hover {
+  background: #e9f3ff;
+}
+
+.type-btn.active {
+  background: #0066cc;
+  color: white;
 }
 
 .search-bar {
@@ -342,6 +398,15 @@ li:last-child {
     font-size: 15px;
     padding: 10px 0;
   }
+  .search-type-selector {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .type-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
 }
 
 .result-link {
@@ -375,11 +440,25 @@ li:last-child {
   color: #003366;
 }
 
+.exercise-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.exercise-info {
+  flex: 1;
+  text-decoration: none;
+  color: inherit;
+}
+
+.exercise-info:hover .result-title {
+  color: #0066cc;
+}
+
 .result-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #2c3e50;
-  display: inline-block;
+  transition: color 0.2s ease;
 }
 
 .result-description {
@@ -388,5 +467,11 @@ li:last-child {
   font-weight: 400;
   margin-top: 2px;
   display: inline-block;
+}
+
+@media (max-width: 768px) {
+  .exercise-content {
+    flex-direction: column;
+  }
 }
 </style> 
