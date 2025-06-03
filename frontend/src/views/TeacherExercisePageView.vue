@@ -248,18 +248,41 @@ export default defineComponent({
       router.push(`/teacher/exercises/${exerciseId}/publish`);
     };
 
+    const isUpcoming = (startTime) => {
+      if (!startTime) return false;
+      return new Date(startTime) > new Date();
+    };
+    const isPastDue = (endTime) => {
+      if (!endTime) return false;
+      return new Date(endTime) < new Date();
+    };
+    const isAvailable = (startTime, endTime) => {
+      const now = new Date();
+      const start = startTime ? new Date(startTime) : null;
+      const end = endTime ? new Date(endTime) : null;
+      return (!start || start <= now) && (!end || end >= now);
+    };
+
     const exercises = computed(() => {
       return allExercises.value.map(exercise => {
-        const isCompleted = completedExercises.value && completedExercises.value.some(
-            completedExercise => completedExercise.id === exercise.id
-        );
+        let status = '';
+        if (exercise.draft) {
+          status = 'Draft';
+        } else if (isUpcoming(exercise.startTime)) {
+          status = 'Upcoming';
+        } else if (isPastDue(exercise.endTime)) {
+          status = 'Past due';
+        } else if (isAvailable(exercise.startTime, exercise.endTime)) {
+          status = 'Available';
+        } else {
+          status = 'Available'; // fallback
+        }
         return {
           id: exercise.id,
           name: exercise.title || exercise.name,
           topicName: exercise.topicName,
           draft: exercise.draft || false,
-          status: isCompleted ? 'Completed' : (exercise.draft ? 'Draft' : 'Published'),
-          isCompleted,
+          status,
           questionsCount: exercise.questions.length,
           startTime: exercise.startTime,
           endTime: exercise.endTime
@@ -299,9 +322,11 @@ export default defineComponent({
     };
 
     const getStatusClass = (exercise) => {
-      if (exercise.isCompleted) return 'completed';
       if (exercise.draft) return 'draft';
-      return 'published';
+      if (exercise.status === 'Upcoming') return 'upcoming';
+      if (exercise.status === 'Available') return 'available';
+      if (exercise.status === 'Past due') return 'past-due';
+      return '';
     };
 
     const formatDateTime = (dateTimeStr) => {
@@ -533,6 +558,21 @@ tr:hover {
 .status-badge.completed {
   background-color: #e3fcef;
   color: #0d9f6e;
+}
+
+.status-badge.upcoming {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+.status-badge.available {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-badge.past-due {
+  background-color: #ffeaea;
+  color: #c62828;
 }
 
 .actions-cell {
