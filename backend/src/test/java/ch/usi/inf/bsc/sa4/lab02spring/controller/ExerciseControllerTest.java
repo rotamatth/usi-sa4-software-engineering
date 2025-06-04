@@ -9,6 +9,9 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.service.AttemptService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.ExerciseService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -115,24 +118,32 @@ class ExerciseControllerTest {
   }
 
   @Test
-  @DisplayName("When successful, return the exercise with draft mode set to false")
+  @DisplayName(
+      "When successful, return the exercise with draft mode set to false and optional dates")
   void testCloseDraftMode() {
     // Arrange
     String exerciseId = "test-id";
+    Instant startTime = LocalDateTime.of(2023, 10, 1, 10, 0).toInstant(ZoneOffset.UTC);
+    Instant endTime = LocalDateTime.of(2023, 10, 15, 18, 0).toInstant(ZoneOffset.UTC);
     Exercise exercise = new Exercise("test-title", "test-description");
     exercise.closeDraftMode(); // Ensure draft mode is closed
+    exercise.setStartTime(startTime);
+    exercise.setEndTime(endTime);
     ExerciseDTO expectedDTO = new ExerciseDTO(exercise);
-    when(exerciseService.closeDraftMode(exerciseId)).thenReturn(Optional.of(exercise));
+    when(exerciseService.closeDraftMode(exerciseId, startTime, endTime))
+        .thenReturn(Optional.of(exercise));
 
     // Act
-    ResponseEntity<ExerciseDTO> response = exerciseController.closeDraftMode(exerciseId);
+    ResponseEntity<ExerciseDTO> response =
+        exerciseController.closeDraftMode(exerciseId, startTime, endTime);
 
     // Assert
     assertTrue(response.getStatusCode().is2xxSuccessful());
     assertNotNull(response.getBody());
     assertEquals(expectedDTO.getTitle(), response.getBody().getTitle());
     assertEquals(expectedDTO.getDescription(), response.getBody().getDescription());
-    assertEquals(expectedDTO.getQuestions(), response.getBody().getQuestions());
+    assertEquals(expectedDTO.getStartTime(), response.getBody().getStartTime());
+    assertEquals(expectedDTO.getEndTime(), response.getBody().getEndTime());
     assertFalse(response.getBody().isDraft());
   }
 
@@ -141,10 +152,11 @@ class ExerciseControllerTest {
   void testCloseDraftModeFailure() {
     // Arrange
     String exerciseId = "non-existent-id";
-    when(exerciseService.closeDraftMode(exerciseId)).thenReturn(Optional.empty());
+    when(exerciseService.closeDraftMode(exerciseId, null, null)).thenReturn(Optional.empty());
 
     // Act
-    ResponseEntity<ExerciseDTO> response = exerciseController.closeDraftMode(exerciseId);
+    ResponseEntity<ExerciseDTO> response =
+        exerciseController.closeDraftMode(exerciseId, null, null);
 
     // Assert
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
@@ -494,5 +506,30 @@ class ExerciseControllerTest {
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     assertNull(response.getBody());
     verify(questionService).setCommonText(exerciseId, questionIndex, commonText);
+  }
+
+  @Test
+  @DisplayName("Should change exercise time successfully")
+  void testChangeTime() {
+    String eid = "exercise-id";
+    Instant start = Instant.now();
+    Instant end = Instant.now().plusSeconds(3600);
+    Exercise exercise = new Exercise("title", "desc");
+    when(exerciseService.changeTime(eid, start, end)).thenReturn(Optional.of(exercise));
+    ResponseEntity<ExerciseDTO> response = exerciseController.changeTime(eid, start, end);
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertNotNull(response.getBody());
+  }
+
+  @Test
+  @DisplayName("Should return NOT_FOUND when changing time for non-existent exercise")
+  void testChangeTimeNotFound() {
+    String eid = "exercise-id";
+    Instant start = Instant.now();
+    Instant end = Instant.now().plusSeconds(3600);
+    when(exerciseService.changeTime(eid, start, end)).thenReturn(Optional.empty());
+    ResponseEntity<ExerciseDTO> response = exerciseController.changeTime(eid, start, end);
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNull(response.getBody());
   }
 }

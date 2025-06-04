@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.lab02spring.controller.dto;
 
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,6 +20,15 @@ public class ExerciseDTO extends ItemDTO {
   /** The ID of the topic associated with this exercise. */
   private final String topicid;
 
+  /** The start time of the exercise (can be null). */
+  private final Instant startTime;
+
+  /** The end time of the exercise (can be null). */
+  private final Instant endTime;
+
+  /** Indicates whether the exercise is available for solving now. */
+  private final boolean availableNow;
+
   /**
    * Constructs an ExerciseDTO from the given Exercise model.
    *
@@ -29,6 +39,9 @@ public class ExerciseDTO extends ItemDTO {
     this.questions = exercise.getQuestions().stream().map(VariableQuestionDTO::new).toList();
     this.draft = exercise.isDraft();
     this.topicid = exercise.getTopicid();
+    this.startTime = exercise.getStartTime().orElse(null);
+    this.endTime = exercise.getEndTime().orElse(null);
+    this.availableNow = exercise.isAvailable(Instant.now());
   }
 
   /**
@@ -56,5 +69,32 @@ public class ExerciseDTO extends ItemDTO {
    */
   public String getTopicid() {
     return topicid;
+  }
+
+  /**
+   * Returns the start time of the exercise.
+   *
+   * @return start time, or null if not set
+   */
+  public Instant getStartTime() {
+    return startTime;
+  }
+
+  /**
+   * Returns the end time of the exercise.
+   *
+   * @return end time, or null if not set
+   */
+  public Instant getEndTime() {
+    return endTime;
+  }
+
+  /**
+   * Indicates whether the exercise is available for solving now.
+   *
+   * @return true if the exercise is available; false otherwise
+   */
+  public boolean isAvailableNow() {
+    return availableNow;
   }
 }

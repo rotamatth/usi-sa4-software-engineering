@@ -209,6 +209,14 @@ public class TopicService {
 
               materialOpt.ifPresent(
                   (AbstractMaterial material) -> {
+                    final Optional<AbstractMaterial> materialWithId =
+                        materialService.setTopicid(material.getId(), topicId);
+                    if (materialWithId.isPresent()) {
+                      material = materialWithId.get();
+                    } else {
+                      LOGGER.error("Failed to set topic ID for material: {}", material.getId());
+                      return;
+                    }
                     topic.addMaterial(material);
                     topicRepository.save(topic);
                   });

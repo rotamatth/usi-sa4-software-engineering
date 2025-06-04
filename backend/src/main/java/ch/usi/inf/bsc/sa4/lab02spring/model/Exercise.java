@@ -1,9 +1,11 @@
 package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import ch.usi.inf.bsc.sa4.lab02spring.utils.QuestionType;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.annotation.PersistenceConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -26,11 +28,14 @@ public class Exercise extends Item {
   /** Indicates if the exercise is a draft */
   private boolean draft;
 
-  /** The ID of a topic associated with the exercise */
-  private String topicid;
-
   /** The statistics associated with the exercise */
   private ExerciseStatistic statistics;
+
+  /** The time the exercise becomes available, if applicable */
+  private Instant startTime;
+
+  /** The time the exercise stops being available, if applicable */
+  private Instant endTime;
 
   /** Constructor used by MongoDB to rehydrate the Exercise object from persisted data. */
   @PersistenceConstructor
@@ -43,11 +48,12 @@ public class Exercise extends Item {
       List<VariableQuestion> questions,
       ExerciseStatistic statistics,
       boolean draft) {
-    super(id, title, description, icon);
+    super(id, title, description, icon, topicid);
     this.questions = new ArrayList<>(questions);
     this.draft = draft;
-    this.topicid = topicid;
     this.statistics = statistics;
+    this.startTime = null;
+    this.endTime = null;
   }
 
   /**
@@ -64,32 +70,28 @@ public class Exercise extends Item {
       String icon,
       List<AbstractQuestion> questions,
       ExerciseStatistic statistics) {
-    super(title, description, icon);
+    super(title, description, icon, "");
     this.questions = new ArrayList<>();
     for (final AbstractQuestion question : questions) {
       this.questions.add(new VariableQuestion(question));
     }
     this.draft = true;
     this.statistics = statistics;
+    this.startTime = null;
+    this.endTime = null;
   }
 
   /** Constructor for a new empty exercise. */
   public Exercise(String title, String description) {
-    super(title, description, "");
+    super(title, description, "", "");
     this.questions = new ArrayList<>();
     this.draft = true;
+    this.startTime = null;
+    this.endTime = null;
   }
 
   public ExerciseStatistic getStatistics() {
     return statistics;
-  }
-
-  public String getTopicid() {
-    return topicid;
-  }
-
-  public void setTopicid(String topicid) {
-    this.topicid = topicid;
   }
 
   /**
@@ -358,5 +360,57 @@ public class Exercise extends Item {
     if (isValidQuestionIndex(questionIndex)) {
       questions.get(questionIndex).setCommonText(commonText);
     }
+  }
+
+  /**
+   * Sets the start time for the exercise
+   *
+   * @param startTime the start time
+   */
+  public void setStartTime(Instant startTime) {
+    this.startTime = startTime;
+  }
+
+  /**
+   * Sets the end time for the exercise
+   *
+   * @param endTime the end time
+   */
+  public void setEndTime(Instant endTime) {
+    this.endTime = endTime;
+  }
+
+  /**
+   * Gets the start time of the exercise
+   *
+   * @return Optional containing the start time
+   */
+  public Optional<Instant> getStartTime() {
+    return Optional.ofNullable(startTime);
+  }
+
+  /**
+   * Gets the end time of the exercise
+   *
+   * @return Optional containing the end time
+   */
+  public Optional<Instant> getEndTime() {
+    return Optional.ofNullable(endTime);
+  }
+
+  /**
+   * Checks if the exercise is available at the specified time
+   *
+   * @param currentTime the time to check availability for
+   * @return true if the exercise is available at the specified time, false otherwise
+   */
+  public boolean isAvailable(Instant currentTime) {
+    if (startTime != null && currentTime.isBefore(startTime)) {
+      return false;
+    }
+    if (endTime != null && currentTime.isAfter(endTime)) {
+      return false;
+    }
+    return true;
   }
 }

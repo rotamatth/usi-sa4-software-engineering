@@ -72,9 +72,14 @@ class TopicServiceTest {
     Topic topic = new Topic("Test Topic", new ArrayList<>());
     URLMaterial material =
         new URLMaterial("material123", "Test Material", "Description", "http://test.com");
+    URLMaterial materialWithTopicId =
+        new URLMaterial("material123", "Test Material", "Description", "http://test.com");
+    materialWithTopicId.setTopicid(topicId);
 
     when(topicRepository.findById(topicId)).thenReturn(Optional.of(topic));
     when(materialService.createMaterial(createMaterialDTO)).thenReturn(Optional.of(material));
+    when(materialService.setTopicid(material.getId(), topicId))
+        .thenReturn(Optional.of(materialWithTopicId));
     when(topicRepository.save(any(Topic.class))).thenReturn(topic);
 
     // When
@@ -83,7 +88,10 @@ class TopicServiceTest {
     // Then
     assertTrue(result.isPresent());
     assertEquals(material, result.get());
-    assertTrue(topic.getItems().contains(material));
+    assertTrue(topic.getItems().contains(materialWithTopicId));
+    verify(topicRepository).findById(topicId);
+    verify(materialService).createMaterial(createMaterialDTO);
+    verify(materialService).setTopicid(material.getId(), topicId);
     verify(topicRepository).save(topic);
   }
 
