@@ -2,19 +2,12 @@ version: '3.5'
 
 services:
   frontend:
-    build:
-      context: ../..
-      dockerfile: Dockerfile
-    image: ${FRONTEND_IMAGE}
+    container_name: banana-frontend
+    image: frontend_image
     networks: [ banana-network ]
     ports:
-      - "80:80"
-      - "443:443"
-    #volumes:
-    #  - /home/gitlab-cd/certbot/etc/letsencrypt/:/etc/letsencrypt/:ro
-    environment:
-      SERVER_NAME: banana.sa4.usi.ch
-    restart: always
+      - 80:80
+      - 443:443
 
 networks:
   banana-network:
