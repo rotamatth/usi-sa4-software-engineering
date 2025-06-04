@@ -519,10 +519,6 @@ li:last-child {
 }
 
 @media (max-width: 768px) {
-  .exercise-content {
-    flex-direction: column;
-  }
-  
   .topic-tag {
     margin-left: 0;
     margin-top: 8px;
@@ -548,10 +544,6 @@ li:last-child {
 }
 
 @media (max-width: 768px) {
-  .material-content {
-    flex-direction: column;
-  }
-  
   .material-content .topic-tag {
     margin-left: 0;
     margin-top: 8px;
