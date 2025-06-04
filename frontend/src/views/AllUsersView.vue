@@ -420,9 +420,6 @@ export default defineComponent({
 }
 
 @media (max-width: 768px) {
-  .user-item-header {
-    /* align-items: flex-start; */
-  }
   
   .user-basic-info {
     flex-basis: 100%;
@@ -500,9 +497,6 @@ export default defineComponent({
     margin-right: 10px;
   }
   
-  .toggle-icon {
-    /* margin-top: 10px; */
-  }
   
   .loading-message, .error-message, .no-results {
     padding: 30px 0;
