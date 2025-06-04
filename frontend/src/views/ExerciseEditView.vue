@@ -111,7 +111,12 @@
                 </div>
             </div>
             <div v-if="question.commonText" class="question-common-text">
-                <strong>Context:</strong> {{ question.commonText }}
+                <strong>Context:</strong>
+                <VMarkdownView
+                    :content="question.commonText"
+                    class="markdown-view"
+                    :mode="light"
+                ></VMarkdownView>
             </div>
             <div class="question-body">
                 <component
@@ -476,6 +481,8 @@
                         v-model="editingContextText"
                         :options="{ placeholder: 'Enter context here...' }"
                         class="markdown-editor"
+                        :upload-action="handleImageUpload"
+                        locale="en"
                     />
                 </div>
                 <div class="modal-footer">
@@ -501,7 +508,7 @@ import TrueFalseQuestionPreview from "../components/TrueFalseQuestionPreview.vue
 import ShortAnswerQuestionPreview from "../components/ShortAnswerQuestionPreview.vue";
 import VariantButton from "../components/VariantButton.vue";
 import { useExerciseStore } from "@/stores/exercise.js";
-import { VMarkdownEditor } from "vue3-markdown";
+import { VMarkdownEditor, VMarkdownView } from "vue3-markdown";
 import "vue3-markdown/dist/vue3-markdown.css";
 
 export default {
@@ -512,6 +519,7 @@ export default {
         ShortAnswerQuestionPreview,
         VariantButton,
         VMarkdownEditor,
+        VMarkdownView,
     },
     data() {
         return {
@@ -1152,6 +1160,30 @@ export default {
                 console.error("Error saving context:", error);
                 alert("Failed to save context: " + error.message);
             }
+        },
+        handleImageUpload(file) {
+            const formData = new FormData();
+            formData.append("file", file);
+
+            return fetch("http://localhost:8080/images/storeImage", {
+                method: "POST",
+                body: formData,
+                credentials: "include",
+            })
+                .then((response) => response.json())
+                .then((data) => {
+                    if (data.success) {
+                        console.log("Image uploaded successfully:", data);
+                        return data.url; // Return the URL of the uploaded image
+                    } else {
+                        throw new Error(data.message || "Upload failed");
+                    }
+                })
+                .catch((error) => {
+                    console.error("Image upload failed:", error);
+                    alert("Image upload failed: " + error.message);
+                    return null;
+                });
         },
         // Custom dropdown methods
         getQuestionTypeLabel(type) {
@@ -1895,6 +1927,10 @@ h2 {
 
 .markdown-editor {
     height: auto;
+}
+
+.markdown-view {
+    background: linear-gradient(135deg, #f0f7ff 0%, #e8f4fd 100%);
 }
 
 /* Style for Short Answer questions in main form */
