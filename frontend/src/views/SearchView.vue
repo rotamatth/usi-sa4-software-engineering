@@ -188,6 +188,13 @@ export default {
         this.search();
       }
       this.focusInput();
+    },
+    selectedType(newType, oldType) {
+      if (newType !== oldType) {
+        // update the URL
+        const newUrl = `${this.$route.path}?value=${encodeURIComponent(this.keyword)}&type=${newType}`;
+        window.history.pushState({}, '', newUrl);
+      }
     }
   }
 };
