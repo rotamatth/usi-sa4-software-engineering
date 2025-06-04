@@ -21,7 +21,7 @@ public class SearchResultDTO {
    * List of topic DTOs that match the search criteria. Each TopicDTO contains information about a
    * topic that was found during the search.
    */
-  private final List<TopicDTO> topics;
+  private final List<SearchTopicDTO> topics;
 
   /**
    * List of exercise DTOs that match the search criteria. Each ExerciseDTO contains information
@@ -60,7 +60,7 @@ public class SearchResultDTO {
    * @throws IllegalArgumentException if any of the parameters is null
    */
   public SearchResultDTO(
-      List<TopicDTO> topics,
+      List<SearchTopicDTO> topics,
       List<ExerciseDTO> exercises,
       List<String> exercisesTopicNames,
       List<MaterialDTO> materials,
@@ -75,7 +75,7 @@ public class SearchResultDTO {
     this.materialsTopicNames = new ArrayList<>(materialsTopicNames);
   }
 
-  public List<TopicDTO> getTopics() {
+  public List<SearchTopicDTO> getTopics() {
     return new ArrayList<>(topics);
   }
 

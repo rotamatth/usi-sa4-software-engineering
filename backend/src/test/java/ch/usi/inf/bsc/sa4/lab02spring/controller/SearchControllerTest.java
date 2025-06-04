@@ -6,7 +6,7 @@ import static org.mockito.Mockito.*;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SearchResultDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SearchTopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.service.SearchService;
 import java.util.ArrayList;
@@ -33,16 +33,15 @@ class SearchControllerTest {
   void searchByKeyword_ShouldReturnSearchResults() {
     // Arrange
     String keyword = "test";
-    List<TopicDTO> topics =
+    List<SearchTopicDTO> topics =
         Arrays.asList(
-            new TopicDTO("1", "Test Topic 1", new ArrayList<>()),
-            new TopicDTO("2", "Test Topic 2", new ArrayList<>()));
+            new SearchTopicDTO("1", "Test Topic 1"), new SearchTopicDTO("2", "Test Topic 2"));
 
     Exercise exercise = new Exercise("Test Exercise", "Test Description");
     List<ExerciseDTO> exercises = List.of(new ExerciseDTO(exercise));
-    List<String> exercisesTopicNames = List.of("Topic 1", "Topic 2");
+    List<String> exercisesTopicNames = List.of("Test Topic 1", "Test Topic 2");
     List<MaterialDTO> materials = new ArrayList<>();
-    List<String> materialsTopicNames = new ArrayList<>();
+    List<String> materialsTopicNames = List.of("Test Topic 1");
 
     SearchResultDTO expectedResult =
         new SearchResultDTO(topics, exercises, exercisesTopicNames, materials, materialsTopicNames);
@@ -57,6 +56,8 @@ class SearchControllerTest {
     assertEquals(2, result.getTopics().size());
     assertEquals(1, result.getExercises().size());
     assertEquals(0, result.getMaterials().size());
+    assertEquals(exercisesTopicNames, result.getExercisesTopicNames());
+    assertEquals(materialsTopicNames, result.getMaterialsTopicNames());
 
     verify(searchService).searchByKeyword(keyword);
   }
@@ -83,6 +84,8 @@ class SearchControllerTest {
     assertTrue(result.getTopics().isEmpty());
     assertTrue(result.getExercises().isEmpty());
     assertTrue(result.getMaterials().isEmpty());
+    assertTrue(result.getExercisesTopicNames().isEmpty());
+    assertTrue(result.getMaterialsTopicNames().isEmpty());
 
     verify(searchService).searchByKeyword(keyword);
   }
@@ -109,6 +112,8 @@ class SearchControllerTest {
     assertTrue(result.getTopics().isEmpty());
     assertTrue(result.getExercises().isEmpty());
     assertTrue(result.getMaterials().isEmpty());
+    assertTrue(result.getExercisesTopicNames().isEmpty());
+    assertTrue(result.getMaterialsTopicNames().isEmpty());
 
     verify(searchService).searchByKeyword(keyword);
   }

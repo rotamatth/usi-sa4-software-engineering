@@ -3,7 +3,7 @@ package ch.usi.inf.bsc.sa4.lab02spring.service;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SearchResultDTO;
-import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SearchTopicDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
@@ -74,9 +74,9 @@ public class SearchService {
    */
   public SearchResultDTO searchByKeyword(String keyword) {
     // Search topics
-    final List<TopicDTO> topics =
+    final List<SearchTopicDTO> topics =
         topicRepository.findByNameContainingIgnoreCase(keyword).stream()
-            .map(TopicDTO::new)
+            .map(SearchTopicDTO::new)
             .collect(Collectors.toList());
 
     // Search exercises
