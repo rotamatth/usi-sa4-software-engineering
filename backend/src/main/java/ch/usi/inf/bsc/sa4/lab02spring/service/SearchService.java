@@ -8,7 +8,10 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
@@ -96,12 +99,12 @@ public class SearchService {
             .collect(Collectors.toList());
 
     // Collect all unique topic IDs from exercises and materials
-    Set<String> topicIds = new HashSet<>();
+    final Set<String> topicIds = new HashSet<>();
     exercises.forEach(e -> topicIds.add(e.getTopicid()));
     materials.forEach(m -> topicIds.add(m.getTopicid()));
 
     // Query all topics in a single database call
-    Map<String, String> topicIdToNameMap =
+    final Map<String, String> topicIdToNameMap =
         topicRepository.findAllById(topicIds).stream()
             .collect(Collectors.toMap(Topic::getId, Topic::getName));
 

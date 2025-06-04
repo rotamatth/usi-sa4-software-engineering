@@ -209,7 +209,7 @@ public class TopicService {
 
               materialOpt.ifPresent(
                   (AbstractMaterial material) -> {
-                    Optional<AbstractMaterial> materialWithId =
+                    final Optional<AbstractMaterial> materialWithId =
                         materialService.setTopicid(material.getId(), topicId);
                     if (materialWithId.isPresent()) {
                       material = materialWithId.get();

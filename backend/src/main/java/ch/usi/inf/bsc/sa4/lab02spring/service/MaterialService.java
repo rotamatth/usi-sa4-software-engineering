@@ -272,7 +272,7 @@ public class MaterialService {
   public Optional<AbstractMaterial> setTopicid(String id, String topicId) {
     final Optional<AbstractMaterial> optionalMaterial = materialRepository.findById(id);
     if (optionalMaterial.isPresent()) {
-      AbstractMaterial material = optionalMaterial.get();
+      final AbstractMaterial material = optionalMaterial.get();
       material.setTopicid(topicId);
       return Optional.of(materialRepository.save(material));
     } else {
