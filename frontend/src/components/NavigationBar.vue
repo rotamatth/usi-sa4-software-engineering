@@ -5,6 +5,11 @@ import { useUsersStore } from '@/stores/users';
 export default {
   name: 'Header',
   components: { RouterLink },
+  data() {
+    return {
+      isLoading: true
+    }
+  },
   computed: {
     isLandingPage() {
       return this.$route.path === '/landing';
@@ -13,6 +18,13 @@ export default {
       const store = useUsersStore()
       return store.users[0]?.userType?.toUpperCase() || null
     }
+  },
+  async created() {
+    const store = useUsersStore()
+    if (store.users.length === 0) {
+      await store.fetchUsers()
+    }
+    this.isLoading = false
   }
 }
 </script>
@@ -42,6 +54,16 @@ export default {
         :to="currentUserType === 'TEACHER' ? '/teacher/exercises' : '/exercises'"
         class="nav-link"
       >Exercises</RouterLink>  
+      
+      <RouterLink
+        to="/practice-calendar"
+        class="nav-link"
+      >Practice Calendar</RouterLink>
+      
+      <RouterLink
+        to="/search"
+        class="nav-link"
+      >Search</RouterLink>
       
     </div>
     <RouterLink
