@@ -10,7 +10,7 @@ services:
 #      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_URI_PASSWORD}
 
   backend:
-    image: sha256:3477fc374d67a5e7e6f4a5a4e572c86f54dd3bb2e53f92b9ccb99ee54eb4f56f
+    image: ${BACKEND_IMAGE}
     container_name: banana-backend
     networks: [ banana-network ]
     depends_on:
