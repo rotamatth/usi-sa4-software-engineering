@@ -1819,7 +1819,7 @@ h2 {
 .modal-content {
     background-color: white;
     border-radius: 10px;
-    width: 500px;
+    width: 80vw;
     max-width: 90%;
     max-height: 90vh;
     overflow-y: auto;
