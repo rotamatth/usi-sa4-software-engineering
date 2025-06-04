@@ -28,9 +28,6 @@ public class Exercise extends Item {
   /** Indicates if the exercise is a draft */
   private boolean draft;
 
-  /** The ID of a topic associated with the exercise */
-  private String topicid;
-
   /** The statistics associated with the exercise */
   private ExerciseStatistic statistics;
 
@@ -51,10 +48,9 @@ public class Exercise extends Item {
       List<VariableQuestion> questions,
       ExerciseStatistic statistics,
       boolean draft) {
-    super(id, title, description, icon);
+    super(id, title, description, icon, topicid);
     this.questions = new ArrayList<>(questions);
     this.draft = draft;
-    this.topicid = topicid;
     this.statistics = statistics;
     this.startTime = null;
     this.endTime = null;
@@ -74,7 +70,7 @@ public class Exercise extends Item {
       String icon,
       List<AbstractQuestion> questions,
       ExerciseStatistic statistics) {
-    super(title, description, icon);
+    super(title, description, icon, "");
     this.questions = new ArrayList<>();
     for (final AbstractQuestion question : questions) {
       this.questions.add(new VariableQuestion(question));
@@ -87,7 +83,7 @@ public class Exercise extends Item {
 
   /** Constructor for a new empty exercise. */
   public Exercise(String title, String description) {
-    super(title, description, "");
+    super(title, description, "", "");
     this.questions = new ArrayList<>();
     this.draft = true;
     this.startTime = null;
@@ -96,14 +92,6 @@ public class Exercise extends Item {
 
   public ExerciseStatistic getStatistics() {
     return statistics;
-  }
-
-  public String getTopicid() {
-    return topicid;
-  }
-
-  public void setTopicid(String topicid) {
-    this.topicid = topicid;
   }
 
   /**
