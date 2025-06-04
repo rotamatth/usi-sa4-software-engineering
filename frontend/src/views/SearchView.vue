@@ -56,6 +56,10 @@
                     <span class="result-title">{{ exercise.title }}</span><br />
                     <span class="result-description">{{ exercise.description }}</span>
                   </a>
+                  <a :href="`http://localhost:3000/topics/${exercise.topicid}`" class="topic-tag">
+                    <i class="pi pi-book"></i>
+                    {{ topicNames[exercise.topicid] || 'Unknown Topic' }}
+                  </a>
                 </div>
               </li>
             </a>
@@ -72,8 +76,16 @@
               class="result-link"
             >
               <li>
-                <span class="result-title">{{ material.title }}</span><br />
-                <span class="result-description">{{ material.description }}</span>
+                <div class="material-content">
+                  <a :href="`http://localhost:3000/material/${material.id}`" class="material-info">
+                    <span class="result-title">{{ material.title }}</span><br />
+                    <span class="result-description">{{ material.description }}</span>
+                  </a>
+                  <a :href="`http://localhost:3000/topics/${material.topicid}`" class="topic-tag">
+                    <i class="pi pi-book"></i>
+                    {{ topicNames[material.topicid] || 'Unknown Topic' }}
+                  </a>
+                </div>
               </li>
             </a>
           </ul>
@@ -103,7 +115,8 @@ export default {
         { label: 'Topics', value: 'topics' },
         { label: 'Exercises', value: 'exercises' },
         { label: 'Materials', value: 'materials' }
-      ]
+      ],
+      topicNames: {}
     };
   },
   methods: {
@@ -133,6 +146,14 @@ export default {
           exercises: data.exercises || [],
           materials: data.materials || [],
         };
+        
+        // Get names of all related topics
+        const topicsStore = useTopicsStore();
+        await topicsStore.fetchTopics();
+        this.topicNames = {};
+        topicsStore.topics.forEach(topic => {
+          this.topicNames[topic.id] = topic.name;
+        });
       } catch (e) {
         this.error = e.message;
       } finally {
@@ -453,6 +474,27 @@ li:last-child {
   color: inherit;
 }
 
+.topic-tag {
+  background: #e9f3ff;
+  color: #0066cc;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 16px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.topic-tag:hover {
+  background: #d1e7ff;
+  transform: translateY(-1px);
+}
+
 .exercise-info:hover .result-title {
   color: #0066cc;
 }
@@ -472,6 +514,39 @@ li:last-child {
 @media (max-width: 768px) {
   .exercise-content {
     flex-direction: column;
+  }
+  
+  .topic-tag {
+    margin-left: 0;
+    margin-top: 8px;
+  }
+}
+
+.material-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.material-info {
+  flex: 1;
+  text-decoration: none;
+  color: inherit;
+}
+
+.material-info:hover .result-title {
+  color: #0066cc;
+}
+
+@media (max-width: 768px) {
+  .material-content {
+    flex-direction: column;
+  }
+  
+  .material-content .topic-tag {
+    margin-left: 0;
+    margin-top: 8px;
   }
 }
 </style> 
