@@ -6,21 +6,20 @@ services:
     restart: always
     volumes:
       - mongodb_data:/data/db
-    environment:
-      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_URI_PASSWORD}
+#    environment:
+#      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_URI_PASSWORD}
 
   backend:
-    image: sha256:3f5d3656cbfc7aaf8d48ad583161897a1b1383a052e9e5d599dca8fa0c2085fc
+    image: sha256:2f3f7e77b0a7ec97e9cd781f2e0fd0ebb4fb9b21bccb05326e6b1c3634f2c224
     container_name: banana-backend
     networks: [ banana-network ]
     depends_on:
       - mongodb
     environment:
-      - MONGODB_URI=MONGODB_URI=mongodb://banana-mongodb:27017
+      - MONGODB_URI=mongodb://banana-mongodb:27017
       - BACKEND_BASE_URL=${BACKEND_BASE_URL}
       - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
-    ports:
-      - 8040:8080
+
 
 networks:
   banana-network:
