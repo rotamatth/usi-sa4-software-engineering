@@ -39,164 +39,20 @@
             <div v-for="(course, index) in courses" :key="index" class="course-item">
               <div class="course-info">
                 <h4>{{ course.name }}</h4>
-                <!-- <div class="course-meta">
-                  <span><i class="pi pi-users"></i> {{ course.students }} Students</span>
-                  <span><i class="pi pi-calendar"></i> {{ course.lastUpdated }}</span>
-                </div> -->
+                
               </div>
               <div class="course-actions">
                 <RouterLink :to="`/topics/${course.id}`" class="action-btn view-btn">
                   <i class="pi pi-eye"></i> View
                 </RouterLink>
-                <!-- TODO: Add the right  -->
-                <!-- <RouterLink :to="`/topics/${course.id}/edit`" class="action-btn edit-btn">
-                  <i class="pi pi-pencil"></i> Edit
-                </RouterLink> -->
+                
               </div>
             </div>
           </div>
-          <!-- <div class="add-new-container">
-            <RouterLink to="/courses/new" class="add-new-btn">
-              <i class="pi pi-plus"></i> Create New Course
-            </RouterLink>
-          </div> -->
+          
         </div>
 
-        <!-- Student Performance Overview -->
-        <!-- <div class="section-card"> -->
-          <!-- <div class="card-header">
-            <h3>Student Performance</h3>
-            <RouterLink to="/students/performance" class="view-all">View All</RouterLink>
-          </div> -->
-          <!-- <div class="performance-chart">
-            <div class="chart-container">
-              <div class="chart-legend">
-                <div class="legend-item">
-                  <div class="legend-color" style="background-color: #4CAF50;"></div>
-                  <span>Excellent (90-100%)</span>
-                </div>
-                <div class="legend-item">
-                  <div class="legend-color" style="background-color: #2196F3;"></div>
-                  <span>Good (75-89%)</span>
-                </div>
-                <div class="legend-item">
-                  <div class="legend-color" style="background-color: #FFEB3B;"></div>
-                  <span>Average (60-74%)</span>
-                </div>
-                <div class="legend-item">
-                  <div class="legend-color" style="background-color: #FF5722;"></div>
-                  <span>Needs Improvement (<60%)</span>
-                </div>
-              </div>
-              <div class="chart-bars">
-                <div v-for="(course, index) in performanceData" :key="index" class="chart-bar-group">
-                  <div class="chart-bar-label">{{ course.name }}</div>
-                  <div class="chart-bar-container">
-                    <div class="chart-bar excellent" :style="{ width: course.excellent + '%' }"></div>
-                    <div class="chart-bar good" :style="{ width: course.good + '%' }"></div>
-                    <div class="chart-bar average" :style="{ width: course.average + '%' }"></div>
-                    <div class="chart-bar needs-improvement" :style="{ width: course.needsImprovement + '%' }"></div>
-                  </div>
-                  <div class="chart-bar-percentage">
-                    <span>{{ course.excellent }}%</span>
-                    <span>{{ course.good }}%</span>
-                    <span>{{ course.average }}%</span>
-                    <span>{{ course.needsImprovement }}%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div> -->
-        <!-- </div> -->
       </div>
-
-      <!-- Right Side: Recent Activities and Quick Access -->
-      <!-- <div class="content-right"> -->
-        <!-- Upcoming Deadlines -->
-        <!-- <div class="section-card"> -->
-          <!-- <div class="card-header">
-            <h3>Upcoming Deadlines</h3>
-            <RouterLink to="/calendar" class="view-all">View Calendar</RouterLink>
-          </div> -->
-          <!-- <div class="deadlines-list"> -->
-            <!-- <div v-for="(deadline, index) in upcomingDeadlines" :key="index" class="deadline-item">
-              <div class="deadline-date">
-                <div class="date-day">{{ deadline.day }}</div>
-                <div class="date-month">{{ deadline.month }}</div>
-              </div>
-              <div class="deadline-info">
-                <h4>{{ deadline.title }}</h4>
-                <p>{{ deadline.course }}</p>
-                <div class="deadline-meta">
-                  <span><i class="pi pi-clock"></i> {{ deadline.time }}</span>
-                  <span><i class="pi pi-users"></i> {{ deadline.submissions }} submissions</span>
-                </div>
-              </div>
-            </div> -->
-          <!-- </div> -->
-        <!-- </div> -->
-
-        <!-- Recent Submissions -->
-        <!-- <div class="section-card"> -->
-          <!-- <div class="card-header">
-            <h3>Recent Submissions</h3>
-            <button class="view-all">View All</button>
-          </div> -->
-          <!-- <table class="submissions-table">
-            <thead>
-              <tr>
-                <th>Student</th>
-                <th>Exercise</th>
-                <th>Submitted</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(submission, index) in recentSubmissions" :key="index">
-                <td>{{ submission.student }}</td>
-                <td>{{ submission.exercise }}</td>
-                <td>{{ submission.date }}</td>
-                <td>
-                  <span class="status" :class="submission.status.toLowerCase().replace(' ', '-')">
-                    {{ submission.status }}
-                  </span>
-                </td>
-                <td>
-                  <RouterLink :to="`/submissions/${submission.id}`" class="review-btn">
-                    Review
-                  </RouterLink>
-                </td>
-              </tr>
-            </tbody>
-          </table> -->
-        <!-- </div> -->
-
-        <!-- Quick Actions -->
-        <!-- <div class="section-card">
-          <div class="card-header">
-            <h3>Quick Actions</h3>
-          </div>
-          <div class="quick-actions">
-            <RouterLink to="/exercises/new" class="quick-action-btn">
-              <i class="pi pi-file-edit"></i>
-              <span>Create Exercise</span>
-            </RouterLink>
-            <RouterLink to="/materials/new" class="quick-action-btn">
-              <i class="pi pi-book"></i>
-              <span>Add Learning Material</span>
-            </RouterLink>
-            <RouterLink to="/announcements/new" class="quick-action-btn">
-              <i class="pi pi-megaphone"></i>
-              <span>Post Announcement</span>
-            </RouterLink>
-            <RouterLink to="/students/invite" class="quick-action-btn">
-              <i class="pi pi-user-plus"></i>
-              <span>Invite Students</span>
-            </RouterLink>
-          </div>
-        </div> -->
-      <!-- </div> -->
     </div>
   </main>
 </template>
@@ -398,6 +254,7 @@ export default {
 .user-email {
   color: #666;
   margin-bottom: 6px;
+  font-size: 14px;
 }
 
 .user-role {
@@ -413,6 +270,7 @@ export default {
 .quick-stats {
   display: flex;
   gap: 16px;
+  flex-wrap: wrap;
 }
 
 .stat-card {
@@ -421,6 +279,7 @@ export default {
   border-radius: 8px;
   min-width: 120px;
   text-align: center;
+  flex: 1;
 }
 
 .stat-card h3 {
@@ -719,6 +578,21 @@ export default {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+  display: block;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.submissions-table thead {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.submissions-table tbody {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
 }
 
 .submissions-table th, .submissions-table td {
@@ -794,35 +668,466 @@ export default {
   .dashboard-header {
     flex-direction: column;
     align-items: flex-start;
+    padding: 20px;
   }
   
+  .user-info {
+    margin-bottom: 16px;
+  }
+
   .quick-stats {
     margin-top: 16px;
     width: 100%;
     justify-content: space-between;
-  }
-  
-  .dashboard-content {
-    flex-direction: column;
-  }
-}
-
-@media (max-width: 768px) {
-  .quick-stats {
-    flex-wrap: wrap;
+    gap: 10px;
   }
   
   .stat-card {
     flex: 1;
     min-width: 100px;
+    padding: 10px;
+  }
+
+  .stat-card h3 {
+    font-size: 12px;
+  }
+
+  .stat-value {
+    font-size: 20px;
   }
   
+  .dashboard-content {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .section-card {
+    padding: 15px;
+  }
+
+  .card-header h3 {
+    font-size: 16px;
+  }
+
+  .view-all {
+    font-size: 12px;
+  }
+
+  .courses-list {
+    gap: 12px;
+  }
+
+  .course-item {
+    padding: 10px;
+  }
+
+  .course-info h4 {
+    font-size: 14px;
+  }
+
+  .course-meta {
+    gap: 10px;
+    font-size: 10px;
+  }
+
+  .action-btn {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .add-new-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .quick-actions {
+    gap: 10px;
+  }
+
+  .quick-action-btn {
+    padding: 12px;
+  }
+
+  .quick-action-btn i {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 20px;
+  }
+
+  .dashboard-header {
+    padding: 15px;
+  }
+
+  .user-avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+    margin-right: 15px;
+  }
+
+  .user-name {
+    font-size: 18px;
+  }
+
+  .user-email {
+    font-size: 12px;
+  }
+
+  .user-role {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+
+  .quick-stats {
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .stat-card {
+    flex-basis: calc(50% - 4px);
+    min-width: unset;
+    padding: 8px;
+  }
+
+  .stat-card h3 {
+    font-size: 10px;
+  }
+
+  .stat-value {
+    font-size: 18px;
+  }
+
+  .section-card {
+    padding: 10px;
+  }
+
+  .card-header h3 {
+    font-size: 15px;
+  }
+
+  .view-all {
+    font-size: 11px;
+  }
+
+  .courses-list {
+    gap: 10px;
+  }
+
+  .course-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .course-info h4 {
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .course-meta { 
+    flex-direction: column;
+    gap: 4px;
+    font-size: 10px;
+  }
+
   .course-actions {
     flex-direction: column;
+    gap: 4px;
+    width: 100%;
   }
-  
+
+  .action-btn {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    padding: 6px 10px;
+    font-size: 11px;
+    gap: 4px;
+    box-sizing: border-box;
+  }
+
+  .add-new-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .chart-legend {
+    gap: 10px;
+  }
+
+  .legend-item {
+    font-size: 10px;
+  }
+
+  .deadline-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .deadline-date {
+    min-width: unset;
+    padding: 6px;
+    flex-direction: row;
+    gap: 8px;
+    align-self: flex-end;
+  }
+
+  .date-day {
+    font-size: 18px;
+  }
+
+  .date-month {
+    font-size: 12px;
+  }
+
+  .deadline-info h4 {
+    font-size: 14px;
+  }
+
+  .deadline-info p {
+    font-size: 12px;
+  }
+
+  .deadline-meta {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  .submissions-table th, .submissions-table td {
+    padding: 10px 6px;
+    font-size: 12px;
+  }
+
+  .review-btn {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+
   .quick-actions {
     grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .quick-action-btn {
+    padding: 10px;
+  }
+
+  .quick-action-btn i {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  .quick-action-btn span {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 576px) {
+  .dashboard-container {
+    padding: 15px;
+  }
+
+  .dashboard-header {
+    padding: 10px;
+  }
+
+  .user-info {
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 16px;
+    width: 100%;
+  }
+
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+    margin-right: 0;
+    margin-bottom: 8px;
+  }
+
+  .user-details {
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .user-name {
+    font-size: 16px;
+    margin-top: 0;
+    margin-bottom: 4px;
+  }
+
+  .user-email {
+    font-size: 11px;
+    margin-top: 0;
+    margin-bottom: 6px;
+  }
+
+  .user-role {
+    font-size: 9px;
+    padding: 2px 5px;
+  }
+
+  .quick-stats {
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  .stat-card {
+    flex-basis: calc(50% - 3px);
+    padding: 6px;
+  }
+
+  .stat-card h3 {
+    font-size: 8px;
+  }
+
+  .stat-value {
+    font-size: 14px;
+  }
+
+  .dashboard-content {
+    gap: 15px;
+  }
+
+  .section-card {
+    padding: 8px;
+  }
+
+  .card-header h3 {
+    font-size: 14px;
+  }
+
+  .view-all {
+    font-size: 10px;
+  }
+
+  .courses-list {
+    gap: 8px;
+  }
+
+  .course-item {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .course-info h4 {
+    font-size: 12px;
+  }
+
+  .course-meta {
+    gap: 4px;
+    font-size: 9px;
+  }
+
+  .action-btn {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    padding: 4px 8px;
+    font-size: 10px;
+    gap: 3px;
+    box-sizing: border-box;
+  }
+
+  .add-new-btn {
+    padding: 5px 10px;
+    font-size: 11px;
+    gap: 5px;
+  }
+
+  .chart-legend {
+    gap: 8px;
+  }
+
+  .legend-item {
+    font-size: 9px;
+  }
+
+  .chart-bar-group {
+    gap: 2px;
+  }
+
+  .chart-bar-label {
+    font-size: 12px;
+  }
+
+  .chart-bar-container {
+    height: 18px;
+  }
+
+  .chart-bar-percentage {
+    font-size: 9px;
+  }
+
+  .deadline-item {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .deadline-date {
+    padding: 4px;
+    gap: 6px;
+  }
+
+  .date-day {
+    font-size: 16px;
+  }
+
+  .date-month {
+    font-size: 10px;
+  }
+
+  .deadline-info h4 {
+    font-size: 12px;
+  }
+
+  .deadline-info p {
+    font-size: 10px;
+  }
+
+  .deadline-meta {
+    gap: 3px;
+    font-size: 9px;
+  }
+
+  .submissions-table th, .submissions-table td {
+    padding: 8px 4px;
+    font-size: 10px;
+  }
+
+  .review-btn {
+    padding: 2px 4px;
+    font-size: 10px;
+  }
+
+  .quick-actions {
+    gap: 8px;
+  }
+
+  .quick-action-btn {
+    padding: 8px;
+  }
+
+  .quick-action-btn i {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+
+  .quick-action-btn span {
+    font-size: 10px;
   }
 }
 </style>
