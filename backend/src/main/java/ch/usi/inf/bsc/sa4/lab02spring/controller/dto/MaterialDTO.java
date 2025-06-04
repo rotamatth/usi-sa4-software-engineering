@@ -34,7 +34,7 @@ public class MaterialDTO extends ItemDTO {
   public MaterialDTO(AbstractMaterial material) {
     super(material);
     this.contentType = material.getContentType();
-    this.topicid = material.getId();
+    this.topicid = material.getTopicid();
   }
 
   /**
