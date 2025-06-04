@@ -66,7 +66,7 @@ export const useUsersStore = defineStore('users', {
             this.loading = true;
             this.error = null;
             try {
-                const res = await fetch('http://localhost:8080/users/login', {
+                const res = await fetch('backend/users/login', {
                     credentials: 'include',
                 })
                 if (!res.ok) {
@@ -89,7 +89,7 @@ export const useUsersStore = defineStore('users', {
             this.loading = true;
             this.error = null;
             try {
-                await fetch('http://localhost:8080/users/login', {
+                await fetch('backend/users/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(user),
@@ -108,7 +108,7 @@ export const useUsersStore = defineStore('users', {
             this.loading = true;
             this.error = null;
             try {
-                const res = await fetch('http://localhost:8080/users/login', {
+                const res = await fetch('backend/users/login', {
                     credentials: 'include',
                 });
                 if (!res.ok) {
