@@ -97,10 +97,9 @@ public class SearchService {
                   if (t.isPresent()) {
                     return t.get().getName();
                   } else {
-                    return "no topic found";
+                    return "";
                   }
                 })
-            .distinct()
             .collect(Collectors.toList());
 
     // Search materials
@@ -120,10 +119,9 @@ public class SearchService {
                   if (t.isPresent()) {
                     return t.get().getName();
                   } else {
-                    return "no topic found";
+                    return "";
                   }
                 })
-            .distinct()
             .collect(Collectors.toList());
 
     return new SearchResultDTO(
