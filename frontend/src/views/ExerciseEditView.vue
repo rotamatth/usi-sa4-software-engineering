@@ -1161,23 +1161,22 @@ export default {
                 alert("Failed to save context: " + error.message);
             }
         },
+        // Handle uploading images to our own server/database
         handleImageUpload(file) {
             const formData = new FormData();
-            formData.append("file", file);
+            formData.append("image", file);
 
             return fetch("http://localhost:8080/images/storeImage", {
                 method: "POST",
                 body: formData,
                 credentials: "include",
             })
-                .then((response) => response.json())
-                .then((data) => {
-                    if (data.success) {
-                        console.log("Image uploaded successfully:", data);
-                        return data.url; // Return the URL of the uploaded image
-                    } else {
-                        throw new Error(data.message || "Upload failed");
+                .then(async (response) => {
+                    const text = await response.text();
+                    if (text.startsWith("/")) {
+                        return "http://localhost:8080" + text;
                     }
+                    throw new Error("Unexpected upload response: " + text);
                 })
                 .catch((error) => {
                     console.error("Image upload failed:", error);
@@ -1813,7 +1812,7 @@ h2 {
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 50000;
+    z-index: 9999;
 }
 
 .modal-content {
