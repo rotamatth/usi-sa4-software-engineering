@@ -259,6 +259,7 @@ export default defineComponent({
   border: 1px solid #ddd;
   border-radius: 4px;
   font-size: 16px;
+  box-sizing: border-box;
 }
 
 .search-input:focus {
@@ -287,13 +288,15 @@ export default defineComponent({
   justify-content: space-between;
   padding: 15px 20px;
   transition: background-color 0.2s;
+  flex-wrap: wrap;
 }
 
 .user-basic-info {
   display: flex;
   align-items: center;
   gap: 15px;
-  flex: 1;
+  flex-grow: 1;
+  flex-basis: 0;
   cursor: pointer;
 }
 
@@ -316,18 +319,21 @@ export default defineComponent({
 .user-text-info {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
 }
 
 .user-name {
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
+  word-break: break-word;
 }
 
 .user-email {
   margin: 0;
   font-size: 0.85rem;
   color: #6c757d;
+  word-break: break-word;
 }
 
 .user-role {
@@ -336,8 +342,10 @@ export default defineComponent({
   border-radius: 15px;
   font-size: 0.85rem;
   color: #495057;
-  margin-left: auto;
+  flex-shrink: 0;
+  margin-left: 15px;
   margin-right: 15px;
+  align-self: center;
 }
 
 .toggle-icon {
@@ -345,6 +353,8 @@ export default defineComponent({
   font-size: 0.85rem;
   cursor: pointer;
   padding: 5px;
+  flex-shrink: 0;
+  align-self: center;
 }
 
 .user-details {
@@ -411,12 +421,18 @@ export default defineComponent({
 
 @media (max-width: 768px) {
   .user-item-header {
-    flex-wrap: wrap;
+    /* align-items: flex-start; */
+  }
+  
+  .user-basic-info {
+    flex-basis: 100%;
+    margin-bottom: 10px;
   }
   
   .user-role {
-    margin-top: 10px;
+    margin-top: 0;
     margin-left: 0;
+    margin-right: 15px;
   }
   
   .user-details-grid {
@@ -429,6 +445,89 @@ export default defineComponent({
   
   .action-button {
     width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .users-list-container {
+    padding: 20px 15px;
+  }
+  
+  .user-list-items {
+    gap: 10px;
+  }
+  
+  .back-link-container {
+    margin-top: 20px;
+  }
+  
+  .back-link {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+  
+  .search-input {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  
+  .page-title {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+  }
+  
+  .user-item-header {
+    padding: 12px 15px;
+  }
+  
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 0.8rem;
+  }
+  
+  .user-name {
+    font-size: 0.9rem;
+  }
+  
+  .user-email {
+    font-size: 0.8rem;
+  }
+  
+  .user-role {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    margin-right: 10px;
+  }
+  
+  .toggle-icon {
+    /* margin-top: 10px; */
+  }
+  
+  .loading-message, .error-message, .no-results {
+    padding: 30px 0;
+  }
+  
+  .spinner {
+    width: 30px;
+    height: 30px;
+    border-width: 3px;
+  }
+  
+  .retry-button {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .users-list-container {
+    max-width: 100%;
+    padding: 25px 20px;
+  }
+  
+  .user-details-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 </style>
