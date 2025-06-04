@@ -244,4 +244,43 @@ class MaterialServiceTest {
     verify(materialRepository).findById(id);
     verifyNoMoreInteractions(materialRepository);
   }
+
+  @Test
+  @DisplayName("Should set topic ID for a material")
+  void setTopicid_shouldSetTopicId() {
+    // Given
+    String materialId = "material-id";
+    String topicId = "topic-id";
+    URLMaterial material =
+        new URLMaterial(materialId, "Test Title", "Test Description", "http://test.com");
+    when(materialRepository.findById(materialId)).thenReturn(Optional.of(material));
+    material.setTopicid(topicId);
+    when(materialRepository.save(material)).thenReturn(material);
+
+    // When
+    Optional<AbstractMaterial> result = materialService.setTopicid(materialId, topicId);
+
+    // Then
+    assertTrue(result.isPresent());
+    assertEquals(topicId, result.get().getTopicid());
+    verify(materialRepository).findById(materialId);
+    verify(materialRepository).save(material);
+  }
+
+  @Test
+  @DisplayName("Should return empty when material not found")
+  void setTopicid_shouldReturnEmptyWhenMaterialNotFound() {
+    // Given
+    String materialId = "non-existent-id";
+    String topicId = "topic-id";
+    when(materialRepository.findById(materialId)).thenReturn(Optional.empty());
+
+    // When
+    Optional<AbstractMaterial> result = materialService.setTopicid(materialId, topicId);
+
+    // Then
+    assertTrue(result.isEmpty());
+    verify(materialRepository).findById(materialId);
+    verifyNoMoreInteractions(materialRepository);
+  }
 }
