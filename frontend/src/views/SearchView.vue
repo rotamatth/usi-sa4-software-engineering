@@ -484,7 +484,7 @@ li:last-child {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-left: 24px;
+  margin-right: 24px;
   white-space: nowrap;
   text-decoration: none;
   transition: all 0.2s ease;
