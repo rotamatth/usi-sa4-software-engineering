@@ -488,6 +488,7 @@ li:last-child {
   white-space: nowrap;
   text-decoration: none;
   transition: all 0.2s ease;
+  align-self: center;
 }
 
 .topic-tag:hover {
@@ -518,6 +519,7 @@ li:last-child {
   .topic-tag {
     margin-left: 0;
     margin-top: 8px;
+    align-self: flex-start;
   }
 }
 
