@@ -10,13 +10,13 @@ services:
 #      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_URI_PASSWORD}
 
   backend:
-    image: sha256:2f3f7e77b0a7ec97e9cd781f2e0fd0ebb4fb9b21bccb05326e6b1c3634f2c224
+    image: sha256:3477fc374d67a5e7e6f4a5a4e572c86f54dd3bb2e53f92b9ccb99ee54eb4f56f
     container_name: banana-backend
     networks: [ banana-network ]
     depends_on:
       - mongodb
     environment:
-      - MONGODB_URI=mongodb://banana-mongodb:27017
+      - MONGODB_URI=mongodb://banana-mongodb:27017/seworld
       - BACKEND_BASE_URL=${BACKEND_BASE_URL}
       - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
 
