@@ -4,10 +4,12 @@ import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.ExerciseDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.MaterialDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.SearchResultDTO;
 import ch.usi.inf.bsc.sa4.lab02spring.controller.dto.TopicDTO;
+import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
@@ -86,6 +88,21 @@ public class SearchService {
             .map(ExerciseDTO::new)
             .collect(Collectors.toList());
 
+    // Extract topic names from exercises
+    final List<String> exercisesTopicNames =
+        exercises.stream()
+            .map(
+                (ExerciseDTO e) -> {
+                  Optional<Topic> t = topicRepository.findById(e.getTopicid());
+                  if (t.isPresent()) {
+                    return t.get().getName();
+                  } else {
+                    return "no topic found";
+                  }
+                })
+            .distinct()
+            .collect(Collectors.toList());
+
     // Search materials
     final List<MaterialDTO> materials =
         materialRepository
@@ -94,6 +111,22 @@ public class SearchService {
             .map(MaterialDTO::new)
             .collect(Collectors.toList());
 
-    return new SearchResultDTO(topics, exercises, materials);
+    // Extract topic names from materials
+    final List<String> materialsTopicNames =
+        materials.stream()
+            .map(
+                (MaterialDTO m) -> {
+                  Optional<Topic> t = topicRepository.findById(m.getTopicid());
+                  if (t.isPresent()) {
+                    return t.get().getName();
+                  } else {
+                    return "no topic found";
+                  }
+                })
+            .distinct()
+            .collect(Collectors.toList());
+
+    return new SearchResultDTO(
+        topics, exercises, exercisesTopicNames, materials, materialsTopicNames);
   }
 }

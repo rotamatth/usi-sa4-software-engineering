@@ -40,9 +40,12 @@ class SearchControllerTest {
 
     Exercise exercise = new Exercise("Test Exercise", "Test Description");
     List<ExerciseDTO> exercises = List.of(new ExerciseDTO(exercise));
+    List<String> exercisesTopicNames = List.of("Topic 1", "Topic 2");
     List<MaterialDTO> materials = new ArrayList<>();
+    List<String> materialsTopicNames = new ArrayList<>();
 
-    SearchResultDTO expectedResult = new SearchResultDTO(topics, exercises, materials);
+    SearchResultDTO expectedResult =
+        new SearchResultDTO(topics, exercises, exercisesTopicNames, materials, materialsTopicNames);
     when(searchService.searchByKeyword(keyword)).thenReturn(expectedResult);
 
     // Act
@@ -63,7 +66,12 @@ class SearchControllerTest {
     // Arrange
     String keyword = "nonexistent";
     SearchResultDTO expectedResult =
-        new SearchResultDTO(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        new SearchResultDTO(
+            new ArrayList<>(),
+            new ArrayList<>(),
+            new ArrayList<>(),
+            new ArrayList<>(),
+            new ArrayList<>());
     when(searchService.searchByKeyword(keyword)).thenReturn(expectedResult);
 
     // Act
@@ -84,7 +92,12 @@ class SearchControllerTest {
     // Arrange
     String keyword = "";
     SearchResultDTO expectedResult =
-        new SearchResultDTO(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        new SearchResultDTO(
+            new ArrayList<>(),
+            new ArrayList<>(),
+            new ArrayList<>(),
+            new ArrayList<>(),
+            new ArrayList<>());
     when(searchService.searchByKeyword(keyword)).thenReturn(expectedResult);
 
     // Act

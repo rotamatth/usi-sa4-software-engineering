@@ -30,10 +30,20 @@ public class SearchResultDTO {
   private final List<ExerciseDTO> exercises;
 
   /**
+   * This list contains the names of topics associated with the exercises found during the search.
+   */
+  private final List<String> exercisesTopicNames;
+
+  /**
    * List of material DTOs that match the search criteria. Each MaterialDTO contains information
    * about a material that was found during the search.
    */
   private final List<MaterialDTO> materials;
+
+  /**
+   * This list contains the names of topics associated with the materials found during the search.
+   */
+  private final List<String> materialsTopicNames;
 
   /**
    * Constructs a new SearchResultDTO with the specified search results. This constructor
@@ -42,17 +52,27 @@ public class SearchResultDTO {
    *
    * @param topics list of matching topic DTOs, can be empty but not null
    * @param exercises list of matching exercise DTOs, can be empty but not null
+   * @param exercisesTopicNames list of topic names associated with the exercises, can be empty but
+   *     not null
    * @param materials list of matching material DTOs, can be empty but not null
+   * @param materialsTopicNames list of topic names associated with the materials, can be empty but
+   *     not null
    * @throws IllegalArgumentException if any of the parameters is null
    */
   public SearchResultDTO(
-      List<TopicDTO> topics, List<ExerciseDTO> exercises, List<MaterialDTO> materials) {
+      List<TopicDTO> topics,
+      List<ExerciseDTO> exercises,
+      List<String> exercisesTopicNames,
+      List<MaterialDTO> materials,
+      List<String> materialsTopicNames) {
     if (topics == null || exercises == null || materials == null) {
       throw new IllegalArgumentException("Lists cannot be null");
     }
     this.topics = new ArrayList<>(topics);
     this.exercises = new ArrayList<>(exercises);
+    this.exercisesTopicNames = new ArrayList<>(exercisesTopicNames);
     this.materials = new ArrayList<>(materials);
+    this.materialsTopicNames = new ArrayList<>(materialsTopicNames);
   }
 
   public List<TopicDTO> getTopics() {
@@ -63,7 +83,15 @@ public class SearchResultDTO {
     return new ArrayList<>(exercises);
   }
 
+  public List<String> getExercisesTopicNames() {
+    return new ArrayList<>(exercisesTopicNames);
+  }
+
   public List<MaterialDTO> getMaterials() {
     return new ArrayList<>(materials);
+  }
+
+  public List<String> getMaterialsTopicNames() {
+    return new ArrayList<>(materialsTopicNames);
   }
 }

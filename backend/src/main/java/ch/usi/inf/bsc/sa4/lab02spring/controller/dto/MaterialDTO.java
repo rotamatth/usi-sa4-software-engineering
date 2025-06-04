@@ -8,6 +8,9 @@ public class MaterialDTO extends ItemDTO {
   /** Content type of the material behind the DTO, either url, md or pdf. */
   private final String contentType;
 
+  /** The ID of the topic associated with this material, if applicable. */
+  private final String topicid;
+
   /**
    * Constructor parent for all types of Material used when getting materials.
    *
@@ -20,6 +23,7 @@ public class MaterialDTO extends ItemDTO {
   public MaterialDTO(String id, String title, String description, String icon, String contentType) {
     super(id, title, description, icon);
     this.contentType = contentType;
+    this.topicid = "";
   }
 
   /**
@@ -30,6 +34,7 @@ public class MaterialDTO extends ItemDTO {
   public MaterialDTO(AbstractMaterial material) {
     super(material);
     this.contentType = material.getContentType();
+    this.topicid = material.getId();
   }
 
   /**
@@ -39,5 +44,14 @@ public class MaterialDTO extends ItemDTO {
    */
   public String getContentType() {
     return contentType;
+  }
+
+  /**
+   * Gets the ID of the topic associated with this material.
+   *
+   * @return the ID of the topic, or null if not applicable
+   */
+  public String getTopicid() {
+    return topicid;
   }
 }
