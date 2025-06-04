@@ -8,8 +8,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Topic;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.MaterialRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.TopicRepository;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
@@ -88,20 +87,6 @@ public class SearchService {
             .map(ExerciseDTO::new)
             .collect(Collectors.toList());
 
-    // Extract topic names from exercises
-    final List<String> exercisesTopicNames =
-        exercises.stream()
-            .map(
-                (ExerciseDTO e) -> {
-                  Optional<Topic> t = topicRepository.findById(e.getTopicid());
-                  if (t.isPresent()) {
-                    return t.get().getName();
-                  } else {
-                    return "";
-                  }
-                })
-            .collect(Collectors.toList());
-
     // Search materials
     final List<MaterialDTO> materials =
         materialRepository
@@ -110,18 +95,26 @@ public class SearchService {
             .map(MaterialDTO::new)
             .collect(Collectors.toList());
 
-    // Extract topic names from materials
+    // Collect all unique topic IDs from exercises and materials
+    Set<String> topicIds = new HashSet<>();
+    exercises.forEach(e -> topicIds.add(e.getTopicid()));
+    materials.forEach(m -> topicIds.add(m.getTopicid()));
+
+    // Query all topics in a single database call
+    Map<String, String> topicIdToNameMap =
+        topicRepository.findAllById(topicIds).stream()
+            .collect(Collectors.toMap(Topic::getId, Topic::getName));
+
+    // Extract topic names for exercises
+    final List<String> exercisesTopicNames =
+        exercises.stream()
+            .map(e -> topicIdToNameMap.getOrDefault(e.getTopicid(), ""))
+            .collect(Collectors.toList());
+
+    // Extract topic names for materials
     final List<String> materialsTopicNames =
         materials.stream()
-            .map(
-                (MaterialDTO m) -> {
-                  Optional<Topic> t = topicRepository.findById(m.getTopicid());
-                  if (t.isPresent()) {
-                    return t.get().getName();
-                  } else {
-                    return "";
-                  }
-                })
+            .map(m -> topicIdToNameMap.getOrDefault(m.getTopicid(), ""))
             .collect(Collectors.toList());
 
     return new SearchResultDTO(
