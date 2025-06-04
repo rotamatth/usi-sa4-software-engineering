@@ -450,15 +450,15 @@ li:last-child {
 }
 .result-link:hover,
 .result-link:focus {
-  color: #003366;
-  background: #e9f3ff;
-  box-shadow: 0 2px 8px rgba(0,102,204,0.08);
+  color: #666666;
+  background: #f5f5f5;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
   text-decoration: none;
 }
 .result-link:hover li,
 .result-link:focus li {
-  background: #e9f3ff;
-  color: #003366;
+  background: #f5f5f5;
+  color: #666666;
 }
 
 .exercise-content {
@@ -484,7 +484,7 @@ li:last-child {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-left: 16px;
+  margin-left: 24px;
   white-space: nowrap;
   text-decoration: none;
   transition: all 0.2s ease;
@@ -492,7 +492,6 @@ li:last-child {
 
 .topic-tag:hover {
   background: #d1e7ff;
-  transform: translateY(-1px);
 }
 
 .exercise-info:hover .result-title {
