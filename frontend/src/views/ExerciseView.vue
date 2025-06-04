@@ -1,9 +1,16 @@
 <template>
-  <div class="exercise-page-container" v-if="!exercise.draft">
+  <div class="exercise-page-container" v-if="!exercise.draft && new Date() >= new Date(exercise.startTime)">
 
     <!-- Exercise Header - full width -->
     <div class="exercise-header">
       <h1>{{ exercise.title }}</h1>
+      <div class="exercise-time-info" v-if="exercise.startTime || exercise.endTime">
+        <p v-if="exercise.startTime">Start Time: {{ formatDate(exercise.startTime) }}</p>
+        <p v-if="exercise.endTime">End Time: {{ formatDate(exercise.endTime) }}</p>
+        <p v-if="!isExerciseAvailable" class="time-warning">
+          {{ getTimeWarningMessage() }}
+        </p>
+      </div>
       <div class="progress-indicator">
         <div class="question-dots">
           <div v-for="(question, index) in exercise.questions" :key="index" class="question-dot" :class="{
@@ -56,10 +63,13 @@
 
       <!-- Submit button - only visible on mobile, moved here for better mobile layout -->
       <div class="mobile-submit-container show-on-mobile">
-        <button @click="submitAttempt" class="submit-btn mobile-submit-btn" :disabled="submitting">
+        <button @click="submitAttempt" class="submit-btn mobile-submit-btn" :disabled="submitting || !isExerciseInTimeRange()">
           <span v-if="submitting">Submitting...</span>
           <span v-else>Submit entire exercise</span>
         </button>
+        <p v-if="!isExerciseInTimeRange()" class="submit-time-warning">
+          {{ getTimeWarningMessage() }}
+        </p>
       </div>
     </div>
 
@@ -87,7 +97,7 @@
             <text x="30" y="35" text-anchor="middle" fill="#333">{{ completionPercentage }}%</text>
           </svg>
         </div>
-        
+
         <!-- Compact progress bar - only visible on mobile -->
         <div class="mobile-progress-container show-on-mobile">
           <div class="mobile-progress-bar" :style="{ width: completionPercentage + '%' }">
@@ -113,7 +123,7 @@
             <span class="status-count">{{ notAttemptedCount }}/{{ exercise.questions.length }}</span>
           </div>
         </div>
-        
+
         <!-- Compact status boxes - only visible on mobile -->
         <div class="mobile-status-boxes show-on-mobile">
           <div class="mobile-status-box completed">
@@ -130,15 +140,18 @@
           </div>
         </div>
 
-        <button @click="submitAttempt" class="submit-btn hide-on-mobile" :disabled="submitting">
+        <button @click="submitAttempt" class="submit-btn hide-on-mobile" :disabled="submitting || !isExerciseInTimeRange()">
           <span v-if="submitting">Submitting...</span>
           <span v-else>Submit entire exercise</span>
         </button>
+        <p v-if="!isExerciseInTimeRange()" class="submit-time-warning hide-on-mobile">
+          {{ getTimeWarningMessage() }}
+        </p>
       </div>
     </div>
   </div>
 
-  <p v-else>Exercise is a draft and cannot be solved yet, come back later.</p>
+  <p v-else>Exercise cannot be solved yet, come back later.</p>
 </template>
 
 <script>
@@ -178,7 +191,8 @@ export default {
       },
 
       // Track status of each question: completed, bookmarked, not-attempted
-      questionStatus: []
+      questionStatus: [],
+      isExerciseAvailable: true,
     };
   },
   computed: {
@@ -360,9 +374,12 @@ export default {
       this.initializeQuestionStatus();
       this.initializeUserAnswers();
     },
-    // Replace the submitAttempt method in ExerciseView.vue
-
     async submitAttempt() {
+      if (!this.isExerciseInTimeRange()) {
+        alert("Cannot submit: " + this.getTimeWarningMessage());
+        return;
+      }
+
       try {
         // Get current user info first
         const userData = await usersStore.checkLogin();
@@ -461,13 +478,17 @@ export default {
 
           alert("Your attempt was submitted, but we couldn't get confirmation from the server. Please check the exercises page for your results.");
 
-          // Navigate back to exercises
-          // this.$router.push(`/exercises`);
+          // Navigate back to exercises list
+          this.$router.push('/exercises');
         }
 
       } catch (error) {
         console.error("Error during attempt submission:", error);
-        alert("Error submitting attempt: " + (error.message || "Unknown error"));
+        if (error.message.includes("server")) {
+          alert("Failed to submit attempt: The exercise is not currently available. Please check the exercise time range.");
+        } else {
+          alert("Error submitting attempt: " + (error.message || "Unknown error"));
+        }
       } finally {
         // Hide loading indicator
         this.submitting = false;
@@ -523,6 +544,50 @@ export default {
         return question.correctAnswer[0];
       }
       return '';
+    },
+
+    isExerciseInTimeRange() {
+      const now = new Date();
+      if (this.exercise.startTime && new Date(this.exercise.startTime) > now) {
+        return false;
+      }
+      if (this.exercise.endTime && new Date(this.exercise.endTime) < now) {
+        return false;
+      }
+      return true;
+    },
+
+    getTimeWarningMessage() {
+      const now = new Date();
+      if (this.exercise.startTime && new Date(this.exercise.startTime) > now) {
+        return `This exercise will be available from ${this.formatDate(this.exercise.startTime)}`;
+      }
+      if (this.exercise.endTime && new Date(this.exercise.endTime) < now) {
+        return `This exercise has ended on ${this.formatDate(this.exercise.endTime)}`;
+      }
+      return '';
+    },
+    formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+    },
+    async fetchExercise() {
+      try {
+        const exerciseId = this.$route.params.id;
+        this.exercise = await useExerciseStore().fetchExercise(exerciseId);
+        this.isExerciseAvailable = this.isExerciseInTimeRange();
+        // ... rest of the existing fetchExercise code ...
+      } catch (error) {
+        console.error("Error fetching exercise:", error);
+        alert("Failed to load exercise. Please try again later.");
+      }
     }
   }
 };
@@ -539,7 +604,7 @@ export default {
   width: 100%;
   box-sizing: border-box;
   font-family: Arial, sans-serif;
-  
+
   /* Mobile responsive adjustments */
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
@@ -579,20 +644,32 @@ export default {
   padding: 20px;
   text-align: center;
   border-bottom: 1px solid #e0e0e0;
-  
+
   @media (max-width: 768px) {
     grid-column: 1;
     padding: 15px 10px;
   }
+  background-color: #f8f8f8;
 }
 
 .exercise-header h1 {
   margin: 0;
   font-size: 1.5rem;
-  
+
   @media (max-width: 768px) {
     font-size: 1.2rem;
   }
+  color: #333;
+}
+
+.exercise-time-info {
+  margin-top: 10px;
+  font-size: 0.9em;
+  color: #666;
+}
+
+.exercise-time-info p {
+  margin: 5px 0;
 }
 
 /* Main question area */
@@ -601,7 +678,7 @@ export default {
   grid-row: 2;
   padding: 30px;
   overflow-y: auto;
-  
+
   @media (max-width: 768px) {
     padding: 15px;
     grid-row: 3;
@@ -629,7 +706,7 @@ export default {
   display: flex;
   justify-content: space-between;
   margin-top: 30px;
-  
+
   @media (max-width: 480px) {
     margin-top: 20px;
   }
@@ -670,7 +747,7 @@ export default {
   padding: 20px;
   border-left: 1px solid #e0e0e0;
   background-color: #f9f9f9;
-  
+
   @media (max-width: 768px) {
     grid-column: 1;
     grid-row: 2;
@@ -743,7 +820,7 @@ export default {
   margin-bottom: 20px;
   padding-bottom: 10px;
   border-bottom: 1px solid #e0e0e0;
-  
+
   @media (max-width: 480px) {
     flex-direction: column;
     align-items: flex-start;
@@ -754,7 +831,7 @@ export default {
 .question-header h2 {
   margin: 0;
   font-size: 1.3rem;
-  
+
   @media (max-width: 480px) {
     font-size: 1.1rem;
   }
@@ -771,7 +848,7 @@ export default {
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s ease;
-  
+
   @media (max-width: 480px) {
     align-self: flex-end;
   }
@@ -783,7 +860,7 @@ export default {
 
 .bookmark-text {
   font-size: 0.9rem;
-  
+
   @media (max-width: 480px) {
     font-size: 0.8rem;
   }
@@ -920,7 +997,7 @@ export default {
   font-style: italic;
   border-radius: 4px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  
+
   @media (max-width: 480px) {
     padding: 12px;
     margin-bottom: 15px;
@@ -937,7 +1014,7 @@ export default {
   .hide-on-mobile {
     display: none !important;
   }
-  
+
   .show-on-mobile {
     display: block !important;
   }
@@ -1035,7 +1112,7 @@ export default {
 /* Mobile submit container */
 .mobile-submit-container {
   margin-top: 20px;
-  padding: 0;
+  padding: 0 0 60px 0;
 
   @media (max-width: 768px) {
     margin-top: 15px;
@@ -1082,5 +1159,19 @@ export default {
   to {
     transform: rotate(360deg);
   }
+}
+
+.time-warning {
+  color: #ff4444;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.submit-time-warning {
+  color: #ff4444;
+  font-size: 0.9em;
+  text-align: center;
+  margin-top: 10px;
+  font-weight: bold;
 }
 </style>
