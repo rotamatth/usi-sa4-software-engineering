@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.lab02spring.configuration;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -18,6 +19,9 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfiguration {
 
+  @Value("${banana.frontend.url}")
+  private String frontendURL;
+
   /**
    * Configures the security filter chain for the application.
    *
@@ -35,7 +39,7 @@ public class SecurityConfiguration {
                     .permitAll()
                     .anyRequest()
                     .authenticated())
-        .oauth2Login(oauth2 -> oauth2.defaultSuccessUrl("http://localhost:3000/topics", true))
+        .oauth2Login(oauth2 -> oauth2.defaultSuccessUrl(frontendURL, true))
         .build();
   }
 }
