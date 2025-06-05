@@ -2,8 +2,6 @@
  * AI Service - Provides API calls related to AI
  */
 
-const API_BASE_URL = 'http://localhost:8080';
-
 /**
  * Ask AI a question about specific material
  * @param {Object} data - Object containing fileId, selectedText, prompt and ownerUserId
@@ -16,7 +14,7 @@ export const askQuestionAboutMaterial = async (data) => {
   formData.append('prompt', data.prompt);
   formData.append('ownerUserId', data.ownerUserId);
 
-  const response = await fetch(`${API_BASE_URL}/ai/materialPrompt`, {
+  const response = await fetch(`${import.meta.env.VITE_FRONTEND_BASE_URL_WITH_BACKEND}/ai/materialPrompt`, {
     method: 'POST',
     body: formData,
     credentials: 'include'
@@ -35,7 +33,7 @@ export const askQuestionAboutMaterial = async (data) => {
  * @returns {Promise<Array>} - Returns a Promise with the list of public responses
  */
 export const getPublicResponses = async (fileId) => {
-  const response = await fetch(`${API_BASE_URL}/ai/getPublicResponses/${fileId}`, {
+  const response = await fetch(`${import.meta.env.VITE_FRONTEND_BASE_URL_WITH_BACKEND}/ai/getPublicResponses/${fileId}`, {
     method: 'GET',
     credentials: 'include'
   });
@@ -53,7 +51,7 @@ export const getPublicResponses = async (fileId) => {
  * @returns {Promise<Array>} - Returns a Promise with the list of responses
  */
 export const getAIResponsesByFileId = async (fileId) => {
-  const response = await fetch(`${API_BASE_URL}/ai/getAllResponses/${fileId}`, {
+  const response = await fetch(`${import.meta.env.VITE_FRONTEND_BASE_URL_WITH_BACKEND}/ai/getAllResponses/${fileId}`, {
     method: 'GET',
     credentials: 'include'
   });
@@ -71,7 +69,7 @@ export const getAIResponsesByFileId = async (fileId) => {
  * @returns {Promise<Object>} - Returns a Promise with the operation result
  */
 export const publishResponse = async (responseId) => {
-  const response = await fetch(`${API_BASE_URL}/ai/responses/${responseId}/publish`, {
+  const response = await fetch(`${import.meta.env.VITE_FRONTEND_BASE_URL_WITH_BACKEND}/ai/responses/${responseId}/publish`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -93,7 +91,7 @@ export const publishResponse = async (responseId) => {
  * @returns {Promise<Object>} - Returns a Promise with the operation result
  */
 export const likeResponse = async (responseId) => {
-  const response = await fetch(`${API_BASE_URL}/ai/responses/${responseId}/like`, {
+  const response = await fetch(`${import.meta.env.VITE_FRONTEND_BASE_URL_WITH_BACKEND}/ai/responses/${responseId}/like`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -114,7 +112,7 @@ export const likeResponse = async (responseId) => {
  * @returns {Promise<Object>} - Returns a Promise with the operation result
  */
 export const dislikeResponse = async (responseId) => {
-  const response = await fetch(`${API_BASE_URL}/ai/responses/${responseId}/dislike`, {
+  const response = await fetch(`${import.meta.env.VITE_FRONTEND_BASE_URL_WITH_BACKEND}/ai/responses/${responseId}/dislike`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -135,7 +133,7 @@ export const dislikeResponse = async (responseId) => {
  * @returns {Promise<Object>} - Returns a Promise with the operation result
  */
 export const deleteAIResponse = async (responseId) => {
-  const response = await fetch(`${API_BASE_URL}/ai/responses/${responseId}`, {
+  const response = await fetch(`${this.$env.backendUrl}/ai/responses/${responseId}`, {
     method: 'DELETE',
     credentials: 'include'
   });
@@ -154,7 +152,7 @@ export const deleteAIResponse = async (responseId) => {
  * @returns {Promise<Array>} - Returns a Promise with the list of responses for the specific user
  */
 export const getSpecificUserResponses = async (fileId, userId) => {
-  const response = await fetch(`${API_BASE_URL}/ai/getSpecificUserResponses/${fileId}/${userId}`, {
+  const response = await fetch(`${this.$env.backendUrl}/ai/getSpecificUserResponses/${fileId}/${userId}`, {
     method: 'GET',
     credentials: 'include'
   });

@@ -175,7 +175,6 @@ export default {
                     });
                 } else if (this.type === "exercise") {
                     console.log(`Navigating to exercise with ID: ${this.id}`);
-                    // 使用$router.push的方式导航
                     this.$router.push(`/teacher/exercises/${this.id}/test`);
                 }
             }
