@@ -44,7 +44,7 @@ public abstract class AbstractMaterial extends Item {
    */
   @PersistenceCreator
   protected AbstractMaterial(String id, String title, String description) {
-    super(id, title, description, "icon_placeholder");
+    super(id, title, description, "icon_placeholder", "");
   }
 
   /**
@@ -54,7 +54,7 @@ public abstract class AbstractMaterial extends Item {
    * @param description the description of the material
    */
   protected AbstractMaterial(String title, String description) {
-    super(title, description, "icon_placeholder");
+    super(title, description, "icon_placeholder", "");
   }
 
   /**

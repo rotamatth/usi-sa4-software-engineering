@@ -15,6 +15,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.service.QuestionService;
 import ch.usi.inf.bsc.sa4.lab02spring.service.StatisticService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -300,9 +301,13 @@ public class ExerciseController {
   @PostMapping("/{id}/closeDraftMode")
   @Operation(
       summary = "Close draft mode",
-      description = "Disables draft mode of the exercise so it cannot be modified further.")
-  public ResponseEntity<ExerciseDTO> closeDraftMode(@PathVariable String id) {
-    return ResponseEntity.of(exerciseService.closeDraftMode(id).map(ExerciseDTO::new));
+      description = "Disables draft mode of the exercise and optionally sets start and end dates.")
+  public ResponseEntity<ExerciseDTO> closeDraftMode(
+      @PathVariable String id,
+      @RequestParam(required = false) Instant startTime,
+      @RequestParam(required = false) Instant endTime) {
+    return ResponseEntity.of(
+        exerciseService.closeDraftMode(id, startTime, endTime).map(ExerciseDTO::new));
   }
 
   /**
@@ -373,5 +378,25 @@ public class ExerciseController {
       @PathVariable String id, @PathVariable int questionIndex, @RequestParam String commonText) {
     return ResponseEntity.of(
         questionService.setCommonText(id, questionIndex, commonText).map(ExerciseDTO::new));
+  }
+
+  /**
+   * Changes the time of an exercise.
+   *
+   * @param id the ID of the exercise
+   * @param startTime the new start time (optional)
+   * @param endTime the new end time (optional)
+   * @return updated exercise with the new time settings
+   */
+  @PostMapping("/{id}/changeTime")
+  @Operation(
+      summary = "Change exercise time",
+      description = "Changes the start and/or end time of the specified exercise.")
+  public ResponseEntity<ExerciseDTO> changeTime(
+      @PathVariable String id,
+      @RequestParam(required = false) Instant startTime,
+      @RequestParam(required = false) Instant endTime) {
+    return ResponseEntity.of(
+        exerciseService.changeTime(id, startTime, endTime).map(ExerciseDTO::new));
   }
 }

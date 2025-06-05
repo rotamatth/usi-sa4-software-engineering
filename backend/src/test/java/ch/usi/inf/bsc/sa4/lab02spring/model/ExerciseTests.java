@@ -2,6 +2,8 @@ package ch.usi.inf.bsc.sa4.lab02spring.model;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -321,6 +323,211 @@ class ExerciseTests {
       assertFalse(exercise.isValidVariantIndex(1, 2));
       assertFalse(exercise.isValidVariantIndex(2, 0));
       assertFalse(exercise.isValidVariantIndex(0, null));
+    }
+  }
+
+  @Test
+  void testIsAvailableWithNoStartOrEndTime() {
+    Exercise exercise = new Exercise("Test Title", "Test Description");
+    Instant currentTime = Instant.now();
+
+    assertTrue(exercise.isAvailable(currentTime));
+  }
+
+  @Test
+  void testIsAvailableBeforeStartTime() {
+    Exercise exercise = new Exercise("Test Title", "Test Description");
+    Instant startTime = Instant.now().plus(Duration.ofHours(1));
+    exercise.setStartTime(startTime);
+
+    Instant currentTime = Instant.now();
+
+    assertFalse(exercise.isAvailable(currentTime));
+  }
+
+  @Test
+  void testIsAvailableAfterEndTime() {
+    Exercise exercise = new Exercise("Test Title", "Test Description");
+    Instant endTime = Instant.now().minus(Duration.ofHours(1));
+    exercise.setEndTime(endTime);
+
+    Instant currentTime = Instant.now();
+
+    assertFalse(exercise.isAvailable(currentTime));
+  }
+
+  @Test
+  void testIsAvailableWithinStartAndEndTime() {
+    Exercise exercise = new Exercise("Test Title", "Test Description");
+    Instant startTime = Instant.now().minus(Duration.ofHours(1));
+    Instant endTime = Instant.now().plus(Duration.ofHours(1));
+    exercise.setStartTime(startTime);
+    exercise.setEndTime(endTime);
+
+    Instant currentTime = Instant.now();
+
+    assertTrue(exercise.isAvailable(currentTime));
+  }
+
+  @Nested
+  @DisplayName("Additional Tests")
+  class AdditionalTests {
+    private Exercise exercise;
+
+    @BeforeEach
+    void setUp() {
+      exercise = new Exercise("Test Exercise", "Test Description");
+    }
+
+    @Test
+    @DisplayName("Should set default statistics")
+    void testSetDefaultStatistics() {
+      exercise.setDefaultStatistics();
+      ExerciseStatistic stats = exercise.getStatistics();
+      assertNotNull(stats);
+      assertEquals(0, stats.totalStudent());
+      assertEquals(0, stats.correctAttempt());
+      assertEquals(0, stats.noStudentAttempted());
+      assertEquals(0.0, stats.averageGrade());
+      assertTrue(stats.studentNames().isEmpty());
+      assertTrue(stats.studentUids().isEmpty());
+    }
+
+    @Test
+    @DisplayName("Should get variants based on variantsAnswered")
+    void testGetVariants() {
+      VariableQuestion question1 =
+          new VariableQuestion(new TrueFalseQuestion("Is Java fun?", true));
+      VariableQuestion question2 =
+          new VariableQuestion(new ShortQuestion("What is the capital of France?", "Paris"));
+      question1.addVariant(new TrueFalseQuestion("Is Spring powerful?", true));
+      question2.addVariant(new ShortQuestion("What is the capital of Germany?", "Berlin"));
+      exercise =
+          new Exercise(
+              "test_id",
+              "test_topic_id",
+              "Test Exercise",
+              "Test Description",
+              "test-icon",
+              List.of(question1, question2),
+              new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>(), new HashSet<>()),
+              true);
+      List<Integer> variantsAnswered = List.of(0, 1);
+      List<AbstractQuestion> variants = exercise.getVariants(variantsAnswered);
+      assertEquals(2, variants.size());
+      assertTrue(variants.get(0) instanceof TrueFalseQuestion);
+      assertTrue(variants.get(1) instanceof ShortQuestion);
+    }
+
+    @Test
+    @DisplayName("Should add a new question")
+    void testAddQuestion() {
+      int initialCount = exercise.numOfQuestions();
+      AbstractQuestion newQuestion = new TrueFalseQuestion("Is testing important?", true);
+      exercise.addQuestion(newQuestion);
+      assertEquals(initialCount + 1, exercise.numOfQuestions());
+      assertTrue(
+          exercise.getQuestions().get(initialCount).getVariant(0) instanceof TrueFalseQuestion);
+    }
+
+    @Test
+    @DisplayName("Should update exercise statistics")
+    void testUpdateStats() {
+      ExerciseStatistic newStats =
+          new ExerciseStatistic(10, 5, 2, 0.5, new ArrayList<>(), new HashSet<>());
+      exercise.updateStats(newStats);
+      ExerciseStatistic updatedStats = exercise.getStatistics();
+      assertEquals(10, updatedStats.totalStudent());
+      assertEquals(5, updatedStats.correctAttempt());
+      assertEquals(2, updatedStats.noStudentAttempted());
+      assertEquals(0.5, updatedStats.averageGrade());
+    }
+
+    @Test
+    @DisplayName("Should set common text for a question")
+    void testSetCommonText() {
+      VariableQuestion question = new VariableQuestion(new TrueFalseQuestion("Is Java fun?", true));
+      exercise =
+          new Exercise(
+              "test_id",
+              "test_topic_id",
+              "Test Exercise",
+              "Test Description",
+              "test-icon",
+              List.of(question),
+              new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>(), new HashSet<>()),
+              true);
+      String commonText = "Common text for all variants";
+      exercise.setCommonText(0, commonText);
+      assertEquals(commonText, exercise.getQuestions().get(0).getCommonText());
+    }
+
+    @Test
+    @DisplayName("Should return Optional for start and end time")
+    void testGetStartAndEndTime() {
+      assertFalse(exercise.getStartTime().isPresent());
+      assertFalse(exercise.getEndTime().isPresent());
+      Instant startTime = Instant.now();
+      Instant endTime = Instant.now().plus(Duration.ofHours(1));
+      exercise.setStartTime(startTime);
+      exercise.setEndTime(endTime);
+      assertTrue(exercise.getStartTime().isPresent());
+      assertTrue(exercise.getEndTime().isPresent());
+      assertEquals(startTime, exercise.getStartTime().get());
+      assertEquals(endTime, exercise.getEndTime().get());
+    }
+
+    @Test
+    @DisplayName("Should handle invalid attempt with mismatched answer count")
+    void testInvalidAttemptWithMismatchedAnswerCount() {
+      List<Answer> answers = new ArrayList<>();
+      answers.add(new TrueFalseAnswer(true));
+      Attempt attempt =
+          new Attempt(
+              "test-user",
+              exercise.getId(),
+              answers.stream().map(Answer::getAnswerDTO).toList(),
+              List.of(0));
+      assertFalse(exercise.isValidAttempt(attempt));
+    }
+
+    @Test
+    @DisplayName("Should handle invalid attempt with out of bounds variant index")
+    void testInvalidAttemptWithOutOfBoundsVariantIndex() {
+      VariableQuestion question = new VariableQuestion(new TrueFalseQuestion("Is Java fun?", true));
+      exercise =
+          new Exercise(
+              "test_id",
+              "test_topic_id",
+              "Test Exercise",
+              "Test Description",
+              "test-icon",
+              List.of(question),
+              new ExerciseStatistic(0, 0, 0, 0.0, new ArrayList<>(), new HashSet<>()),
+              true);
+      List<Answer> answers = new ArrayList<>();
+      answers.add(new TrueFalseAnswer(true));
+      Attempt attempt =
+          new Attempt(
+              "test-user",
+              exercise.getId(),
+              answers.stream().map(Answer::getAnswerDTO).toList(),
+              List.of(1));
+      assertFalse(exercise.isValidAttempt(attempt));
+    }
+
+    @Test
+    @DisplayName("Should handle checkAttempt with invalid attempt")
+    void testCheckAttemptWithInvalidAttempt() {
+      List<Answer> answers = new ArrayList<>();
+      answers.add(new TrueFalseAnswer(true));
+      Attempt attempt =
+          new Attempt(
+              "test-user",
+              exercise.getId(),
+              answers.stream().map(Answer::getAnswerDTO).toList(),
+              List.of(0));
+      assertFalse(exercise.checkAttempt(attempt));
     }
   }
 }

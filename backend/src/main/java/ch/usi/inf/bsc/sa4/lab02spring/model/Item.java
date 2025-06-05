@@ -29,6 +29,9 @@ public class Item {
   @Schema(description = "Icon URL or identifier associated with the item")
   private String icon;
 
+  /** The ID of a topic associated with the item */
+  private String topicid;
+
   // private Boolean active; //idea
 
   /**
@@ -38,13 +41,15 @@ public class Item {
    * @param title the title of the item
    * @param description the description of the item
    * @param icon the icon associated with the item
+   * @param topicid the ID of the topic associated with the item
    */
   @PersistenceConstructor
-  public Item(String id, String title, String description, String icon) {
+  public Item(String id, String title, String description, String icon, String topicid) {
     this.id = id;
     this.title = title;
     this.description = description;
     this.icon = icon;
+    this.topicid = topicid;
   }
 
   /**
@@ -53,11 +58,13 @@ public class Item {
    * @param title the title of the item
    * @param description the description of the item
    * @param icon the icon associated with the item
+   * @param topicid the ID of the topic associated with the item
    */
-  public Item(String title, String description, String icon) {
+  public Item(String title, String description, String icon, String topicid) {
     this.title = title;
     this.description = description;
     this.icon = icon;
+    this.topicid = topicid;
   }
 
   public String getId() {
@@ -90,5 +97,13 @@ public class Item {
 
   public void setId(String id) {
     this.id = id;
+  }
+
+  public String getTopicid() {
+    return topicid;
+  }
+
+  public void setTopicid(String topicid) {
+    this.topicid = topicid;
   }
 }

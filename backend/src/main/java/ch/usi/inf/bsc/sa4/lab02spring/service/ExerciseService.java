@@ -5,6 +5,7 @@ import ch.usi.inf.bsc.sa4.lab02spring.model.Attempt;
 import ch.usi.inf.bsc.sa4.lab02spring.model.Exercise;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.lab02spring.repository.ExerciseRepository;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -110,16 +111,21 @@ public class ExerciseService {
    * @return an optional containing the modified exercise if it exists, an empty optional otherwise.
    * @spec.modifies the exercise with the given id in the system
    */
-  public Optional<Exercise> closeDraftMode(String eid) {
+  public Optional<Exercise> closeDraftMode(String eid, Instant startTime, Instant endTime) {
     final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(eid);
 
     if (exerciseOpt.isPresent() && exerciseOpt.get().isDraft()) {
       final Exercise exercise = exerciseOpt.get();
       exercise.closeDraftMode();
+      if (startTime != null) {
+        exercise.setStartTime(startTime);
+      }
+      if (endTime != null) {
+        exercise.setEndTime(endTime);
+      }
       return Optional.of(this.exerciseRepository.save(exercise));
-    } else {
-      return Optional.empty();
     }
+    return Optional.empty();
   }
 
   /**
@@ -171,6 +177,26 @@ public class ExerciseService {
     } else {
       return Optional.empty();
     }
+  }
+
+  /**
+   * Changes the time of the exercise with the given id and persists the change in the DB.
+   *
+   * @param id the id of the exercise to change the time for
+   * @param startTime the new start time (can be null)
+   * @param endTime the new end time (can be null)
+   * @return an optional containing the modified exercise if it exists, an empty optional otherwise
+   */
+  public Optional<Exercise> changeTime(String id, Instant startTime, Instant endTime) {
+    final Optional<Exercise> exerciseOpt = this.exerciseRepository.findById(id);
+
+    if (exerciseOpt.isPresent()) {
+      final Exercise exercise = exerciseOpt.get();
+      exercise.setStartTime(startTime);
+      exercise.setEndTime(endTime);
+      return Optional.of(this.exerciseRepository.save(exercise));
+    }
+    return Optional.empty();
   }
 
   /**

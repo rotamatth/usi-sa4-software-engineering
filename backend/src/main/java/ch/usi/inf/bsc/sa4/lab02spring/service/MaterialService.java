@@ -260,4 +260,24 @@ public class MaterialService {
   public void deleteMaterial(String id) {
     this.materialRepository.deleteById(id);
   }
+
+  /**
+   * Sets the topic ID for a material. This method updates the topic ID of the material with the
+   * given ID and saves it to the database.
+   *
+   * @param id the ID of the material to update
+   * @param topicId the new topic ID to set
+   * @return an Optional containing the updated material if successful, or empty if not found
+   */
+  public Optional<AbstractMaterial> setTopicid(String id, String topicId) {
+    final Optional<AbstractMaterial> optionalMaterial = materialRepository.findById(id);
+    if (optionalMaterial.isPresent()) {
+      final AbstractMaterial material = optionalMaterial.get();
+      material.setTopicid(topicId);
+      return Optional.of(materialRepository.save(material));
+    } else {
+      LOGGER.error("Material with ID {} not found", id);
+      return Optional.empty();
+    }
+  }
 }

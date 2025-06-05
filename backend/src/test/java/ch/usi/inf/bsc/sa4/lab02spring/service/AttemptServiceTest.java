@@ -96,6 +96,7 @@ class AttemptServiceTest {
 
     Exercise ex = mock(Exercise.class);
     when(ex.isDraft()).thenReturn(false);
+    when(ex.isAvailable(any())).thenReturn(true);
     when(ex.isValidAttempt(any(Attempt.class))).thenReturn(false);
     when(exerciseRepository.findById("e1")).thenReturn(Optional.of(ex));
     when(userService.getById("u1")).thenReturn(Optional.of(mock(User.class)));
@@ -115,6 +116,7 @@ class AttemptServiceTest {
 
     Exercise ex = mock(Exercise.class);
     when(ex.isDraft()).thenReturn(false);
+    when(ex.isAvailable(any())).thenReturn(true);
     when(ex.isValidAttempt(any(Attempt.class))).thenReturn(true);
     when(ex.checkAttempt(any(Attempt.class))).thenReturn(true);
     when(exerciseRepository.findById("e1")).thenReturn(Optional.of(ex));
