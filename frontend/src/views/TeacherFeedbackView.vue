@@ -35,11 +35,15 @@
       </div>
     </div>
 
-    <!-- Regular Exercise View -->
+    <!-- Regular Exercise View - IDENTICAL TO STUDENT VIEW -->
     <template v-if="!teacherFeedback.items.length">
       <!-- Exercise Header - full width -->
       <div class="exercise-header">
-        <h1>{{ exercise.title }}</h1>
+        <h1>{{ exercise.title }} (Teacher Test Mode)</h1>
+        <div class="exercise-time-info" v-if="exercise.startTime || exercise.endTime">
+          <p v-if="exercise.startTime">Start Time: {{ formatDate(exercise.startTime) }}</p>
+          <p v-if="exercise.endTime">End Time: {{ formatDate(exercise.endTime) }}</p>
+        </div>
         <div class="progress-indicator">
           <div class="question-dots">
             <div v-for="(question, index) in exercise.questions" :key="index" class="question-dot" :class="{
@@ -64,35 +68,82 @@
 
       <!-- Main question area - 80% -->
       <div class="question-container">
-        <button @click="toggleBookmark" class="bookmark-btn">
-          <span v-if="isCurrentQuestionBookmarked">🔖</span>
-          <span v-else>☐</span>
-        </button>
-        <div v-if="currentQuestion" class="question-content">
-          <!-- Question text -->
+        <div class="question-header">
           <h2>Question {{ currentQuestionIndex + 1 }}</h2>
-          <div v-if="currentQuestion.commonText" class="common-text-display">
-            <p>{{ currentQuestion.commonText }}</p>
-          </div>
+          <button @click="toggleBookmark" class="bookmark-btn">
+            <span v-if="isCurrentQuestionBookmarked">🔖</span>
+            <span v-else>🔖</span>
+            <span class="bookmark-text">{{ isCurrentQuestionBookmarked ? 'Bookmarked' : 'Bookmark' }}</span>
+          </button>
+        </div>
+        <div v-if="currentQuestion" class="question-content">
+          <!-- Common text -->
+          <p v-if="currentQuestion.commonText" class="common-text">
+            {{ currentQuestion.commonText }}
+          </p>
           <p class="question-text">{{ currentQuestion.text }}</p>
-          
+
           <!-- Dynamic component based on question questionType -->
           <component :is="getQuestionComponent(currentQuestionType)" :question="currentQuestion"
             :answer="userAnswers[currentQuestionIndex]" @update-answer="updateAnswer" />
-          
-          <!-- Variant questions section -->
+
+          <!-- Show variants section for teacher testing -->
           <div v-if="hasVariants" class="variants-section">
-            <h3>Variant Questions</h3>
-            <div v-for="(variant, variantIndex) in currentQuestionVariants" :key="`variant-${currentQuestionIndex}-${variantIndex}-${currentQuestionType}`" class="variant-item">
-              <div class="variant-header">Variant #{{ variantIndex + 1 }}</div>
-              <p class="variant-text">{{ variant.text }}</p>
-              
-              <!-- 为变体题添加回答组件 -->
-              <component :is="getQuestionComponent(currentQuestionType)" 
-                :question="variant"
-                :answer="getVariantAnswer(currentQuestionIndex, variantIndex + 1)"
-                @update-answer="(answer) => updateVariantAnswer(currentQuestionIndex, variantIndex + 1, answer)" 
-                :key="`variant-${currentQuestionIndex}-${variantIndex}-${currentQuestionType}`" />
+            <h3>All Question Variants (Teacher View)</h3>
+            <div v-for="(variant, variantIndex) in currentQuestionVariants" :key="variantIndex" class="variant-item">
+              <div class="variant-header">
+                Variant {{ variantIndex + 2 }}
+                <span v-if="variantIndex === 0" class="current-variant">(Additional Variant)</span>
+              </div>
+              <div class="variant-text">{{ variant.text }}</div>
+              <div v-if="variant.options && variant.options.length > 0" class="variant-options">
+                <div v-for="(option, optionIndex) in variant.options" :key="optionIndex" class="variant-option">
+                  <span class="option-indicator">{{ String.fromCharCode(65 + optionIndex) }}.</span>
+                  <span>{{ option }}</span>
+                  <span v-if="variant.correctOptions && variant.correctOptions.includes(optionIndex)" class="correct-indicator">✓</span>
+                </div>
+              </div>
+              <div v-else-if="variant.questionType === 'TRUE_FALSE'" class="variant-options">
+                <div class="variant-option">
+                  <span class="option-indicator">Correct Answer:</span>
+                  <span>{{ variant.correctAnswerValue ? 'True' : 'False' }}</span>
+                  <span class="correct-indicator">✓</span>
+                </div>
+              </div>
+              <div v-else-if="variant.questionType === 'SHORT_ANSWER'" class="variant-options">
+                <div class="variant-option">
+                  <span class="option-indicator">Sample Answer:</span>
+                  <span>{{ variant.correctAnswerSentence }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Show the current variant being tested -->
+            <div class="current-variant-section">
+              <h4>Current Variant Being Tested (Variant 1)</h4>
+              <div class="variant-item current-testing">
+                <div class="variant-text">{{ currentQuestion.text }}</div>
+                <div v-if="currentQuestion.options && currentQuestion.options.length > 0" class="variant-options">
+                  <div v-for="(option, optionIndex) in currentQuestion.options" :key="optionIndex" class="variant-option">
+                    <span class="option-indicator">{{ String.fromCharCode(65 + optionIndex) }}.</span>
+                    <span>{{ option }}</span>
+                    <span v-if="currentQuestion.correctOptions && currentQuestion.correctOptions.includes(optionIndex)" class="correct-indicator">✓</span>
+                  </div>
+                </div>
+                <div v-else-if="currentQuestion.questionType === 'TRUE_FALSE'" class="variant-options">
+                  <div class="variant-option">
+                    <span class="option-indicator">Correct Answer:</span>
+                    <span>{{ currentQuestion.correctAnswerValue ? 'True' : 'False' }}</span>
+                    <span class="correct-indicator">✓</span>
+                  </div>
+                </div>
+                <div v-else-if="currentQuestion.questionType === 'SHORT_ANSWER'" class="variant-options">
+                  <div class="variant-option">
+                    <span class="option-indicator">Sample Answer:</span>
+                    <span>{{ currentQuestion.correctAnswerSentence }}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -110,16 +161,25 @@
             Next
           </button>
         </div>
+
+        <!-- Submit button - only visible on mobile, moved here for better mobile layout -->
+        <div class="mobile-submit-container show-on-mobile">
+          <button @click="generateFeedback" class="submit-btn mobile-submit-btn"
+            :class="{ 'warning': notAttemptedCount > 0 }">
+            Submit entire exercise
+          </button>
+        </div>
       </div>
 
       <!-- Right sidebar with progress - 20% -->
       <div class="sidebar right-sidebar">
         <div class="status-indicator">
-          <div class="checklist-icon">📋</div>
+          <div class="checklist-icon"></div>
         </div>
 
         <div class="progress-summary">
-          <div class="progress-circle">
+          <!-- Progress circle - always visible on desktop, hidden on mobile -->
+          <div class="progress-circle hide-on-mobile">
             <svg width="60" height="60" viewBox="0 0 60 60">
               <circle cx="30" cy="30" r="25" fill="transparent" stroke="#e6e6e6" stroke-width="5" />
               <circle cx="30" cy="30" r="25" fill="transparent" stroke="#b3d9ff" stroke-width="5" stroke-dasharray="157"
@@ -128,7 +188,15 @@
             </svg>
           </div>
 
-          <div class="status-legend">
+          <!-- Compact progress bar - only visible on mobile -->
+          <div class="mobile-progress-container show-on-mobile">
+            <div class="mobile-progress-bar" :style="{ width: completionPercentage + '%' }">
+              <span class="mobile-progress-text">{{ completionPercentage }}%</span>
+            </div>
+          </div>
+
+          <!-- Status boxes - always visible on desktop, hidden on mobile -->
+          <div class="status-legend hide-on-mobile">
             <div class="status-item">
               <div class="status-dot completed"></div>
               <span>Completed</span>
@@ -146,7 +214,23 @@
             </div>
           </div>
 
-          <button @click="generateFeedback" class="submit-btn" 
+          <!-- Compact status boxes - only visible on mobile -->
+          <div class="mobile-status-boxes show-on-mobile">
+            <div class="mobile-status-box completed">
+              <span class="mobile-status-count">{{ completedCount }}</span>
+              <span class="mobile-status-label">Completed</span>
+            </div>
+            <div class="mobile-status-box not-attempted">
+              <span class="mobile-status-count">{{ notAttemptedCount }}</span>
+              <span class="mobile-status-label">Incomplete</span>
+            </div>
+            <div class="mobile-status-box bookmarked">
+              <span class="mobile-status-count">{{ bookmarkedCount }}</span>
+              <span class="mobile-status-label">Bookmarked</span>
+            </div>
+          </div>
+
+          <button @click="generateFeedback" class="submit-btn hide-on-mobile"
             :class="{ 'warning': notAttemptedCount > 0 }">
             Submit entire exercise
           </button>
@@ -675,6 +759,14 @@ export default {
   width: 100%;
   box-sizing: border-box;
   font-family: Arial, sans-serif;
+
+  /* Mobile responsive adjustments */
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+    height: auto;
+    min-height: 100vh;
+  }
 }
 
 /* Teacher feedback container */
@@ -684,6 +776,13 @@ export default {
   padding: 30px;
   background-color: #fff;
   overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .teacher-feedback-container {
+    grid-column: 1;
+    padding: 20px 16px;
+  }
 }
 
 .feedback-header {
@@ -707,6 +806,14 @@ export default {
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   position: relative;
+}
+
+@media (max-width: 768px) {
+  .feedback-item {
+    margin-bottom: 20px;
+    padding: 16px;
+    border-radius: 12px;
+  }
 }
 
 .feedback-item.correct {
@@ -744,6 +851,14 @@ export default {
   font-weight: bold;
 }
 
+@media (max-width: 768px) {
+  .result-icon {
+    top: 12px;
+    right: 12px;
+    font-size: 1.8rem;
+  }
+}
+
 .feedback-item.correct .result-icon {
   color: #4CAF50;
 }
@@ -756,6 +871,13 @@ export default {
   background-color: #f9f9f9;
   padding: 15px;
   border-radius: 4px;
+}
+
+@media (max-width: 768px) {
+  .answer-details {
+    padding: 12px;
+    border-radius: 8px;
+  }
 }
 
 .user-answer, .correct-answer {
@@ -804,18 +926,50 @@ export default {
   background-color: #3a7bc8;
 }
 
-/* 以下是从 ExerciseView 复制的样式 */
+@media (max-width: 768px) {
+  .back-to-test-btn {
+    padding: 16px 32px;
+    font-size: 18px;
+    border-radius: 8px;
+    min-height: 56px;
+    width: 100%;
+    max-width: 300px;
+  }
+}
+
+/* Exercise header - spans full width */
 .exercise-header {
   grid-column: 1 / span 2;
   grid-row: 1;
   padding: 20px;
   text-align: center;
   border-bottom: 1px solid #e0e0e0;
+
+  @media (max-width: 768px) {
+    grid-column: 1;
+    padding: 15px 10px;
+  }
+  background-color: #f8f8f8;
 }
 
 .exercise-header h1 {
   margin: 0;
   font-size: 1.5rem;
+
+  @media (max-width: 768px) {
+    font-size: 1.2rem;
+  }
+  color: #333;
+}
+
+.exercise-time-info {
+  margin-top: 10px;
+  font-size: 0.9em;
+  color: #666;
+}
+
+.exercise-time-info p {
+  margin: 5px 0;
 }
 
 /* Main question area */
@@ -824,15 +978,15 @@ export default {
   grid-row: 2;
   padding: 30px;
   overflow-y: auto;
+
+  @media (max-width: 768px) {
+    padding: 15px;
+    grid-row: 3;
+  }
 }
 
 .question-content {
   margin-bottom: 40px;
-}
-
-.question-text {
-  font-size: 1.1rem;
-  margin-bottom: 20px;
 }
 
 .question-placeholder {
@@ -847,6 +1001,10 @@ export default {
   display: flex;
   justify-content: space-between;
   margin-top: 30px;
+
+  @media (max-width: 480px) {
+    margin-top: 20px;
+  }
 }
 
 .nav-button {
@@ -856,11 +1014,29 @@ export default {
   border: none;
   border-radius: 4px;
   cursor: pointer;
+
+  @media (max-width: 768px) {
+    padding: 16px 24px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    min-width: 120px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 14px 20px;
+    font-size: 1rem;
+    min-width: 100px;
+  }
 }
 
 .nav-button:disabled {
   background-color: #a0a0a0;
   cursor: not-allowed;
+}
+
+.nav-button:hover:not(:disabled) {
+  background-color: #3a7bc8;
 }
 
 /* Right sidebar with progress */
@@ -870,6 +1046,17 @@ export default {
   padding: 20px;
   border-left: 1px solid #e0e0e0;
   background-color: #f9f9f9;
+
+  @media (max-width: 768px) {
+    grid-column: 1;
+    grid-row: 2;
+    border-left: none;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 }
 
 /* Question navigation dots */
@@ -879,6 +1066,16 @@ export default {
   gap: 10px;
   flex-wrap: wrap;
   margin: 20px 0;
+
+  @media (max-width: 768px) {
+    margin: 15px 0 10px 0;
+    gap: 8px;
+  }
+
+  @media (max-width: 480px) {
+    margin: 10px 0 8px 0;
+    gap: 8px;
+  }
 }
 
 .question-dot {
@@ -894,6 +1091,19 @@ export default {
   border: 2px solid #ccc;
   background-color: #ff9999;
   color: #990000;
+
+  @media (max-width: 768px) {
+    width: 48px;
+    height: 48px;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 480px) {
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
+  }
 }
 
 .question-dot.current {
@@ -901,20 +1111,58 @@ export default {
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.2);
 }
 
-/* Bookmark button */
-.bookmark-container {
+/* Question header and bookmark button */
+.question-header {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 10px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e0e0e0;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+.question-header h2 {
+  margin: 0;
+  font-size: 1.3rem;
+
+  @media (max-width: 480px) {
+    font-size: 1.1rem;
+  }
 }
 
 .bookmark-btn {
-  width: 40px;
-  height: 40px;
-  font-size: 1.5rem;
-  background: none;
-  border: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 1rem;
+  background-color: #f8f8f8;
+  border: 1px solid #ddd;
+  border-radius: 4px;
   cursor: pointer;
+  transition: all 0.2s ease;
+
+  @media (max-width: 480px) {
+    align-self: flex-end;
+  }
+}
+
+.bookmark-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.bookmark-text {
+  font-size: 0.9rem;
+
+  @media (max-width: 480px) {
+    font-size: 0.8rem;
+  }
 }
 
 /* Progress tracking */
@@ -964,6 +1212,8 @@ export default {
   margin-left: auto;
 }
 
+
+
 .submit-btn {
   padding: 12px 20px;
   background-color: #4caf50;
@@ -974,11 +1224,28 @@ export default {
   font-weight: bold;
   margin-top: 20px;
   width: 100%;
-  transition: background-color 0.3s;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+
+  @media (max-width: 768px) {
+    padding: 16px 20px;
+    font-size: 1.1rem;
+    margin-top: 10px;
+    border-radius: 8px;
+  }
 }
 
 .submit-btn:hover {
   background-color: #3e9142;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.submit-btn:disabled {
+  background-color: #a5d6a7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .submit-btn.warning {
@@ -989,25 +1256,125 @@ export default {
   background-color: #e68a00;
 }
 
-/* Question navigation dots */
-.progress-indicator {
-  margin-top: 15px;
-}
-
-.nav-button:hover:not(:disabled) {
-  background-color: #3a7bc8;
-}
-
-.no-question {
-  text-align: center;
-  padding: 40px;
-  color: #666;
-}
-
-.checklist-icon {
-  font-size: 30px;
-  text-align: center;
+.common-text {
+  background-color: #f5f5f5;
+  padding: 15px;
+  border-left: 4px solid #4a90e2;
   margin-bottom: 20px;
+  font-style: italic;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+
+  @media (max-width: 480px) {
+    padding: 12px;
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+  }
+}
+
+/* Mobile/desktop visibility classes */
+.show-on-mobile {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .hide-on-mobile {
+    display: none !important;
+  }
+
+  .show-on-mobile {
+    display: block !important;
+  }
+}
+
+/* Mobile progress bar */
+.mobile-progress-container {
+  width: 100%;
+  height: 20px;
+  background-color: #e6e6e6;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 15px;
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-progress-container {
+    display: block;
+    margin-bottom: 8px;
+  }
+}
+
+.mobile-progress-bar {
+  height: 100%;
+  background-color: #b3d9ff;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: width 0.3s ease;
+  min-width: 30px;
+}
+
+.mobile-progress-text {
+  font-size: 0.8rem;
+  color: #333;
+  font-weight: bold;
+}
+
+/* Mobile status boxes */
+.mobile-status-boxes {
+  width: 100%;
+  display: none;
+  margin-bottom: 15px;
+}
+
+@media (max-width: 768px) {
+  .mobile-status-boxes {
+    display: flex !important;
+    gap: 6px;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+}
+
+.mobile-status-box {
+  flex: 1;
+  padding: 12px 8px;
+  border-radius: 8px;
+  text-align: center;
+
+  @media (max-width: 768px) {
+    padding: 14px 10px;
+    border-radius: 10px;
+  }
+}
+
+.mobile-status-box.completed {
+  background-color: rgba(160, 228, 160, 0.2);
+  border: 1px solid #a0e4a0;
+}
+
+.mobile-status-box.bookmarked {
+  background-color: rgba(255, 224, 102, 0.2);
+  border: 1px solid #ffe066;
+}
+
+.mobile-status-box.not-attempted {
+  background-color: rgba(255, 153, 153, 0.2);
+  border: 1px solid #ff9999;
+}
+
+.mobile-status-count {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.mobile-status-label {
+  font-size: 0.8rem;
+  color: #666;
 }
 
 .question-dot.completed {
@@ -1028,57 +1395,122 @@ export default {
   color: #990000;
 }
 
-/* Variant questions area styles */
+.no-question {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+.checklist-icon {
+  font-size: 30px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Question navigation dots */
+.progress-indicator {
+  margin-top: 15px;
+}
+
+/* Variants section styling */
 .variants-section {
   margin-top: 30px;
-  border-top: 1px dashed #ccc;
-  padding-top: 20px;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
 }
 
 .variants-section h3 {
+  color: #495057;
+  margin-bottom: 20px;
   font-size: 1.2rem;
-  margin-bottom: 15px;
-  color: #555;
+  border-bottom: 2px solid #007bff;
+  padding-bottom: 8px;
+}
+
+.variants-section h4 {
+  color: #28a745;
+  margin: 25px 0 15px 0;
+  font-size: 1.1rem;
 }
 
 .variant-item {
-  margin-bottom: 20px;
-  padding: 15px;
-  background-color: #f5f5f5;
+  background-color: white;
+  border: 1px solid #dee2e6;
   border-radius: 6px;
-  border-left: 4px solid #4a90e2;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.variant-item.current-testing {
+  border-color: #28a745;
+  background-color: #f8fff9;
 }
 
 .variant-header {
   font-weight: bold;
+  color: #495057;
   margin-bottom: 10px;
-  color: #4a90e2;
+  font-size: 1rem;
+}
+
+.current-variant {
+  color: #28a745;
+  font-weight: normal;
+  font-style: italic;
 }
 
 .variant-text {
-  margin-bottom: 15px;
+  margin-bottom: 12px;
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
 .variant-options {
-  margin-left: 15px;
+  margin-top: 10px;
 }
 
 .variant-option {
-  margin-bottom: 8px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  margin-bottom: 6px;
+  padding: 4px 0;
 }
 
 .option-indicator {
-  margin-right: 8px;
   font-weight: bold;
+  margin-right: 8px;
+  min-width: 20px;
+  color: #6c757d;
 }
 
 .correct-indicator {
-  margin-left: 8px;
-  color: #4caf50;
+  color: #28a745;
   font-weight: bold;
+  margin-left: 8px;
 }
+
+@media (max-width: 768px) {
+  .variants-section {
+    margin-top: 20px;
+    padding: 15px;
+  }
+
+  .variants-section h3 {
+    font-size: 1.1rem;
+  }
+
+  .variant-item {
+    padding: 12px;
+  }
+
+  .variant-text {
+    font-size: 0.95rem;
+  }
+}
+
+
 
 .common-text-display {
   margin-bottom: 15px; /* Or any other styling you prefer */
@@ -1123,6 +1555,75 @@ export default {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* Additional mobile improvements */
+@media (max-width: 480px) {
+  .exercise-page-container {
+    font-size: 16px;
+  }
+
+  .teacher-feedback-container {
+    padding: 16px 12px;
+  }
+
+  .feedback-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .feedback-item {
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+
+  .question-number {
+    font-size: 1rem;
+  }
+
+  .question-text {
+    font-size: 1rem;
+  }
+
+  .answer-details {
+    padding: 10px;
+  }
+
+  .question-container {
+    padding: 16px 12px;
+  }
+
+  .right-sidebar {
+    padding: 12px;
+  }
+
+  .question-dots {
+    gap: 6px;
+    margin: 12px 0;
+  }
+
+  .question-dot {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .nav-button {
+    padding: 12px 20px;
+    font-size: 14px;
+    min-height: 44px;
+  }
+
+  .submit-btn {
+    padding: 14px 20px;
+    font-size: 16px;
+    min-height: 48px;
+  }
+
+  .back-to-test-btn {
+    padding: 14px 28px;
+    font-size: 16px;
+    min-height: 48px;
   }
 }
 </style>
