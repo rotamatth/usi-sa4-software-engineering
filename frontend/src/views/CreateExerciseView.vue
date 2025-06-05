@@ -85,6 +85,48 @@
         </div>
       </form>
     </div>
+
+    <!-- Success Toast -->
+    <div v-if="showSuccessToast" class="toast-notification success-toast">
+      <div class="toast-icon">
+        <i class="pi pi-check-circle"></i>
+      </div>
+      <div class="toast-content">
+        <div class="toast-title">Success!</div>
+        <div class="toast-message">{{ successMessage }}</div>
+      </div>
+      <button class="toast-close" @click="closeSuccessToast">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+
+    <!-- Error Toast -->
+    <div v-if="showErrorToast" class="toast-notification error-toast">
+      <div class="toast-icon">
+        <i class="pi pi-exclamation-circle"></i>
+      </div>
+      <div class="toast-content">
+        <div class="toast-title">Error!</div>
+        <div class="toast-message">{{ errorMessage }}</div>
+      </div>
+      <button class="toast-close" @click="closeErrorToast">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+
+    <!-- Warning Toast -->
+    <div v-if="showWarningToast" class="toast-notification warning-toast">
+      <div class="toast-icon">
+        <i class="pi pi-exclamation-triangle"></i>
+      </div>
+      <div class="toast-content">
+        <div class="toast-title">Warning!</div>
+        <div class="toast-message">{{ warningMessage }}</div>
+      </div>
+      <button class="toast-close" @click="closeWarningToast">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
   </template>
   
   <script setup>
@@ -113,6 +155,14 @@
 
   const dropdownOpen = ref(false)
 
+  // Toast notification states
+  const showSuccessToast = ref(false)
+  const showErrorToast = ref(false)
+  const showWarningToast = ref(false)
+  const successMessage = ref('')
+  const errorMessage = ref('')
+  const warningMessage = ref('')
+
   const selectedTopicName = computed(() => {
     const selectedTopic = topics.value.find(topic => topic.id === exerciseData.value.topicId)
     return selectedTopic ? selectedTopic.name : ''
@@ -128,7 +178,9 @@
       console.log('Loaded topics:', topics.value)
     } catch (err) {
       console.error('Failed to load topics:', err)
-      error.value = 'Failed to load topics, please try again'
+      const errorMsg = 'Failed to load topics, please try again'
+      error.value = errorMsg
+      showErrorNotification(errorMsg)
     } finally {
       loading.value = false
     }
@@ -141,29 +193,39 @@
       title: '',
       description: ''
     }
-    
+
     let isValid = true
-    
+    const errors = []
+
     // Validate topic selection
     if (!exerciseData.value.topicId) {
       validationErrors.value.topicId = 'Please select a topic'
+      errors.push('Please select a topic')
       isValid = false
     }
-    
+
     // Validate title
     if (!exerciseData.value.title.trim()) {
       validationErrors.value.title = 'Exercise title is required'
+      errors.push('Exercise title is required')
       isValid = false
     }
-    
+
     // Validate description
     if (!exerciseData.value.description.trim()) {
       validationErrors.value.description = 'Exercise description is required'
+      errors.push('Exercise description is required')
       isValid = false
     }
-    
+
     if (isValid) {
       createExercise()
+    } else {
+      // Show warning notification with validation errors
+      const errorMessage = errors.length === 1
+        ? errors[0]
+        : `Please fix the following errors: ${errors.join(', ')}`
+      showWarningNotification(errorMessage)
     }
   }
   
@@ -172,7 +234,7 @@
       loading.value = true
       error.value = null
       console.log('Begin to create exercise, topic ID:', exerciseData.value.topicId)
-  
+
       const newExercise = await topicsStore.createEmptyExercise(
         exerciseData.value.topicId,
         {
@@ -181,10 +243,20 @@
         }
       )
       console.log('Exercise created, new exercise:', newExercise)
-      router.push(`/teacher/exercises/${newExercise.id}/edit?source=exercises`)
+
+      // Show success notification
+      showSuccessNotification(`Exercise "${exerciseData.value.title}" created successfully!`)
+
+      // Delay navigation to show the toast
+      setTimeout(() => {
+        router.push(`/teacher/exercises/${newExercise.id}/edit?source=exercises`)
+      }, 1500)
+
     } catch (err) {
       console.error('Failed to create exercise:', err)
-      error.value = err.message || 'Failed to create exercise, please try again'
+      const errorMsg = err.message || 'Failed to create exercise, please try again'
+      error.value = errorMsg
+      showErrorNotification(errorMsg)
     } finally {
       loading.value = false
     }
@@ -214,6 +286,50 @@
     loadTopics()
     document.addEventListener('click', closeDropdownOnClickOutside)
   })
+
+  // Toast notification functions
+  const showSuccessNotification = (message) => {
+    successMessage.value = message
+    showSuccessToast.value = true
+    setTimeout(() => {
+      showSuccessToast.value = false
+      successMessage.value = ''
+    }, 3000)
+  }
+
+  const showErrorNotification = (message) => {
+    errorMessage.value = message
+    showErrorToast.value = true
+    setTimeout(() => {
+      showErrorToast.value = false
+      errorMessage.value = ''
+    }, 4000)
+  }
+
+  const showWarningNotification = (message) => {
+    warningMessage.value = message
+    showWarningToast.value = true
+    setTimeout(() => {
+      showWarningToast.value = false
+      warningMessage.value = ''
+    }, 4000)
+  }
+
+  // Close toast functions
+  const closeSuccessToast = () => {
+    showSuccessToast.value = false
+    successMessage.value = ''
+  }
+
+  const closeErrorToast = () => {
+    showErrorToast.value = false
+    errorMessage.value = ''
+  }
+
+  const closeWarningToast = () => {
+    showWarningToast.value = false
+    warningMessage.value = ''
+  }
 
   onUnmounted(() => {
     document.removeEventListener('click', closeDropdownOnClickOutside)
@@ -522,4 +638,197 @@
   .required {
     color: #e74c3c;
   }
-  </style> 
+
+  /* Toast Notifications */
+  .toast-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e1e5e9;
+    z-index: 1001;
+    animation: slideInRight 0.3s ease-out;
+    max-width: 400px;
+    min-width: 320px;
+    display: flex;
+    align-items: flex-start;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .success-toast {
+    border-left: 4px solid #10b981;
+    animation: slideInRight 0.3s ease-out, fadeOutRight 0.3s ease-out 2.7s;
+  }
+
+  .error-toast {
+    border-left: 4px solid #ef4444;
+  }
+
+  .warning-toast {
+    border-left: 4px solid #f59e0b;
+  }
+
+  .toast-icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  .success-toast .toast-icon {
+    background-color: #dcfce7;
+    color: #16a34a;
+  }
+
+  .error-toast .toast-icon {
+    background-color: #fef2f2;
+    color: #dc2626;
+  }
+
+  .warning-toast .toast-icon {
+    background-color: #fef3c7;
+    color: #d97706;
+  }
+
+  .toast-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .toast-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: #111827;
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+
+  .toast-message {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.4;
+    word-wrap: break-word;
+  }
+
+  .toast-close {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1;
+    transition: all 0.2s ease;
+    margin-top: -2px;
+  }
+
+  .toast-close:hover {
+    background-color: #f3f4f6;
+    color: #6b7280;
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes fadeOutRight {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  /* Mobile responsiveness for toasts */
+  @media (max-width: 768px) {
+    .toast-notification {
+      top: 20px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      max-width: 90%;
+      min-width: 280px;
+      width: auto;
+      padding: 14px 16px;
+      gap: 12px;
+    }
+
+    .toast-icon {
+      width: 24px;
+      height: 24px;
+      font-size: 14px;
+      margin-top: 1px;
+    }
+
+    .toast-title {
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .toast-message {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .toast-close {
+      padding: 6px;
+      font-size: 12px;
+      margin-top: -1px;
+      min-width: 28px;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .toast-notification {
+      top: 15px;
+      max-width: 95%;
+      min-width: 260px;
+      padding: 12px 14px;
+    }
+
+    .toast-icon {
+      width: 22px;
+      height: 22px;
+      font-size: 13px;
+    }
+
+    .toast-title {
+      font-size: 14px;
+    }
+
+    .toast-message {
+      font-size: 13px;
+    }
+
+    .toast-close {
+      min-width: 26px;
+      min-height: 26px;
+      padding: 5px;
+      font-size: 11px;
+    }
+  }
+  </style>
