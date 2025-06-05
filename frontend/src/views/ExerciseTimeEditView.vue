@@ -86,7 +86,7 @@ export default {
             }
         },
         exit() {
-            window.location.href = "http://localhost:3000/teacher/exercises";
+            window.location.href = `${this.$env.frontendUrl}/teacher/exercises`;
         },
         printTimes() {
             console.log("Start Time:", this.exercise.startTime);

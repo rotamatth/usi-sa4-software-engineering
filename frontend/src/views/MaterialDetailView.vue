@@ -40,7 +40,7 @@
                                     class="pdf-viewer"
                                 >
                                     <PdfViewer
-                                        :fileUrl="`http://localhost:8080/files/${material.fileId}`"
+                                        :fileUrl="`${this.$env.backendUrl}/files/${material.fileId}`"
                                     />
                                 </div>
 
@@ -412,7 +412,7 @@ export default {
 
                 // Fetch material details from the backend
                 const response = await fetch(
-                    `http://localhost:8080/materials/${materialId}`,
+                    `${this.$env.backendUrl}/materials/${materialId}`,
                     {
                         method: "GET",
                         headers: {
@@ -445,7 +445,7 @@ export default {
                 // If the material is a Markdown file, fetch its content
                 if (data.contentType === "md" && data.fileId) {
                     const markdownResponse = await fetch(
-                        `http://localhost:8080/files/${data.fileId}`,
+                        `${this.$env.backendUrl}/files/${data.fileId}`,
                         {
                             method: "GET",
                             headers: {
