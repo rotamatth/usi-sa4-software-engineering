@@ -1104,4 +1104,9 @@ export default defineComponent({
     font-size: 11px;
   }
 }
+/* Add general styles for the input field */
+input#topicName {
+    width: 100%;
+    box-sizing: border-box; 
+}
 </style>
