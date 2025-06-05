@@ -146,4 +146,51 @@ async function handleSignIn() {
 .footer-links a:hover {
   text-decoration: underline;
 }
+
+@media (max-width: 480px) {
+  .login-container {
+    padding: 16px;
+  }
+
+  .login-card {
+    padding: 24px;
+    border-radius: 12px;
+  }
+
+  .logo img {
+    max-width: 80%;
+  }
+
+  .welcome {
+    font-size: 18px;
+  }
+
+  .subtext {
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  .login-button {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .footer-links {
+    font-size: 12px;
+    gap: 8px;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .login-card {
+    max-width: 360px;
+    padding: 32px;
+  }
+}
+
+@media (min-width: 769px) {
+  .login-card {
+    max-width: 400px;
+  }
+}
 </style>
