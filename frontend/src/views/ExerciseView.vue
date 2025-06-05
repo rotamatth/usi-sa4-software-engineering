@@ -516,15 +516,15 @@ export default {
         this.submitting = true;
 
         try {
-          console.log("Sending request to: http://localhost:8080/attempts");
+          console.log("Sending request to: `${this.$env.backendUrl}/attempts");
 
           // Submit the attempt
-          const response = await fetch('http://localhost:8080/attempts', {
+          const response = await fetch(`${this.$env.backendUrl}/attempts`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'Accept': 'application/json',
-              'Origin': 'http://localhost:3000'
+              'Origin': `${this.$env.frontendUrl}`
             },
             credentials: 'include',
             mode: 'cors',

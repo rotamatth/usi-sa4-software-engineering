@@ -182,7 +182,7 @@ export default {
                 }
 
                 // Try the endpoint format
-                const endpoint = `http://localhost:8080/exercises/${userId}/${exerciseId.value}/attempts`;
+                const endpoint = `${this.$env.backendUrl}/exercises/${userId}/${exerciseId.value}/attempts`;
                 console.log(`Trying endpoint: ${endpoint}`);
 
                 try {
@@ -191,7 +191,7 @@ export default {
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json',
-                            'Origin': 'http://localhost:3000'
+                            'Origin': `${this.$env.frontendUrl}`
                         },
                         credentials: 'include'  // Essential for CORS with authentication
                     });
@@ -228,7 +228,7 @@ export default {
                     console.log('Attempting to use fallback endpoint...');
 
                     try {
-                        const fallbackEndpoint = `http://localhost:8080/attempts/myattempts/${userId}`;
+                        const fallbackEndpoint = `${this.$env.backendUrl}/attempts/myattempts/${userId}`;
                         console.log(`Trying fallback: ${fallbackEndpoint}`);
 
                         const fallbackResponse = await fetch(fallbackEndpoint, {

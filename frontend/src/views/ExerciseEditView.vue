@@ -529,7 +529,7 @@ export default {
       this.newDescription = this.exercise.description;
     },
     exit() {
-      window.location.href = "http://localhost:3000/teacher/exercises";
+      window.location.href = `${this.$env.frontendUrl}/teacher/exercises`;
     },
     selectVariant(questionIndex, variantIndex) {
       console.log(`Selecting variant ${variantIndex} for question ${questionIndex}`);
@@ -794,7 +794,7 @@ export default {
     },
     async saveContext() {
       try {
-        const url = `http://localhost:8080/exercises/${this.exercise.id}/${this.selectedQuestionIndex}/setCommonText?commonText=${encodeURIComponent(this.editingContextText)}`;
+        const url = `${this.$env.backendUrl}/exercises/${this.exercise.id}/${this.selectedQuestionIndex}/setCommonText?commonText=${encodeURIComponent(this.editingContextText)}`;
         const response = await fetch(url, {
           method: 'POST',
           credentials: 'include'
