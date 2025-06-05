@@ -7,7 +7,9 @@ export default {
   components: { RouterLink },
   data() {
     return {
-      isLoading: true
+      isLoading: true,
+      isMenuOpen: false,
+      windowWidth: window.innerWidth
     }
   },
   computed: {
@@ -17,7 +19,24 @@ export default {
     currentUserType() {
       const store = useUsersStore()
       return store.users[0]?.userType?.toUpperCase() || null
+    },
+    isMobile() {
+      return this.windowWidth <= 768;
     }
+  },
+  methods: {
+    toggleMenu() {
+      this.isMenuOpen = !this.isMenuOpen;
+    },
+    handleResize() {
+      this.windowWidth = window.innerWidth;
+    }
+  },
+  mounted() {
+    window.addEventListener('resize', this.handleResize);
+  },
+  beforeUnmount() {
+    window.removeEventListener('resize', this.handleResize);
   },
   async created() {
     const store = useUsersStore()
@@ -31,18 +50,68 @@ export default {
 
 <template>
   <header class="header" :class="{ 'landing-header': isLandingPage }">
+    <!-- Mobile Menu Button -->
+    <button class="menu-button" @click="toggleMenu" v-if="isMobile">
+      <i class="pi pi-bars"></i>
+    </button>
+
+    <!-- Mobile Navigation Menu -->
+    <div class="mobile-nav" :class="{ 'show': isMenuOpen }" v-if="isMobile">
+      <RouterLink
+        :to="currentUserType === 'TEACHER' ? '/TeacherTopics' : '/topics'"
+        class="nav-link"
+        @click="toggleMenu"
+      >
+        <i class="pi pi-book"></i>
+        <span>Topics</span>
+      </RouterLink>
+      <RouterLink
+        v-if="currentUserType === 'TEACHER'"
+        :to="currentUserType === 'TEACHER' ? '/teacherMaterials' : '/materials'"
+        class="nav-link"
+        @click="toggleMenu"
+      >
+        <i class="pi pi-file"></i>
+        <span>Materials</span>
+      </RouterLink>
+      <RouterLink
+        v-if="currentUserType === 'TEACHER'"
+        :to="currentUserType === 'TEACHER' ? '/teacher/exercises' : '/exercises'"
+        class="nav-link"
+        @click="toggleMenu"
+      >
+        <i class="pi pi-pencil"></i>
+        <span>Exercises</span>
+      </RouterLink>
+      <RouterLink
+        to="/practice-calendar"
+        class="nav-link"
+        @click="toggleMenu"
+      >
+        <i class="pi pi-calendar"></i>
+        <span>Practice Calendar</span>
+      </RouterLink>
+      <RouterLink
+        to="/search"
+        class="nav-link"
+        @click="toggleMenu"
+      >
+        <i class="pi pi-search"></i>
+        <span>Search</span>
+      </RouterLink>
+    </div>
+
     <div class="logo-container">
       <RouterLink :to="currentUserType === 'TEACHER' ? '/TeacherTopics' : '/topics'" class="logo-link">
         <img src="@/assets/whitelogo.png" alt="SEWorld Logo" class="logo-image" />
       </RouterLink>
     </div>
-    <div class="nav-container">
-      <!-- Link to LIST of ALL Topics -->
+
+    <div class="nav-container" v-if="!isMobile">
       <RouterLink
         :to="currentUserType === 'TEACHER' ? '/TeacherTopics' : '/topics'"
         class="nav-link"
       >
-        <i class="pi pi-book"></i>
         <span>Topics</span>
       </RouterLink>
       <!-- Link to LIST of ALL materials -->
@@ -51,7 +120,6 @@ export default {
         :to="currentUserType === 'TEACHER' ? '/teacherMaterials' : '/materials'"
         class="nav-link"
       >
-        <i class="pi pi-file"></i>
         <span>Materials</span>
       </RouterLink>
       <!-- link to LIST of ALL exercises -->
@@ -60,7 +128,6 @@ export default {
         :to="currentUserType === 'TEACHER' ? '/teacher/exercises' : '/exercises'"
         class="nav-link"
       >
-        <i class="pi pi-pencil"></i>
         <span>Exercises</span>
       </RouterLink>  
       
@@ -68,7 +135,6 @@ export default {
         to="/practice-calendar"
         class="nav-link"
       >
-        <i class="pi pi-calendar"></i>
         <span>Practice Calendar</span>
       </RouterLink>
       
@@ -76,16 +142,15 @@ export default {
         to="/search"
         class="nav-link"
       >
-        <i class="pi pi-search"></i>
         <span>Search</span>
       </RouterLink>
       
     </div>
     <RouterLink
-  :to="currentUserType === 'TEACHER' ? '/teacher-dashboard' : '/profile'"
-  class="profile-icon"
-  :class="{ 'landing-profile': isLandingPage }"
->
+      :to="currentUserType === 'TEACHER' ? '/teacher-dashboard' : '/profile'"
+      class="profile-icon"
+      :class="{ 'landing-profile': isLandingPage }"
+    >
       <i class="pi pi-user"></i>
     </RouterLink>
   </header>
@@ -114,7 +179,7 @@ export default {
 }
 
 .logo-image {
-  height: 60px;
+  height: 60px; 
   width: auto;
   animation: slideIn 1s ease;
 }
@@ -147,11 +212,6 @@ export default {
 
 .nav-link i {
   font-size: 20px;
-  display: none;
-}
-
-.nav-link span {
-  display: inline;
 }
 
 .nav-link:hover {
@@ -184,34 +244,46 @@ export default {
   margin-left: 10px;
 }
 
-/* Responsive styles */
+/* Mobile Menu Button */
+.menu-button {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 8px;
+  color: #000;
+  z-index: 1001;
+}
 
+/* Mobile Navigation */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  top: 70px;
+  left: 0;
+  width: 100%;
+  background-color: white;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  padding: 20px;
+  z-index: 1000;
+  transform: translateY(-100%);
+  transition: transform 0.3s ease;
+}
+
+/* State when menu is open */
+.mobile-nav.show {
+  display: flex;
+  transform: translateY(0);
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Responsive styles for logo size */
 /* Tablet and smaller desktops */
 @media (max-width: 1024px) {
-  .header {
-    padding: 15px;
-  }
-
   .logo-image {
-    height: 50px;
-  }
-
-  .nav-container {
-    gap: 30px;
-  }
-
-  .nav-link {
-    font-size: 16px;
-    gap: 6px;
-  }
-
-  .nav-link i {
-    font-size: 18px;
-  }
-
-  .profile-icon {
-    width: 36px;
-    height: 36px;
+    height: 65px;
   }
 }
 
@@ -219,112 +291,66 @@ export default {
 @media (max-width: 768px) {
   .header {
     padding: 10px;
-    flex-direction: row;
-    align-items: center;
     justify-content: space-between;
   }
 
-  .logo-container {
-    margin-right: 0;
-    margin-bottom: 0;
-  }
-
-  .logo-image {
-    height: 35px;
-  }
-
-  .nav-container {
-    width: auto;
-    gap: 15px;
-    justify-content: center;
-    margin: 0 10px;
-    flex-grow: 0;
-  }
-
-  .nav-link {
-    font-size: 15px;
-    padding: 8px;
-    flex-direction: column;
-    gap: 2px;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .nav-link i {
-    font-size: 20px;
+  .menu-button {
     display: block;
   }
 
-  .nav-link span {
+  .mobile-nav {
+    top: 70px;
+  }
+
+  .nav-container {
     display: none;
   }
 
-  .nav-link::after {
-    display: none;
+  .logo-container {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .logo-image {
+    height: 60px;
   }
 
   .profile-icon {
-    width: 35px;
-    height: 35px;
-    margin-left: 0;
+    margin-left: auto;
+  }
+
+  .nav-link {
+    font-size: 16px;
+    padding: 10px;
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .nav-link i {
+    display: inline-block;
+  }
+
+  .nav-link span {
+    display: inline;
   }
 }
 
 /* Small phones */
 @media (max-width: 480px) {
-  .header {
-    padding: 8px;
-  }
-
   .logo-image {
-    height: 30px;
+    height: 60px;
   }
 
-  .nav-container {
-    gap: 10px;
-  }
-
-  .nav-link {
-    font-size: 14px;
-    padding: 6px;
-  }
-
-  .nav-link i {
-    font-size: 18px;
-  }
-
-  .profile-icon {
-    width: 30px;
-    height: 30px;
+  .mobile-nav {
+    top: 60px; /* Adjust for smaller header */
   }
 }
 
 /* Adjustments for very small screens if needed */
 @media (max-width: 360px) {
-  .header {
-    padding: 6px;
-  }
-
-  .logo-image {
-    height: 28px;
-  }
-
-  .nav-container {
-    gap: 8px;
-  }
-
-  .nav-link {
-    font-size: 13px;
-    padding: 4px;
-  }
-
-  .nav-link i {
-    font-size: 16px;
-  }
-
-  .profile-icon {
-    width: 28px;
-    height: 28px;
+  .mobile-nav {
+    top: 50px; 
   }
 }
 </style>
