@@ -30,12 +30,36 @@
             class="search-input"
         />
         <div class="filter-container">
-          <select v-model="selectedTopic" class="filter-select">
-            <option value="">All Topics</option>
-            <option v-for="topic in uniqueTopics" :key="topic" :value="topic">
-              {{ topic }}
-            </option>
-          </select>
+          <div class="custom-dropdown" :class="{ 'is-open': dropdownOpen }">
+            <div
+              class="dropdown-trigger"
+              @click="toggleDropdown"
+              :class="{ 'has-value': selectedTopic }"
+            >
+              <span class="dropdown-text">
+                {{ selectedTopic || 'All Topics' }}
+              </span>
+              <span class="dropdown-arrow" :class="{ 'rotated': dropdownOpen }">▼</span>
+            </div>
+            <div v-if="dropdownOpen" class="dropdown-menu">
+              <div
+                class="dropdown-item"
+                @click="selectTopic('')"
+                :class="{ 'selected': selectedTopic === '' }"
+              >
+                All Topics
+              </div>
+              <div
+                v-for="topic in uniqueTopics"
+                :key="topic"
+                class="dropdown-item"
+                @click="selectTopic(topic)"
+                :class="{ 'selected': selectedTopic === topic }"
+              >
+                {{ topic }}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -227,7 +251,7 @@
 </template>
 
 <script>
-import {defineComponent, ref, computed, onMounted} from 'vue';
+import {defineComponent, ref, computed, onMounted, onUnmounted} from 'vue';
 import {useRouter} from 'vue-router';
 import {useTeacherTopicsStore} from '../stores/TeacherTopicsStore.js';
 import {useUsersStore} from '../stores/users.js';
@@ -247,6 +271,7 @@ export default defineComponent({
     const currentUserId = ref(null);
     const expandedExercise = ref(null);
     const expandedTopic = ref(null);
+    const dropdownOpen = ref(false);
 
     const loadExercises = async () => {
       try {
@@ -480,8 +505,29 @@ export default defineComponent({
       }
     };
 
+    const toggleDropdown = () => {
+      dropdownOpen.value = !dropdownOpen.value;
+    };
+
+    const selectTopic = (topic) => {
+      selectedTopic.value = topic;
+      dropdownOpen.value = false;
+    };
+
+    const closeDropdownOnClickOutside = (event) => {
+      const dropdown = event.target.closest('.custom-dropdown');
+      if (!dropdown) {
+        dropdownOpen.value = false;
+      }
+    };
+
     onMounted(() => {
       loadExercises();
+      document.addEventListener('click', closeDropdownOnClickOutside);
+    });
+
+    onUnmounted(() => {
+      document.removeEventListener('click', closeDropdownOnClickOutside);
     });
 
     return {
@@ -494,6 +540,7 @@ export default defineComponent({
       groupedExercises,
       expandedExercise,
       expandedTopic,
+      dropdownOpen,
       loadExercises,
       createNewExercise,
       editExercise,
@@ -504,7 +551,9 @@ export default defineComponent({
       getStatusClass,
       formatDateTime,
       toggleExerciseDetails,
-      toggleTopicExpansion
+      toggleTopicExpansion,
+      toggleDropdown,
+      selectTopic
     };
   }
 });
@@ -627,9 +676,16 @@ export default defineComponent({
 
 .filter-container {
   min-width: 200px;
+  position: relative;
 }
 
-.filter-select {
+/* Custom Dropdown Styles */
+.custom-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.dropdown-trigger {
   width: 100%;
   padding: 12px 20px;
   border: 2px solid #e9ecef;
@@ -638,12 +694,78 @@ export default defineComponent({
   background-color: white;
   cursor: pointer;
   transition: all 0.3s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
 }
 
-.filter-select:focus {
-  outline: none;
+.dropdown-trigger:hover {
   border-color: #4361ee;
-  box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+}
+
+.dropdown-trigger.has-value {
+  border-color: #4361ee;
+}
+
+.dropdown-text {
+  flex: 1;
+  text-align: left;
+  color: #495057;
+  font-weight: 500;
+}
+
+.dropdown-arrow {
+  color: #6c757d;
+  font-size: 0.8rem;
+  transition: transform 0.3s ease;
+  margin-left: 8px;
+}
+
+.dropdown-arrow.rotated {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 2px solid #e9ecef;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.dropdown-item {
+  padding: 12px 20px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  font-size: 1rem;
+  color: #495057;
+  border-bottom: 1px solid #f8f9fa;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item:hover {
+  background-color: #f8f9fa;
+}
+
+.dropdown-item.selected {
+  background-color: #4361ee;
+  color: white;
+  font-weight: 600;
+}
+
+.dropdown-item.selected:hover {
+  background-color: #3a0ca3;
 }
 
 .exercises-table {
@@ -1219,13 +1341,31 @@ tr:hover {
     width: 100%;
   }
 
-  .filter-select {
-    width: 100%;
+  /* Custom dropdown mobile styles */
+  .dropdown-trigger {
     padding: 16px 20px;
     font-size: 16px;
     border-radius: 12px;
     border: 2px solid #e1e5e9;
-    background: white;
+    min-height: 52px;
+  }
+
+  .dropdown-text {
+    font-size: 16px;
+  }
+
+  .dropdown-arrow {
+    font-size: 0.9rem;
+  }
+
+  .dropdown-menu {
+    border-radius: 0 0 12px 12px;
+    max-height: 180px;
+  }
+
+  .dropdown-item {
+    padding: 14px 20px;
+    font-size: 16px;
   }
 
   /* Switch to mobile view */
@@ -1334,12 +1474,39 @@ tr:hover {
     margin-bottom: 30px;
   }
 
-  .search-input,
-  .filter-select {
+  .search-input {
     padding: 18px 20px;
     font-size: 16px;
     border-radius: 14px;
     border: 2px solid #e1e5e9;
+  }
+
+  /* Custom dropdown small mobile styles */
+  .dropdown-trigger {
+    padding: 18px 20px;
+    font-size: 16px;
+    border-radius: 14px;
+    border: 2px solid #e1e5e9;
+    min-height: 56px;
+  }
+
+  .dropdown-text {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .dropdown-arrow {
+    font-size: 1rem;
+  }
+
+  .dropdown-menu {
+    border-radius: 0 0 14px 14px;
+    max-height: 160px;
+  }
+
+  .dropdown-item {
+    padding: 16px 20px;
+    font-size: 16px;
   }
 
   /* Mobile view spacing */
