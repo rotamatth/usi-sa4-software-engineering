@@ -547,10 +547,12 @@ export default {
         margin-right: 0;
         margin-bottom: 10px;
         width: 100%;
+        box-sizing: border-box;
     }
     
     .search-box input {
         width: 100%;
+        box-sizing: border-box;
     }
 
     .filter-controls button {
@@ -577,12 +579,34 @@ export default {
     }
 
     .header-section {
-        padding: 15px;
+        padding: 15px 0;
+    }
+
+    .filter-controls {
+        width: 100%;
+        justify-content: center;
+        gap: 10px;
+        margin: 20px 0;
     }
 
     .filter-controls button {
-        width: 100%;
-        margin: 5px 0;
+        width: auto;
+        flex-grow: 1;
+        margin: 0 5px;
+    }
+    
+    /* Specific adjustments for search box on very small screens */
+    .filter-controls .search-box {
+        width: 100%; /* Make search box take full width */
+        margin-right: 0; /* Remove any right margin */
+        margin-bottom: 15px; /* Add space below search box */
+        flex-basis: 100%; /* Force search box to its own row */
+    }
+
+    .filter-controls .search-box input {
+        width: 100%; 
+        box-sizing: border-box;
+        padding-right: 30px; 
     }
 
     :deep(.subtopic-wrapper) {
