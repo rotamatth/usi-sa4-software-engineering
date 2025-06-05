@@ -787,7 +787,7 @@ export default {
             setTimeout(() => {
                 showErrorToast.value = false;
                 error.value = null;
-            }, 5000);
+            }, 4000);
         };
 
         const closeSuccessToast = () => {
@@ -1408,20 +1408,43 @@ export default {
 /* Mobile responsiveness for toasts */
 @media (max-width: 768px) {
     .toast-notification {
-        top: 10px;
-        left: 10px;
-        right: 10px;
-        max-width: none;
-        min-width: auto;
-        width: calc(100% - 20px);
+        top: 20px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        max-width: 90%;
+        min-width: 280px;
+        width: auto;
+        padding: 14px 16px;
+        gap: 12px;
+    }
+
+    .toast-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 14px;
+        margin-top: 1px;
     }
 
     .toast-title {
         font-size: 15px;
+        margin-bottom: 4px;
     }
 
     .toast-message {
         font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .toast-close {
+        padding: 6px;
+        font-size: 12px;
+        margin-top: -1px;
+        min-width: 28px;
+        min-height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 }
 
@@ -1698,12 +1721,35 @@ export default {
     .material-content {
         font-size: 14px;
     }
+}
 
-    .error-toast, .success-toast {
-        bottom: 10px;
-        right: 10px;
-        padding: 10px 15px;
+@media (max-width: 480px) {
+    .toast-notification {
+        top: 15px;
+        max-width: 95%;
+        min-width: 260px;
+        padding: 12px 14px;
+    }
+
+    .toast-icon {
+        width: 22px;
+        height: 22px;
+        font-size: 13px;
+    }
+
+    .toast-title {
         font-size: 14px;
+    }
+
+    .toast-message {
+        font-size: 13px;
+    }
+
+    .toast-close {
+        min-width: 26px;
+        min-height: 26px;
+        padding: 5px;
+        font-size: 11px;
     }
 }
 </style>
