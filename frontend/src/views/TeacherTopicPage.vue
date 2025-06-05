@@ -756,6 +756,85 @@ export default defineComponent({
   cursor: not-allowed;
 }
 
+/* Mobile responsiveness for modal */
+@media (max-width: 768px) {
+  .modal-content {
+    width: 95%;
+    padding: 20px;
+    margin: 20px;
+    max-width: none;
+  }
+
+  .modal-content h2 {
+    font-size: 1.25rem;
+    margin-bottom: 16px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group input {
+    padding: 14px 16px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .cancel-button,
+  .confirm-button {
+    width: 100%;
+    padding: 14px 20px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-content {
+    width: 95%;
+    padding: 16px;
+    margin: 15px;
+  }
+
+  .modal-content h2 {
+    font-size: 1.125rem;
+    margin-bottom: 14px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  .form-group input {
+    padding: 16px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+
+  .modal-actions {
+    margin-top: 20px;
+    gap: 10px;
+  }
+
+  .cancel-button,
+  .confirm-button {
+    padding: 16px 20px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+}
+
 /* Responsive design */
 @media (max-width: 1280px) {
   .topics-container {

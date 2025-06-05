@@ -11,21 +11,25 @@
                 <form @submit.prevent="submitMaterial">
                     <div v-if="isMaterialPage && !isEditing" class="form-group">
                         <label for="topic">Topic</label>
-                        <select
-                            id="topic"
-                            v-model="material.topicId"
-                            required
-                            class="form-select"
-                        >
-                            <option value="" disabled>Select a topic</option>
-                            <option
-                                v-for="topic in topics"
-                                :key="topic.id"
-                                :value="topic.id"
-                            >
-                                {{ topic.name }}
-                            </option>
-                        </select>
+                        <div class="custom-dropdown" :class="{ 'open': dropdownOpen }">
+                            <div class="dropdown-trigger" @click="toggleDropdown">
+                                <span class="dropdown-text">
+                                    {{ getSelectedTopicName() || 'Select a topic' }}
+                                </span>
+                                <i class="pi pi-chevron-down dropdown-arrow"></i>
+                            </div>
+                            <div v-if="dropdownOpen" class="dropdown-menu">
+                                <div
+                                    v-for="topic in topics"
+                                    :key="topic.id"
+                                    class="dropdown-item"
+                                    @click="selectTopic(topic)"
+                                    :class="{ 'selected': material.topicId === topic.id }"
+                                >
+                                    {{ topic.name }}
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="title">Title</label>
@@ -187,7 +191,14 @@ export default {
     data() {
         return {
             urlError: null,
+            dropdownOpen: false,
         };
+    },
+    mounted() {
+        document.addEventListener('click', this.closeDropdownOnClickOutside);
+    },
+    beforeUnmount() {
+        document.removeEventListener('click', this.closeDropdownOnClickOutside);
     },
     methods: {
         closeModal() {
@@ -219,6 +230,24 @@ export default {
                 this.urlError = null;
             } catch (err) {
                 this.urlError = "Please enter a valid URL";
+            }
+        },
+        toggleDropdown() {
+            this.dropdownOpen = !this.dropdownOpen;
+        },
+        selectTopic(topic) {
+            this.material.topicId = topic.id;
+            this.dropdownOpen = false;
+        },
+        getSelectedTopicName() {
+            if (!this.material.topicId || !this.topics) return '';
+            const selectedTopic = this.topics.find(topic => topic.id === this.material.topicId);
+            return selectedTopic ? selectedTopic.name : '';
+        },
+        closeDropdownOnClickOutside(event) {
+            const dropdown = event.target.closest('.custom-dropdown');
+            if (!dropdown) {
+                this.dropdownOpen = false;
             }
         },
     },
@@ -297,6 +326,13 @@ export default {
     border-radius: 8px;
     font-size: 16px;
     transition: border-color 0.3s ease;
+    box-sizing: border-box;
+    min-height: 48px;
+}
+
+.form-group textarea {
+    min-height: 80px;
+    resize: vertical;
 }
 
 .form-group input:focus,
@@ -387,5 +423,83 @@ export default {
 .warning-text {
     color: #dc3545;
     font-size: 14px;
+}
+
+/* Custom Dropdown Styles */
+.custom-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.dropdown-trigger {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    background: white;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 16px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.dropdown-trigger:hover {
+    border-color: #4361ee;
+}
+
+.dropdown-trigger.open {
+    border-color: #4361ee;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.dropdown-text {
+    color: #2b2d42;
+    font-weight: 500;
+}
+
+.dropdown-arrow {
+    color: #6c757d;
+    transition: transform 0.3s ease;
+    font-size: 0.8rem;
+}
+
+.custom-dropdown.open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #4361ee;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.dropdown-item {
+    padding: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    font-size: 16px;
+    color: #2b2d42;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+}
+
+.dropdown-item.selected {
+    background-color: #4361ee;
+    color: white;
 }
 </style>

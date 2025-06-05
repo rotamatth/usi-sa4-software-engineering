@@ -25,6 +25,46 @@
                         </div>
                     </div>
 
+                    <!-- Search and Filter Bar -->
+                    <div class="search-bar">
+                        <input
+                            v-model="searchQuery"
+                            type="text"
+                            placeholder="Search materials..."
+                            class="search-input"
+                            @keyup.enter="handleSearch"
+                            @input="handleSearch"
+                        />
+                        <div class="filter-container">
+                            <div class="custom-dropdown" :class="{ 'open': dropdownOpen }">
+                                <div class="dropdown-trigger" @click="toggleDropdown">
+                                    <span class="dropdown-text">
+                                        {{ selectedTopic || 'All Topics' }}
+                                    </span>
+                                    <i class="pi pi-chevron-down dropdown-arrow"></i>
+                                </div>
+                                <div v-if="dropdownOpen" class="dropdown-menu">
+                                    <div
+                                        class="dropdown-item"
+                                        @click="selectTopic('')"
+                                        :class="{ 'selected': selectedTopic === '' }"
+                                    >
+                                        All Topics
+                                    </div>
+                                    <div
+                                        v-for="topic in uniqueTopics"
+                                        :key="topic"
+                                        class="dropdown-item"
+                                        @click="selectTopic(topic)"
+                                        :class="{ 'selected': selectedTopic === topic }"
+                                    >
+                                        {{ topic }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div v-if="loadingTopics" class="loading-container">
                         <div class="loading-spinner"></div>
                         <p>Loading topics...</p>
@@ -41,84 +81,162 @@
                         </button>
                     </div>
 
-                    <div v-else class="sections-container">
-                        <section
-                            v-for="topic in topicsStore.topics"
-                            :key="topic.id"
-                            class="material-section"
-                        >
-                            <h2 class="section-title">{{ topic.name }}</h2>
+                    <div v-else>
+                        <!-- Desktop Table View -->
+                        <div class="materials-table desktop-view">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Material</th>
+                                        <th>Topic</th>
+                                        <th>Description</th>
+                                        <th>Type</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="material in filteredMaterials" :key="material.id">
+                                        <td data-label="Material">
+                                            <div class="material-name">
+                                                <i :class="getResourceIcon(material.contentType)"></i>
+                                                {{ material.title }}
+                                            </div>
+                                        </td>
+                                        <td data-label="Topic">{{ material.topicName }}</td>
+                                        <td data-label="Description">{{ material.description || 'No description' }}</td>
+                                        <td data-label="Type">
+                                            <span class="type-badge">{{ material.contentType || 'document' }}</span>
+                                        </td>
+                                        <td data-label="Actions" class="actions-cell">
+                                            <div class="action-buttons-container">
+                                                <button
+                                                    class="action-button view"
+                                                    @click="viewMaterial(material)"
+                                                    title="View"
+                                                >
+                                                    <i class="pi pi-eye"></i>
+                                                </button>
+                                                <button
+                                                    class="action-button edit"
+                                                    @click="openEditMaterialModal(material)"
+                                                    title="Edit"
+                                                >
+                                                    <i class="pi pi-pencil"></i>
+                                                </button>
+                                                <button
+                                                    class="action-button delete"
+                                                    @click="confirmDelete(material)"
+                                                    title="Delete"
+                                                >
+                                                    <i class="pi pi-trash"></i>
+                                                </button>
+                                                <button
+                                                    v-if="material.contentType === 'md'"
+                                                    class="action-button ai-history"
+                                                    @click="viewAIHistory(material)"
+                                                    title="View AI History"
+                                                >
+                                                    <i class="pi pi-history"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mobile Card View -->
+                        <div class="sections-container mobile-view">
                             <div
-                                class="material-cards-container"
-                                v-if="getMaterialsByTopic(topic.id).length > 0"
+                                v-for="topic in groupedMaterials"
+                                :key="topic.name"
+                                class="material-section"
                             >
                                 <div
-                                    class="material-card"
-                                    v-for="material in getMaterialsByTopic(
-                                        topic.id
-                                    )"
-                                    :key="material.id"
+                                    class="section-title"
+                                    @click="toggleTopicExpansion(topic.name)"
+                                    :class="{ 'expanded': expandedTopic === topic.name }"
                                 >
-                                    <div class="card-header">
-                                        <i
-                                            :class="
-                                                getResourceIcon(
-                                                    material.contentType
-                                                )
-                                            "
-                                        ></i>
-                                        <h3 class="material-title">
-                                            {{ material.title }}
-                                        </h3>
+                                    <div class="topic-info">
+                                        <h3 class="topic-title">{{ topic.name }}</h3>
+                                        <span class="material-count">{{ topic.materials.length }} material{{ topic.materials.length !== 1 ? 's' : '' }}</span>
                                     </div>
-                                    <div class="material-description">
-                                        {{
-                                            material.description ||
-                                            "No description"
-                                        }}
+                                    <div class="topic-expand-icon">
+                                        <i class="pi" :class="expandedTopic === topic.name ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
                                     </div>
-                                    <div class="card-actions">
-                                        <button
-                                            class="action-icon view-button"
-                                            @click="viewMaterial(material)"
-                                            title="View"
+                                </div>
+                                <div
+                                    v-if="expandedTopic === topic.name"
+                                    class="material-cards-container"
+                                >
+                                    <div
+                                        v-if="topic.materials.length > 0"
+                                        class="material-cards-grid"
+                                    >
+                                        <div
+                                            class="material-card"
+                                            v-for="material in topic.materials"
+                                            :key="material.id"
                                         >
-                                            <i class="pi pi-eye"></i>
-                                        </button>
-                                        <button
-                                            class="action-icon edit-button"
-                                            @click="openEditMaterialModal(material)"
-                                            title="Edit"
-                                        >
-                                            <i class="pi pi-pencil"></i>
-                                        </button>
-                                        <button
-                                            class="action-icon delete-button"
-                                            @click="confirmDelete(material, topic.id)"
-                                            title="Delete"
-                                        >
-                                            <i class="pi pi-trash"></i>
-                                        </button>
-                                        <button
-                                            v-if="material.contentType === 'md'"
-                                            class="action-icon ai-history-button"
-                                            @click="viewAIHistory(material)"
-                                            title="View AI History"
-                                        >
-                                            <i class="pi pi-history"></i>
-                                        </button>
+                                            <div class="card-header">
+                                                <div class="material-main-info">
+                                                    <h3 class="material-title">
+                                                        {{ material.title }}
+                                                    </h3>
+                                                    <p class="material-topic">
+                                                        {{ material.topicName }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="material-description">
+                                                {{
+                                                    material.description ||
+                                                    "No description"
+                                                }}
+                                            </div>
+                                            <div class="card-actions">
+                                                <button
+                                                    class="action-icon view-button"
+                                                    @click="viewMaterial(material)"
+                                                    title="View"
+                                                >
+                                                    <i class="pi pi-eye"></i>
+                                                </button>
+                                                <button
+                                                    class="action-icon edit-button"
+                                                    @click="openEditMaterialModal(material)"
+                                                    title="Edit"
+                                                >
+                                                    <i class="pi pi-pencil"></i>
+                                                </button>
+                                                <button
+                                                    class="action-icon delete-button"
+                                                    @click="confirmDelete(material)"
+                                                    title="Delete"
+                                                >
+                                                    <i class="pi pi-trash"></i>
+                                                </button>
+                                                <button
+                                                    v-if="material.contentType === 'md'"
+                                                    class="action-icon ai-history-button"
+                                                    @click="viewAIHistory(material)"
+                                                    title="View AI History"
+                                                >
+                                                    <i class="pi pi-history"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div
+                                        v-else
+                                        class="empty-message"
+                                    >
+                                        No materials in this topic yet.
                                     </div>
                                 </div>
                             </div>
-                            <div
-                                v-else
-                                class="empty-message"
-                            >
-                                No materials in this topic yet.
-                            </div>
-                        </section>
+                        </div>
                     </div>
-
                 </div>
             </div>
         </main>
@@ -234,7 +352,7 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted, computed } from "vue";
+import { ref, reactive, onMounted, computed, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { useTeacherMaterialStore } from "../stores/teacherMaterial";
 import { useTopicsStore } from "../stores/topics";
@@ -250,7 +368,14 @@ export default {
         const topicsStore = useTopicsStore();
         const router = useRouter();
         const loading = ref(false);
+        const loadingTopics = ref(false);
         const error = ref(null);
+
+        // Search and filter states
+        const searchQuery = ref('');
+        const selectedTopic = ref('');
+        const dropdownOpen = ref(false);
+        const expandedTopic = ref('');
 
         // Toast notification states
         const showSuccessToast = ref(false);
@@ -274,11 +399,71 @@ export default {
             topicId: "",
         });
 
+        // Computed properties
+        const allMaterials = computed(() => {
+            const materials = [];
+            topicsStore.topics.forEach(topic => {
+                const topicMaterials = getMaterialsByTopic(topic.id);
+                topicMaterials.forEach(material => {
+                    materials.push({
+                        ...material,
+                        topicName: topic.name,
+                        topicId: topic.id
+                    });
+                });
+            });
+            return materials;
+        });
+
+        const uniqueTopics = computed(() => {
+            return [...new Set(allMaterials.value.map(m => m.topicName))].sort();
+        });
+
+        const filteredMaterials = computed(() => {
+            let result = allMaterials.value;
+
+            if (searchQuery.value) {
+                const query = searchQuery.value.toLowerCase();
+                result = result.filter(material =>
+                    material.title.toLowerCase().includes(query) ||
+                    material.topicName.toLowerCase().includes(query) ||
+                    (material.description && material.description.toLowerCase().includes(query))
+                );
+            }
+
+            if (selectedTopic.value) {
+                result = result.filter(material =>
+                    material.topicName === selectedTopic.value
+                );
+            }
+
+            return result;
+        });
+
+        const groupedMaterials = computed(() => {
+            const groups = {};
+            filteredMaterials.value.forEach(material => {
+                if (!groups[material.topicName]) {
+                    groups[material.topicName] = {
+                        name: material.topicName,
+                        materials: []
+                    };
+                }
+                groups[material.topicName].materials.push(material);
+            });
+            return Object.values(groups).sort((a, b) => a.name.localeCompare(b.name));
+        });
+
         // Lifecycle hooks
         onMounted(async () => {
             await loadInitialData();
             console.log("Topics:", topicsStore.topics);
             console.log("Materials:", materialsStore.materialsByTopic);
+            document.addEventListener('click', closeDropdownOnClickOutside);
+        });
+
+        onUnmounted(() => {
+            document.removeEventListener('click', closeDropdownOnClickOutside);
         });
 
         // Methods
@@ -379,7 +564,7 @@ export default {
             }
         };
 
-        const confirmDelete = (material, topicId) => {
+        const confirmDelete = (material) => {
             materialToDelete.value = material;
             showDeleteModal.value = true;
         };
@@ -497,9 +682,42 @@ export default {
             warningMessage.value = '';
         };
 
+        // Dropdown functions
+        const toggleDropdown = () => {
+            dropdownOpen.value = !dropdownOpen.value;
+        };
+
+        const selectTopic = (topic) => {
+            selectedTopic.value = topic;
+            dropdownOpen.value = false;
+        };
+
+        const closeDropdownOnClickOutside = (event) => {
+            const dropdown = event.target.closest('.custom-dropdown');
+            if (!dropdown) {
+                dropdownOpen.value = false;
+            }
+        };
+
+        const toggleTopicExpansion = (topicName) => {
+            expandedTopic.value = expandedTopic.value === topicName ? '' : topicName;
+        };
+
+        const refreshData = async () => {
+            await loadInitialData();
+        };
+
+        const handleSearch = () => {
+            // The search is already reactive through the computed property
+            // This method can be used for additional search logic if needed
+            console.log('Search triggered:', searchQuery.value);
+        };
+
         return {
             materialsStore,
             topicsStore,
+            loading,
+            loadingTopics,
             showMaterialModal,
             isEditingMaterial,
             showDeleteModal,
@@ -517,6 +735,20 @@ export default {
             retryFetch,
             viewMaterial,
             viewAIHistory,
+            refreshData,
+            handleSearch,
+
+            // Search and filter properties
+            searchQuery,
+            selectedTopic,
+            dropdownOpen,
+            expandedTopic,
+            uniqueTopics,
+            filteredMaterials,
+            groupedMaterials,
+            toggleDropdown,
+            selectTopic,
+            toggleTopicExpansion,
 
             // Toast notification properties
             showSuccessToast,
@@ -535,78 +767,343 @@ export default {
 
 <style scoped>
 .teacher-materials-page {
-    display: flex;
-    min-height: 100vh;
+    padding: 50px 30px;
     background-color: #f8f9fa;
-    background-image: linear-gradient(to bottom right, #f8f9fa, #e9ecef);
-    font-family: "Helvetica Neue", Arial, sans-serif;
+    background-image: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    width: 100%;
+    max-width: 100vw;
+    margin: 0 auto;
+    padding-left: 70px;
+    padding-right: 70px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+    border-radius: 0;
+    overflow-x: hidden;
+    box-sizing: border-box;
 }
 
 .main-content {
-    flex: 1;
-    height: calc(100vh - 80px);
-    overflow-y: auto;
-    position: relative;
-    padding: 20px 0;
+    width: 100%;
 }
 
 .content-wrapper {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 30px 40px;
+    padding: 0;
+}
+
+.materials-container {
+    width: 100%;
 }
 
 .header-section {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     margin-bottom: 40px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
 }
 
 .page-title {
-    font-size: 36px;
-    margin: 0;
-    color: #2c3e50;
+    font-size: 3.5rem;
+    color: #2b2d42;
     font-weight: 700;
-    letter-spacing: 0.5px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
+    margin: 0;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    letter-spacing: 1px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 1;
+}
+
+.page-title::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+    border-radius: 2px;
 }
 
 .page-title i {
-    color: #0066cc;
-    font-size: 32px;
+    color: #4361ee;
+    font-size: 3.2rem;
+    margin-right: 18px;
 }
 
 .header-actions {
     display: flex;
     justify-content: flex-end;
+    position: relative;
+    z-index: 2;
+}
+
+/* Search and Filter Bar */
+.search-bar {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+    align-items: center;
+}
+
+.search-input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid #e1e5e9;
+    border-radius: 8px;
+    font-size: 16px;
+    background: white;
+    transition: all 0.3s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #4361ee;
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+}
+
+.filter-container {
+    min-width: 200px;
+}
+
+/* Custom Dropdown */
+.custom-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.dropdown-trigger {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: white;
+    border: 2px solid #e1e5e9;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 16px;
+}
+
+.dropdown-trigger:hover {
+    border-color: #4361ee;
+}
+
+.dropdown-trigger.open {
+    border-color: #4361ee;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.dropdown-text {
+    color: #2b2d42;
+    font-weight: 500;
+}
+
+.dropdown-arrow {
+    color: #6c757d;
+    transition: transform 0.3s ease;
+    font-size: 0.8rem;
+}
+
+.custom-dropdown.open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 2px solid #4361ee;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.dropdown-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    font-size: 16px;
+    color: #2b2d42;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+}
+
+.dropdown-item.selected {
+    background-color: #4361ee;
+    color: white;
+}
+
+/* Desktop/Mobile View Toggle */
+.desktop-view {
+    display: block;
+}
+
+.mobile-view {
+    display: none;
+}
+
+/* Table Styles */
+.materials-table {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 16px 20px;
+    text-align: left;
+    border-bottom: 1px solid #f1f3f4;
+}
+
+th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #2b2d42;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+td {
+    color: #495057;
+    font-size: 15px;
+}
+
+tr:hover {
+    background-color: #f8f9fa;
+}
+
+.material-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    color: #2b2d42;
+}
+
+.material-name i {
+    font-size: 18px;
+    color: #4361ee;
+    width: 24px;
+    text-align: center;
+}
+
+.type-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    background-color: #e3f2fd;
+    color: #1976d2;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.actions-cell {
+    white-space: nowrap;
+}
+
+.action-buttons-container {
+    display: flex;
+    gap: 8px;
+    align-items: center;
 }
 
 .action-button {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 20px;
-    border-radius: 8px;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 6px;
     border: none;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    font-size: 15px;
+    font-size: 13px;
+    color: white;
+}
+
+.action-button.view {
+    background-color: #4361ee;
+}
+
+.action-button.view:hover {
+    background-color: #3a0ca3;
+    transform: translateY(-1px);
+}
+
+.action-button.edit {
+    background-color: #16a085;
+}
+
+.action-button.edit:hover {
+    background-color: #138d75;
+    transform: translateY(-1px);
+}
+
+.action-button.delete {
+    background-color: #e74c3c;
+}
+
+.action-button.delete:hover {
+    background-color: #c0392b;
+    transform: translateY(-1px);
+}
+
+.action-button.ai-history {
+    background-color: #9c27b0;
+}
+
+.action-button.ai-history:hover {
+    background-color: #7b1fa2;
+    transform: translateY(-1px);
 }
 
 .refresh-button {
-    background-color: #6c757d;
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
     color: white;
     margin-right: 10px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .refresh-button:hover {
-    background-color: #5a6268;
+    background: linear-gradient(135deg, #5a6268 0%, #495057 100%);
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(108, 117, 125, 0.2);
+    box-shadow: 0 6px 16px rgba(108, 117, 125, 0.3);
 }
 
 .refresh-button i {
@@ -614,14 +1111,25 @@ export default {
 }
 
 .add-button {
-    background-color: #0066cc;
+    background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
     color: white;
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(67, 97, 238, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
 }
 
 .add-button:hover {
-    background-color: #0055aa;
+    background: linear-gradient(135deg, #3a0ca3 0%, #2d0a87 100%);
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 102, 204, 0.2);
+    box-shadow: 0 6px 16px rgba(67, 97, 238, 0.3);
 }
 
 .loading-container {
@@ -680,10 +1188,11 @@ export default {
 }
 
 .sections-container {
-    display: flex;
     flex-direction: column;
-    gap: 40px;
-    animation: fadeIn 0.5s ease-out;
+    gap: 20px;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 @keyframes fadeIn {
@@ -697,79 +1206,158 @@ export default {
     }
 }
 
-.material-section {
-    background-color: white;
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-    overflow: hidden;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    margin-bottom: 30px;
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.material-section:last-child {
-    margin-bottom: 0;
+.material-section {
+    background-color: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    border: 1px solid rgba(67, 97, 238, 0.1);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .section-title {
-    font-size: 22px;
-    padding: 24px 30px;
-    margin: 0;
-    color: #2c3e50;
-    border-bottom: 1px solid #e0e0e0;
-    background: linear-gradient(to right, #f8f9fa, white);
-    font-weight: 600;
+    padding: 24px 28px;
+    background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+    color: white;
+    cursor: pointer;
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+    position: relative;
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.section-title::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.section-title:hover::before {
+    opacity: 1;
+}
+
+.section-title.expanded {
+    background: linear-gradient(135deg, #3a0ca3 0%, #2d0a87 100%);
+}
+
+.topic-info {
+    flex: 1;
+}
+
+.topic-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+    color: white;
+    letter-spacing: 0.5px;
+}
+
+.material-count {
+    font-size: 0.95rem;
+    opacity: 0.9;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+}
+
+.topic-expand-icon {
+    color: white;
+    font-size: 1.4rem;
+    transition: transform 0.3s ease;
+    opacity: 0.9;
+}
+
+.section-title.expanded .topic-expand-icon {
+    transform: rotate(180deg);
 }
 
 .material-cards-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 30px;
-    padding: 10px;
+    padding: 24px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    animation: slideDown 0.3s ease-out;
+}
+
+.material-cards-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
 .material-card {
     background-color: white;
-    border-radius: 12px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    margin-bottom: 16px;
+    border: 1px solid #f1f3f4;
+}
+
+.material-card:last-child {
+    margin-bottom: 0;
 }
 
 .material-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    border-color: rgba(67, 97, 238, 0.2);
 }
 
 .card-header {
+    padding: 20px 24px;
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 15px;
-    margin-bottom: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
 }
 
-.card-header i {
-    font-size: 24px;
-    color: #0066cc;
-    width: 40px;
-    height: 40px;
-    background-color: rgba(0, 102, 204, 0.1);
-    border-radius: 50%;
+.card-header:hover {
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+}
+
+.material-main-info {
+    flex: 1;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .material-title {
-    font-size: 18px;
+    font-size: 1.1rem;
     font-weight: 600;
-    color: #2c3e50;
+    color: #2b2d42;
     margin: 0;
-    flex-grow: 1;
+    line-height: 1.3;
+}
+
+.material-topic {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin: 0;
 }
 
 .material-description {
@@ -777,6 +1365,10 @@ export default {
     color: #6c757d;
     margin-bottom: 20px;
     flex-grow: 1;
+    padding: 0 24px 24px 24px;
+    border-top: 1px solid #f1f3f4;
+    animation: slideDown 0.3s ease-out;
+    background: linear-gradient(135deg, #fafbfc 0%, #ffffff 100%);
 }
 
 .card-actions {
@@ -1012,6 +1604,125 @@ export default {
     box-shadow: 0 4px 12px rgba(156, 39, 176, 0.3);
 }
 
+/* Responsive Breakpoint - Switch to mobile view */
+@media (max-width: 1300px) {
+    .teacher-materials-page {
+        padding: 25px 16px;
+        background: #f5f7fa;
+        padding-left: 16px;
+        padding-right: 16px;
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+
+    .header-section {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 25px;
+        margin-bottom: 35px;
+        position: static;
+    }
+
+    .page-title {
+        font-size: 3.2rem;
+        text-align: center;
+        margin-bottom: 10px;
+        position: static;
+        transform: none;
+        left: auto;
+        order: 1;
+    }
+
+    .page-title i {
+        font-size: 2.8rem;
+        margin-right: 15px;
+    }
+
+    .header-actions {
+        order: 2;
+        justify-content: center;
+    }
+
+    .page-title::after {
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+    }
+
+    .add-button {
+        margin-left: 0;
+        width: 100%;
+        justify-content: center;
+        padding: 18px 24px;
+        font-size: 1.1rem;
+        min-height: 56px;
+        border-radius: 14px;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+    }
+
+    .search-bar {
+        flex-direction: column;
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .search-input {
+        padding: 16px 20px;
+        font-size: 16px;
+        border-radius: 12px;
+        border: 2px solid #e1e5e9;
+        background: white;
+    }
+
+    .filter-container {
+        min-width: auto;
+        width: 100%;
+    }
+
+    /* Custom dropdown mobile styles */
+    .dropdown-trigger {
+        padding: 16px 20px;
+        font-size: 16px;
+        border-radius: 12px;
+        border: 2px solid #e1e5e9;
+        min-height: 52px;
+    }
+
+    .dropdown-text {
+        font-size: 16px;
+    }
+
+    .dropdown-arrow {
+        font-size: 0.9rem;
+    }
+
+    .dropdown-menu {
+        border-radius: 0 0 12px 12px;
+        max-height: 180px;
+    }
+
+    .dropdown-item {
+        padding: 14px 20px;
+        font-size: 16px;
+    }
+
+    /* Switch to mobile view on tablets and smaller */
+    .desktop-view {
+        display: none;
+    }
+
+    .mobile-view {
+        display: block;
+    }
+
+    /* Mobile view spacing */
+    .sections-container {
+        display: flex;
+        gap: 25px;
+    }
+}
+
 @media (max-width: 1200px) {
     .content-wrapper {
         padding: 30px;
@@ -1048,40 +1759,88 @@ export default {
 }
 
 @media (max-width: 768px) {
-    .content-wrapper {
-        padding: 20px;
+    .teacher-materials-page {
+        padding: 20px 12px;
+        background: #f5f7fa;
+        padding-left: 12px;
+        padding-right: 12px;
+        max-width: 100vw;
+        overflow-x: hidden;
     }
 
     .header-section {
-        flex-direction: column;
-        align-items: flex-start;
         gap: 20px;
+        margin-bottom: 30px;
     }
 
     .page-title {
-        font-size: 28px;
-        gap: 10px;
+        font-size: 2.8rem;
+        position: static;
+        transform: none;
+        left: auto;
     }
 
     .page-title i {
-      font-size: 24px;
+        font-size: 2.4rem;
+        margin-right: 12px;
     }
 
-    .header-actions {
-        width: 100%;
-        justify-content: flex-start;
-        flex-wrap: wrap;
-        gap: 10px;
+    .page-title::after {
+        width: 50px;
     }
 
-    .action-button {
-        width: auto;
-        flex-grow: 1;
-        justify-content: center;
+    .add-button {
+        padding: 20px 24px;
+        font-size: 1.15rem;
+        min-height: 60px;
+        border-radius: 16px;
+        font-weight: 700;
+        box-shadow: 0 6px 16px rgba(67, 97, 238, 0.4);
     }
 
-    .refresh-button {
-      margin-right: 0;
+    .search-bar {
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .search-input {
+        padding: 18px 20px;
+        font-size: 16px;
+        border-radius: 14px;
+        border: 2px solid #e1e5e9;
+    }
+
+    /* Custom dropdown small mobile styles */
+    .dropdown-trigger {
+        padding: 18px 20px;
+        font-size: 16px;
+        border-radius: 14px;
+        border: 2px solid #e1e5e9;
+        min-height: 56px;
+    }
+
+    .dropdown-text {
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .dropdown-arrow {
+        font-size: 1rem;
+    }
+
+    .dropdown-menu {
+        border-radius: 0 0 14px 14px;
+        max-height: 160px;
+    }
+
+    .dropdown-item {
+        padding: 16px 20px;
+        font-size: 16px;
+    }
+
+    /* Mobile view spacing */
+    .sections-container {
+        gap: 30px;
     }
 
     .section-title {
