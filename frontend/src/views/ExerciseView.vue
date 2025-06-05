@@ -194,6 +194,32 @@
       <i class="pi pi-times"></i>
     </button>
   </div>
+
+  <!-- Confirmation Modal -->
+  <div v-if="showConfirmationModal" class="modal-overlay" @click="cancelSubmission">
+    <div class="confirmation-modal" @click.stop>
+      <div class="modal-header">
+        <h3>{{ confirmationTitle }}</h3>
+        <button class="modal-close" @click="cancelSubmission">
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-icon">
+          <i class="pi pi-exclamation-triangle"></i>
+        </div>
+        <p>{{ confirmationMessage }}</p>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn cancel-btn" @click="cancelSubmission">
+          Cancel
+        </button>
+        <button class="modal-btn confirm-btn" @click="confirmSubmission">
+          Confirm Submit
+        </button>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script>
@@ -243,6 +269,11 @@ export default {
       successMessage: '',
       errorMessage: '',
       warningMessage: '',
+
+      // Confirmation modal states
+      showConfirmationModal: false,
+      confirmationMessage: '',
+      confirmationTitle: '',
     };
   },
   computed: {
@@ -430,6 +461,17 @@ export default {
         return;
       }
 
+      // Check if exercise is empty or incomplete and show confirmation
+      if (this.isExerciseEmpty() || this.isExerciseIncomplete()) {
+        this.showSubmissionConfirmation();
+        return;
+      }
+
+      // Proceed with normal submission
+      this.performSubmission();
+    },
+
+    async performSubmission() {
       try {
         // Get current user info first
         const userData = await usersStore.checkLogin();
@@ -548,6 +590,67 @@ export default {
         // Hide loading indicator
         this.submitting = false;
       }
+    },
+
+    // Check if exercise is completely empty (no questions attempted)
+    isExerciseEmpty() {
+      return this.completedCount === 0;
+    },
+
+    // Check if exercise is incomplete (some questions not attempted or only bookmarked)
+    isExerciseIncomplete() {
+      // Count questions that are either not-attempted or bookmarked without answers
+      const incompleteCount = this.questionStatus.filter((status, index) => {
+        if (status === 'not-attempted') {
+          return true;
+        }
+        if (status === 'bookmarked') {
+          // Check if bookmarked question has a valid answer
+          return !this.hasValidAnswer(this.userAnswers[index]);
+        }
+        return false;
+      }).length;
+
+      return incompleteCount > 0;
+    },
+
+    // Get count of incomplete questions (for display in confirmation message)
+    getIncompleteCount() {
+      return this.questionStatus.filter((status, index) => {
+        if (status === 'not-attempted') {
+          return true;
+        }
+        if (status === 'bookmarked') {
+          // Check if bookmarked question has a valid answer
+          return !this.hasValidAnswer(this.userAnswers[index]);
+        }
+        return false;
+      }).length;
+    },
+
+    // Show confirmation modal for empty/incomplete submission
+    showSubmissionConfirmation() {
+      if (this.isExerciseEmpty()) {
+        this.confirmationTitle = 'Submit Empty Exercise?';
+        this.confirmationMessage = 'You haven\'t attempted any questions yet. Are you sure you want to submit this empty exercise?';
+      } else if (this.isExerciseIncomplete()) {
+        const incompleteCount = this.getIncompleteCount();
+        const totalCount = this.exercise.questions.length;
+        this.confirmationTitle = 'Submit Incomplete Exercise?';
+        this.confirmationMessage = `You have ${incompleteCount} out of ${totalCount} questions not attempted or incomplete. Are you sure you want to submit this incomplete exercise?`;
+      }
+      this.showConfirmationModal = true;
+    },
+
+    // Handle confirmed submission
+    confirmSubmission() {
+      this.showConfirmationModal = false;
+      this.performSubmission();
+    },
+
+    // Handle cancelled submission
+    cancelSubmission() {
+      this.showConfirmationModal = false;
     },
 
     // Helper method to generate mock feedback data
@@ -1465,6 +1568,235 @@ export default {
     min-height: 26px;
     padding: 5px;
     font-size: 11px;
+  }
+}
+
+/* Confirmation Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1002;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.confirmation-modal {
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  max-width: 500px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideInUp 0.3s ease-out;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px 16px 24px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  font-size: 16px;
+  line-height: 1;
+  transition: all 0.2s ease;
+}
+
+.modal-close:hover {
+  background-color: #f3f4f6;
+  color: #6b7280;
+}
+
+.modal-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.modal-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #fef3c7;
+  color: #d97706;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 16px;
+}
+
+.modal-body p {
+  margin: 0;
+  font-size: 1rem;
+  color: #374151;
+  line-height: 1.5;
+  max-width: 400px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px 24px 24px;
+}
+
+.modal-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  min-width: 100px;
+}
+
+.cancel-btn {
+  background-color: #f9fafb;
+  color: #374151;
+  border-color: #d1d5db;
+}
+
+.cancel-btn:hover {
+  background-color: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.confirm-btn {
+  background-color: #ef4444;
+  color: white;
+  border-color: #ef4444;
+}
+
+.confirm-btn:hover {
+  background-color: #dc2626;
+  border-color: #dc2626;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile responsiveness for modal */
+@media (max-width: 768px) {
+  .confirmation-modal {
+    width: 95%;
+    margin: 20px;
+  }
+
+  .modal-header {
+    padding: 16px 20px 12px 20px;
+  }
+
+  .modal-header h3 {
+    font-size: 1.125rem;
+  }
+
+  .modal-body {
+    padding: 20px;
+  }
+
+  .modal-icon {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+
+  .modal-body p {
+    font-size: 0.95rem;
+  }
+
+  .modal-footer {
+    padding: 12px 20px 20px 20px;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-btn {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .confirmation-modal {
+    width: 98%;
+    margin: 10px;
+  }
+
+  .modal-header {
+    padding: 14px 16px 10px 16px;
+  }
+
+  .modal-header h3 {
+    font-size: 1rem;
+  }
+
+  .modal-body {
+    padding: 16px;
+  }
+
+  .modal-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+
+  .modal-body p {
+    font-size: 0.9rem;
+  }
+
+  .modal-footer {
+    padding: 10px 16px 16px 16px;
+  }
+
+  .modal-btn {
+    padding: 14px 20px;
+    font-size: 1rem;
   }
 }
 </style>
