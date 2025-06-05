@@ -979,4 +979,49 @@ export default {
 .override-controls button:hover {
     background-color: #4cae4c;
 }
+
+.attempts-table th:first-child,
+.attempts-table td:first-child {
+  text-align: left; /* Align first column (Student Name) to the left */
+}
+
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+    gap: 15px; /* Reduce gap for smaller screens */
+  }
+
+  .left-panel,
+  .right-panel {
+    flex: none; /* Remove flex: 1 property */
+    width: 100%; /* Make panels take full width */
+  }
+
+  .card {
+    padding: 15px; /* Reduce padding on smaller screens */
+  }
+
+  .student-entry-table th,
+  .student-entry-table td {
+    font-size: 0.9em; /* Further reduce font size in table */
+    padding: 8px; /* Reduce padding in table cells */
+  }
+
+  .override-controls {
+     min-width: auto; /* Allow controls to resize */
+     width: 100%; /* Take full width */
+     display: flex;
+     flex-direction: column;
+     align-items: flex-start; /* Align items to the start */
+  }
+
+  .override-controls label {
+      margin-bottom: 8px;
+  }
+
+  .override-controls textarea {
+      min-height: 80px; /* Increase textarea height */
+      margin-bottom: 8px;
+  }
+}
 </style>

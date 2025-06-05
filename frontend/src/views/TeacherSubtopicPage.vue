@@ -1595,6 +1595,11 @@ export default {
 
     .subtopics-list {
         gap: 25px;
+        justify-content: center;
+    }
+
+    :deep(.subtopic-wrapper) {
+        width: calc(50% - 12.5px);
     }
 
     .topic-title {
@@ -1614,6 +1619,91 @@ export default {
     .modal-content {
         width: 95%;
         max-width: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .content-wrapper {
+        padding: 15px;
+    }
+
+    .subtopics-list {
+        gap: 20px;
+    }
+
+    :deep(.subtopic-wrapper) {
+        width: 100%;
+    }
+
+    .topic-title {
+        font-size: 20px;
+    }
+
+    .header-section {
+        margin-bottom: 30px;
+    }
+
+    .action-button {
+        font-size: 14px;
+        padding: 10px 15px;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .form-group label {
+        font-size: 14px;
+    }
+
+    .form-group input, .form-group textarea, .form-group select {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .form-actions button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .modal-header h2 {
+        font-size: 20px;
+    }
+
+    .reading-header {
+        padding: 15px 20px;
+    }
+
+    .back-button, .close-button {
+        font-size: 18px;
+    }
+
+    .reading-title {
+        font-size: 20px;
+    }
+
+    .reading-content .content-wrapper {
+        padding: 0 20px;
+    }
+
+    .material-description {
+        font-size: 16px;
+    }
+
+    .material-content {
+        font-size: 14px;
+    }
+
+    .error-toast, .success-toast {
+        bottom: 10px;
+        right: 10px;
+        padding: 10px 15px;
+        font-size: 14px;
     }
 }
 </style>
