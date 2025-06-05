@@ -32,6 +32,8 @@
                             type="text"
                             placeholder="Search materials..."
                             class="search-input"
+                            @keyup.enter="handleSearch"
+                            @input="handleSearch"
                         />
                         <div class="filter-container">
                             <div class="custom-dropdown" :class="{ 'open': dropdownOpen }">
@@ -705,6 +707,12 @@ export default {
             await loadInitialData();
         };
 
+        const handleSearch = () => {
+            // The search is already reactive through the computed property
+            // This method can be used for additional search logic if needed
+            console.log('Search triggered:', searchQuery.value);
+        };
+
         return {
             materialsStore,
             topicsStore,
@@ -728,6 +736,7 @@ export default {
             viewMaterial,
             viewAIHistory,
             refreshData,
+            handleSearch,
 
             // Search and filter properties
             searchQuery,
@@ -790,24 +799,27 @@ export default {
 .header-section {
     margin-bottom: 40px;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     padding: 0;
     max-width: 1200px;
     margin-left: auto;
     margin-right: auto;
+    position: relative;
 }
 
 .page-title {
-    font-size: 2.8rem;
+    font-size: 3.5rem;
     color: #2b2d42;
     font-weight: 700;
     margin: 0;
-    position: relative;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
     letter-spacing: 1px;
-    flex: 1;
     text-align: center;
-    padding-right: 200px;
+    white-space: nowrap;
+    z-index: 1;
 }
 
 .page-title::after {
@@ -824,13 +836,15 @@ export default {
 
 .page-title i {
     color: #4361ee;
-    font-size: 2.5rem;
-    margin-right: 15px;
+    font-size: 3.2rem;
+    margin-right: 18px;
 }
 
 .header-actions {
     display: flex;
     justify-content: flex-end;
+    position: relative;
+    z-index: 2;
 }
 
 /* Search and Filter Bar */
@@ -1591,7 +1605,7 @@ tr:hover {
 }
 
 /* Responsive Breakpoint - Switch to mobile view */
-@media (max-width: 1100px) {
+@media (max-width: 1300px) {
     .teacher-materials-page {
         padding: 25px 16px;
         background: #f5f7fa;
@@ -1606,13 +1620,27 @@ tr:hover {
         align-items: stretch;
         gap: 25px;
         margin-bottom: 35px;
+        position: static;
     }
 
     .page-title {
-        font-size: 1.8rem;
+        font-size: 3.2rem;
         text-align: center;
-        padding-right: 0;
         margin-bottom: 10px;
+        position: static;
+        transform: none;
+        left: auto;
+        order: 1;
+    }
+
+    .page-title i {
+        font-size: 2.8rem;
+        margin-right: 15px;
+    }
+
+    .header-actions {
+        order: 2;
+        justify-content: center;
     }
 
     .page-title::after {
@@ -1746,7 +1774,15 @@ tr:hover {
     }
 
     .page-title {
-        font-size: 1.7rem;
+        font-size: 2.8rem;
+        position: static;
+        transform: none;
+        left: auto;
+    }
+
+    .page-title i {
+        font-size: 2.4rem;
+        margin-right: 12px;
     }
 
     .page-title::after {
