@@ -11,7 +11,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
         async fetchMaterials() {
             this.loading = true;
             try {
-                const res = await fetch("http://localhost:8080/materials", {
+                const res = await fetch(`${this.$env.backendUrl}/materials`, {
                     method: "GET",
                     mode: "cors",
                     credentials: "include",
@@ -56,13 +56,13 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.error = null;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/topics/${topicId}/materials`,
+                    `${this.$env.backendUrl}/topics/${topicId}/materials`,
                     {
                         method: "GET",
                         headers: {
                             "Content-Type": "application/json",
                             Accept: "application/json",
-                            Origin: "http://localhost:3000",
+                            Origin: `${this.$env.frontendUrl}`,
                         },
                         credentials: "include",
                         mode: "cors",
@@ -72,7 +72,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
                         window.location.href =
-                            "http://localhost:8080/login/oauth2/code/switch-edu-id";
+                            `${this.$env.backendUrl}/login/oauth2/code/switch-edu-id`;
                         return [];
                     }
                     throw new Error(`HTTP error! status: ${res.status}`);
@@ -147,7 +147,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    "http://localhost:8080/materials/recent"
+                    `${this.$env.backendUrl}/materials/recent`
                 );
                 const data = await res.json();
                 this.recentUploads = data.map((item) => ({
@@ -208,7 +208,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
 
                 // API call
                 const res = await fetch(
-                    `http://localhost:8080/topics/${topicId}/createMaterial`,
+                    `${this.$env.backendUrl}/topics/${topicId}/createMaterial`,
                     {
                         method: "POST",
                         mode: "cors",
@@ -301,7 +301,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
 
                 // API call to update material
                 const res = await fetch(
-                    `http://localhost:8080/materials/${materialId}`,
+                    `${this.$env.backendUrl}/materials/${materialId}`,
                     {
                         method: "PATCH",
                         mode: "cors",
@@ -349,7 +349,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
 
                 // Using the correct API path format: /topics/{topicId}/{itemId}
                 const res = await fetch(
-                    `http://localhost:8080/topics/${topicId}/${materialId}`,
+                    `${this.$env.backendUrl}/topics/${topicId}/${materialId}`,
                     {
                         method: "DELETE",
                         mode: "cors",
@@ -410,7 +410,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/materials/${materialId}`,
+                    `${this.$env.backendUrl}/materials/${materialId}`,
                     {
                         method: "GET",
                         headers: {
@@ -448,7 +448,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/ai/getAllResponses/${fileId}`,
+                    `${this.$env.backendUrl}/ai/getAllResponses/${fileId}`,
                     {
                         method: 'GET',
                         mode: 'cors',
@@ -475,7 +475,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/ai/getPublicResponses/${fileId}`,
+                    `${this.$env.backendUrl}/ai/getPublicResponses/${fileId}`,
                     {
                         method: 'GET',
                         credentials: 'include',
@@ -502,7 +502,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/ai/${aiId}/thumbsUp?userId=${userId}`,
+                    `${this.$env.backendUrl}/ai/${aiId}/thumbsUp?userId=${userId}`,
                     {
                         method: 'POST',
                         mode: 'cors',
@@ -529,7 +529,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/ai/${aiId}/thumbsDown?userId=${userId}`,
+                    `${this.$env.backendUrl}/ai/${aiId}/thumbsDown?userId=${userId}`,
                     {
                         method: 'POST',
                         mode: 'cors',
@@ -556,7 +556,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/ai/${aiId}/publish?published=${published}`,
+                    `${this.$env.backendUrl}/ai/${aiId}/publish?published=${published}`,
                     {
                         method: 'POST',
                         mode: 'cors',
@@ -585,12 +585,12 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
 
         async addComment(aiId, comment) {
             try {
-                const response = await fetch(`http://localhost:8080/ai/${aiId}/addComment`, {
+                const response = await fetch(`${this.$env.backendUrl}/ai/${aiId}/addComment`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${this.$env.frontendUrl}`
                     },
                     credentials: 'include',
                     mode: 'cors',
@@ -612,12 +612,12 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
 
         async updateComment(aiId, comment, index) {
             try {
-                const response = await fetch(`http://localhost:8080/ai/${aiId}/updateComment?index=${index}`, {
+                const response = await fetch(`${this.$env.backendUrl}/ai/${aiId}/updateComment?index=${index}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${this.$env.frontendUrl}`
                     },
                     credentials: 'include',
                     mode: 'cors',
