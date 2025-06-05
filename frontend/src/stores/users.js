@@ -108,7 +108,7 @@ export const useUsersStore = defineStore('users', {
             this.loading = true;
             this.error = null;
             try {
-                const res = await fetch('backend/users/login', {
+                const res = await fetch('http://localhost/backend/users/login', {
                     credentials: 'include',
                 });
                 if (!res.ok) {

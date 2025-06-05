@@ -40,7 +40,7 @@ async function handleSignIn() {
     window.location.href = '/topics'
   } else {
     // if not login
-    window.location.href = 'backend/users/login'
+    window.location.href = 'http://localhost/backend/users/login'
   }
 }
 </script>
