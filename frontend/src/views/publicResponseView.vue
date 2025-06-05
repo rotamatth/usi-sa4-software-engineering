@@ -61,9 +61,12 @@
                         👎 {{ item.dislikes || 0 }}
                       </button>
                     </div>
-                    <div class="comment-section" v-if="item.comment">
-                      <h3>Comments ({{ item.comment.length }})</h3>
-                      <div v-if="item.comment && item.comment.length > 0" class="comments-list">
+                    <div class="comment-section" v-if="item.comment && item.comment.length > 0">
+                      <div class="section-header" @click="toggleComments(item.id)">
+                        <h3>Comments ({{ item.comment.length }})</h3>
+                        <i class="pi" :class="collapsedComments[item.id] ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+                      </div>
+                      <div v-show="!collapsedComments[item.id]" class="comments-list">
                         <div v-for="(comment, index) in item.comment" :key="index" class="comment-item">
                           <div class="comment-bubble">
                             <p class="comment-text">{{ comment }}</p>
@@ -97,6 +100,7 @@ const history = ref([]);
 const loading = ref(false);
 const error = ref('');
 const currentUserId = ref('');
+const collapsedComments = ref({});
 
 // Get current user id
 const getCurrentUserId = async () => {
@@ -216,6 +220,10 @@ const loadPublicHistory = async () => {
     } finally {
         loading.value = false;
     }
+};
+
+const toggleComments = (itemId) => {
+  collapsedComments.value[itemId] = !collapsedComments.value[itemId];
 };
 
 onMounted(async () => {
@@ -496,5 +504,31 @@ onMounted(async () => {
 .rating-button:disabled {
     cursor: not-allowed;
     opacity: 0.6;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.section-header:hover {
+  background-color: #e9ecef;
+}
+
+.section-header h3 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 16px;
+}
+
+.comments-list {
+  padding: 15px 0;
+  transition: all 0.3s ease;
 }
 </style>
