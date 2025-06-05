@@ -98,6 +98,12 @@
             <td data-label="Actions" class="actions-cell">
               <div class="action-buttons-container">
                 <button
+                    class="action-button test-exercise"
+                    @click="$router.push(`/teacher/exercises/${exercise.id}/test`)"
+                >
+                  Test
+                </button>
+                <button
                     v-if="exercise.draft"
                     class="action-button edit"
                     @click="editExercise(exercise.id)"
@@ -195,6 +201,13 @@
                 <div class="exercise-actions">
                   <h5>Actions</h5>
                   <div class="mobile-action-buttons">
+                    <button
+                        class="mobile-action-button test-exercise"
+                        @click="$router.push(`/teacher/exercises/${exercise.id}/test`)"
+                    >
+                      <i class="pi pi-play"></i>
+                      Test Exercise
+                    </button>
                     <button
                         v-if="exercise.draft"
                         class="mobile-action-button edit"
@@ -895,6 +908,16 @@ tr:hover {
 
 .action-button.time {
   background-color: #2ecc71;
+  color: white;
+}
+
+.action-button.test-exercise {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.mobile-action-button.test-exercise {
+  background-color: #e74c3c;
   color: white;
 }
 
