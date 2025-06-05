@@ -6,11 +6,13 @@ services:
     restart: always
     volumes:
       - mongodb_data:/data/db
-#    environment:
+    ports:
+      - 27060:27017
+    #environment:
 #      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_URI_PASSWORD}
 
   backend:
-    image: ${BACKEND_IMAGE}
+    image: backend_image
     container_name: banana-backend
     networks: [ banana-network ]
     depends_on:
