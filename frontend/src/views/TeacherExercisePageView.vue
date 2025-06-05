@@ -920,7 +920,6 @@ tr:hover {
 
 /* Mobile Card Styles */
 .exercises-mobile-view {
-  display: flex;
   flex-direction: column;
   gap: 20px;
   width: 100%;
@@ -1280,7 +1279,7 @@ tr:hover {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
   .exercise-list-container {
     padding: 25px 16px;
     background: #f5f7fa;
@@ -1368,7 +1367,7 @@ tr:hover {
     font-size: 16px;
   }
 
-  /* Switch to mobile view */
+  /* Switch to mobile view on tablets and smaller */
   .desktop-view {
     display: none;
   }
@@ -1379,6 +1378,7 @@ tr:hover {
 
   /* Mobile view spacing */
   .exercises-mobile-view {
+    display: flex;
     gap: 25px;
   }
 
