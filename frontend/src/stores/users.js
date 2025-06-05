@@ -16,7 +16,7 @@ export const useUsersStore = defineStore('users', {
             this.loading = true;
             this.error = null;
             try {
-                const res = await fetch('http://localhost:8080/users/all', {
+                const res = await fetch(import.meta.env.VITE_FRONTEND_BASE_URL_WITH_BACKEND + '/users/all', {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -108,7 +108,7 @@ export const useUsersStore = defineStore('users', {
             this.loading = true;
             this.error = null;
             try {
-                const res = await fetch('http://localhost/backend/users/login', {
+                const res = await fetch(`${import.meta.env.VITE_FRONTEND_BASE_URL_WITH_BACKEND}/users/login`, {
                     credentials: 'include',
                 });
                 if (!res.ok) {
