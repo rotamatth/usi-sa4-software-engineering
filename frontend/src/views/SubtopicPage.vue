@@ -9,21 +9,34 @@
                         </h1>
 
                         <div class="filter-controls">
-                            <button 
+                            <div class="search-box">
+                                <input
+                                    v-model="searchQuery"
+                                    type="text"
+                                    placeholder="Search content..."
+                                    @input="handleSearch"
+                                />
+                                <i class="pi pi-search search-icon"></i>
+                            </div>
+                            <button
                                 @click="selectedFilter = 'all'"
                                 :class="{ active: selectedFilter === 'all' }"
                             >
                                 All Content
                             </button>
-                            <button 
+                            <button
                                 @click="selectedFilter = 'material'"
-                                :class="{ active: selectedFilter === 'material' }"
+                                :class="{
+                                    active: selectedFilter === 'material',
+                                }"
                             >
                                 Materials
                             </button>
-                            <button 
+                            <button
                                 @click="selectedFilter = 'exercise'"
-                                :class="{ active: selectedFilter === 'exercise' }"
+                                :class="{
+                                    active: selectedFilter === 'exercise',
+                                }"
                             >
                                 Exercises
                             </button>
@@ -55,6 +68,8 @@
                             :description="item.description"
                             :content="item.content"
                             :content-type="item.contentType"
+                            :start-time="item.startTime"
+                            :end-time="item.endTime"
                             @click="selectSubtopic(item)"
                         />
                     </div>
@@ -124,7 +139,8 @@ export default {
         const currentUserId = ref(null);
         const showViewModal = ref(false);
         const selectedItem = ref(null);
-        const selectedFilter = ref('all');
+        const selectedFilter = ref("all");
+        const searchQuery = ref("");
 
         const loadResources = async () => {
             try {
@@ -215,6 +231,8 @@ export default {
                             )
                                 ? 100
                                 : 0,
+                            startTime: exercise.startTime,
+                            endTime: exercise.endTime,
                         })),
                 ];
             } catch (err) {
@@ -230,7 +248,7 @@ export default {
         const formatContent = (content) => {
             if (!content) return "";
 
-            // URL正则表达式，匹配http和https开头的链接
+            // URL regex pattern, matches links starting with http and https
             const urlRegex = /(https?:\/\/[^\s]+)/g;
 
             // Convert links to HTML links
@@ -246,6 +264,10 @@ export default {
             if (item.type === "exercise" && item.draft) {
                 return;
             }
+            // Prevent navigation if exercise has not started yet
+            if (item.type === "exercise" && !hasStarted(item)) {
+                return;
+            }
 
             if (item.type === "material") {
                 // Navigate to MaterialDetailView
@@ -258,7 +280,7 @@ export default {
                     },
                 });
             } else if (item.type === "exercise") {
-                // Always navigate to the attempts list page for this exercise
+                // navigate to the attempts list page for this exercise
                 router.push(`/exercises/${item.id}/attempts`);
             }
         };
@@ -270,9 +292,33 @@ export default {
         };
 
         const filteredItems = computed(() => {
-            if (selectedFilter.value === 'all') return items.value;
-            return items.value.filter(item => item.type === selectedFilter.value);
+            let filtered = items.value;
+            
+            // First apply type filtering
+            if (selectedFilter.value !== 'all') {
+                filtered = filtered.filter(item => item.type === selectedFilter.value);
+            }
+            
+            // Then apply search filtering
+            if (searchQuery.value.trim()) {
+                const query = searchQuery.value.toLowerCase().trim();
+                filtered = filtered.filter(item => 
+                    item.title.toLowerCase().includes(query) ||
+                    item.description.toLowerCase().includes(query)
+                );
+            }
+            
+            return filtered;
         });
+
+        const handleSearch = () => {
+            // Additional search logic can be added here, such as debouncing
+        };
+
+        const hasStarted = (item) => {
+            if (item.type !== "exercise" || !item.startTime) return true;
+            return new Date(item.startTime) <= new Date();
+        };
 
         onMounted(loadResources);
 
@@ -287,7 +333,10 @@ export default {
             closeViewModal,
             formatContent,
             selectedFilter,
-            filteredItems
+            filteredItems,
+            hasStarted,
+            searchQuery,
+            handleSearch
         };
     },
 };
@@ -307,6 +356,38 @@ export default {
     display: flex;
     gap: 10px;
     justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    position: relative;
+    margin-right: 10px;
+}
+
+.search-box input {
+    padding: 8px 16px;
+    padding-right: 40px;
+    border: 1px solid #e0e0e0;
+    border-radius: 20px;
+    width: 250px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: #4a90e2;
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+}
+
+.search-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    font-size: 14px;
 }
 
 .filter-controls button {
@@ -446,21 +527,74 @@ export default {
     opacity: 0.5;
 }
 
+/* basic responsive layout */
+
 @media (max-width: 768px) {
-    .content-wrapper {
-        padding: 20px;
+    .header-section {
+        margin-bottom: 20px;
+    }
+
+    .topic-title {
+        font-size: 28px;
+    }
+
+    .filter-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .search-box {
+        margin-right: 0;
+        margin-bottom: 10px;
+        width: 100%;
+    }
+    
+    .search-box input {
+        width: 100%;
+    }
+
+    .filter-controls button {
+        padding: 6px 12px;
+        font-size: 14px;
+    }
+
+    :deep(.subtopic-wrapper) {
+        width: calc(50% - 15px); /* change to two columns layout */
     }
 
     .subtopics-list {
-        gap: 25px;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .content-wrapper {
+        padding: 15px;
     }
 
     .topic-title {
         font-size: 24px;
     }
+
+    .header-section {
+        padding: 15px;
+    }
+
+    .filter-controls button {
+        width: 100%;
+        margin: 5px 0;
+    }
+
+    :deep(.subtopic-wrapper) {
+        width: 100%; /* change to one column layout */
+    }
+
+    .subtopics-list {
+        gap: 15px;
+    }
 }
 
-/* Reading Mode Styles */
+    /* reading mode responsive layout */
 .reading-mode {
     position: fixed;
     top: 0;
@@ -574,29 +708,4 @@ export default {
     border-bottom-color: #0055aa;
 }
 
-@media (max-width: 768px) {
-    .reading-header {
-        padding: 15px 20px;
-    }
-
-    .reading-title {
-        font-size: 20px;
-    }
-
-    .reading-content .content-wrapper {
-        padding: 0 20px;
-    }
-
-    .material-description {
-        font-size: 16px;
-    }
-
-    .material-content {
-        font-size: 15px;
-    }
-
-    .content-link {
-        padding: 2px 0;
-    }
-}
 </style>

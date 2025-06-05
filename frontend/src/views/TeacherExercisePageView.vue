@@ -46,6 +46,8 @@
             <th>Exercise</th>
             <th>Topic</th>
             <th>Status</th>
+            <th>Start Time</th>
+            <th>End Time</th>
             <th>Actions</th>
             <th>AI Feedbacks</th>
           </tr>
@@ -66,6 +68,8 @@
                     {{ exercise.status }}
                   </span>
             </td>
+            <td>{{ formatDateTime(exercise.startTime) }}</td>
+            <td>{{ formatDateTime(exercise.endTime) }}</td>
             <td class="actions-cell">
               <button
                   v-if="exercise.draft"
@@ -79,6 +83,13 @@
                   @click="viewStats(exercise.id)"
               >
                 Stats
+              </button>
+              <button
+                  v-if="!exercise.draft"
+                  class="action-button time"
+                  @click="editTime(exercise.id)"
+              >
+                Update Time
               </button>
               <button
                   v-if="exercise.draft"
@@ -229,53 +240,52 @@ export default defineComponent({
       router.push(`/teacher/exercises/${exerciseId}/stats`);
     };
 
+    const editTime = (exerciseId) => {
+      router.push(`/teacher/exercises/${exerciseId}/time`);
+    };
+
     const publishExercise = async (exerciseId) => {
-      try {
-        // Use the correct API endpoint to publish the exercise
-        const response = await fetch(`http://localhost:8080/exercises/${exerciseId}/closeDraftMode`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Origin': 'http://localhost:3000'
-          },
-          credentials: 'include',
-          mode: 'cors'
-        });
+      router.push(`/teacher/exercises/${exerciseId}/publish`);
+    };
 
-        if (!response.ok) {
-          // If authentication error, redirect to login page
-          if (response.status === 401 || response.status === 403) {
-            window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-            return;
-          }
-          throw new Error('Failed to publish exercise');
-        }
-
-        await loadExercises(); // Reload data to update status
-      } catch (err) {
-        console.error('Error publishing exercise:', err);
-        error.value = 'Failed to publish exercise';
-        // If network error, possibly due to CORS issues, try redirecting to login page
-        if (err.message === 'Failed to fetch') {
-          window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
-        }
-      }
+    const isUpcoming = (startTime) => {
+      if (!startTime) return false;
+      return new Date(startTime) > new Date();
+    };
+    const isPastDue = (endTime) => {
+      if (!endTime) return false;
+      return new Date(endTime) < new Date();
+    };
+    const isAvailable = (startTime, endTime) => {
+      const now = new Date();
+      const start = startTime ? new Date(startTime) : null;
+      const end = endTime ? new Date(endTime) : null;
+      return (!start || start <= now) && (!end || end >= now);
     };
 
     const exercises = computed(() => {
       return allExercises.value.map(exercise => {
-        const isCompleted = completedExercises.value && completedExercises.value.some(
-            completedExercise => completedExercise.id === exercise.id
-        );
+        let status = '';
+        if (exercise.draft) {
+          status = 'Draft';
+        } else if (isUpcoming(exercise.startTime)) {
+          status = 'Upcoming';
+        } else if (isPastDue(exercise.endTime)) {
+          status = 'Past due';
+        } else if (isAvailable(exercise.startTime, exercise.endTime)) {
+          status = 'Available';
+        } else {
+          status = 'Available'; // fallback
+        }
         return {
           id: exercise.id,
           name: exercise.title || exercise.name,
           topicName: exercise.topicName,
           draft: exercise.draft || false,
-          status: isCompleted ? 'Completed' : (exercise.draft ? 'Draft' : 'Published'),
-          isCompleted,
+          status,
           questionsCount: exercise.questions.length,
+          startTime: exercise.startTime,
+          endTime: exercise.endTime
         };
       });
     });
@@ -312,9 +322,23 @@ export default defineComponent({
     };
 
     const getStatusClass = (exercise) => {
-      if (exercise.isCompleted) return 'completed';
       if (exercise.draft) return 'draft';
-      return 'published';
+      if (exercise.status === 'Upcoming') return 'upcoming';
+      if (exercise.status === 'Available') return 'available';
+      if (exercise.status === 'Past due') return 'past-due';
+      return '';
+    };
+
+    const formatDateTime = (dateTimeStr) => {
+      if (!dateTimeStr) return '-';
+      const date = new Date(dateTimeStr);
+      return date.toLocaleString('zh-CN', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
     };
 
     onMounted(() => {
@@ -332,9 +356,11 @@ export default defineComponent({
       createNewExercise,
       editExercise,
       viewStats,
+      editTime,
       publishExercise,
       showError,
-      getStatusClass
+      getStatusClass,
+      formatDateTime
     };
   }
 });
@@ -534,6 +560,21 @@ tr:hover {
   color: #0d9f6e;
 }
 
+.status-badge.upcoming {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+.status-badge.available {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-badge.past-due {
+  background-color: #ffeaea;
+  color: #c62828;
+}
+
 .actions-cell {
   display: flex;
   gap: 8px;
@@ -567,6 +608,11 @@ tr:hover {
 
 .action-button.view-feedback {
   background-color: #5048c4;
+  color: white;
+}
+
+.action-button.time {
+  background-color: #2ecc71;
   color: white;
 }
 
