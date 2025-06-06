@@ -30,13 +30,22 @@ export default {
     },
     handleResize() {
       this.windowWidth = window.innerWidth;
+    },
+    handleClickOutside(event) {
+      if (this.isMenuOpen &&
+          this.$refs.mobileNav && !this.$refs.mobileNav.contains(event.target) &&
+          this.$refs.menuButton && !this.$refs.menuButton.contains(event.target)) {
+        this.isMenuOpen = false;
+      }
     }
   },
   mounted() {
     window.addEventListener('resize', this.handleResize);
+    document.addEventListener('click', this.handleClickOutside);
   },
   beforeUnmount() {
     window.removeEventListener('resize', this.handleResize);
+    document.removeEventListener('click', this.handleClickOutside);
   },
   async created() {
     const store = useUsersStore()
@@ -51,12 +60,12 @@ export default {
 <template>
   <header class="header" :class="{ 'landing-header': isLandingPage }">
     <!-- Mobile Menu Button -->
-    <button class="menu-button" @click="toggleMenu" v-if="isMobile">
+    <button class="menu-button" ref="menuButton" @click="toggleMenu" v-if="isMobile">
       <i class="pi pi-bars"></i>
     </button>
 
     <!-- Mobile Navigation Menu -->
-    <div class="mobile-nav" :class="{ 'show': isMenuOpen }" v-if="isMobile">
+    <div class="mobile-nav" ref="mobileNav" :class="{ 'show': isMenuOpen }" v-if="isMobile">
       <RouterLink
         :to="currentUserType === 'TEACHER' ? '/TeacherTopics' : '/topics'"
         class="nav-link"
@@ -142,6 +151,7 @@ export default {
         to="/search"
         class="nav-link"
       >
+        <i class="pi pi-search"></i>
         <span>Search</span>
       </RouterLink>
       

@@ -18,7 +18,7 @@
             <input
               v-model="keyword"
               @keyup.enter="search"
-              placeholder="Enter keyword and press Enter"
+              placeholder="Enter keyword"
               ref="searchInput"
             />
             <button @click="search"><i class="pi pi-search"></i></button>
@@ -429,11 +429,33 @@ li:last-child {
   .search-type-selector {
     flex-wrap: wrap;
     justify-content: center;
+    width: 100%;
   }
   
   .type-btn {
     padding: 6px 12px;
     font-size: 13px;
+  }
+
+  .search-bar {
+    width: 100%;
+    justify-content: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .search-bar input {
+    flex-grow: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0.5rem;
+  }
+
+  .search-bar button {
+    flex-shrink: 0;
+    width: auto;
+    padding: 0.5rem 0.8rem;
+    font-size: 16px;
   }
 }
 

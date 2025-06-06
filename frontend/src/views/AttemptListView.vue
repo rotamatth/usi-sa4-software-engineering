@@ -655,6 +655,134 @@ tr:hover td {
     margin-top: 25px;
 }
 
+@media (max-width: 480px) {
+    .attempts-list-container {
+        padding: 15px;
+    }
+
+    .header-section h1 {
+        font-size: 1.8rem;
+    }
+
+    th,
+    td {
+        padding: 10px 12px;
+        font-size: 0.8rem;
+    }
+
+    .status-badge {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+        min-width: 80px;
+    }
+
+    .view-button {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+
+    .empty-state {
+        padding: 20px;
+    }
+
+    .empty-state h3 {
+        font-size: 1.3rem;
+    }
+
+    .empty-state p {
+        font-size: 0.9rem;
+    }
+
+    .retry-button,
+    .back-button,
+    .start-button {
+        padding: 12px 18px;
+        font-size: 1rem;
+    }
+
+    .time-warning {
+        padding: 8px;
+        font-size: 0.9rem;
+    }
+
+    .exercise-time-info {
+        padding: 10px;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .attempts-list-container {
+        padding: 8px;
+    }
+
+    .header-section h1 {
+        font-size: 1.5rem;
+    }
+
+    th,
+    td {
+        padding: 7px 8px;
+        font-size: 0.7rem;
+    }
+
+    .status-badge {
+        min-width: 60px;
+        padding: 4px 6px;
+        font-size: 0.7rem;
+    }
+
+    .view-button {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+    }
+
+    .empty-state {
+        padding: 10px;
+    }
+
+    .empty-state h3 {
+        font-size: 1.1rem;
+    }
+
+    .empty-state p {
+        font-size: 0.8rem;
+    }
+
+    .retry-button,
+    .back-button,
+    .start-button {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+    }
+
+    .time-warning {
+        padding: 5px;
+        font-size: 0.8rem;
+    }
+
+    .exercise-time-info {
+        padding: 6px;
+        font-size: 0.8rem;
+    }
+
+    .dialog-content {
+        padding: 20px;
+    }
+
+    .dialog-content h3 {
+        font-size: 1.3rem;
+    }
+
+    .dialog-content p {
+        font-size: 0.9rem;
+    }
+
+    .dialog-actions {
+        gap: 5px;
+    }
+}
+
 @media (max-width: 767px) {
     .error-actions,
     .empty-state-actions {

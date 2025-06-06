@@ -405,8 +405,34 @@ export default {
     border-color: #4a90e2;
 }
 
-.filter-controls button:hover {
-    background: #f0f0f0;
+/* Filter button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .filter-controls button:hover:not(.active) {
+        background: #f0f0f0;
+    }
+}
+
+/* Ensure filter buttons don't retain focus/hover on touch devices */
+@media (hover: none) and (pointer: coarse) {
+    .filter-controls button:focus {
+        outline: none;
+        background: white;
+    }
+
+    .filter-controls button.active:focus {
+        background: #4a90e2;
+        color: white;
+    }
+
+    .filter-controls button:active {
+        background: #e6e6e6;
+        transform: scale(0.98);
+        transition: all 0.1s ease;
+    }
+
+    .filter-controls button.active:active {
+        background: #3a7bc8;
+    }
 }
 
 .main-content {
@@ -489,9 +515,12 @@ export default {
     flex-direction: column;
 }
 
-:deep(.subtopic-card:hover) {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+/* Hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    :deep(.subtopic-card:hover) {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    }
 }
 
 :deep(.subtopic-title) {
@@ -547,10 +576,12 @@ export default {
         margin-right: 0;
         margin-bottom: 10px;
         width: 100%;
+        box-sizing: border-box;
     }
     
     .search-box input {
         width: 100%;
+        box-sizing: border-box;
     }
 
     .filter-controls button {
@@ -577,12 +608,34 @@ export default {
     }
 
     .header-section {
-        padding: 15px;
+        padding: 15px 0;
+    }
+
+    .filter-controls {
+        width: 100%;
+        justify-content: center;
+        gap: 10px;
+        margin: 20px 0;
     }
 
     .filter-controls button {
-        width: 100%;
-        margin: 5px 0;
+        width: auto;
+        flex-grow: 1;
+        margin: 0 5px;
+    }
+    
+    /* Specific adjustments for search box on very small screens */
+    .filter-controls .search-box {
+        width: 100%; /* Make search box take full width */
+        margin-right: 0; /* Remove any right margin */
+        margin-bottom: 15px; /* Add space below search box */
+        flex-basis: 100%; /* Force search box to its own row */
+    }
+
+    .filter-controls .search-box input {
+        width: 100%; 
+        box-sizing: border-box;
+        padding-right: 30px; 
     }
 
     :deep(.subtopic-wrapper) {
@@ -635,9 +688,12 @@ export default {
     transition: all 0.3s ease;
 }
 
-.back-button:hover {
-    background-color: #f8f9fa;
-    transform: translateX(-2px);
+/* Back button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .back-button:hover {
+        background-color: #f8f9fa;
+        transform: translateX(-2px);
+    }
 }
 
 .reading-title {
@@ -663,9 +719,12 @@ export default {
     transition: all 0.3s ease;
 }
 
-.close-button:hover {
-    background-color: #f8f9fa;
-    color: #dc3545;
+/* Close button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .close-button:hover {
+        background-color: #f8f9fa;
+        color: #dc3545;
+    }
 }
 
 .reading-content {
@@ -703,9 +762,12 @@ export default {
     transition: all 0.3s ease;
 }
 
-.content-link:hover {
-    color: #0055aa;
-    border-bottom-color: #0055aa;
+/* Content link hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .content-link:hover {
+        color: #0055aa;
+        border-bottom-color: #0055aa;
+    }
 }
 
 </style>
