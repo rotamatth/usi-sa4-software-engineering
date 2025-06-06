@@ -191,7 +191,7 @@ export default {
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json',
-                            'Origin': `${this.$env.frontendUrl}`
+                            'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}}`
                         },
                         credentials: 'include'  // Essential for CORS with authentication
                     });
