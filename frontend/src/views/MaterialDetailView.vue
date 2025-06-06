@@ -40,7 +40,7 @@
                                     class="pdf-viewer"
                                 >
                                     <PdfViewer
-                                        :fileUrl="`${import.meta.env.VITE_BACKEND_BASE_URL}/files/${material.fileId}`"
+                                        :fileUrl="`backend/files/${material.fileId}`"
                                     />
                                 </div>
 
