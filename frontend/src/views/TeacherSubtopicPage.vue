@@ -385,7 +385,12 @@ export default {
 
                 // 1. Fetch current user ID
                 const userRes = await fetch(
+<<<<<<< HEAD
                     `${import.meta.env.VITE_BACKEND_BASE_URL}/users/login`, {
+=======
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/users/login`,
+                    {
+>>>>>>> 4a0db5ef095e3f969134d19c382ae46c62eb646b
                         credentials: "include",
                     }
                 );
