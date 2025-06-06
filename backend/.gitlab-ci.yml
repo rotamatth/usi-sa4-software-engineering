@@ -171,6 +171,8 @@ backend_deploy:
     - docker context create --docker "host=ssh://$SSH_HOST" remote
     - docker context use remote
     - cd deployment
+    - echo "Creating the banana-network if not present"
+    - docker --context remote network create banana-network || echo "Network already exists"
     - docker --context remote compose -f docker-compose.yml down
     - docker --context remote compose -f docker-compose.yml pull
     - docker --context remote compose -f docker-compose.yml up -d
