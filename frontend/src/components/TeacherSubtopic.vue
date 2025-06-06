@@ -1,6 +1,6 @@
 <template>
     <div class="subtopic-wrapper">
-        <div class="subtopic-card">
+        <div class="subtopic-card" @click="handleCardClick" @touchend="handleTouchEnd">
             <!-- Draft status badge -->
             <div v-if="type === 'exercise' && draft" class="draft-badge">
                 <i class="pi pi-pencil"></i> Draft
@@ -162,7 +162,7 @@ export default {
         handleClick() {
             if (!this.draft) {
                 console.log(`TeacherSubtopic click handler - type: ${this.type}, id: ${this.id}`);
-                
+
                 if (this.type === "material") {
                     console.log('Navigating to material detail view');
                     this.$router.push({
@@ -178,6 +178,20 @@ export default {
                     // 使用$router.push的方式导航
                     this.$router.push(`/teacher/exercises/${this.id}/test`);
                 }
+            }
+        },
+        handleCardClick(event) {
+            // Call the existing handleClick method
+            this.handleClick();
+        },
+        handleTouchEnd(event) {
+            // Remove focus from the element after touch to prevent sticky states
+            if (event.target) {
+                event.target.blur();
+            }
+            // Also blur the current active element
+            if (document.activeElement) {
+                document.activeElement.blur();
             }
         },
         // Confirm delete operation
@@ -243,51 +257,6 @@ export default {
     cursor: not-allowed !important;
 }
 
-.subtopic-card {
-    position: relative;
-    overflow: visible;
-}
-
-.action-button {
-    padding: 8px 16px;
-    background-color: #0066cc;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 500;
-    transition: all 0.3s ease;
-}
-
-.action-button:hover:not(.disabled-button) {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
-}
-
-/* Delete button styles */
-.delete-button {
-    padding: 8px 12px;
-    background-color: #dc3545;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    margin-left: 8px;
-    transition: all 0.3s ease;
-}
-
-.delete-button:hover {
-    background-color: #c82333;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
-}
-
-.action-button-container {
-    margin-top: 20px;
-    display: flex;
-    justify-content: flex-end;
-}
-
 /* Existing styles remain unchanged */
 .subtopic-wrapper {
     box-sizing: border-box;
@@ -306,11 +275,124 @@ export default {
     flex-direction: column;
     position: relative;
     overflow: visible;
+    cursor: pointer;
+    /* Remove default mobile tap highlighting */
+    -webkit-tap-highlight-color: transparent;
+    /* Prevent focus outline on mobile */
+    outline: none;
+    /* Ensure no focus styles persist */
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
 }
 
-.subtopic-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+.action-button {
+    padding: 8px 16px;
+    background-color: #0066cc;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    /* Remove default mobile tap highlighting */
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+}
+
+/* Action button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .action-button:hover:not(.disabled-button) {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
+    }
+}
+
+/* Ensure action buttons don't retain focus on touch devices */
+@media (hover: none) and (pointer: coarse) {
+    .action-button:focus {
+        outline: none;
+        background-color: #0066cc;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .action-button:active {
+        background-color: #0055aa;
+        transform: translateY(1px);
+    }
+}
+
+/* Delete button styles */
+.delete-button {
+    padding: 8px 12px;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 8px;
+    transition: all 0.3s ease;
+}
+
+/* Delete button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .delete-button:hover {
+        background-color: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+    }
+}
+
+.action-button-container {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .subtopic-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    }
+}
+
+/* Active state for immediate feedback on all devices */
+.subtopic-card:active {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+/* Ensure touch devices get proper feedback without sticky hover */
+@media (hover: none) and (pointer: coarse) {
+    .subtopic-card {
+        /* Slightly enhanced default shadow for touch devices */
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .subtopic-card:active {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Prevent focus styles from persisting on mobile */
+    .subtopic-card:focus {
+        outline: none;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        transform: none;
+    }
+
+    /* Reset any focus-visible styles on touch devices */
+    .subtopic-card:focus-visible {
+        outline: none;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        transform: none;
+    }
 }
 
 .subtopic-title {

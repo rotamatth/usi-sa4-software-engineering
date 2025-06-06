@@ -1044,9 +1044,12 @@ export default {
     flex-direction: column;
 }
 
-:deep(.subtopic-card:hover) {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+/* Hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    :deep(.subtopic-card:hover) {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    }
 }
 
 :deep(.subtopic-title) {
@@ -1118,9 +1121,12 @@ export default {
     letter-spacing: 0.5px;
 }
 
-.retry-button:hover {
-    background-color: #d00000;
-    transform: translateY(-2px);
+/* Retry button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .retry-button:hover {
+        background-color: #d00000;
+        transform: translateY(-2px);
+    }
 }
 
 .no-results {
@@ -1197,8 +1203,11 @@ export default {
     transition: color 0.3s;
 }
 
-.close-button:hover {
-    color: #dc3545;
+/* Close button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .close-button:hover {
+        color: #dc3545;
+    }
 }
 
 .modal-body {
@@ -1255,8 +1264,11 @@ export default {
     transition: background-color 0.3s;
 }
 
-.cancel-button:hover {
-    background-color: #5a6268;
+/* Cancel button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .cancel-button:hover {
+        background-color: #5a6268;
+    }
 }
 
 .submit-button {
@@ -1270,8 +1282,11 @@ export default {
     transition: background-color 0.3s;
 }
 
-.submit-button:hover {
-    background-color: #0055aa;
+/* Submit button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .submit-button:hover {
+        background-color: #0055aa;
+    }
 }
 
 /* Toast Notifications */
@@ -1358,9 +1373,12 @@ export default {
     margin-top: -2px;
 }
 
-.toast-close:hover {
-    background-color: #f3f4f6;
-    color: #6b7280;
+/* Toast close button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .toast-close:hover {
+        background-color: #f3f4f6;
+        color: #6b7280;
+    }
 }
 
 @keyframes slideInRight {
@@ -1401,8 +1419,11 @@ export default {
     transition: all 0.3s ease;
 }
 
-.delete-confirm-button:hover {
-    background-color: #c82333;
+/* Delete confirm button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .delete-confirm-button:hover {
+        background-color: #c82333;
+    }
 }
 
 /* Mobile responsiveness for toasts */
@@ -1489,9 +1510,12 @@ export default {
     transition: all 0.3s ease;
 }
 
-.back-button:hover {
-    background-color: #f8f9fa;
-    transform: translateX(-2px);
+/* Back button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .back-button:hover {
+        background-color: #f8f9fa;
+        transform: translateX(-2px);
+    }
 }
 
 .reading-title {
@@ -1517,9 +1541,12 @@ export default {
     transition: all 0.3s ease;
 }
 
-.close-button:hover {
-    background-color: #f8f9fa;
-    color: #dc3545;
+/* Reading mode close button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .reading-mode .close-button:hover {
+        background-color: #f8f9fa;
+        color: #dc3545;
+    }
 }
 
 .reading-content {
