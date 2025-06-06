@@ -163,7 +163,7 @@ export default {
             }
         },
         exit() {
-            window.location.href = `${this.$env.frontendUrl}/teacher/exercises`;
+            window.location.href = `${import.meta.env.VITE_FRONTEND_BASE_URL}/teacher/exercises`;
         },
         printTimes() {
             console.log("Start Time:", this.exercise.startTime);

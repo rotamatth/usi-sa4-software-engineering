@@ -3,8 +3,9 @@ version: '3.5'
 services:
   frontend:
     container_name: banana-frontend
-    image: frontend_image
+    image: ${FRONTEND_IMAGE}
     networks: [ banana-network ]
+    restart: always
     ports:
       - 80:80
       - 443:443

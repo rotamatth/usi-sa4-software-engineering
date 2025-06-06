@@ -133,7 +133,7 @@ export const dislikeResponse = async (responseId) => {
  * @returns {Promise<Object>} - Returns a Promise with the operation result
  */
 export const deleteAIResponse = async (responseId) => {
-  const response = await fetch(`${this.$env.backendUrl}/ai/responses/${responseId}`, {
+  const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/ai/responses/${responseId}`, {
     method: 'DELETE',
     credentials: 'include'
   });
@@ -152,7 +152,7 @@ export const deleteAIResponse = async (responseId) => {
  * @returns {Promise<Array>} - Returns a Promise with the list of responses for the specific user
  */
 export const getSpecificUserResponses = async (fileId, userId) => {
-  const response = await fetch(`${this.$env.backendUrl}/ai/getSpecificUserResponses/${fileId}/${userId}`, {
+  const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/ai/getSpecificUserResponses/${fileId}/${userId}`, {
     method: 'GET',
     credentials: 'include'
   });

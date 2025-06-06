@@ -97,7 +97,7 @@ export const useTopicsStore = defineStore('topics', {
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
+                        'Origin': `http://localhost/`
                     },
                     credentials: 'include',
                     mode: 'cors',
