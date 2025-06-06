@@ -516,15 +516,15 @@ export default {
         this.submitting = true;
 
         try {
-          console.log("Sending request to: `${this.$env.backendUrl}/attempts");
+          console.log("Sending request to: `${import.meta.env.VITE_BACKEND_BASE_URL}/attempts");
 
           // Submit the attempt
-          const response = await fetch(`${this.$env.backendUrl}/attempts`, {
+          const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/attempts`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'Accept': 'application/json',
-              'Origin': `${this.$env.frontendUrl}`
+              'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
             },
             credentials: 'include',
             mode: 'cors',

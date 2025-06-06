@@ -146,12 +146,12 @@
             throw new Error('Failed to fetch exercise details.')
           }
           exercise.value = exerciseData
-          const attemptsResponse = await fetch(`${this.$env.backendUrl}/exercises/${exerciseId}/stats`, {
+          const attemptsResponse = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exerciseId}/stats`, {
             credentials: 'include'
           })
           if (!attemptsResponse.ok) {
             if (attemptsResponse.status === 401 || attemptsResponse.status === 403) {
-              window.location.href = `${this.$env.backendUrl}/login/oauth2/code/switch-edu-id`;
+              window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
               return;
             }
             throw new Error('Failed to fetch statistics data');
@@ -183,7 +183,7 @@
           console.error('Error fetching stats:', err);
           error.value = err.message;
           if (err.message === 'Failed to fetch') {
-            window.location.href = `${this.$env.backendUrl}/login/oauth2/code/switch-edu-id`;
+            window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
           }
         } finally {
           loading.value = false;

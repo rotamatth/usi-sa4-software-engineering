@@ -182,7 +182,7 @@ export default {
                 }
 
                 // Try the endpoint format
-                const endpoint = `${this.$env.backendUrl}/exercises/${userId}/${exerciseId.value}/attempts`;
+                const endpoint = `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${userId}/${exerciseId.value}/attempts`;
                 console.log(`Trying endpoint: ${endpoint}`);
 
                 try {
@@ -228,7 +228,7 @@ export default {
                     console.log('Attempting to use fallback endpoint...');
 
                     try {
-                        const fallbackEndpoint = `${this.$env.backendUrl}/attempts/myattempts/${userId}`;
+                        const fallbackEndpoint = `${import.meta.env.VITE_BACKEND_BASE_URL}/attempts/myattempts/${userId}`;
                         console.log(`Trying fallback: ${fallbackEndpoint}`);
 
                         const fallbackResponse = await fetch(fallbackEndpoint, {

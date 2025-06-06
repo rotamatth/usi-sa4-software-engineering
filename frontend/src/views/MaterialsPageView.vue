@@ -109,7 +109,7 @@ export default {
             // Fetch materials for each topic
             const materialsPromises = topicsStore.topics.map(async (topic) => {
                 const response = await fetch(
-                    `${this.$env.backendUrl}/topics/${topic.id}/materials`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topic.id}/materials`,
                     { credentials: "include" }
                 );
                 if (response.ok) {
