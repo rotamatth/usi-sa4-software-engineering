@@ -13,7 +13,7 @@ export const useExerciseStatsStore = defineStore('exerciseStats', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/exercises/${exerciseId}/statistics`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exerciseId}/statistics`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',

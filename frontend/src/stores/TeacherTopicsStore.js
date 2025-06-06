@@ -24,12 +24,12 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch('http://localhost:8080/topics', {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -38,7 +38,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 if (!res.ok) {
                     // If authentication error, redirect to login page
                     if (res.status === 401 || res.status === 403) {
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error(`HTTP error! status: ${res.status}`)
@@ -56,7 +56,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 this.error = error.message
                 // If network error, might be due to CORS issues, try redirecting to login page
                 if (error.message === 'Failed to fetch') {
-                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                    window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                 }
             } finally {
                 this.loading = false
@@ -68,12 +68,12 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${id}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${id}`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -82,7 +82,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 if (!res.ok) {
                     // If authentication error, redirect to login page
                     if (res.status === 401 || res.status === 403) {
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error(`HTTP error! status: ${res.status}`)
@@ -101,7 +101,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 this.error = error.message
                 // If network error, might be due to CORS issues, try redirecting to login page
                 if (error.message === 'Failed to fetch') {
-                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                    window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                 }
                 throw error
             } finally {
@@ -114,12 +114,12 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch('http://localhost:8080/topics', {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors',
@@ -131,7 +131,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 if (!res.ok) {
                     // If authentication error, redirect to login page
                     if (res.status === 401 || res.status === 403) {
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error(`HTTP error! status: ${res.status}`)
@@ -151,7 +151,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 this.error = error.message
                 // If network error, might be due to CORS issues, try redirecting to login page
                 if (error.message === 'Failed to fetch') {
-                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                    window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                 }
                 throw error
             } finally {
@@ -164,12 +164,12 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/${itemIndex}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/${itemIndex}`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -178,7 +178,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 if (!res.ok) {
                     // If authentication error, redirect to login page
                     if (res.status === 401 || res.status === 403) {
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error(`HTTP error! status: ${res.status}`)
@@ -190,7 +190,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 this.error = error.message
                 // If network error, might be due to CORS issues, try redirecting to login page
                 if (error.message === 'Failed to fetch') {
-                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                    window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                 }
                 throw error
             } finally {
@@ -202,12 +202,12 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/exercises/completed/${userId}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/completed/${userId}`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -216,7 +216,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 if (!res.ok) {
                     // If authentication error, redirect to login page
                     if (res.status === 401 || res.status === 403) {
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return [];
                     }
                     throw new Error(`HTTP error! status: ${res.status}`)
@@ -228,7 +228,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 this.error = error.message
                 // If network error, might be due to CORS issues, try redirecting to login page
                 if (error.message === 'Failed to fetch') {
-                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                    window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                 }
                 return []
             } finally {
@@ -249,7 +249,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                     description: "Exercise description"
                 };
                 
-                const apiUrl = `http://localhost:8080/topics/${topicId}/createEmptyExercise`;
+                const apiUrl = `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/createEmptyExercise`;
                 console.log('Sending create request to:', apiUrl);
                 console.log('Request body:', JSON.stringify(requestData));
                 
@@ -290,7 +290,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                             
                             if (xhr.status === 401 || xhr.status === 403) {
                                 console.warn('Authentication error, need to login again');
-                                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                                window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                                 reject(new Error('Authentication error'));
                                 return;
                             }
@@ -313,7 +313,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 // If network error, might be due to CORS issues, try redirecting to login page
                 if (error.message === 'Failed to fetch' || error.message.includes('XHR request failed')) {
                     console.warn('Network error, possibly due to CORS issues, redirecting to login page');
-                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                    window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                 }
                 
                 throw error;
@@ -353,12 +353,12 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/materials`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/materials`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -367,7 +367,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 if (!res.ok) {
                     // If authentication error, redirect to login page
                     if (res.status === 401 || res.status === 403) {
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error(`HTTP error! status: ${res.status}`)
@@ -385,7 +385,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 this.error = error.message
                 // If network error, might be due to CORS issues, try redirecting to login page
                 if (error.message === 'Failed to fetch') {
-                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                    window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                 }
                 throw error
             } finally {
@@ -414,7 +414,7 @@ export const useTeacherTopicsStore = defineStore('teacherTopics', {
                 this.error = error.message
                 // If network error, might be due to CORS issues, try redirecting to login page
                 if (error.message === 'Failed to fetch') {
-                    window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                    window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                 }
                 throw error
             } finally {
