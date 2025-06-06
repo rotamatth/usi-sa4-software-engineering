@@ -10,7 +10,7 @@ export const useMaterialsStore = defineStore('materials', {
         async fetchMaterials() {
             this.loading = true
             try {
-                const res = await fetch(`${this.$env.backendUrl}/materials`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/materials`, {
                     method: 'GET',
                     mode: 'cors',
                     credentials: 'include',
@@ -63,7 +63,7 @@ export const useMaterialsStore = defineStore('materials', {
         async fetchRecentUploads() {
             this.loading = true
             try {
-                const res = await fetch(`${this.$env.backendUrl}/materials/recent`)
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/materials/recent`)
                 const data = await res.json()
                 this.recentUploads = data.map(item => ({
                     id: item._id,
@@ -88,7 +88,7 @@ export const useMaterialsStore = defineStore('materials', {
                     icon: ''
                 }
 
-                const res = await fetch(`${this.$env.backendUrl}/materials`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/materials`, {
                     method: 'POST',
                     mode: 'cors',
                     credentials: 'include',
@@ -137,7 +137,7 @@ export const useMaterialsStore = defineStore('materials', {
                 }
 
                 console.log('Updating material:', materialId, submitData)
-                const res = await fetch(`${this.$env.backendUrl}/materials/${materialId}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/materials/${materialId}`, {
                     method: 'PATCH',
                     mode: 'cors',
                     credentials: 'include',
@@ -180,7 +180,7 @@ export const useMaterialsStore = defineStore('materials', {
         async deleteMaterial(id) {
             this.loading = true
             try {
-                const res = await fetch(`${this.$env.backendUrl}/materials/${id}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/materials/${id}`, {
                     method: 'DELETE',
                     mode: 'cors',
                     credentials: 'include',
@@ -211,7 +211,7 @@ export const useMaterialsStore = defineStore('materials', {
         async fetchPublicAIHistory(fileId) {
             this.loading = true;
             try {
-                const res = await fetch(`${this.$env.backendUrl}/ai/getPublicResponses/${fileId}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/ai/getPublicResponses/${fileId}`, {
                     method: 'GET',
                     credentials: 'include',
                     mode: 'cors',
@@ -235,7 +235,7 @@ export const useMaterialsStore = defineStore('materials', {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `${this.$env.backendUrl}/ai/${aiId}/thumbsUp?userId=${userId}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${aiId}/thumbsUp?userId=${userId}`,
                     {
                         method: 'POST',
                         mode: 'cors',
@@ -263,7 +263,7 @@ export const useMaterialsStore = defineStore('materials', {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `${this.$env.backendUrl}/ai/${aiId}/thumbsDown?userId=${userId}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${aiId}/thumbsDown?userId=${userId}`,
                     {
                         method: 'POST',
                         mode: 'cors',

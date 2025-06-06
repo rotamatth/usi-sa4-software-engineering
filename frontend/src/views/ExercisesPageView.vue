@@ -116,7 +116,7 @@ export default defineComponent({
         
         // Get exercises for each topic
         const exercisesPromises = topicsStore.topics.map(async (topic) => {
-          const response = await fetch(`${this.$env.backendUrl}/topics/${topic.id}/exercises`, {credentials: 'include'});
+          const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topic.id}/exercises`, {credentials: 'include'});
           if (response.ok) {
             const exercises = await response.json();
             return exercises.map(exercise => ({
@@ -131,7 +131,7 @@ export default defineComponent({
         allExercises.value = exercisesResults.flat();
         
         // Get completed exercises
-        const completedResponse = await fetch(`${this.$env.backendUrl}/exercises/completed/${currentUserId.value}`, {credentials: 'include'});
+        const completedResponse = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/completed/${currentUserId.value}`, {credentials: 'include'});
         if (completedResponse.ok) {
           completedExercises.value = await completedResponse.json();
         }
