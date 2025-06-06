@@ -149,7 +149,7 @@ export default {
 
                 // 1. Fetch current user ID
                 const userRes = await fetch(
-                    "http://localhost:8080/users/login",
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/users/login`,
                     {
                         credentials: "include",
                     }
@@ -161,15 +161,15 @@ export default {
                 // 2. Parallel fetching of topic metadata, materials, and exercises
                 const [topicRes, materialsRes, exercisesRes] =
                     await Promise.all([
-                        fetch(`http://localhost:8080/topics/${topicId}`, {
+                        fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}`, {
                             credentials: "include",
                         }),
                         fetch(
-                            `http://localhost:8080/topics/${topicId}/materials`,
+                            `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/materials`,
                             { credentials: "include" }
                         ),
                         fetch(
-                            `http://localhost:8080/topics/${topicId}/exercises`,
+                            `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/exercises`,
                             { credentials: "include" }
                         ),
                     ]);
@@ -198,7 +198,7 @@ export default {
                 console.log("rawExercises", rawExercises);
                 // 6. Fetch completed exercises
                 const completedRes = await fetch(
-                    `http://localhost:8080/exercises/completed/${currentUserId.value}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/completed/${currentUserId.value}`,
                     { credentials: "include" }
                 );
                 const completedExercises = completedRes.ok
