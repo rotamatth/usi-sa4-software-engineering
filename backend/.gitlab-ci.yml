@@ -190,15 +190,35 @@ pages:
   function setup_ssh_docker_host() {
     echo "Setting up SSH agent for Docker context..."
     apk add --no-cache openssh-client > /dev/null
-
+  
     eval $(ssh-agent -s)
     mkdir -p ~/.ssh
-
+  
+    echo "Decoding SSH key..."
     echo "$DOCKER_CD_2025_BP" | base64 -d > ~/.ssh/id_rsa
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Failed to decode SSH key"
+        exit 1
+    fi
+  
     chmod 600 ~/.ssh/id_rsa
-
+    echo "SSH key decoded and permissions set"
+  
+    echo "Adding host to known_hosts..."
     ssh-keyscan -H "$DOCKER_STAGING_HOST" >> ~/.ssh/known_hosts
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Failed to scan SSH host"
+        exit 1
+    fi
+  
+    echo "Adding SSH key to agent..."
     ssh-add ~/.ssh/id_rsa
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Failed to add SSH key to agent"
+        exit 1
+    fi
+  
+    echo "SSH setup completed successfully"
   }
 
 before_script:
