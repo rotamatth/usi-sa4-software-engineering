@@ -385,8 +385,7 @@ export default {
 
                 // 1. Fetch current user ID
                 const userRes = await fetch(
-                    "http://localhost:8080/users/login",
-                    {
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/users/login`, {
                         credentials: "include",
                     }
                 );
@@ -397,15 +396,15 @@ export default {
                 // 2. Parallel fetching of topic metadata, materials, and exercises
                 const [topicRes, materialsRes, exercisesRes] =
                     await Promise.all([
-                        fetch(`http://localhost:8080/topics/${topicId}`, {
+                        fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}`, {
                             credentials: "include",
                         }),
                         fetch(
-                            `http://localhost:8080/topics/${topicId}/materials`,
+                            `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/materials`,
                             { credentials: "include" }
                         ),
                         fetch(
-                            `http://localhost:8080/topics/${topicId}/exercises`,
+                            `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/exercises`,
                             { credentials: "include" }
                         ),
                     ]);
@@ -428,7 +427,7 @@ export default {
 
                 // 6. Fetch completed exercises
                 const completedRes = await fetch(
-                    `http://localhost:8080/exercises/completed/${currentUserId.value}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/completed/${currentUserId.value}`,
                     { credentials: "include" }
                 );
                 const completedExercises = completedRes.ok
@@ -495,7 +494,7 @@ export default {
                 if (item.progress === 100) {
                     try {
                         const response = await fetch(
-                            `http://localhost:8080/exercises/${currentUserId.value}/${item.id}/attempts`,
+                            `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${currentUserId.value}/${item.id}/attempts`,
                             { credentials: "include" }
                         );
 
@@ -545,7 +544,7 @@ export default {
                 const { topicId, id: itemId } = itemToDelete.value;
 
                 const response = await fetch(
-                    `http://localhost:8080/topics/${topicId}/${itemId}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/${itemId}`,
                     {
                         method: "DELETE",
                         headers: {
@@ -558,7 +557,7 @@ export default {
                 if (!response.ok) {
                     if (response.status === 401 || response.status === 403) {
                         window.location.href =
-                            "http://localhost:8080/login/oauth2/code/switch-edu-id";
+                            `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error("Deletion failed");
@@ -595,7 +594,7 @@ export default {
                 );
 
                 const response = await fetch(
-                    `http://localhost:8080/topics/${topicId}/${itemId}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/${itemId}`,
                     {
                         method: "DELETE",
                         headers: {
@@ -608,7 +607,7 @@ export default {
                 if (!response.ok) {
                     if (response.status === 401 || response.status === 403) {
                         window.location.href =
-                            "http://localhost:8080/login/oauth2/code/switch-edu-id";
+                            `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error("Deletion failed");
@@ -678,7 +677,7 @@ export default {
             // currentMaterial.topicId = topicId;
             // resetMaterialForm();
             // showAddExerciseModal.value = true;
-            window.location.href = "http://localhost:3000/teacher/exercises/create";
+            window.location.href = `${import.meta.env.VITE_FRONTEND_BASE_URL}/teacher/exercises/create`;
         };
 
         // Close add exercise modal
@@ -701,7 +700,7 @@ export default {
 
                 // Create an empty exercise with user input title and description
                 const response = await fetch(
-                    `http://localhost:8080/topics/${topicId}/createEmptyExercise`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/createEmptyExercise`,
                     {
                         method: "POST",
                         headers: {
@@ -721,7 +720,7 @@ export default {
                     // Handle authentication error
                     if (response.status === 401 || response.status === 403) {
                         window.location.href =
-                            "http://localhost:8080/login/oauth2/code/switch-edu-id";
+                            `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error("Failed to create exercise");
@@ -805,7 +804,7 @@ export default {
                 loading.value = true;
                 const topicName = topicTitle.value;
                 const response = await fetch(
-                    `http://localhost:8080/topics/${topicId}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}`,
                     {
                         method: "DELETE",
                         headers: {
@@ -818,7 +817,7 @@ export default {
                 if (!response.ok) {
                     if (response.status === 401 || response.status === 403) {
                         window.location.href =
-                            "http://localhost:8080/login/oauth2/code/switch-edu-id";
+                            `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error("Failed to delete topic");

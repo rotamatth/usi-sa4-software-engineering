@@ -304,14 +304,14 @@ export default defineComponent({
         // Get each topic's exercises
         const exercisesPromises = topicsStore.topics.map(async (topic) => {
           try {
-            const response = await fetch(`http://localhost:8080/topics/${topic.id}/exercises`, {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topic.id}/exercises`, {
               credentials: 'include'
             });
 
             if (!response.ok) {
               // if authentication error, redirect to login page
               if (response.status === 401 || response.status === 403) {
-                window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                window.location.href = '${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id';
                 return [];
               }
               console.warn(`Failed to fetch exercises for topic ${topic.id}:`, response.status);
@@ -334,7 +334,7 @@ export default defineComponent({
 
         // Get completed exercises - use direct fetch instead of through store
         if (currentUserId.value) {
-          const completedResponse = await fetch(`http://localhost:8080/exercises/completed/${currentUserId.value}`, {
+          const completedResponse = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/completed/${currentUserId.value}`, {
             credentials: 'include'
           });
 
@@ -358,7 +358,7 @@ export default defineComponent({
         error.value = err.message || 'Failed to load exercises';
         // if authentication error, redirect to login page
         if (err.response?.status === 401 || err.response?.status === 403) {
-          window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+          window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
           return;
         }
       } finally {

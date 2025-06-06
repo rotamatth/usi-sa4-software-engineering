@@ -34,7 +34,7 @@
             <a
               v-for="topic in results.topics"
               :key="topic.id"
-              :href="`http://localhost:3000/topics/${topic.id}`"
+              :href="`/topics/${topic.id}`"
               class="result-link"
             >
               <li>{{ topic.name }}</li>
@@ -52,11 +52,11 @@
             >
               <li>
                 <div class="exercise-content">
-                  <a :href="`http://localhost:3000/exercises/${exercise.id}/attempts`" class="exercise-info">
+                  <a :href="`/exercises/${exercise.id}/attempts`" class="exercise-info">
                     <span class="result-title">{{ exercise.title }}</span><br />
                     <span class="result-description">{{ exercise.description }}</span>
                   </a>
-                  <a :href="`http://localhost:3000/topics/${exercise.topicid}`" class="topic-tag">
+                  <a :href="`/topics/${exercise.topicid}`" class="topic-tag">
                     <i class="pi pi-book"></i>
                     {{ topicNames[exercise.topicid] || 'Unknown Topic' }}
                   </a>
@@ -72,16 +72,16 @@
             <a
               v-for="material in results.materials"
               :key="material.id"
-              :href="`http://localhost:3000/material/${material.id}`"
+              :href="`/material/${material.id}`"
               class="result-link"
             >
               <li>
                 <div class="material-content">
-                  <a :href="`http://localhost:3000/material/${material.id}`" class="material-info">
+                  <a :href="`/material/${material.id}`" class="material-info">
                     <span class="result-title">{{ material.title }}</span><br />
                     <span class="result-description">{{ material.description }}</span>
                   </a>
-                  <a :href="`http://localhost:3000/topics/${material.topicid}`" class="topic-tag">
+                  <a :href="`/topics/${material.topicid}`" class="topic-tag">
                     <i class="pi pi-book"></i>
                     {{ topicNames[material.topicid] || 'Unknown Topic' }}
                   </a>
@@ -131,7 +131,7 @@ export default {
       this.results = null;
       try {
         const encodedKeyword = encodeURIComponent(this.keyword);
-        const res = await fetch(`http://localhost:8080/search/${encodedKeyword}?type=${this.selectedType}`, {
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/search/${encodedKeyword}?type=${this.selectedType}`, {
           headers: {
             'Accept': 'application/json',
             'Content-Type': 'application/json'
