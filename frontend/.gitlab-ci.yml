@@ -2,6 +2,9 @@ image: "${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/node:24-alpine"
 variables:
   FRONTEND_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
   CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX_SLASH: ${FROM ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/
+  SSH_HOST: "gitlab-cd@tripit.sa4.usi.ch"
+  DOCKER_STAGING_HOST: "tripit.sa4.usi.ch"
+
 stages:
   - install
   - build
@@ -51,8 +54,6 @@ deploy_frontend:
   services:
     - name: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:28.0-dind
       alias: docker
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   tags:
     - ci-dev-runner
   variables:
@@ -64,7 +65,9 @@ deploy_frontend:
     - unset DOCKER_HOST  # prevent accidental override
     - docker context create --docker "host=ssh://$SSH_HOST" remote || true
     - docker context use remote
-    - docker --context remote info
+    - docker info
+    - cd deployment
+    - docker --context remote compose -f deployment/docker-compose.yml down
     - docker --context remote compose -f deployment/docker-compose.yml pull
     - docker --context remote compose -f deployment/docker-compose.yml up -d
 
@@ -76,10 +79,10 @@ deploy_frontend:
     eval $(ssh-agent -s)
     mkdir -p ~/.ssh
 
-    echo "$DEPLOY_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/id_rsa
+    echo "$DOCKER_CD_2025_BP" | base64 -d > ~/.ssh/id_rsa
     chmod 600 ~/.ssh/id_rsa
 
-    ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+    ssh-keyscan -H "$DOCKER_STAGING_HOST" >> ~/.ssh/known_hosts
     ssh-add ~/.ssh/id_rsa
   }
   
