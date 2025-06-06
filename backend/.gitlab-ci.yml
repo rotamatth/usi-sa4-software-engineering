@@ -188,22 +188,18 @@ pages:
 
 .devops: &devops |
   function setup_ssh_docker_host() {
-    echo "Setting up ssh agent proxy..."
-    apk add openssh-client
-  
-    # Run ssh-agent (inside the build environment)
+    echo "Setting up SSH agent for Docker context..."
+    apk add --no-cache openssh-client > /dev/null
+
     eval $(ssh-agent -s)
-  
     mkdir -p ~/.ssh
-  
+
     echo "$DOCKER_CD_2025_BP" | base64 -d > ~/.ssh/id_rsa
     chmod 600 ~/.ssh/id_rsa
-  
-    ssh-keyscan -H "$DOCKER_STAGING_HOST" >>~/.ssh/known_hosts
+
+    ssh-keyscan -H "$DOCKER_STAGING_HOST" >> ~/.ssh/known_hosts
     ssh-add ~/.ssh/id_rsa
   }
-
-
 
 before_script:
   - export GRADLE_USER_HOME=`pwd`/.gradle
