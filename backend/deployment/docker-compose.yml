@@ -22,6 +22,15 @@ services:
       - BACKEND_BASE_URL=${BACKEND_BASE_URL}
       - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
 
+  ollama:
+    image: ollama/ollama
+    container_name: ai-service
+    networks: [banana-network]
+    volumes:
+      - ollama_data:/root/.ollama
+    depends_on:
+      - backend
+
 
 networks:
   banana-network:
@@ -30,4 +39,6 @@ networks:
 
 volumes:
   mongodb_data:
+    driver: local
+  ollama_data:
     driver: local
