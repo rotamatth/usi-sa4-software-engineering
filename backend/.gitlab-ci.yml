@@ -7,8 +7,10 @@ variables:
   SONARQUBE_GROUP_ID: AZX7a7eDFpucPYjQN8CZ
   CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX_SLASH: ${FROM ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/
   MONGO_PASSWORD: ${MONGO_URI_PASSWORD}
-  BACKEND_BASE_URL: "https://bananapeel.sa4.usi.ch/backend"
-  FRONTEND_BASE_URL: "https://bananapeel.sa4.usi.ch/"
+  BACKEND_BASE_URL: "https://tripit.sa4.usi.ch/backend"
+  FRONTEND_BASE_URL: "https://tripit.sa4.usi.ch/"
+  SSH_HOST: "tripit.sa4.usi.ch"
+  DOCKER_CD_2025_BP: ${DOCKER_CD_2025_BP}
 
 
 stages:
@@ -137,9 +139,9 @@ sonarqube-check:
 backend_release:
   stage: release
   services:
-    - name : ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-dind
+    - name : ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:28.0-dind
       alias: docker
-  image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-git
+  image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:28
   script:
     - echo "Logging into Gitlab Container Registry ... "
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
@@ -153,9 +155,9 @@ backend_release:
 backend_deploy:
   stage: deploy
   services:
-    - name : ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-dind
+    - name : ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:28.0-dind
       alias: docker
-  image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:24.0-git
+  image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:28
   variables:
     BACKEND_IMAGE: ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}
   script:
@@ -194,10 +196,10 @@ pages:
   
     mkdir -p ~/.ssh
   
-    echo "$DOCKER_CD_KEY_2025_PF_ENC" | base64 -d > ~/.ssh/id_rsa
+    echo "$DOCKER_CD_2025_BP" | base64 -d > ~/.ssh/id_rsa
     chmod 600 ~/.ssh/id_rsa
   
-    ssh-keyscan -H "$DOCKER_STAGING_HOST" >>~/.ssh/known_hosts
+    ssh-keyscan -H "$SSH_HOST" >>~/.ssh/known_hosts
     ssh-add ~/.ssh/id_rsa
   }
 
