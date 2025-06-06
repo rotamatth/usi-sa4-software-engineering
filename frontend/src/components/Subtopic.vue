@@ -11,6 +11,11 @@
                 <i class="pi pi-clock"></i> Expired
             </div>
 
+            <!-- Not Started badge -->
+            <div v-if="type === 'exercise' && isNotStarted && !draft && !isExpired" class="not-started-badge">
+                <i class="pi pi-clock"></i> Not Started
+            </div>
+
             <h3 class="subtopic-title">{{ title }}</h3>
 
             <!-- Description section -->
@@ -256,8 +261,8 @@ export default {
 /* Draft badge styling */
 .draft-badge {
     position: absolute;
-    top: -10px;
-    right: -10px;
+    top: 10px;
+    right: 10px;
     background: #ffd700;
     color: #856404;
     padding: 6px 12px;
@@ -272,8 +277,8 @@ export default {
 
 .expired-badge {
     position: absolute;
-    top: -10px;
-    right: -10px;
+    top: 10px;
+    right: 10px;
     background: #dc3545;
     color: white;
     padding: 6px 12px;
@@ -287,6 +292,26 @@ export default {
 }
 
 .expired-badge i {
+    font-size: 14px;
+}
+
+.not-started-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #6c757d;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.not-started-badge i {
     font-size: 14px;
 }
 
@@ -502,20 +527,5 @@ export default {
     background-color: #e9ecef !important;
     color: #6c757d !important;
     cursor: not-allowed !important;
-    position: relative;
-}
-
-.not-started-button::after {
-    content: "Not Started";
-    position: absolute;
-    top: -20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: #6c757d;
-    color: white;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 12px;
-    white-space: nowrap;
 }
 </style>
