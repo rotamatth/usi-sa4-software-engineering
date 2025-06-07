@@ -54,7 +54,8 @@
         "vue-pdf": "^1.0.0",
         "vue-router": "^4.5.0",
         "vue3-markdown": "^1.2.12",
-        "wtf_wikipedia": "^10.4.0"
+        "wtf_wikipedia": "^10.4.0",
+        "yarn": "^1.22.22"
     },
     "devDependencies": {
         "@vitejs/plugin-vue": "^5.2.1",
