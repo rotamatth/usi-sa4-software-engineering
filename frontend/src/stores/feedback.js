@@ -48,12 +48,12 @@ export const useFeedbackStore = defineStore('feedback', {
                 const cleanId = attemptId.trim()
 
 
-                const res = await fetch(`http://localhost:8080/attempts/${cleanId}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/attempts/${cleanId}`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -136,12 +136,12 @@ export const useFeedbackStore = defineStore('feedback', {
         // get AI response
         async generateAIResponse(attemptId, index) {
             try {
-                const response = await fetch(`http://localhost:8080/ai/generateResponse/${attemptId}/${index}`, {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/ai/generateResponse/${attemptId}/${index}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -172,12 +172,12 @@ export const useFeedbackStore = defineStore('feedback', {
         // thumbsUp
         async thumbsUp(aiId, userId) {
             try {
-                const response = await fetch(`http://localhost:8080/ai/${aiId}/thumbsUp?userId=${userId}`, {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${aiId}/thumbsUp?userId=${userId}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -207,12 +207,12 @@ export const useFeedbackStore = defineStore('feedback', {
         // thumbsDown
         async thumbsDown(aiId, userId) {
             try {
-                const response = await fetch(`http://localhost:8080/ai/${aiId}/thumbsDown?userId=${userId}`, {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${aiId}/thumbsDown?userId=${userId}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -285,14 +285,14 @@ export const useFeedbackStore = defineStore('feedback', {
         // Publish/Unpublish AI Answers
         async togglePublish(aiId, published) {
             try {
-                const url = `http://localhost:8080/ai/${aiId}/publish?published=${published}`;
+                const url = `${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${aiId}/publish?published=${published}`;
 
                 const response = await fetch(url, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -319,12 +319,12 @@ export const useFeedbackStore = defineStore('feedback', {
         async addComment(aiId, comment) {
             try {
                 console.log('Adding comment:', { aiId, comment });
-                const response = await fetch(`http://localhost:8080/ai/${aiId}/addComment`, {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${aiId}/addComment`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors',
@@ -359,12 +359,12 @@ export const useFeedbackStore = defineStore('feedback', {
         async updateComment(aiId, comment, index) {
             try {
                 console.log('Updating comment:', { aiId, comment, index });
-                const response = await fetch(`http://localhost:8080/ai/${aiId}/updateComment?index=${index}`, {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${aiId}/updateComment?index=${index}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors',
@@ -398,12 +398,12 @@ export const useFeedbackStore = defineStore('feedback', {
         // Get published AI responses
         async fetchPublishedResponses(attemptId, answerIndex) {
             try {
-                const response = await fetch(`http://localhost:8080/ai/publishedResponses/${attemptId}/${answerIndex}`, {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/ai/publishedResponses/${attemptId}/${answerIndex}`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'

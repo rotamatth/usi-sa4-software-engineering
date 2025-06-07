@@ -244,7 +244,7 @@ export default {
         loadingAttempts.value = true;
         attemptsError.value = null;
 
-        const response = await fetch('http://localhost:8080/attempts/stuattempts', {
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/attempts/stuattempts`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -282,7 +282,7 @@ export default {
         const allStudentAttempts = [];
         for (const userId of userIds) {
           try {
-            const userResponse = await fetch(`http://localhost:8080/attempts/myattempts/${userId}`, {
+            const userResponse = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/attempts/myattempts/${userId}`, {
               method: 'GET',
               headers: {
                 'Content-Type': 'application/json',
@@ -528,7 +528,7 @@ export default {
       console.log(`Grade to save: ${finalGradeToSave}, Reasoning: ${finalReasoningToSave}`);
 
       try {
-        const response = await fetch(`http://localhost:8080/attempts/updateShortAnswerCheck/${attemptId}`, {
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/attempts/updateShortAnswerCheck/${attemptId}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

@@ -6,14 +6,14 @@ export const useExerciseStore = defineStore('exercise', {
     actions: {
         async fetchExercise(exerciseId) {
             try {
-                const res = await fetch(`http://localhost:8080/exercises/${exerciseId}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exerciseId}`, {
                     method: 'GET',
                     credentials: 'include'
                 })
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
                         console.warn('Authentication failed, redirecting to login page');
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error('Network response was not ok');
@@ -34,7 +34,7 @@ export const useExerciseStore = defineStore('exercise', {
             }
 
             try {
-                const res = await fetch('http://localhost:8080/attempts', {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/attempts`, {
                     method: 'POST',
                     credentials: 'include',
                     headers: {
@@ -75,7 +75,7 @@ export const useExerciseStore = defineStore('exercise', {
         },
         async swapQuestions(firstIndex, secondIndex, exercise) {
             try {
-                const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/swapQuestions`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exercise.id}/swapQuestions`, {
                     method: 'POST',
                     credentials: 'include',
                     headers: {
@@ -86,7 +86,7 @@ export const useExerciseStore = defineStore('exercise', {
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
                         console.warn('Authentication failed, redirecting to login page');
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error('Network response was not ok');
@@ -103,13 +103,13 @@ export const useExerciseStore = defineStore('exercise', {
             let url;
             switch (questionData.questionType) {
                 case 'MULTIPLE_CHOICE':
-                    url = `http://localhost:8080/exercises/${exercise.id}/addMultipleChoiceQuestion`;
+                    url = `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exercise.id}/addMultipleChoiceQuestion`;
                     break;
                 case 'TRUE_FALSE':
-                    url = `http://localhost:8080/exercises/${exercise.id}/addTrueFalseQuestion`;
+                    url = `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exercise.id}/addTrueFalseQuestion`;
                     break;
                 case 'SHORT_ANSWER':
-                    url = `http://localhost:8080/exercises/${exercise.id}/addShortAnswerQuestion`;
+                    url = `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exercise.id}/addShortAnswerQuestion`;
                     break;
             }
             try {
@@ -124,7 +124,7 @@ export const useExerciseStore = defineStore('exercise', {
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
                         console.warn('Authentication failed, redirecting to login page');
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error('Network response was not ok');
@@ -137,14 +137,14 @@ export const useExerciseStore = defineStore('exercise', {
         },
         async removeQuestion(index, exercise) {
             try {
-                const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/deleteQuestion/${index}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exercise.id}/deleteQuestion/${index}`, {
                     method: 'DELETE',
                     credentials: 'include',
                 });
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
                         console.warn('Authentication failed, redirecting to login page');
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error('Network response was not ok');
@@ -156,14 +156,14 @@ export const useExerciseStore = defineStore('exercise', {
         },
         async updateExerciseTitle(newTitle, exercise) {
             try {
-                const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/changeTitle?title=${newTitle}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exercise.id}/changeTitle?title=${newTitle}`, {
                     method: 'POST',
                     credentials: 'include',
                 });
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
                         console.warn('Authentication failed, redirecting to login page');
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error('Network response was not ok');
@@ -175,14 +175,14 @@ export const useExerciseStore = defineStore('exercise', {
         },
         async updateExerciseDescription(newDescription, exercise) {
             try {
-                const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/changeDescription?description=${newDescription}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exercise.id}/changeDescription?description=${newDescription}`, {
                     method: 'POST',
                     credentials: 'include',
                 });
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
                         console.warn('Authentication failed, redirecting to login page');
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error('Network response was not ok');
@@ -194,7 +194,7 @@ export const useExerciseStore = defineStore('exercise', {
         },
         async fetchAIAnswers(exerciseId) {
             try {
-                const response = await fetch(`http://localhost:8080/ai/${exerciseId}/getAllAnswers`, {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${exerciseId}/getAllAnswers`, {
                     method: 'GET',
                     credentials: 'include',
                     headers: {
@@ -206,7 +206,7 @@ export const useExerciseStore = defineStore('exercise', {
                 if (!response.ok) {
                     if (response.status === 401 || response.status === 403) {
                         console.warn('Authentication failed, redirecting to login page');
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error('Failed to fetch AI responses');
@@ -227,13 +227,13 @@ export const useExerciseStore = defineStore('exercise', {
             let url;
             switch (questionData.questionType) {
                 case 'MULTIPLE_CHOICE':
-                    url = `http://localhost:8080/exercises/${exercise.id}/addMultipleChoiceQuestion`;
+                    url = `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exercise.id}/addMultipleChoiceQuestion`;
                     break;
                 case 'TRUE_FALSE':
-                    url = `http://localhost:8080/exercises/${exercise.id}/addTrueFalseQuestion`;
+                    url = `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exercise.id}/addTrueFalseQuestion`;
                     break;
                 case 'SHORT_ANSWER':
-                    url = `http://localhost:8080/exercises/${exercise.id}/addShortAnswerQuestion`;
+                    url = `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exercise.id}/addShortAnswerQuestion`;
                     break;
             }
             
@@ -250,7 +250,7 @@ export const useExerciseStore = defineStore('exercise', {
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
                         console.warn('Authentication failed, redirecting to login page');
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error('Network response was not ok');
@@ -272,7 +272,7 @@ export const useExerciseStore = defineStore('exercise', {
             console.log('Deleting variant', variantIndex, 'from question', questionIndex);
             
             try {
-                const res = await fetch(`http://localhost:8080/exercises/${exercise.id}/deleteQuestion/${questionIndex}?variantIndex=${variantIndex}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exercise.id}/deleteQuestion/${questionIndex}?variantIndex=${variantIndex}`, {
                     method: 'DELETE',
                     credentials: 'include',
                 });
@@ -280,7 +280,7 @@ export const useExerciseStore = defineStore('exercise', {
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
                         console.warn('Authentication failed, redirecting to login page');
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error('Network response was not ok');
@@ -301,7 +301,7 @@ export const useExerciseStore = defineStore('exercise', {
             try {
                 console.log('🚀 Starting AI variant generation API call, exerciseId:', exerciseId, 'questionIndex:', questionIndex);
                 const res = await fetch(
-                    `http://localhost:8080/ai/${exerciseId}/generateVariant?index=${questionIndex}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${exerciseId}/generateVariant?index=${questionIndex}`,
                     {
                         method: 'POST',
                         credentials: 'include',
@@ -315,7 +315,7 @@ export const useExerciseStore = defineStore('exercise', {
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
                         console.warn('⚠️ Authentication failed, redirecting to login page');
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error('AI variant generation API request failed');
@@ -351,7 +351,7 @@ export const useExerciseStore = defineStore('exercise', {
         },
         async publishExercise(exerciseId, startTime, endTime) {
             try {
-                let url = `http://localhost:8080/exercises/${exerciseId}/closeDraftMode`;
+                let url = `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exerciseId}/closeDraftMode`;
                 if (startTime) {
                     url += `?startTime=${encodeURIComponent(startTime)}`;
                 }
@@ -364,7 +364,7 @@ export const useExerciseStore = defineStore('exercise', {
                     headers: {
                         "Content-Type": "application/json",
                         Accept: "application/json",
-                        Origin: "http://localhost:3000",
+                        Origin: `${import.meta.env.VITE_FRONTEND_BASE_URL}`,
                     },
                     credentials: "include",
                     mode: "cors",
@@ -374,7 +374,7 @@ export const useExerciseStore = defineStore('exercise', {
                     // If authentication error, redirect to login page
                     if (response.status === 401 || response.status === 403) {
                         window.location.href =
-                            "http://localhost:8080/login/oauth2/code/switch-edu-id";
+                            `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error("Failed to publish exercise");
@@ -387,7 +387,7 @@ export const useExerciseStore = defineStore('exercise', {
         },
         async changeTime(exerciseId, startTime, endTime) {
             try {
-                let url = `http://localhost:8080/exercises/${exerciseId}/changeTime`;
+                let url = `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${exerciseId}/changeTime`;
                 const params = new URLSearchParams();
                 if (startTime) {
                     params.append('startTime', startTime);
@@ -405,7 +405,7 @@ export const useExerciseStore = defineStore('exercise', {
                     headers: {
                         "Content-Type": "application/json",
                         Accept: "application/json",
-                        Origin: "http://localhost:3000",
+                        Origin: `${import.meta.env.VITE_FRONTEND_BASE_URL}`,
                     },
                     credentials: "include",
                     mode: "cors",
@@ -415,7 +415,7 @@ export const useExerciseStore = defineStore('exercise', {
                     // If authentication error, redirect to login page
                     if (response.status === 401 || response.status === 403) {
                         window.location.href =
-                            "http://localhost:8080/login/oauth2/code/switch-edu-id";
+                            `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error("Failed to change exercise time");

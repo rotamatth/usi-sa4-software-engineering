@@ -152,7 +152,7 @@ export default {
                 console.log('Fetching attempts for exercise ID:', exerciseId.value, 'and student ID:', studentId.value);
 
                 // Backend only supports fetching all attempts by a user, then we filter by exercise.
-                const endpoint = `http://localhost:8080/attempts/myattempts/${studentId.value}`;
+                const endpoint = `${import.meta.env.VITE_BACKEND_BASE_URL}/attempts/myattempts/${studentId.value}`;
                 console.log(`Trying endpoint: ${endpoint}`);
 
                 const response = await fetch(endpoint, {

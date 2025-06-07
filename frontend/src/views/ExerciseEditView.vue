@@ -762,7 +762,7 @@ export default {
             this.newDescription = this.exercise.description;
         },
         exit() {
-            window.location.href = "http://localhost:3000/teacher/exercises";
+            window.location.href = `${import.meta.env.VITE_FRONTEND_BASE_URL}/teacher/exercises`;
         },
         selectVariant(questionIndex, variantIndex) {
             console.log(
@@ -1136,7 +1136,7 @@ export default {
         },
         async saveContext() {
             try {
-                const url = `http://localhost:8080/exercises/${
+                const url = `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${
                     this.exercise.id
                 }/${
                     this.selectedQuestionIndex
@@ -1166,7 +1166,7 @@ export default {
             const formData = new FormData();
             formData.append("image", file);
 
-            return fetch("http://localhost:8080/images/storeImage", {
+            return fetch("${import.meta.env.VITE_BACKEND_BASE_URL}/images/storeImage", {
                 method: "POST",
                 body: formData,
                 credentials: "include",
@@ -1174,7 +1174,7 @@ export default {
                 .then(async (response) => {
                     const text = await response.text();
                     if (text.startsWith("/")) {
-                        return "http://localhost:8080" + text;
+                        return `${import.meta.env.VITE_BACKEND_BASE_URL}` + text;
                     }
                     throw new Error("Unexpected upload response: " + text);
                 })

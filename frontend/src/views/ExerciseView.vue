@@ -535,18 +535,18 @@ export default {
 
                 try {
                     console.log(
-                        "Sending request to: http://localhost:8080/attempts"
+                        `Sending request to: ${import.meta.env.VITE_BACKEND_BASE_URL}/attempts`
                     );
 
                     // Submit the attempt
                     const response = await fetch(
-                        "http://localhost:8080/attempts",
+                        `${import.meta.env.VITE_BACKEND_BASE_URL}/attempts`,
                         {
                             method: "POST",
                             headers: {
                                 "Content-Type": "application/json",
                                 Accept: "application/json",
-                                Origin: "http://localhost:3000",
+                                Origin: `${import.meta.env.VITE_FRONTEND_BASE_URL}`,
                             },
                             credentials: "include",
                             mode: "cors",

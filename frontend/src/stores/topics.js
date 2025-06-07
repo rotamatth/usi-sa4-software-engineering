@@ -25,12 +25,12 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch('http://localhost:8080/topics',{
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics`,{
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -64,7 +64,7 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${id}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${id}`, {
                     credentials: 'include'
                 })
                 if (!res.ok) {
@@ -92,12 +92,12 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch('http://localhost:8080/topics', {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `http://localhost/`
                     },
                     credentials: 'include',
                     mode: 'cors',
@@ -133,12 +133,12 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/${itemIndex}`, { credentials: 'include' }, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/${itemIndex}`, { credentials: 'include' }, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -163,12 +163,12 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/createEmptyExercise`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/createEmptyExercise`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors',
@@ -220,12 +220,12 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/materials`, { credentials: 'include' }, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/materials`, { credentials: 'include' }, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors'
@@ -281,7 +281,7 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${topicId}/${userId}/completionStage`, { 
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/${userId}/completionStage`, { 
                     credentials: 'include'
                 })
 
@@ -304,7 +304,7 @@ export const useTopicsStore = defineStore('topics', {
             this.loading = true
             this.error = null
             try {
-                const res = await fetch(`http://localhost:8080/topics/${userId}/topicStats`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${userId}/topicStats`, {
                     credentials: 'include'
                 })
 

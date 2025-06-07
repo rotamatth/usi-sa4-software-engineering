@@ -24,7 +24,7 @@ export const useAttemptsStore = defineStore('attempts', {
       this.error = null;
       
       try {
-        const response = await fetch(`http://localhost:8080/attempts/myattempts/${userId}`, {
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/attempts/myattempts/${userId}`, {
           method: 'GET',
           credentials: 'include'
         });
@@ -56,7 +56,7 @@ export const useAttemptsStore = defineStore('attempts', {
       this.error = null;
       
       try {
-        const response = await fetch(`http://localhost:8080/attempts/${attemptId}`, {
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/attempts/${attemptId}`, {
           method: 'GET',
           credentials: 'include'
         });
@@ -89,7 +89,7 @@ export const useAttemptsStore = defineStore('attempts', {
         
         try {
           // Using the corrected endpoint format
-          const endpoint = `http://localhost:8080/exercises/${userId}/${exerciseId}/attempts`;
+          const endpoint = `${import.meta.env.VITE_BACKEND_BASE_URL}/exercises/${userId}/${exerciseId}/attempts`;
           console.log(`Sending request to: ${endpoint}`);
           
           const response = await fetch(endpoint, {
@@ -97,7 +97,7 @@ export const useAttemptsStore = defineStore('attempts', {
             headers: {
               'Content-Type': 'application/json',
               'Accept': 'application/json',
-              'Origin': 'http://localhost:3000'
+              'Origin': `${import.meta.env.VITE_BACKEND_BASE_URL}`
             },
             credentials: 'include',
             mode: 'cors'
@@ -149,7 +149,7 @@ export const useAttemptsStore = defineStore('attempts', {
       this.error = null;
       
       try {
-        const response = await fetch('http://localhost:8080/attempts', {
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/attempts`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'

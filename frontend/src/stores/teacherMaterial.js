@@ -11,7 +11,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
         async fetchMaterials() {
             this.loading = true;
             try {
-                const res = await fetch("http://localhost:8080/materials", {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/materials`, {
                     method: "GET",
                     mode: "cors",
                     credentials: "include",
@@ -56,13 +56,13 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.error = null;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/topics/${topicId}/materials`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/materials`,
                     {
                         method: "GET",
                         headers: {
                             "Content-Type": "application/json",
                             Accept: "application/json",
-                            Origin: "http://localhost:3000",
+                            Origin: `${import.meta.env.VITE_FRONTEND_BASE_URL}`,
                         },
                         credentials: "include",
                         mode: "cors",
@@ -72,7 +72,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
                         window.location.href =
-                            "http://localhost:8080/login/oauth2/code/switch-edu-id";
+                            `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return [];
                     }
                     throw new Error(`HTTP error! status: ${res.status}`);
@@ -147,7 +147,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    "http://localhost:8080/materials/recent"
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/materials/recent`
                 );
                 const data = await res.json();
                 this.recentUploads = data.map((item) => ({
@@ -208,7 +208,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
 
                 // API call
                 const res = await fetch(
-                    `http://localhost:8080/topics/${topicId}/createMaterial`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/createMaterial`,
                     {
                         method: "POST",
                         mode: "cors",
@@ -301,7 +301,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
 
                 // API call to update material
                 const res = await fetch(
-                    `http://localhost:8080/materials/${materialId}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/materials/${materialId}`,
                     {
                         method: "PATCH",
                         mode: "cors",
@@ -349,7 +349,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
 
                 // Using the correct API path format: /topics/{topicId}/{itemId}
                 const res = await fetch(
-                    `http://localhost:8080/topics/${topicId}/${materialId}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/topics/${topicId}/${materialId}`,
                     {
                         method: "DELETE",
                         mode: "cors",
@@ -410,7 +410,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/materials/${materialId}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/materials/${materialId}`,
                     {
                         method: "GET",
                         headers: {
@@ -448,7 +448,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/ai/getAllResponses/${fileId}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/ai/getAllResponses/${fileId}`,
                     {
                         method: 'GET',
                         mode: 'cors',
@@ -475,7 +475,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/ai/getPublicResponses/${fileId}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/ai/getPublicResponses/${fileId}`,
                     {
                         method: 'GET',
                         credentials: 'include',
@@ -502,7 +502,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/ai/${aiId}/thumbsUp?userId=${userId}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${aiId}/thumbsUp?userId=${userId}`,
                     {
                         method: 'POST',
                         mode: 'cors',
@@ -529,7 +529,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/ai/${aiId}/thumbsDown?userId=${userId}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${aiId}/thumbsDown?userId=${userId}`,
                     {
                         method: 'POST',
                         mode: 'cors',
@@ -556,7 +556,7 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
             this.loading = true;
             try {
                 const res = await fetch(
-                    `http://localhost:8080/ai/${aiId}/publish?published=${published}`,
+                    `${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${aiId}/publish?published=${published}`,
                     {
                         method: 'POST',
                         mode: 'cors',
@@ -585,12 +585,12 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
 
         async addComment(aiId, comment) {
             try {
-                const response = await fetch(`http://localhost:8080/ai/${aiId}/addComment`, {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${aiId}/addComment`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors',
@@ -612,12 +612,12 @@ export const useTeacherMaterialStore = defineStore("teacherMaterial", {
 
         async updateComment(aiId, comment, index) {
             try {
-                const response = await fetch(`http://localhost:8080/ai/${aiId}/updateComment?index=${index}`, {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/ai/${aiId}/updateComment?index=${index}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'Origin': 'http://localhost:3000'
+                        'Origin': `${import.meta.env.VITE_FRONTEND_BASE_URL}`
                     },
                     credentials: 'include',
                     mode: 'cors',

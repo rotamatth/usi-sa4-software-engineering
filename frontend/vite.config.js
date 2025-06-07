@@ -17,24 +17,25 @@ export default defineConfig({
     server: {
         proxy: {
             "/api": {
-                target: "http://localhost:8080",
+                target: "http://localhost/backend",
                 changeOrigin: true,
                 rewrite: (path) => path.replace(/^\/api/, ""),
             },
             "/login": {
-                target: "http://localhost:8080",
+                target: "http://localhost/backend",
                 changeOrigin: true,
             },
             "/oauth2": {
-                target: "http://localhost:8080",
+                target: "http://localhost/backend",
                 changeOrigin: true,
+                rewrite: (path) => path.replace(/^\/oauth2/, "/login/oauth2"),
             },
             "/files": {
-                target: "http://localhost:8080", // Your backend server
+                target: "http://localhost/backend", // Your backend server
                 changeOrigin: true,
             },
             "/proxy": {
-                target: "http://localhost:8080", // Your Spring Boot backend
+                target: "http://localhost/backend", // Your Spring Boot backend
                 changeOrigin: true,
                 rewrite: (path) => path.replace(/^\/proxy/, "/proxy"), // Keep the path as-is
             },

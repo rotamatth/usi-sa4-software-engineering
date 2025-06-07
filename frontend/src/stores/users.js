@@ -16,7 +16,7 @@ export const useUsersStore = defineStore('users', {
             this.loading = true;
             this.error = null;
             try {
-                const res = await fetch('http://localhost:8080/users/all', {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/users/all`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -24,10 +24,10 @@ export const useUsersStore = defineStore('users', {
                     },
                     credentials: 'include'
                 });
-                
+
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return { studentCount: 0, teacherCount: 0, allUsers: [] };
                     }
                     throw new Error(`Failed to fetch users: ${res.status} ${res.statusText}`);
@@ -39,12 +39,12 @@ export const useUsersStore = defineStore('users', {
 
                 // count all student and teacher number
                 const studentCount = data.filter(user => (
-                    user.userType === 'STUDENT' || 
+                    user.userType === 'STUDENT' ||
                     user.userType === 'student'
                 )).length;
-                
+
                 const teacherCount = data.filter(user => (
-                    user.userType === 'TEACHER' || 
+                    user.userType === 'TEACHER' ||
                     user.userType === 'teacher'
                 )).length;
 
@@ -59,19 +59,19 @@ export const useUsersStore = defineStore('users', {
             }
         },
 
-        
+
         //fetch the log in user
 
         async fetchUsers() {
             this.loading = true;
             this.error = null;
             try {
-                const res = await fetch('http://localhost:8080/users/login', {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/users/login`, {
                     credentials: 'include',
                 })
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return;
                     }
                     throw new Error('Failed to fetch users');
@@ -89,7 +89,7 @@ export const useUsersStore = defineStore('users', {
             this.loading = true;
             this.error = null;
             try {
-                await fetch('http://localhost:8080/users/login', {
+                await fetch('${import.meta.env.VITE_BACKEND_BASE_URL}/users/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(user),
@@ -108,7 +108,7 @@ export const useUsersStore = defineStore('users', {
             this.loading = true;
             this.error = null;
             try {
-                const res = await fetch('http://localhost:8080/users/login', {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/users/login`, {
                     credentials: 'include',
                 });
                 if (!res.ok) {
@@ -127,7 +127,7 @@ export const useUsersStore = defineStore('users', {
         // fetch user's stat
         async fetchUserStats() {
             try {
-                const res = await fetch('http://localhost:8080/users/stats', {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/users/stats`, {
                     credentials: 'include',
                 })
                 if (!res.ok) throw new Error('Failed to fetch user stats')
@@ -136,19 +136,19 @@ export const useUsersStore = defineStore('users', {
             } catch (error) {
                 console.error('Error fetching user stats:', error)
                 this.error = error.message || 'Failed to check login status';
-                return null; 
+                return null;
             } finally {
                 this.loading = false;
             }
         },
-        
+
         async getUserStats(userId) {
             this.loading = true;
             this.error = null;
             try {
                 if (userId) {
                     try {
-                        const res = await fetch(`http://localhost:8080/users/${userId}/stats`, {
+                        const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/users/${userId}/stats`, {
                             credentials: 'include',
                         });
                         if (res.ok) {
@@ -160,9 +160,9 @@ export const useUsersStore = defineStore('users', {
                         console.warn(`Error fetching specific user stats: ${err.message}`);
                     }
                 }
-        
+
                 // Fallback to general stats endpoint (works for current user)
-                const res = await fetch('http://localhost:8080/users/stats', {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/users/stats`, {
                     credentials: 'include',
                 });
                 if (!res.ok) throw new Error('Failed to fetch user stats');
@@ -171,7 +171,7 @@ export const useUsersStore = defineStore('users', {
             } catch (error) {
                 console.error('Error fetching user stats:', error);
                 this.error = error.message || 'Failed to fetch user stats';
-                
+
                 // Return default stats object on error
                 return {
                     total: 0,
@@ -190,12 +190,12 @@ export const useUsersStore = defineStore('users', {
             this.loading = true;
             this.error = null;
             try {
-                const res = await fetch(`http://localhost:8080/users/${userId}`, {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_BASE_URL}/users/${userId}`, {
                     credentials: 'include',
                 });
                 if (!res.ok) {
                     if (res.status === 401 || res.status === 403) {
-                        window.location.href = 'http://localhost:8080/login/oauth2/code/switch-edu-id';
+                        window.location.href = `${import.meta.env.VITE_BACKEND_BASE_URL}/login/oauth2/code/switch-edu-id`;
                         return null;
                     }
                     throw new Error(`Failed to fetch user with ID: ${userId}`);
