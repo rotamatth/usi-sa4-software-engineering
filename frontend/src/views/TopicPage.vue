@@ -3,6 +3,16 @@
     <div class="header-section">
       <h1>Study Topics</h1>
       <p class="subtitle">Choose a topic to start your learning journey</p>
+      <div class="filter-controls">
+        <div class="search-box">
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="Search topics..."
+          />
+          <i class="pi pi-search search-icon"></i>
+        </div>
+      </div>
     </div>
     
     <div v-if="loading" class="loading-message">
@@ -16,53 +26,56 @@
     </div>
     
     <div v-else class="topics-section">
-      <!-- Left arrow button -->
-      <button 
-        v-if="scrollPosition > 0"
-        class="arrow-button left-arrow" 
-        @click="scrollLeft"
-        aria-label="Previous topics"
-      >
-        <span class="arrow-icon">&#10094;</span>
-      </button>
-      
-      <div class="topics-container" ref="scrollContainer">
-        <div class="topic-group">
-          <TopicCard 
-            v-for="(topic, index) in displayedTopics" 
-            :key="topic.id" 
-            :topic="topic"
-            @topic-action="handleTopicAction" 
-          />
-        </div>
+      <div v-if="filteredTopics.length === 0" class="no-results">
+        <i class="pi pi-search"></i>
+        <p>No topics found.</p>
       </div>
-      
-      <!-- Right arrow button -->
-      <button 
-        v-if="scrollPosition + cardsToShow < topics.length"
-        class="arrow-button right-arrow" 
-        @click="scrollRight"
-        aria-label="Next topics"
-      >
-        <span class="arrow-icon">&#10095;</span>
-      </button>
-      
-      <!-- Pagination dots -->
-      <div class="pagination-dots">
-        <span 
-          v-for="(_, index) in Math.ceil(topics.length / cardsToShow)" 
-          :key="index" 
-          :class="['dot', {'active': Math.floor(scrollPosition / cardsToShow) === index}]"
-          @click="goToPage(index)"
+      <template v-else>
+        <!-- Left arrow button -->
+        <button 
+          v-if="scrollPosition > 0"
+          class="arrow-button left-arrow" 
+          @click="scrollLeft"
+          aria-label="Previous topics"
         >
-        </span>
-      </div>
+          <span class="arrow-icon">&#10094;</span>
+        </button>
+        <div class="topics-container" ref="scrollContainer">
+          <div class="topic-group">
+            <TopicCard 
+              v-for="(topic, index) in displayedTopics" 
+              :key="topic.id" 
+              :topic="topic"
+              @topic-action="handleTopicAction" 
+            />
+          </div>
+        </div>
+        <!-- Right arrow button -->
+        <button 
+          v-if="scrollPosition + cardsToShow < filteredTopics.length"
+          class="arrow-button right-arrow" 
+          @click="scrollRight"
+          aria-label="Next topics"
+        >
+          <span class="arrow-icon">&#10095;</span>
+        </button>
+        <!-- Pagination dots -->
+        <div class="pagination-dots">
+          <span 
+            v-for="(_, index) in Math.ceil(filteredTopics.length / cardsToShow)" 
+            :key="index" 
+            :class="['dot', {'active': Math.floor(scrollPosition / cardsToShow) === index}]"
+            @click="goToPage(index)"
+          >
+          </span>
+        </div>
+      </template>
     </div>
   </div>
 </template>
 
 <script>
-import { defineComponent, ref, computed, onMounted, onUnmounted } from 'vue';
+import { defineComponent, ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useTopicsStore } from '../stores/topics';
 import { useUsersStore } from '../stores/users';
@@ -79,6 +92,7 @@ export default defineComponent({
     const windowWidth = ref(window.innerWidth);
     const scrollPosition = ref(0);
     const currentUserId = ref(null);
+    const searchQuery = ref("");
     
     // Initialize topics store
     const topicsStore = useTopicsStore();
@@ -95,8 +109,18 @@ export default defineComponent({
       return 3;
     });
 
+    const filteredTopics = computed(() => {
+      if (!searchQuery.value.trim()) return topics.value;
+      const query = searchQuery.value.toLowerCase();
+      return topics.value.filter(
+        t =>
+          t.name.toLowerCase().includes(query) ||
+          (t.description && t.description.toLowerCase().includes(query))
+      );
+    });
+
     const displayedTopics = computed(() => {
-      return topics.value.slice(
+      return filteredTopics.value.slice(
         scrollPosition.value,
         scrollPosition.value + cardsToShow.value
       );
@@ -234,6 +258,13 @@ export default defineComponent({
       }
     };
 
+    // Watch for search/filter changes and reset scrollPosition if needed
+    watch([searchQuery, filteredTopics], ([newQuery, newFiltered], [oldQuery, oldFiltered]) => {
+      if (scrollPosition.value >= newFiltered.length) {
+        scrollPosition.value = 0;
+      }
+    });
+
     // Lifecycle hooks
     onMounted(async () => {
       window.addEventListener('resize', handleResize);
@@ -272,6 +303,8 @@ export default defineComponent({
       retryLoading,
       handleTopicAction,
       currentUserId,
+      searchQuery,
+      filteredTopics,
     };
   }
 });
@@ -517,5 +550,51 @@ export default defineComponent({
   .header-section h1 {
     font-size: 1.8rem;
   }
+}
+
+.filter-controls {
+  margin: 20px 0 0 0;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.search-box {
+  position: relative;
+  margin-right: 10px;
+}
+.search-box input {
+  padding: 8px 16px;
+  padding-right: 40px;
+  border: 1px solid #e0e0e0;
+  border-radius: 20px;
+  width: 250px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+.search-box input:focus {
+  outline: none;
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+}
+.search-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6c757d;
+  font-size: 14px;
+}
+.no-results {
+  text-align: center;
+  padding: 40px 0;
+  color: #6c757d;
+  animation: fadeIn 0.5s ease-out;
+}
+.no-results i {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.5;
 }
 </style>

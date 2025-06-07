@@ -520,20 +520,169 @@
   }
   
   @media (max-width: 768px) {
+    .dashboard-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
     .quick-stats {
+      margin-top: 20px;
+      width: 100%;
+      justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
     }
     
     .stat-card {
-      flex: 1;
+      flex: 1 1 auto;
       min-width: 100px;
+      padding: 10px;
+    }
+    
+    .stat-card h3 {
+      font-size: 12px;
+    }
+    
+    .stat-value {
+      font-size: 20px;
     }
     
     .user-avatar {
       width: 60px;
       height: 60px;
       font-size: 24px;
+      margin-right: 15px;
     }
+
+    .user-name {
+      font-size: 20px;
+    }
+
+    .user-email {
+      font-size: 14px;
+    }
+    
+    .user-role {
+      font-size: 11px;
+      padding: 3px 6px;
+    }
+
+    .action-links {
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .back-to-list, .view-self {
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    
+    .dashboard-content {
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .section-card {
+      padding: 15px;
+    }
+
+    .card-header h3 {
+      font-size: 16px;
+    }
+
+    .course-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .view-btn {
+      width: 100%;
+      text-align: center;
+      padding: 8px 12px;
+    }
+  }
+  
+  @media (max-width: 576px) {
+    .dashboard-container {
+      padding: 15px;
+    }
+
+    .dashboard-header {
+      padding: 15px;
+    }
+    
+    .user-avatar {
+      width: 50px;
+      height: 50px;
+      font-size: 20px;
+      margin-right: 10px;
+    }
+    
+    .user-name {
+      font-size: 18px;
+    }
+
+    .user-email {
+      font-size: 13px;
+    }
+
+    .quick-stats {
+      gap: 8px;
+    }
+
+    .stat-card {
+      padding: 8px;
+      min-width: unset;
+      flex-basis: calc(50% - 4px);
+    }
+
+    .stat-card h3 {
+      font-size: 10px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+    }
+
+    .section-card {
+      padding: 10px;
+    }
+
+    .card-header h3 {
+      font-size: 15px;
+    }
+
+    .empty-message, .courses-list {
+      padding: 10px;
+    }
+    
+    .course-item {
+      padding: 10px;
+    }
+
+    .course-info h4 {
+      font-size: 14px;
+    }
+
+    .circle-progress-container {
+      margin: 20px 0;
+    }
+    
+    .circle-progress,
+    .circle-bg,
+    .circle-progress-bar {
+      width: 100px;
+      height: 100px;
+      r: 46;
+      stroke-width: 6;
+    }
+
+    .percentage {
+      font-size: 20px;
+    }
+
   }
   </style>

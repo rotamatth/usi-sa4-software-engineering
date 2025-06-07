@@ -3,7 +3,8 @@ import LandingPage from "../views/LandingPageView.vue";
 import { useUsersStore } from "@/stores/users";
 import MaterialDetailView from "../views/MaterialDetailView.vue";
 import ExerciseEditView from "../views/ExerciseEditView.vue";
-import publicResponseView from '../views/publicResponseView.vue';
+import publicResponseView from "../views/publicResponseView.vue";
+import PracticeCalendar from "../views/PracticeCalendar.vue";
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -12,6 +13,12 @@ const router = createRouter({
             path: "/",
             name: "landing",
             component: LandingPage,
+        },
+        {
+            path: "/practice-calendar",
+            name: "practice-calendar",
+            component: PracticeCalendar,
+            meta: { requiresAuth: true },
         },
         {
             path: "/users",
@@ -97,28 +104,21 @@ const router = createRouter({
             meta: { requiresAuth: true, requiresTeacher: true },
         },
         {
-
-            path: '/exercises/:id/attempts',
-            name: 'ExerciseAttempts',
-            component: () => import('../views/AttemptListView.vue'),
+            path: "/exercises/:id/attempts",
+            name: "ExerciseAttempts",
+            component: () => import("../views/AttemptListView.vue"),
             meta: { requiresAuth: true },
         },
         {
-            path: '/StudentAttempts/:id/:Uid',
-            name: 'StudentExerciseAttempts',
-            component: () => import('../views/StudentAttempts.vue'),
+            path: "/StudentAttempts/:id/:Uid",
+            name: "StudentExerciseAttempts",
+            component: () => import("../views/StudentAttempts.vue"),
             meta: { requiresAuth: true },
         },
         {
-            path: '/StudentAttempt/:attemptId/',
-            name: 'StudentAttempt',
-            component: () => import('../views/StudentAttempt.vue'),
-            meta: { requiresAuth: true },
-        },
-        {
-            path: '/exercise-feedback/:attemptId',
-            name: 'ExerciseFeedback',
-            component: () => import('../views/ExerciseFeedbackView.vue'),
+            path: "/StudentAttempt/:attemptId/",
+            name: "StudentAttempt",
+            component: () => import("../views/StudentAttempt.vue"),
             meta: { requiresAuth: true },
         },
         {
@@ -165,10 +165,22 @@ const router = createRouter({
             meta: { requiresAuth: true, requiresTeacher: true },
         },
         {
-            path: '/teacher/exercises/:id/stats',
-            name: 'ExerciseStats',
+            path: "/teacher/exercises/:id/publish",
+            name: "TeacherExercisePublish",
+            component: () => import("../views/ExercisePublishView.vue"),
+            meta: { requiresAuth: true, requiresTeacher: true },
+        },
+        {
+            path: "/teacher/exercises/:id/time",
+            name: "TeacherExerciseTime",
+            component: () => import("../views/ExerciseTimeEditView.vue"),
+            meta: { requiresAuth: true, requiresTeacher: true },
+        },
+        {
+            path: "/teacher/exercises/:id/stats",
+            name: "ExerciseStats",
             // component: () => import('../views/ExerciseStatsView.vue'),
-            component: () => import('../views/TeacherStats.vue'),
+            component: () => import("../views/TeacherStats.vue"),
             // props: true,
             // meta: { requiresAuth: true, requiresTeacher: true},
         },
@@ -191,8 +203,8 @@ const router = createRouter({
             component: () => import("../views/AIHistoryView.vue"),
             meta: {
                 requiresAuth: true,
-                requiresTeacher: true
-            }
+                requiresTeacher: true,
+            },
         },
         {
             // A page showing teachers all AI answers for an exercise
@@ -201,14 +213,19 @@ const router = createRouter({
             component: () => import("../views/AIAnswersView.vue"),
             meta: {
                 requiresAuth: true,
-                requiresTeacher: true
-            }
+                requiresTeacher: true,
+            },
         },
         {
-            path: '/public-response/:fileId',
-            name: 'PublicResponse',
-            component: publicResponseView
-        }
+            path: "/public-response/:fileId",
+            name: "PublicResponse",
+            component: publicResponseView,
+        },
+        {
+            path: "/search",
+            name: "search",
+            component: () => import("../views/SearchView.vue"),
+        },
     ],
 });
 

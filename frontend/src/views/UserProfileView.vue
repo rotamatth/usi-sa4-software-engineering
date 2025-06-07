@@ -59,64 +59,6 @@ export default {
     // Topic data
     const courses = computed(() => {return topicsStore.topics.slice(0, 4);
 })
-
-    
-    ///compeleted topic stats
-      
-
-    // // Achievement data
-    // const achievedStars = ref(5);
-    // const totalStars = ref(8);
-    
-    // const badges = ref([
-    //   { 
-    //     name: 'Programming Novice', 
-    //     description: 'Complete your first programming task', 
-    //     icon: '🏆', 
-    //     achieved: true 
-    //   },
-    //   { 
-    //     name: 'Code Master', 
-    //     description: 'Complete programming exercises for 7 consecutive days', 
-    //     icon: '🥇', 
-    //     achieved: true 
-    //   },
-    //   { 
-    //     name: 'Full Stack Developer', 
-    //     description: 'Complete both frontend and backend courses', 
-    //     icon: '🌟', 
-    //     achieved: false 
-    //   }
-    // ]);
-    
-    // Recent activities
-    // const recentActivities = ref([
-    //   { 
-    //     type: 'course', 
-    //     title: 'Completed Course Module', 
-    //     description: 'Programming Fundamentals - Variables and Data Types', 
-    //     time: 'Today 14:30' 
-    //   },
-    //   { 
-    //     type: 'exercise', 
-    //     title: 'Submitted Exercise', 
-    //     description: 'Java Programming - Object-Oriented Programming Exercise', 
-    //     time: 'Yesterday 16:45' 
-    //   },
-    //   { 
-    //     type: 'achievement', 
-    //     title: 'Earned Achievement', 
-    //     description: 'Code Master - Complete programming exercises for 7 consecutive days', 
-    //     time: '3 days ago' 
-    //   }
-    // ]);
-    
-    // // Recent exercises
-    // const recentExercises = ref([
-    //   { name: 'Advanced Data Structures', score: '95%', date: '2023-10-15', status: 'Completed' },
-    //   { name: 'Algorithm Analysis', score: '88%', date: '2023-10-12', status: 'Completed' },
-    //   { name: 'Database Design', score: '92%', date: '2023-10-10', status: 'Completed' }
-    // ]);
     
     // Circle progress calculation
     const circumference = computed(() => 2 * Math.PI * 54);
@@ -124,15 +66,7 @@ export default {
       return circumference.value * (1 - overallProgress.value / 100);
     });
     
-    // // Activity icons
-    // const getActivityIcon = (type) => {
-    //   switch(type) {
-    //     case 'course': return 'pi pi-book';
-    //     case 'exercise': return 'pi pi-pencil';
-    //     case 'achievement': return 'pi pi-trophy';
-    //     default: return 'pi pi-info-circle';
-    //   }
-    // };
+    
     
     onMounted(() => {
       // Logic for fetching data from API can be added here
@@ -151,14 +85,8 @@ export default {
       averageScore,
       courses,
       completedTopics,
-      // achievedStars,
-      // totalStars,
-      // badges,
-      // recentActivities,
-      // recentExercises,
       circumference,
       dashOffset,
-      // getActivityIcon
     };
   }
 };
@@ -214,45 +142,12 @@ export default {
             <div v-for="(course, index) in courses" :key="index" class="course-item">
               <div class="course-info">
                 <h4>{{ course.name }}</h4>
-                <!-- <div class="progress-bar">
-                  <div class="progress-fill" :style="{ width: course.completion + '%', backgroundColor: blue }"></div>
-                </div>
-                <div class="progress-info">
-                  <span>{{ course.completion }}% Complete</span>
-                  <span>{{ course.modulesCompleted }}/{{ course.totalModules }} Modules</span>
-                </div> -->
               </div>
               <!-- TODO:The link need to fix later -->
               <RouterLink :to="`/topics/${course.id}`" class="continue-btn">Continue Learning</RouterLink>
             </div>
           </div>
         </div>
-
-        <!-- Achievements and Badges -->
-
-        <!-- <div class="section-card"> -->
-          <!-- <div class="card-header">
-            <h3>Achievements</h3>
-          </div>
-          <div class="achievements">
-            <div class="stars-section">
-              <div class="stars-label"></div>
-              <div class="stars-container">
-                <span v-for="n in totalStars" :key="n" class="star"
-                  :class="{ 'star-achieved': n <= achievedStars }">★</span>
-              </div>
-            </div>
-            <div class="badges">
-              <div v-for="(badge, index) in badges" :key="index" class="badge-item">
-                <div class="badge-icon" :class="{ 'badge-locked': !badge.achieved }">{{ badge.icon }}</div>
-                <div class="badge-info">
-                  <h4>{{ badge.name }}</h4>
-                  <p>{{ badge.description }}</p>
-                </div>
-              </div>
-            </div>
-          </div> -->
-        <!-- </div> -->
       </div>
 
       <!-- Right Side: Recent Activities and Quick Access -->
@@ -272,25 +167,6 @@ export default {
           </div>
         </div>
 
-        <!-- Recent Activities -->
-        <!-- <div class="section-card"> -->
-          <!-- <div class="card-header">
-            <h3>Recent Activities</h3>
-            <button class="view-all">View All</button>
-          </div> -->
-          <!-- <div class="activities">
-            <div v-for="(activity, index) in recentActivities" :key="index" class="activity-item">
-              <div class="activity-icon" :class="activity.type">
-                <i :class="getActivityIcon(activity.type)"></i>
-              </div>
-              <div class="activity-info">
-                <h4>{{ activity.title }}</h4>
-                <p>{{ activity.description }}</p>
-                <span class="activity-time">{{ activity.time }}</span>
-              </div>
-            </div>
-          </div> -->
-        <!-- </div> -->
 
         <!-- Recent Exercises -->
         <div class="section-card">

@@ -9,21 +9,34 @@
                         </h1>
 
                         <div class="filter-controls">
-                            <button 
+                            <div class="search-box">
+                                <input
+                                    v-model="searchQuery"
+                                    type="text"
+                                    placeholder="Search content..."
+                                    @input="handleSearch"
+                                />
+                                <i class="pi pi-search search-icon"></i>
+                            </div>
+                            <button
                                 @click="selectedFilter = 'all'"
                                 :class="{ active: selectedFilter === 'all' }"
                             >
                                 All Content
                             </button>
-                            <button 
+                            <button
                                 @click="selectedFilter = 'material'"
-                                :class="{ active: selectedFilter === 'material' }"
+                                :class="{
+                                    active: selectedFilter === 'material',
+                                }"
                             >
                                 Materials
                             </button>
-                            <button 
+                            <button
                                 @click="selectedFilter = 'exercise'"
-                                :class="{ active: selectedFilter === 'exercise' }"
+                                :class="{
+                                    active: selectedFilter === 'exercise',
+                                }"
                             >
                                 Exercises
                             </button>
@@ -55,6 +68,8 @@
                             :description="item.description"
                             :content="item.content"
                             :content-type="item.contentType"
+                            :start-time="item.startTime"
+                            :end-time="item.endTime"
                             @click="selectSubtopic(item)"
                         />
                     </div>
@@ -124,7 +139,8 @@ export default {
         const currentUserId = ref(null);
         const showViewModal = ref(false);
         const selectedItem = ref(null);
-        const selectedFilter = ref('all');
+        const selectedFilter = ref("all");
+        const searchQuery = ref("");
 
         const loadResources = async () => {
             try {
@@ -215,6 +231,8 @@ export default {
                             )
                                 ? 100
                                 : 0,
+                            startTime: exercise.startTime,
+                            endTime: exercise.endTime,
                         })),
                 ];
             } catch (err) {
@@ -230,7 +248,7 @@ export default {
         const formatContent = (content) => {
             if (!content) return "";
 
-            // URL正则表达式，匹配http和https开头的链接
+            // URL regex pattern, matches links starting with http and https
             const urlRegex = /(https?:\/\/[^\s]+)/g;
 
             // Convert links to HTML links
@@ -246,6 +264,10 @@ export default {
             if (item.type === "exercise" && item.draft) {
                 return;
             }
+            // Prevent navigation if exercise has not started yet
+            if (item.type === "exercise" && !hasStarted(item)) {
+                return;
+            }
 
             if (item.type === "material") {
                 // Navigate to MaterialDetailView
@@ -258,7 +280,7 @@ export default {
                     },
                 });
             } else if (item.type === "exercise") {
-                // Always navigate to the attempts list page for this exercise
+                // navigate to the attempts list page for this exercise
                 router.push(`/exercises/${item.id}/attempts`);
             }
         };
@@ -270,9 +292,33 @@ export default {
         };
 
         const filteredItems = computed(() => {
-            if (selectedFilter.value === 'all') return items.value;
-            return items.value.filter(item => item.type === selectedFilter.value);
+            let filtered = items.value;
+            
+            // First apply type filtering
+            if (selectedFilter.value !== 'all') {
+                filtered = filtered.filter(item => item.type === selectedFilter.value);
+            }
+            
+            // Then apply search filtering
+            if (searchQuery.value.trim()) {
+                const query = searchQuery.value.toLowerCase().trim();
+                filtered = filtered.filter(item => 
+                    item.title.toLowerCase().includes(query) ||
+                    item.description.toLowerCase().includes(query)
+                );
+            }
+            
+            return filtered;
         });
+
+        const handleSearch = () => {
+            // Additional search logic can be added here, such as debouncing
+        };
+
+        const hasStarted = (item) => {
+            if (item.type !== "exercise" || !item.startTime) return true;
+            return new Date(item.startTime) <= new Date();
+        };
 
         onMounted(loadResources);
 
@@ -287,7 +333,10 @@ export default {
             closeViewModal,
             formatContent,
             selectedFilter,
-            filteredItems
+            filteredItems,
+            hasStarted,
+            searchQuery,
+            handleSearch
         };
     },
 };
@@ -307,6 +356,38 @@ export default {
     display: flex;
     gap: 10px;
     justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    position: relative;
+    margin-right: 10px;
+}
+
+.search-box input {
+    padding: 8px 16px;
+    padding-right: 40px;
+    border: 1px solid #e0e0e0;
+    border-radius: 20px;
+    width: 250px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: #4a90e2;
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+}
+
+.search-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    font-size: 14px;
 }
 
 .filter-controls button {
@@ -324,8 +405,34 @@ export default {
     border-color: #4a90e2;
 }
 
-.filter-controls button:hover {
-    background: #f0f0f0;
+/* Filter button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .filter-controls button:hover:not(.active) {
+        background: #f0f0f0;
+    }
+}
+
+/* Ensure filter buttons don't retain focus/hover on touch devices */
+@media (hover: none) and (pointer: coarse) {
+    .filter-controls button:focus {
+        outline: none;
+        background: white;
+    }
+
+    .filter-controls button.active:focus {
+        background: #4a90e2;
+        color: white;
+    }
+
+    .filter-controls button:active {
+        background: #e6e6e6;
+        transform: scale(0.98);
+        transition: all 0.1s ease;
+    }
+
+    .filter-controls button.active:active {
+        background: #3a7bc8;
+    }
 }
 
 .main-content {
@@ -408,9 +515,12 @@ export default {
     flex-direction: column;
 }
 
-:deep(.subtopic-card:hover) {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+/* Hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    :deep(.subtopic-card:hover) {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    }
 }
 
 :deep(.subtopic-title) {
@@ -458,8 +568,20 @@ export default {
     }
 
     .filter-controls {
-        flex-wrap: wrap;
-        gap: 8px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .search-box {
+        margin-right: 0;
+        margin-bottom: 10px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    
+    .search-box input {
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .filter-controls button {
@@ -486,12 +608,34 @@ export default {
     }
 
     .header-section {
-        padding: 15px;
+        padding: 15px 0;
+    }
+
+    .filter-controls {
+        width: 100%;
+        justify-content: center;
+        gap: 10px;
+        margin: 20px 0;
     }
 
     .filter-controls button {
-        width: 100%;
-        margin: 5px 0;
+        width: auto;
+        flex-grow: 1;
+        margin: 0 5px;
+    }
+    
+    /* Specific adjustments for search box on very small screens */
+    .filter-controls .search-box {
+        width: 100%; /* Make search box take full width */
+        margin-right: 0; /* Remove any right margin */
+        margin-bottom: 15px; /* Add space below search box */
+        flex-basis: 100%; /* Force search box to its own row */
+    }
+
+    .filter-controls .search-box input {
+        width: 100%; 
+        box-sizing: border-box;
+        padding-right: 30px; 
     }
 
     :deep(.subtopic-wrapper) {
@@ -544,9 +688,12 @@ export default {
     transition: all 0.3s ease;
 }
 
-.back-button:hover {
-    background-color: #f8f9fa;
-    transform: translateX(-2px);
+/* Back button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .back-button:hover {
+        background-color: #f8f9fa;
+        transform: translateX(-2px);
+    }
 }
 
 .reading-title {
@@ -572,9 +719,12 @@ export default {
     transition: all 0.3s ease;
 }
 
-.close-button:hover {
-    background-color: #f8f9fa;
-    color: #dc3545;
+/* Close button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .close-button:hover {
+        background-color: #f8f9fa;
+        color: #dc3545;
+    }
 }
 
 .reading-content {
@@ -612,9 +762,12 @@ export default {
     transition: all 0.3s ease;
 }
 
-.content-link:hover {
-    color: #0055aa;
-    border-bottom-color: #0055aa;
+/* Content link hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .content-link:hover {
+        color: #0055aa;
+        border-bottom-color: #0055aa;
+    }
 }
 
 </style>

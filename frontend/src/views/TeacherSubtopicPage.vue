@@ -247,14 +247,32 @@
             </div>
         </div>
 
-        <!-- Error Toast -->
-        <div v-if="error" class="error-toast">
-            {{ error }}
+        <!-- Success Toast -->
+        <div v-if="showSuccessToast" class="toast-notification success-toast">
+            <div class="toast-icon">
+                <i class="pi pi-check-circle"></i>
+            </div>
+            <div class="toast-content">
+                <div class="toast-title">Success!</div>
+                <div class="toast-message">{{ successMessage }}</div>
+            </div>
+            <button class="toast-close" @click="closeSuccessToast">
+                <i class="pi pi-times"></i>
+            </button>
         </div>
 
-        <!-- Success Toast -->
-        <div v-if="successMessage" class="success-toast">
-            {{ successMessage }}
+        <!-- Error Toast -->
+        <div v-if="showErrorToast" class="toast-notification error-toast">
+            <div class="toast-icon">
+                <i class="pi pi-exclamation-circle"></i>
+            </div>
+            <div class="toast-content">
+                <div class="toast-title">Error!</div>
+                <div class="toast-message">{{ error }}</div>
+            </div>
+            <button class="toast-close" @click="closeErrorToast">
+                <i class="pi pi-times"></i>
+            </button>
         </div>
 
         <!-- Fullscreen Reading Mode -->
@@ -315,6 +333,8 @@ export default {
         const error = ref(null);
         const currentUserId = ref(null);
         const successMessage = ref(""); // Success message
+        const showSuccessToast = ref(false);
+        const showErrorToast = ref(false);
 
         // Modal states
         const showAddMaterialModal = ref(false);
@@ -549,17 +569,11 @@ export default {
                     (item) => item.id !== itemToDelete.value.id
                 );
 
-                // Show success message
-                successMessage.value = "Successfully deleted";
-                setTimeout(() => {
-                    successMessage.value = "";
-                }, 3000);
+                // Show success notification
+                showSuccessNotification(`${itemToDelete.value.type === 'material' ? 'Material' : 'Exercise'} "${itemToDelete.value.title}" deleted successfully!`);
             } catch (err) {
                 console.error("Delete error:", err);
-                error.value = `Deletion failed: ${err.message}`;
-                setTimeout(() => {
-                    error.value = null;
-                }, 3000);
+                showErrorNotification(`Deletion failed: ${err.message || 'Unknown error'}`);
             } finally {
                 loading.value = false;
                 showDeleteConfirmation.value = false;
@@ -603,17 +617,11 @@ export default {
                 // Remove the item after success
                 items.value = items.value.filter((item) => item.id !== itemId);
 
-                // Show success message
-                successMessage.value = "Successfully deleted";
-                setTimeout(() => {
-                    successMessage.value = "";
-                }, 3000);
+                // Show success notification
+                showSuccessNotification(`${item.type === 'material' ? 'Material' : 'Exercise'} "${item.title}" deleted successfully!`);
             } catch (err) {
                 console.error("Delete error:", err);
-                error.value = `Deletion failed: ${err.message}`;
-                setTimeout(() => {
-                    error.value = null;
-                }, 3000);
+                showErrorNotification(`Deletion failed: ${err.message || 'Unknown error'}`);
             } finally {
                 loading.value = false;
             }
@@ -763,9 +771,39 @@ export default {
             deleteConfirmationInput.value = "";
         };
 
+        // Toast notification functions
+        const showSuccessNotification = (message) => {
+            successMessage.value = message;
+            showSuccessToast.value = true;
+            setTimeout(() => {
+                showSuccessToast.value = false;
+                successMessage.value = '';
+            }, 3000);
+        };
+
+        const showErrorNotification = (message) => {
+            error.value = message;
+            showErrorToast.value = true;
+            setTimeout(() => {
+                showErrorToast.value = false;
+                error.value = null;
+            }, 4000);
+        };
+
+        const closeSuccessToast = () => {
+            showSuccessToast.value = false;
+            successMessage.value = '';
+        };
+
+        const closeErrorToast = () => {
+            showErrorToast.value = false;
+            error.value = null;
+        };
+
         const confirmDeleteTopic = async () => {
             try {
                 loading.value = true;
+                const topicName = topicTitle.value;
                 const response = await fetch(
                     `http://localhost:8080/topics/${topicId}`,
                     {
@@ -786,14 +824,16 @@ export default {
                     throw new Error("Failed to delete topic");
                 }
 
-                // Redirect to a safe page after deletion
-                router.push("/teacherTopics");
+                // Show success notification before redirecting
+                showSuccessNotification(`Topic "${topicName}" deleted successfully!`);
+
+                // Delay redirect to show the toast
+                setTimeout(() => {
+                    router.push("/teacherTopics");
+                }, 1500);
             } catch (err) {
                 console.error("Error deleting topic:", err);
-                error.value = `Failed to delete topic: ${err.message}`;
-                setTimeout(() => {
-                    error.value = null;
-                }, 3000);
+                showErrorNotification(`Failed to delete topic: ${err.message || 'Unknown error'}`);
             } finally {
                 loading.value = false;
                 showDeleteTopicModal.value = false;
@@ -809,6 +849,10 @@ export default {
             error,
             topicId,
             successMessage,
+            showSuccessToast,
+            showErrorToast,
+            closeSuccessToast,
+            closeErrorToast,
             // Modal states
             showAddMaterialModal,
             showAddExerciseModal,
@@ -1000,9 +1044,12 @@ export default {
     flex-direction: column;
 }
 
-:deep(.subtopic-card:hover) {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+/* Hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    :deep(.subtopic-card:hover) {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    }
 }
 
 :deep(.subtopic-title) {
@@ -1074,9 +1121,12 @@ export default {
     letter-spacing: 0.5px;
 }
 
-.retry-button:hover {
-    background-color: #d00000;
-    transform: translateY(-2px);
+/* Retry button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .retry-button:hover {
+        background-color: #d00000;
+        transform: translateY(-2px);
+    }
 }
 
 .no-results {
@@ -1153,8 +1203,11 @@ export default {
     transition: color 0.3s;
 }
 
-.close-button:hover {
-    color: #dc3545;
+/* Close button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .close-button:hover {
+        color: #dc3545;
+    }
 }
 
 .modal-body {
@@ -1211,8 +1264,11 @@ export default {
     transition: background-color 0.3s;
 }
 
-.cancel-button:hover {
-    background-color: #5a6268;
+/* Cancel button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .cancel-button:hover {
+        background-color: #5a6268;
+    }
 }
 
 .submit-button {
@@ -1226,22 +1282,125 @@ export default {
     transition: background-color 0.3s;
 }
 
-.submit-button:hover {
-    background-color: #0055aa;
+/* Submit button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .submit-button:hover {
+        background-color: #0055aa;
+    }
 }
 
-/* Error Toast */
-.error-toast {
+/* Toast Notifications */
+.toast-notification {
     position: fixed;
-    bottom: 20px;
+    top: 20px;
     right: 20px;
-    background-color: #f8d7da;
-    color: #721c24;
-    padding: 15px 25px;
-    border-radius: 4px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e1e5e9;
     z-index: 1000;
-    animation: slideIn 0.3s ease-out;
+    animation: slideInRight 0.3s ease-out;
+    max-width: 400px;
+    min-width: 320px;
+    display: flex;
+    align-items: flex-start;
+    padding: 16px;
+    gap: 12px;
+}
+
+.success-toast {
+    border-left: 4px solid #10b981;
+    animation: slideInRight 0.3s ease-out, fadeOutRight 0.3s ease-out 2.7s;
+}
+
+.error-toast {
+    border-left: 4px solid #ef4444;
+}
+
+.toast-icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    margin-top: 2px;
+}
+
+.success-toast .toast-icon {
+    background-color: #dcfce7;
+    color: #16a34a;
+}
+
+.error-toast .toast-icon {
+    background-color: #fef2f2;
+    color: #dc2626;
+}
+
+.toast-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.toast-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: #111827;
+    margin-bottom: 4px;
+    line-height: 1.2;
+}
+
+.toast-message {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+.toast-close {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1;
+    transition: all 0.2s ease;
+    margin-top: -2px;
+}
+
+/* Toast close button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .toast-close:hover {
+        background-color: #f3f4f6;
+        color: #6b7280;
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeOutRight {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
 }
 
 /* Delete confirmation dialog styles */
@@ -1260,43 +1419,53 @@ export default {
     transition: all 0.3s ease;
 }
 
-.delete-confirm-button:hover {
-    background-color: #c82333;
-}
-
-/* Success message styles */
-.success-toast {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background-color: #28a745;
-    color: white;
-    padding: 12px 20px;
-    border-radius: 4px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    z-index: 1000;
-    animation: fadeIn 0.3s, fadeOut 0.3s 2.7s;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+/* Delete confirm button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .delete-confirm-button:hover {
+        background-color: #c82333;
     }
 }
 
-@keyframes fadeOut {
-    from {
-        opacity: 1;
-        transform: translateY(0);
+/* Mobile responsiveness for toasts */
+@media (max-width: 768px) {
+    .toast-notification {
+        top: 20px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        max-width: 90%;
+        min-width: 280px;
+        width: auto;
+        padding: 14px 16px;
+        gap: 12px;
     }
-    to {
-        opacity: 0;
-        transform: translateY(20px);
+
+    .toast-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 14px;
+        margin-top: 1px;
+    }
+
+    .toast-title {
+        font-size: 15px;
+        margin-bottom: 4px;
+    }
+
+    .toast-message {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .toast-close {
+        padding: 6px;
+        font-size: 12px;
+        margin-top: -1px;
+        min-width: 28px;
+        min-height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 }
 
@@ -1341,9 +1510,12 @@ export default {
     transition: all 0.3s ease;
 }
 
-.back-button:hover {
-    background-color: #f8f9fa;
-    transform: translateX(-2px);
+/* Back button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .back-button:hover {
+        background-color: #f8f9fa;
+        transform: translateX(-2px);
+    }
 }
 
 .reading-title {
@@ -1369,9 +1541,12 @@ export default {
     transition: all 0.3s ease;
 }
 
-.close-button:hover {
-    background-color: #f8f9fa;
-    color: #dc3545;
+/* Reading mode close button hover effects only on non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+    .reading-mode .close-button:hover {
+        background-color: #f8f9fa;
+        color: #dc3545;
+    }
 }
 
 .reading-content {
@@ -1470,6 +1645,11 @@ export default {
 
     .subtopics-list {
         gap: 25px;
+        justify-content: center;
+    }
+
+    :deep(.subtopic-wrapper) {
+        width: calc(50% - 12.5px);
     }
 
     .topic-title {
@@ -1489,6 +1669,114 @@ export default {
     .modal-content {
         width: 95%;
         max-width: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .content-wrapper {
+        padding: 15px;
+    }
+
+    .subtopics-list {
+        gap: 20px;
+    }
+
+    :deep(.subtopic-wrapper) {
+        width: 100%;
+    }
+
+    .topic-title {
+        font-size: 20px;
+    }
+
+    .header-section {
+        margin-bottom: 30px;
+    }
+
+    .action-button {
+        font-size: 14px;
+        padding: 10px 15px;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .form-group label {
+        font-size: 14px;
+    }
+
+    .form-group input, .form-group textarea, .form-group select {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .form-actions button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .modal-header h2 {
+        font-size: 20px;
+    }
+
+    .reading-header {
+        padding: 15px 20px;
+    }
+
+    .back-button, .close-button {
+        font-size: 18px;
+    }
+
+    .reading-title {
+        font-size: 20px;
+    }
+
+    .reading-content .content-wrapper {
+        padding: 0 20px;
+    }
+
+    .material-description {
+        font-size: 16px;
+    }
+
+    .material-content {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .toast-notification {
+        top: 15px;
+        max-width: 95%;
+        min-width: 260px;
+        padding: 12px 14px;
+    }
+
+    .toast-icon {
+        width: 22px;
+        height: 22px;
+        font-size: 13px;
+    }
+
+    .toast-title {
+        font-size: 14px;
+    }
+
+    .toast-message {
+        font-size: 13px;
+    }
+
+    .toast-close {
+        min-width: 26px;
+        min-height: 26px;
+        padding: 5px;
+        font-size: 11px;
     }
 }
 </style>
