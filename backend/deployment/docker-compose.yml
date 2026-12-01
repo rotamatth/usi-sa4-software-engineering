@@ -1,0 +1,40 @@
+services:
+  mongodb:
+    container_name: banana-mongodb
+    image: mongo:6
+    networks: [ banana-network ]
+    restart: always
+    volumes:
+      - mongodb_data:/data/db
+
+  backend:
+    image: ${BACKEND_IMAGE}
+    container_name: banana-backend
+    networks: [ banana-network ]
+    depends_on:
+      - mongodb
+    environment:
+      - MONGODB_URI=mongodb://banana-mongodb:27017/seworld
+      - BACKEND_BASE_URL=${BACKEND_BASE_URL}
+      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
+
+  ollama:
+    image: ollama/ollama
+    container_name: ai-service
+    networks: [banana-network]
+    volumes:
+      - ollama_data:/root/.ollama
+    depends_on:
+      - backend
+
+
+networks:
+  banana-network:
+    external: true
+    name: banana-network
+
+volumes:
+  mongodb_data:
+    driver: local
+  ollama_data:
+    driver: local

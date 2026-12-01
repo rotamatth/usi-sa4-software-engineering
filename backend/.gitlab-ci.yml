@@ -1,0 +1,230 @@
+image: gradle:jdk21-alpine
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  SONARQUBE_PROJECT_KEY: ${CI_PROJECT_ID}:${CI_COMMIT_REF_SLUG}
+  SONARQUBE_PROJECT_NAME: sa4-2025/team4-bananapeel/backend:${CI_COMMIT_REF_SLUG}
+  SONARQUBE_GROUP_ID: AZX7a7eDFpucPYjQN8CZ
+  CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX_SLASH: ${FROM ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/
+  MONGO_PASSWORD: ${MONGO_URI_PASSWORD}
+  BACKEND_BASE_URL: "https://tripit.sa4.usi.ch/backend"
+  FRONTEND_BASE_URL: "https://tripit.sa4.usi.ch/"
+  SSH_HOST: "gitlab-cd@tripit.sa4.usi.ch"
+  DOCKER_STAGING_HOST: "tripit.sa4.usi.ch"
+
+
+stages:
+  - build
+  - test
+  - format
+  - quality
+  - release
+  - deploy
+
+build_job:
+  stage: build
+  script:
+    - echo "Building the project ..."
+    - gradle assemble
+  artifacts:
+    when: always
+    paths:
+      - build/classes
+      - build/libs
+    expire_in: 1 hour
+
+compile_job:
+  stage: build
+  script: gradle compileJava
+  artifacts:
+    when: always
+    paths:
+      - build/classes
+    expire_in: 1 hour
+
+javadoc_job:
+  stage: build
+  script: gradle javadoc
+  artifacts:
+    when: always
+    paths:
+      - build/docs
+    expire_in: 1 hour
+
+test_job:
+  stage: test
+  script: gradle test
+  artifacts:
+    when: always
+    paths:
+      - build/reports/jacoco/test/*
+      - build/reports/tests/*
+      - build/test-results/test/TEST-*
+      - build/classes
+    reports:
+      junit: [ build/reports/jacoco/test/jacocoTestReport.xml, build/test-results/test/**/TEST-*.xml ]
+    expire_in: 1 hour
+  dependencies:
+    - compile_job
+
+spotless-apply:
+  stage: format
+  script:
+    - gradle spotlessApply
+  artifacts:
+      when: always
+      paths:
+        - build/reports/spotless/*
+      expire_in: 1 hour
+
+spotless-check:
+    stage: format
+    script:
+        - gradle spotlessCheck
+    artifacts:
+        when: always
+        paths:
+        - build/reports/spotless/*
+        expire_in: 1 hour
+    dependencies:
+      - spotless-apply
+
+.sonarqube-check:
+  stage: quality
+  image:
+    name: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/sonarsource/sonar-scanner-cli:5.0.1
+    entrypoint: [ '' ]
+  variables:
+    SONAR_USER_HOME: '${CI_PROJECT_DIR}/.sonar' # Defines the location of the analysis task cache
+    GIT_DEPTH: '0' # Tells git to fetch all the branches of the project, required by the analysis task
+  cache:
+    key: '${CI_JOB_NAME}'
+    paths:
+      - .sonar/cache
+
+# This sonarqube job can be manually run on feature branches.
+# It is allowed to fail.
+sonarqube-check-branch:
+  extends: .sonarqube-check
+  tags:
+    - ci-dev-runner
+  rules:
+    - if: ($CI_PIPELINE_SOURCE == 'push' && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $CI_COMMIT_BRANCH != "main")
+  when: manual
+  allow_failure: true
+  script:
+    - "curl -u ${SONAR_TOKEN}: -X POST \"https://lab.si.usi.ch/sonarqube/api/projects/create?name=${SONARQUBE_PROJECT_NAME}&project=${SONARQUBE_PROJECT_KEY}\" || echo Project already exists"
+    - "curl -u ${SONAR_TOKEN}: -X POST \"https://lab.si.usi.ch/sonarqube/api/permissions/add_group?projectKey=${SONARQUBE_PROJECT_KEY}&groupId=${SONARQUBE_GROUP_ID}&permission=user\" || echo Project permission already set or has error"
+    - "curl -u ${SONAR_TOKEN}: -X POST \"https://lab.si.usi.ch/sonarqube/api/permissions/add_group?projectKey=${SONARQUBE_PROJECT_KEY}&groupId=${SONARQUBE_GROUP_ID}&permission=codeviewer\" || echo Project permission already set or has error"
+    - "curl -u ${SONAR_TOKEN}: -X POST \"https://lab.si.usi.ch/sonarqube/api/qualityprofiles/add_project?language=java&project=${SONARQUBE_PROJECT_KEY}&qualityProfile=SA4%202024%20Indigo%20Way\" || echo Project permission already set or has error"
+    - sonar-scanner
+
+## This sonarqube job is run on main and dev, and it's automatic.
+## Moreover, it is *not* allowed to fail - if the Quality Gate fails,
+## the pipeline fails.
+sonarqube-check:
+  extends: .sonarqube-check
+  tags:
+    - ci-dev-runner
+  rules:
+    - if: ($CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_COMMIT_BRANCH == "main")
+  allow_failure: false
+  script:
+    - "curl -u ${SONAR_TOKEN}: -X POST \"https://lab.si.usi.ch/sonarqube/api/projects/create?name=${SONARQUBE_PROJECT_NAME}&project=${SONARQUBE_PROJECT_KEY}\" || echo Project already exists"
+    - "curl -u ${SONAR_TOKEN}: -X POST \"https://lab.si.usi.ch/sonarqube/api/permissions/add_group?projectKey=${SONARQUBE_PROJECT_KEY}&groupId=${SONARQUBE_GROUP_ID}&permission=user\" || echo Project permission already set or has error"
+    - "curl -u ${SONAR_TOKEN}: -X POST \"https://lab.si.usi.ch/sonarqube/api/permissions/add_group?projectKey=${SONARQUBE_PROJECT_KEY}&groupId=${SONARQUBE_GROUP_ID}&permission=codeviewer\" || echo Project permission already set or has error"
+    - "curl -u ${SONAR_TOKEN}: -X POST \"https://lab.si.usi.ch/sonarqube/api/qualityprofiles/add_project?language=java&project=${SONARQUBE_PROJECT_KEY}&qualityProfile=SA4%202024%20Indigo%20Way\" || echo Project permission already set or has error"
+    - sonar-scanner
+
+backend_release:
+  stage: release
+  services:
+    - name : ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:28.0-dind
+      alias: docker
+  image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:28
+  script:
+    - echo "Logging into Gitlab Container Registry ... "
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - echo "Building the Docker image ..."
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG" .
+    - echo "Pushing the Docker image to Gitlab Container Registry ..."
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
+  dependencies:
+    - build_job
+
+backend_deploy:
+  stage: deploy
+  services:
+    - name : ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:28.0-dind
+      alias: docker
+  image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:28
+  tags:
+    - ci-dev-runner
+  variables:
+    BACKEND_IMAGE: ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}
+  script:
+    - echo "Logging into Gitlab Container Registry ... "
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - echo "Setting up SSH agent proxy ..."
+    - setup_ssh_docker_host
+    - unset DOCKER_HOST
+    - docker context create --docker "host=ssh://$SSH_HOST" remote
+    - docker context use remote
+    - cd deployment
+    - echo "Creating the banana-network if not present"
+    - docker --context remote network create banana-network || echo "Network already exists"
+    - docker --context remote compose -f docker-compose.yml down
+    - docker --context remote compose -f docker-compose.yml pull
+    - docker --context remote compose -f docker-compose.yml up -d
+  dependencies:
+    - backend_release
+
+
+pages:
+  stage: deploy
+  script:
+    - mv build/docs/javadoc public
+  artifacts:
+    paths:
+    - public
+  only:
+  - dev
+
+.devops: &devops |
+  function setup_ssh_docker_host() {
+    echo "Setting up SSH agent for Docker context..."
+    apk add --no-cache openssh-client > /dev/null
+  
+    eval $(ssh-agent -s)
+    mkdir -p ~/.ssh
+  
+    echo "Decoding SSH key..."
+    echo "$DOCKER_CD_2025_BP" | base64 -d > ~/.ssh/id_rsa
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Failed to decode SSH key"
+        exit 1
+    fi
+  
+    chmod 600 ~/.ssh/id_rsa
+    echo "SSH key decoded and permissions set"
+  
+    echo "Adding host to known_hosts..."
+    ssh-keyscan -H "$DOCKER_STAGING_HOST" >> ~/.ssh/known_hosts
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Failed to scan SSH host"
+        exit 1
+    fi
+  
+    echo "Adding SSH key to agent..."
+    ssh-add ~/.ssh/id_rsa
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Failed to add SSH key to agent"
+        exit 1
+    fi
+  
+    echo "SSH setup completed successfully"
+  }
+
+before_script:
+  - *devops
+
